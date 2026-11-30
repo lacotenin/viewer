@@ -181,6 +181,12 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
 .pn .ph { position: relative; flex: none; display: flex; align-items: center; gap: 8px; padding: 16px 14px 8px; }
 .pn .ph b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 16px; }
 .pn .gr { position: absolute; left: 50%; top: 6px; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: rgba(0,0,0,.2); }
+/* 1.10.1: крестик справа в шапке — закрыть окно мышью (на ПК) и пальцем; свайп вниз и Esc — как были */
+.pn .px { flex: none; width: 32px; height: 32px; margin: -6px -6px -6px 2px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: #3a3a3c; background: rgba(0,0,0,.07); }
+.pn .px:hover { background: rgba(0,0,0,.14); }
+.pn .px:active { transform: scale(.94); }
+.pn .px svg { width: 15px; height: 15px; display: block; }
 .pn .pk { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); z-index: 4; padding: 7px 14px; border-radius: 16px;
   font-size: 14px; font-weight: 600; color: #fff; background: rgba(28,28,30,.82); opacity: 0; transition: opacity .2s ease; pointer-events: none; }
 .pn .pk.on { opacity: 1; }
@@ -265,7 +271,7 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
 #sh { background: linear-gradient(180deg, rgba(255,255,255,.80), rgba(255,255,255,.68));
   -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.05); backdrop-filter: blur(26px) saturate(190%) brightness(1.05); }
 .pn { -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.05); backdrop-filter: blur(26px) saturate(190%) brightness(1.05); }
-#rp.pn { background: linear-gradient(180deg, rgba(255,255,255,.80), rgba(255,255,255,.70)); }
+#rp.pn { background: linear-gradient(180deg, rgba(255,255,255,.97), rgba(255,255,255,.95)); }   /* 1.10.1: плотнее — модель не просвечивает, читать легко */
 #ns.pn { background: linear-gradient(180deg, rgba(233,234,237,.88), rgba(228,229,233,.84)); }
 /* 1.9.2: стекло плашек и кнопок — вдвое прозрачнее, кант тоньше (его слова 05.11: «В два раза больше прозрачности и
    потоньше» — «Стекло плашек и кнопок») */
@@ -426,8 +432,8 @@ body.hlp #pn { max-width: calc(100vw - 82px - env(safe-area-inset-right)); }
 <div id="pw"></div>
 <div id="fc" class="gl"></div>
 <div id="sh"></div>
-<div id="rp" class="pn"><div class="ph"><i class="gr"></i><b></b></div><div class="rw"></div><div class="rb"><button type="button" data-w="list"></button></div><div class="pk"></div></div>
-<div id="ns" class="pn"><div class="ph"><i class="gr"></i><i class="tx"></i><b></b><span></span></div><div class="dt"></div><div class="nv"><div class="nr"></div></div></div>
+<div id="rp" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div><div class="rb"><button type="button" data-w="list"></button></div><div class="pk"></div></div>
+<div id="ns" class="pn"><div class="ph"><i class="gr"></i><i class="tx"></i><b></b><span></span><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="dt"></div><div class="nv"><div class="nr"></div></div></div>
 <div id="cmt" class="gl"></div>
 <button id="cmb" class="fb" type="button" aria-label="Comment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10.5H11l-4.5 3.5V16H4z"/><path d="M8 9.5h8M8 12.5h5.5"/></svg></button>
@@ -480,6 +486,12 @@ body.hlp #pn { max-width: calc(100vw - 82px - env(safe-area-inset-right)); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.10.1 (30.11): ОКНО ОТЧЁТА ПЛОТНЕЕ, КРЕСТИК У ОКОН ОТЧЁТ И РАСКРОЙ. Его слова 30.11: «в мини-модели, там, где
+// мы смотрим отчет, этот фон сделай не такой прозрачный, а менее прозрачный, а то сложно читать. И сделай что-нибудь с
+// закрытием этого окна, потому что в браузере, на компьютере, мышкой когда пользуешься, невозможно закрыть отчет, либо
+// карту раскроя». Было: фон окна Отчёт — белый на 70–80 % (размытия нет с 1.9.17) — модель просвечивала сквозь список;
+// закрыть — свайп вниз пальцем, Esc или кнопка «Отчёт»/«Раскрой», но окно закрывает собой кнопки, а мышью свайпа нет.
+// Теперь: фон Отчёта — 95–97 %; в шапке обоих окон справа — крестик «Закрыть» (мышью и пальцем); свайп вниз и Esc — как были.
 // KTNium Viewer 1.10.0 (25.11): СБОРКА ПО КНОПКЕ PLAY. Его слова 25.11: «Сделай мне… анимацию, как это собираем», «Сделай это
 // как мини-модель по ссылке, чтобы открылось и можно было нажать play», «тебе надо вместе с ней полететь к стенду, сделать
 // красивое сечение динамичное и показать, как эта панель сбоку… цепляется на эти замки». Выгрузка (Phone 1.7.12) кладёт
@@ -2844,6 +2856,15 @@ async function rpCopy(what) {
 rpBtn.addEventListener('click', () => { if (pnIsOn(rpEl)) rpClose(); else rpOpen(); });
 rpEl.querySelectorAll('.rb button').forEach(b => b.addEventListener('click', () => rpCopy(b.getAttribute('data-w'))));
 pnTouch(rpEl, { sc: () => rpEl.querySelector('.rw'), close: () => rpClose() });
+// 1.10.1 (30.11): крестик в шапке окна — закрыть (на ПК мышью окно было не закрыть: свайп — пальцем, а кнопку «Отчёт» окно закрывает)
+function pnX(el, fn) {
+  const b = el.querySelector('.ph .px');
+  if (!b) return;
+  b.title = RU ? 'Закрыть' : 'Close';
+  b.setAttribute('aria-label', b.title);
+  b.addEventListener('click', e => { e.stopPropagation(); fn(); });
+}
+pnX(rpEl, () => rpClose());
 window.addEventListener('resize', () => { if (pnIsOn(rpEl)) rpEl.style.top = ($('bar').getBoundingClientRect().bottom + 8) + 'px'; });
 // =====================================================================================================================
 // 1.9.0: РАСКРОЙ (его слова 05.11: «След кнлпка внизу. Раскрой. Открывается окно с листами как в поле раскроя, с названиями и
@@ -3315,6 +3336,7 @@ pnTouch(nsEl, {
   },
   close: () => nsClose()
 });
+pnX(nsEl, () => nsClose());   // 1.10.1: крестик
 nsEl.addEventListener('wheel', e => {   // ПК: колесо / тачпад вбок — другой материал
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 20) {
     e.preventDefault();
