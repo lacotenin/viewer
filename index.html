@@ -580,6 +580,11 @@ html, body { color: var(--nf); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.11.2 (01.12): СКВОЗНЫЕ ОТВЕРСТИЯ — НАСКВОЗЬ. Его слова 01.12 11:27: «сквозные отверстия должны быть сквозными. Они тоже
+// должны показываться». Было: сквозное («...Ø...thh...имя») рисовалось как глухое — круг на одной пласти и стенки на 13 мм (глубины в
+// имени нет), с обратной пласти его не видно. Теперь: в модели — на всю толщину детали под отверстием (лучом по
+// граням детали, а нет грани — толщина из карточки детали), круг на обеих пластях (addHoles, holeThk); в карточке детали — кружок с просветом, в подписи
+// «имя Ø сквозное» вместо «...8...thh...имя» (shLegend, thruKind/kindName); на карте раскроя — просвет цветом поля (nsHoles).
 // KTNium Viewer 1.11.1 (01.12): СТЕКЛО ПОСВЕТЛЕЕ, ПОЛЕ РАСКРОЯ СВЕТЛЕЕ. Его слова 01.12 11:24: «Все иконки на экране должны быть
 // полупрозрачные, как будто бы стекло… сделай их посветлее… белый цвет на этих иконках должен быть как цвет текста в шрифте. И во
 // вкладке „Карта раскроя“ там слишком большой контраст». Блок стилей «1.11.1» в конце <style>: стекло кнопок и плашек — серое
@@ -2443,10 +2448,12 @@ function shDraw(svg, lg, sh) {
   const cnt = {};
   for (const h of sh.holes || []) {
     const [u, v] = P(h[0], h[1]), k = h[4] || 0, c = SHC[k % SHC.length], r = Math.max(2.6, h[2] / 2 * s);
-    el('circle', h[3] < 0 ? { cx: X(u), cy: Y(v), r, fill: 'none', stroke: c, 'stroke-width': 1.5, 'stroke-dasharray': '2.5 2' }
-                          : { cx: X(u), cy: Y(v), r, fill: c, 'fill-opacity': 0.85, stroke: c, 'stroke-width': 1 });
+    const thr = thruKind((sh.kinds || [])[k]);   // 1.11.2: сквозное — с любой пласти сплошным, в середине просвет
+    el('circle', h[3] < 0 && !thr ? { cx: X(u), cy: Y(v), r, fill: 'none', stroke: c, 'stroke-width': 1.5, 'stroke-dasharray': '2.5 2' }
+                                  : { cx: X(u), cy: Y(v), r, fill: c, 'fill-opacity': 0.85, stroke: c, 'stroke-width': 1 });
+    if (thr) el('circle', { cx: X(u), cy: Y(v), r: r * 0.5, fill: '#2d2d2d' });
     xs.push(u); ys.push(v);
-    const key = k + (h[3] < 0 ? 'b' : 't');
+    const key = k + (h[3] < 0 && !thr ? 'b' : 't');
     cnt[key] = (cnt[key] || 0) + 1;
   }
   // цепочка размеров: отрезки между соседними точками (от края до края) и габарит
@@ -2483,7 +2490,7 @@ function shDraw(svg, lg, sh) {
 // крепёж: имя, Ø × глубина, сколько (сторона — пласть с биркой или обратная)
 function shLegend(lg, sh) {
   const cnt = {};
-  for (const h of sh.holes || []) { const key = (h[4] || 0) + (h[3] < 0 ? 'b' : 't'); cnt[key] = (cnt[key] || 0) + 1; }
+  for (const h of sh.holes || []) { const key = (h[4] || 0) + (h[3] < 0 && !thruKind((sh.kinds || [])[h[4] || 0]) ? 'b' : 't'); cnt[key] = (cnt[key] || 0) + 1; }
   lg.innerHTML = '';
   (sh.kinds || []).forEach((k, i) => {
     for (const sd of ['t', 'b']) {
@@ -2495,8 +2502,9 @@ function shLegend(lg, sh) {
       dot.style.color = SHC[i % SHC.length];
       if (sd === 'b') dot.className = 'b';
       row.appendChild(dot);
-      const dim = k[1] ? 'Ø' + fmtN(k[1]) + (k[2] ? ' × ' + fmtN(k[2]) : '') : '';
-      row.appendChild(document.createTextNode([k[0] || '', dim].filter(Boolean).join(' ') + ' — ' + n + (RU ? ' шт.' : ' pcs') + (sd === 'b' ? (RU ? ' (обратная пласть)' : ' (back face)') : '')));
+      const thr = thruKind(k);   // 1.11.2
+      const dim = k[1] ? 'Ø' + fmtN(k[1]) + (thr ? (RU ? ' сквозное' : ' through') : (k[2] ? ' × ' + fmtN(k[2]) : '')) : '';
+      row.appendChild(document.createTextNode([kindName(k), dim].filter(Boolean).join(' ') + ' — ' + n + (RU ? ' шт.' : ' pcs') + (sd === 'b' ? (RU ? ' (обратная пласть)' : ' (back face)') : '')));
       lg.appendChild(row);
     }
   });
@@ -3175,6 +3183,17 @@ function nsHoles(ctx, p, X, Y, sc) {
       (v.l || []).forEach(l => { const a = nsTrp([l[0], l[1]], p), c = nsTrp([l[2], l[3]], p); ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(c[0]), Y(c[1])); });
     });
   });
+  ctx.stroke();
+  ctx.fillStyle = '#444444';   // 1.11.2: сквозные — просвет цветом поля раскроя, обвод остаётся
+  ctx.beginPath();
+  hs.forEach(hh => {
+    const lays = hh.lay || {};
+    Object.keys(lays).forEach(ln => {
+      if (!NS_THH.test(ln)) return;
+      ((lays[ln] || {}).c || []).forEach(c => { const q = nsTrp([c[0], c[1]], p), r = Math.max(+c[2] * sc, 0.6), x = X(q[0]), y = Y(q[1]); ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
+    });
+  });
+  ctx.fill();
   ctx.stroke();
   if ((K.nest.thhw || []).indexOf(p.mat) >= 0) {   // материал фасада — сквозные красным
     ctx.strokeStyle = '#e8261c';
@@ -4258,6 +4277,41 @@ window.addEventListener('resize', () => swMeasure());
 const holeMat = new THREE.MeshBasicMaterial({ color: 0x262626, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
 holeMat.userData.hole = true;
 let holeN = 0;
+// 1.11.2: сквозное отверстие — по имени крепежа «...Ø...thh...» (старое «skv»); имя без служебной части — для подписи
+const THRU_RE = /^\.\.\.\d+(?:[.,]\d+)?\.\.\.(?:thh|skv)(?:\.\.\.(.*))?$/i;
+function thruKind(k) { return !!(k && THRU_RE.test(String(k[0] || ''))); }
+function kindName(k) { const m = String((k && k[0]) || '').match(THRU_RE); return m ? (m[1] || '').trim() : String((k && k[0]) || ''); }
+// 1.11.2: толщина детали под отверстием (м): лучи от пласти внутрь по оси отверстия — в центре и вокруг него (в самой точке у
+// детали может быть проём под отверстие) — до дальней грани; есть грань в центре — она, иначе самая частая из найденных вокруг
+function holeThk(ms, c, n, rad) {
+  const d = n.clone().negate(), e1 = new V3(Math.abs(n.x) < 0.9 ? 1 : 0, Math.abs(n.x) < 0.9 ? 0 : 1, 0).cross(n).normalize(), e2 = n.clone().cross(e1).normalize();
+  const a = new V3(), b = new V3(), cc = new V3(), hit = new V3(), o = new V3(), ray = new THREE.Ray(o, d), got = {};
+  const rr = rad + 0.0015;
+  const offs = [[0, 0], [rr, 0], [-rr, 0], [0, rr], [0, -rr], [rr * 0.7, rr * 0.7], [-rr * 0.7, rr * 0.7], [rr * 0.7, -rr * 0.7], [-rr * 0.7, -rr * 0.7]];
+  for (let j = 0; j < offs.length; j++) {
+    const u = offs[j][0], v = offs[j][1];
+    o.copy(c).addScaledVector(e1, u).addScaledVector(e2, v).addScaledVector(n, -0.0003);
+    let best = Infinity;
+    for (const m of ms) {
+      const pa = m.geometry.attributes.position, ix = m.geometry.index, nt = (ix ? ix.count : pa.count) / 3;
+      for (let t = 0; t < nt; t++) {
+        a.fromBufferAttribute(pa, ix ? ix.getX(t * 3) : t * 3);
+        b.fromBufferAttribute(pa, ix ? ix.getX(t * 3 + 1) : t * 3 + 1);
+        cc.fromBufferAttribute(pa, ix ? ix.getX(t * 3 + 2) : t * 3 + 2);
+        if (!ray.intersectTriangle(a, b, cc, false, hit)) continue;
+        const ds = hit.distanceTo(o);
+        if (ds > 0.0005 && ds < best) best = ds;
+      }
+    }
+    if (best < 0.2) {
+      if (j === 0) return Math.round((best + 0.0003) * 1e4) / 1e4;   // в самой точке грань есть — это и есть толщина под отверстием
+      const k = Math.round((best + 0.0003) * 1e4); got[k] = (got[k] || 0) + 1;
+    }
+  }
+  let bk = null;
+  for (const k in got) if (bk === null || got[k] > got[bk] || (got[k] === got[bk] && +k > +bk)) bk = k;
+  return bk === null ? 0 : +bk / 1e4;
+}
 function addHoles(r) {
   const parts = [];
   r.traverse(o => { if (Array.isArray(o.userData.holes) && o.userData.holes.length) parts.push(o); });
@@ -4266,13 +4320,16 @@ function addHoles(r) {
     for (const m of ownMeshes(p)) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); bb.union(m.geometry.boundingBox); }
     const ctr = bb.isEmpty() ? new V3() : bb.getCenter(new V3());
     const hk = Array.isArray(p.userData.hk) ? p.userData.hk : [];
+    const oms = ownMeshes(p), sht = p.userData.sheet && +p.userData.sheet.t > 0 ? +p.userData.sheet.t / 1000 : 0;   // 1.11.2
     const pos = [], idx = [], SEG = 18;
     const c = new V3(), n = new V3(), e1 = new V3(), e2 = new V3(), q = new V3();
     for (const h of p.userData.holes) {
       c.set(h[0], h[1], h[2]);
       n.set(h[3], h[4], h[5]).normalize();
       if (c.clone().sub(ctr).dot(n) < 0) n.negate();   // n — наружу из детали
-      const rad = h[6], dep = Math.max(0.002, ((hk[h[7]] && hk[h[7]][2]) || 13) / 1000);
+      const rad = h[6], thru = thruKind(hk[h[7]]);
+      let dep = Math.max(0.002, ((hk[h[7]] && hk[h[7]][2]) || 13) / 1000);
+      if (thru) { const th = holeThk(oms, c, n, rad) || sht; if (th > 0.0005) dep = th + 0.0001; }   // 1.11.2: насквозь — до обратной грани (в выборке деталь тоньше) и чуть за неё
       e1.set(Math.abs(n.x) < 0.9 ? 1 : 0, Math.abs(n.x) < 0.9 ? 0 : 1, 0).cross(n).normalize();
       e2.copy(n).cross(e1).normalize();
       const top = c.clone().addScaledVector(n, 0.0001), bot = c.clone().addScaledVector(n, -dep);
@@ -4289,6 +4346,11 @@ function addHoles(r) {
         const t0 = b0 + 1 + 2 * i, t1 = b0 + 1 + 2 * ((i + 1) % SEG);
         idx.push(b0, t0, t1);                    // круг
         idx.push(t0, t0 + 1, t1 + 1, t0, t1 + 1, t1);   // стенки
+      }
+      if (thru) {   // 1.11.2: круг и на обратной пласти
+        const bc = pos.length / 3;
+        pos.push(bot.x, bot.y, bot.z);
+        for (let i = 0; i < SEG; i++) idx.push(bc, b0 + 2 + 2 * ((i + 1) % SEG), b0 + 2 + 2 * i);
       }
     }
     if (!pos.length) continue;
