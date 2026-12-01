@@ -520,6 +520,13 @@ html, body { color: var(--nf); }
    чуть-чуть жирнее этот название навигации»): шрифт линейный, одной толщины — первая строка (что сделать) и заголовок окна
    утолщены обводкой буквы 0,012em (линия W32 -> около W44); вторая строка (что это даёт) — как была */
 #hp .ht b, #hp .hh b { -webkit-text-stroke: .012em currentColor; }
+/* 1.11.7: ЗНАЧОК НА ШАРЕ — РЕШЁТКА (его слова 01.12 15:04: «на сфере такую иконку, две вертикальные полоски, две горизонтальные,
+   пересекающиеся, типа как решетка… Это у нас будет означать параллельная проекция. Только… чтобы хвостики этих линий были
+   меньше, чем средняя часть линии между пересечениями»): середина между пересечениями — 6, хвостики — 3,5 (из 24); линия и цвет —
+   как у значков кнопок; жесты шара значок не перехватывает */
+#orb svg { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; fill: none; stroke: var(--nf);
+  stroke-linecap: round; pointer-events: none; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.5)); }
+#orb svg, #orb svg * { stroke-width: .6px; vector-effect: non-scaling-stroke; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -574,7 +581,7 @@ html, body { color: var(--nf); }
   stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></div>
 <button id="hlb" class="fb" type="button" aria-label="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
   stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.6c-.95.55-1.5 1.25-1.5 2.35v.45"/><circle cx="12" cy="17.7" r="1.1" fill="currentColor" stroke="none"/></svg></button>
-<div id="orb" aria-label="Orbit"></div>
+<div id="orb" aria-label="Orbit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5v13M15 5.5v13M5.5 9h13M5.5 15h13"/></svg></div>
 <div id="hps"></div>
 <div id="hp" role="dialog" aria-modal="true"><div class="hh"><b></b><button class="hx" type="button" aria-label="Close"><svg viewBox="0 0 16 16" fill="none"
   stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div><div class="hb"></div></div>
@@ -592,6 +599,9 @@ html, body { color: var(--nf); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.11.7 (01.12): ЗНАЧОК НА ШАРЕ — РЕШЁТКА: ДВЕ ВЕРТИКАЛЬНЫЕ И ДВЕ ГОРИЗОНТАЛЬНЫЕ ЛИНИИ. Его слова 01.12 15:04: «на сфере
+// такую иконку… типа как решетка… будет означать параллельная проекция… хвостики этих линий были меньше, чем средняя часть линии
+// между пересечениями». Значок — в шаре (#orb svg), жестам не мешает (двойной тап по шару — ровный вид в параллельной проекции).
 // KTNium Viewer 1.11.6 (01.12): ИЗ «НАВИГАЦИИ» УБРАНА СТРОКА «ДВОЙНОЙ ТАП ПО ШАРУ». Его слова 01.12 12:30: «Двойной тап по шару — это не
 // относится к навигации. Поэтому удали это оттуда… Просто убери из навигации этот пункт». Убрана у пальцев и у мыши («Двойной щелчок
 // по шару»); сам жест работает как раньше; тексты sphd/mB и картинка остались в коде. Значок на шаре он решил не делать.
