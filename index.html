@@ -488,6 +488,26 @@ html, body { color: var(--nf); }
 @keyframes hpS3t { 0%, 56% { fill: #f8f2ec; } 60%, 86% { fill: #fff; } 92%, 100% { fill: #f8f2ec; } }
 @keyframes hpSl { 0%, 24% { fill: #3c3c3c; } 28%, 82% { fill: #6c98a3; } 90%, 100% { fill: #3c3c3c; } }
 @keyframes hpSlt { 0%, 24% { fill: #f8f2ec; } 28%, 82% { fill: #fff; } 90%, 100% { fill: #f8f2ec; } }
+/* 1.11.1: СТЕКЛО ПОСВЕТЛЕЕ (его слова 01.12 11:24: «Все иконки на экране должны быть полупрозрачные, как будто бы стекло. И не
+   делай их такими темными, сделай их посветлее, полупрозрачными. И белый цвет на этих иконках должен быть как цвет текста в
+   шрифте. И во вкладке „Карта раскроя“ там слишком большой контраст. Надо немножко сделать посветлее фон»): кнопки, плашки
+   сцен и номеров, название, шар — серое полупрозрачное стекло (56–64 %) со светлым кантом, размытия нет (как с 1.9.17);
+   надписи и значки — цвет текста Night Mist (#f8f2ec) и на нажатом; у надписей на стекле тёмный ореол; поле раскроя — #444 */
+:root {
+  --lgf: linear-gradient(180deg, rgba(92,92,92,.64) 0%, rgba(66,66,66,.56) 58%, rgba(80,80,80,.60) 100%);
+  --lgo: linear-gradient(180deg, rgba(124,168,179,.82), rgba(92,129,139,.76));
+  --lgs: inset 0 1px .5px rgba(255,255,255,.30), inset 0 -1px .5px rgba(255,255,255,.10), inset 0 0 0 .5px rgba(255,255,255,.16), 0 5px 14px rgba(0,0,0,.18), 0 1px 2px rgba(0,0,0,.14);
+  --lgso: inset 0 1px .5px rgba(255,255,255,.40), inset 0 -1px .5px rgba(255,255,255,.14), 0 5px 14px rgba(40,66,74,.26), 0 1px 2px rgba(0,0,0,.14);
+  --lgr: linear-gradient(135deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.14) 26%, rgba(255,255,255,.03) 52%, rgba(255,255,255,.14) 78%, rgba(255,255,255,.45) 100%);
+  --lgt: 0 0 2px rgba(0,0,0,.55), 0 0 6px rgba(0,0,0,.30); }
+#sw .b.on, #pw .c.on, .fb.on, .b.on, #sh .num, #rp .rb button, .pn .pk { color: var(--nf); }
+.fb svg, #zm .zb svg { filter: drop-shadow(0 0 1.5px rgba(0,0,0,.5)); }
+.fb.on svg { filter: none; }
+#asmb { background: var(--lgf); box-shadow: var(--lgs); }
+#asmc span { background: rgba(70,70,70,.62); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.16); text-shadow: var(--lgt); }
+#orb { background: radial-gradient(circle at 34% 27%, rgba(196,196,196,.58) 0%, rgba(124,124,124,.52) 40%, rgba(72,72,72,.56) 100%); }
+#hp .hx, #hp .hk i { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px var(--nl); text-shadow: none; }
+#ns, #ns.pn { background: #444444; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -560,6 +580,10 @@ html, body { color: var(--nf); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.11.1 (01.12): СТЕКЛО ПОСВЕТЛЕЕ, ПОЛЕ РАСКРОЯ СВЕТЛЕЕ. Его слова 01.12 11:24: «Все иконки на экране должны быть
+// полупрозрачные, как будто бы стекло… сделай их посветлее… белый цвет на этих иконках должен быть как цвет текста в шрифте. И во
+// вкладке „Карта раскроя“ там слишком большой контраст». Блок стилей «1.11.1» в конце <style>: стекло кнопок и плашек — серое
+// полупрозрачное со светлым кантом; значки и надписи — #f8f2ec везде (и на нажатом); поле раскроя — #444444 (было #262626).
 // KTNium Viewer 1.11.0 (01.12): NIGHT MIST И ШРИФТ ARC LIGHT COMPACT. Его слова 01.12: «Сделай в минимодели стиль найт мист и шрифт
 // арклайт компакт». Все кнопки, плашки, карточка детали, окна Отчёт, Раскрой и «Как пользоваться» — в цветах набора Night Mist
 // (тёмная панель, светлая надпись, акцент #6c98a3); весь текст страницы — линейным шрифтом KTNium (ktnium_stroke_w22_4.ttf, вшит;
