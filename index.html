@@ -520,13 +520,12 @@ html, body { color: var(--nf); }
    чуть-чуть жирнее этот название навигации»): шрифт линейный, одной толщины — первая строка (что сделать) и заголовок окна
    утолщены обводкой буквы 0,012em (линия W32 -> около W44); вторая строка (что это даёт) — как была */
 #hp .ht b, #hp .hh b { -webkit-text-stroke: .012em currentColor; }
-/* 1.11.7: ЗНАЧОК НА ШАРЕ — РЕШЁТКА (его слова 01.12 15:04: «на сфере такую иконку, две вертикальные полоски, две горизонтальные,
-   пересекающиеся, типа как решетка… Это у нас будет означать параллельная проекция. Только… чтобы хвостики этих линий были
-   меньше, чем средняя часть линии между пересечениями»): середина между пересечениями — 6, хвостики — 3,5 (из 24); линия и цвет —
-   как у значков кнопок; жесты шара значок не перехватывает */
-#orb svg { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; fill: none; stroke: var(--nf);
-  stroke-linecap: round; pointer-events: none; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.5)); }
-#orb svg, #orb svg * { stroke-width: .6px; vector-effect: non-scaling-stroke; }
+/* 1.11.8: КУБИК В ШАРЕ вместо решётки 1.11.7 (его слова 01.12 15:28: «внутри сферы… объемный кубик… оси должны соответствовать
+   мировым осям. И когда мы крутим этот шар… кубик внутри тоже крутится. Дай ему чуть-чуть теней… на 50% больше, чем сейчас габарит
+   решетки»): svg 36 px по центру шара, грани рисует orbCube() по повороту камеры; жесты шара значок не перехватывает */
+#orb svg { position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; overflow: visible;
+  pointer-events: none; filter: drop-shadow(0 2px 2.5px rgba(0,0,0,.42)); }
+#orb svg polygon { stroke: rgba(255,255,255,.92); stroke-width: .6px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -581,7 +580,7 @@ html, body { color: var(--nf); }
   stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></div>
 <button id="hlb" class="fb" type="button" aria-label="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
   stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.6c-.95.55-1.5 1.25-1.5 2.35v.45"/><circle cx="12" cy="17.7" r="1.1" fill="currentColor" stroke="none"/></svg></button>
-<div id="orb" aria-label="Orbit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5v13M15 5.5v13M5.5 9h13M5.5 15h13"/></svg></div>
+<div id="orb" aria-label="Orbit"><svg viewBox="0 0 36 36" aria-hidden="true"><g id="ocg"></g></svg></div>
 <div id="hps"></div>
 <div id="hp" role="dialog" aria-modal="true"><div class="hh"><b></b><button class="hx" type="button" aria-label="Close"><svg viewBox="0 0 16 16" fill="none"
   stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div><div class="hb"></div></div>
@@ -599,6 +598,16 @@ html, body { color: var(--nf); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.11.8 (01.12): МЫШЬ / ТАЧПАД, ТЕКСТЫ «НАВИГАЦИИ», КУБИК В ШАРЕ. Его слова 01.12 15:26: «измени в браузере на компьютере
+// работа мышью либо тачпадом… один клик держишь и ведешь, пускай это будет перемещение. А двойной тап и ведешь, или двойной клик и
+// ведешь, это орбита. Разведение и сведение двух пальцев — это приближение отдаления. И не пиши… никаких местоимений типа «веди»… Про
+// правую кнопку не пиши ничего… Там, где мышь, напиши мышь, пробел, дробь, пробел, тачпад»; 15:28: «вместо этой решетки на сфере…
+// объемный кубик… оси должны соответствовать мировым осям… кубик внутри тоже крутится… чуть-чуть теней… на 50% больше».
+// - Мышь: левая кнопка — как палец: повёл — сдвиг, двойной щелчок и повёл — поворот (было: левая — поворот); правая и Shift + левая —
+//   сдвиг, средняя — поворот, как были; щипок тачпада (колесо с Ctrl) — ближе / дальше с крупным шагом.
+// - «Навигация»: строки — его словами (ведение, касание); раздел «Мышь / тачпад»: левая кнопка — сдвиг; левая по шару либо двойной
+//   щелчок с удержанием — поворот; колесо / разведение, сведение двух пальцев — приближение / отдаление.
+// - Шар: вместо решётки 1.11.7 — кубик (orbCube): до трёх видимых граней, оттенки по свету, поворачивается с видом.
 // KTNium Viewer 1.11.7 (01.12): ЗНАЧОК НА ШАРЕ — РЕШЁТКА: ДВЕ ВЕРТИКАЛЬНЫЕ И ДВЕ ГОРИЗОНТАЛЬНЫЕ ЛИНИИ. Его слова 01.12 15:04: «на сфере
 // такую иконку… типа как решетка… будет означать параллельная проекция… хвостики этих линий были меньше, чем средняя часть линии
 // между пересечениями». Значок — в шаре (#orb svg), жестам не мешает (двойной тап по шару — ровный вид в параллельной проекции).
@@ -1193,6 +1202,7 @@ renderer.setAnimationLoop(() => {
   if (AS.play) { asmTick(); dirty = true; }   // 1.10.0: сборка
   if (dirty) {
     dirty = false;
+    orbCube();   // 1.11.8: кубик в шаре — по повороту камеры
     if (secP) secTick();   // 1.7.0: грани угла — к камере
     if (DIMS.length) dimTick();   // 1.9.29: цифры размеров — одного роста на экране
     if (composer && !xray) {   // 1.7.0: в рентгене — без затенения
@@ -1332,7 +1342,8 @@ function begin(e) {
     const p = pick(a[0].x, a[0].y);
     if (p) { pivot.copy(p); pivotOk = true; nearFor(cam.position.distanceTo(p)); }
     else if (!pivotOk) { pivot.copy(along(a[0].x, a[0].y)); pivotOk = true; }
-    if (a[0].type === 'mouse') mode = e && (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+    // 1.11.8: мышь / тачпад — левая кнопка как палец (пошёл — сдвиг, после двойного щелчка — поворот); правая и Shift — сдвиг, средняя — поворот
+    if (a[0].type === 'mouse') mode = !e ? null : (e.button === 2 || e.shiftKey) ? 'pan' : e.button === 1 ? 'orbit' : 'wait';
     else mode = e ? 'wait' : null;   // 1.7.0: палец — ждём; 1.9.20: пошёл — сдвиг, постоял — вращение; после щипка оставшийся палец — ничего
     depth = depthTo(pivot);
     last = { x: a[0].x, y: a[0].y };
@@ -3644,7 +3655,7 @@ canvas.addEventListener('wheel', e => {
   const p = pick(e.clientX, e.clientY) || along(e.clientX, e.clientY);
   pivot.copy(p);
   pivotOk = true;
-  dollyTo(p, Math.pow(1.0015, -e.deltaY));
+  dollyTo(p, Math.pow(e.ctrlKey ? 1.01 : 1.0015, -e.deltaY));   // 1.11.8: щипок тачпада (колесо с Ctrl) — ход мелкий, шаг крупнее
 }, { passive: false });
 
 
@@ -4558,6 +4569,28 @@ for (const [b9, f9] of [[zpBtn, 1.25], [zmBtn, 1 / 1.25]]) {
 // 1.9.24 (его «…этот шарик должен быть как трекбол», «И убери эти экваторы и параллели»): ведёшь в любую сторону —
 // влево-вправо вокруг вертикали, вверх-вниз вокруг горизонтали экрана, по диагонали — оба; линий на шаре нет
 const orbEl = $('orb');
+// 1.11.8: кубик в шаре — оси кубика = оси модели; видимые грани (до трёх) рисуются в svg шара по повороту камеры, свет слева
+// сверху спереди (в осях экрана): верхняя грань светлее, боковые темнее; ребро 15 px (габарит решётки 1.11.7 × 1,5 — по диагонали)
+let orbCubeKey = '';
+function orbCube() {
+  const g = document.getElementById('ocg');
+  if (!g || typeof cam === 'undefined') return;
+  const q = cam.quaternion, key = [q.x, q.y, q.z, q.w].map(v => v.toFixed(3)).join(',');
+  if (key === orbCubeKey) return;
+  orbCubeKey = key;
+  const inv = q.clone().invert(), A = 7.5, L = new V3(-0.45, 0.65, 0.62).normalize();
+  let h = '';
+  for (const n of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+    const nw = new V3(n[0], n[1], n[2]), nv = nw.clone().applyQuaternion(inv);
+    if (nv.z <= 0.02) continue;   // грань смотрит от экрана
+    const u = new V3(n[1], n[2], n[0]), w = new V3().crossVectors(nw, u);
+    const pts = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => nw.clone().addScaledVector(u, a).addScaledVector(w, b).multiplyScalar(A).applyQuaternion(inv));
+    const c = Math.round(132 + 123 * Math.max(0, nv.dot(L)));
+    h += '<polygon points="' + pts.map(p => (18 + p.x).toFixed(2) + ',' + (18 - p.y).toFixed(2)).join(' ') + '" fill="rgb(' + c + ',' + c + ',' + c + ')"/>';
+  }
+  g.innerHTML = h;
+}
+window.__oc = () => document.getElementById('ocg').innerHTML;
 let orbD = null, orbTap = 0, parB = false;   // 1.9.26: orbTap — время прошлого тапа по шару; parB — ровный вид шаром
 const ORB_K = 0.011;
 const PAR_H = Math.tan(0.6 * Math.PI / 180);   // 1.9.26: параллельная — узкий угол издалека, как у параллельных сцен (viewOf)
@@ -4668,22 +4701,23 @@ const hlBtn = $('hlb'), hpEl = $('hp'), hpScr = $('hps'), hpBody = hpEl.querySel
 let hpOn = false, hpT = 0;
 const HPX = RU ? {
   // 1.9.25: жирным — что сделать, под ним — что это даёт; 1.9.26: только навигация — одной рукой и двумя руками, без местоимений
-  title: 'Навигация', touch1: 'Одной рукой', touch2: 'Двумя руками', mouse: 'Мышь', btns: 'Кнопки',   // 1.11.4: тексты — его слова 01.12 12:15
-  pan: ['По экрану', 'Сдвиг'],
-  sph: ['По шару либо двойной тап с удержанием', 'Поворот'],
+  title: 'Навигация', touch1: 'Одной рукой', touch2: 'Двумя руками', mouse: 'Мышь / тачпад', btns: 'Кнопки',   // 1.11.4: тексты — его слова 01.12 12:15
+  pan: ['Ведение одного касания по экрану', 'Сдвиг'],   // 1.11.8: его слова 01.12 15:26
+  sph: ['Ведение одним касанием по шару либо двойное касание с удержанием и ведение по экрану', 'Поворот'],
   zmr: ['+ / −', 'Приближение / Отдаление'],
   sphd: ['Двойной тап по шару', 'Ближайший стандартный вид в параллельной проекции, как на чертеже'],
   orbit: ['Двойной тап и веди', 'Вращение вокруг точки под пальцем'],
-  zin: ['Двойной тап', 'Приближение'],
-  zout: ['Тройной тап', 'Отдаление'],
-  pinch: ['Разведение, сближение пальцев', 'Приближение / Отдаление'],
-  pan2: ['Ведение двумя пальцами', 'Сдвиг'],
+  zin: ['Двойное касание', 'Приближение'],
+  zout: ['Тройное касание', 'Отдаление'],
+  pinch: ['Разведение / Сближение двух касаний', 'Приближение / Отдаление'],
+  pan2: ['Два касания и ведение', 'Сдвиг'],
   scenes: ['Тап по сцене в ленте внизу', 'Сцена; ленту листай пальцем'],
   num: ['Тап по номеру детали', 'К детали; ещё тап — только она; ещё — всё. Тап по модели — назад'],
   hide: ['Удержи номер и веди вправо', 'Спрятать номера; вернуть — тап по краю справа'],
   sheet: ['Удержи номер и веди влево', 'Деталь как в раскрое'],
-  mL: ['Левая кнопка — веди', 'Вращение'], mR: ['Правая кнопка или Shift + левая — веди', 'Сдвиг'],
-  mW: ['Колесо', 'Приближение / отдаление к точке под курсором'], mD: ['Двойной щелчок', 'Приближение ×2; тройной щелчок — отдаление ×2'],
+  mL: ['Левая кнопка', 'Сдвиг'], mR: ['Правая кнопка или Shift + левая', 'Сдвиг'],   // 1.11.8: mR и mD в окне не показываются
+  mO: ['Левая кнопка по шару либо двойной щелчок с удержанием', 'Поворот'],
+  mW: ['Колесо / Разведение, сведение двух пальцев', 'Приближение / Отдаление'], mD: ['Двойной щелчок', 'Приближение ×2; тройной щелчок — отдаление ×2'],
   mB: ['Двойной щелчок по шару', 'Ближайший стандартный вид в параллельной проекции, как на чертеже'],
   b: { zwb: ['Область зума', 'Обведи пальцем прямоугольник — он на весь экран'], ms: ['Рулетка', 'Тап по двум точкам — расстояние'],
     pib: ['О детали', 'Тап по детали — размер и имя наверху'], scb: ['Сечение', 'Тап по модели — вырез углом, точку можно вести; ещё нажатие — без выреза'],
@@ -4691,22 +4725,23 @@ const HPX = RU ? {
     nsb: ['Раскрой', 'Листы раскроя: свайп влево — другой материал, вниз — закрыть'], pwb: ['Номера деталей', 'Список номеров справа'],
     zm: ['+ / −', 'Картинка крупнее / мельче на всех сценах'], title: ['Кружок с буквой', 'Тап — название проекта'] }
 } : {
-  title: 'Navigation', touch1: 'One hand', touch2: 'Two hands', mouse: 'Mouse', btns: 'Buttons',
-  pan: ['Across the screen', 'Pan'],
-  sph: ['On the ball, or double tap and hold', 'Rotate'],
+  title: 'Navigation', touch1: 'One hand', touch2: 'Two hands', mouse: 'Mouse / touchpad', btns: 'Buttons',
+  pan: ['One-touch drag across the screen', 'Pan'],
+  sph: ['One-touch drag on the ball, or double touch with hold and drag across the screen', 'Rotate'],
   zmr: ['+ / −', 'Zoom in / Zoom out'],
   sphd: ['Double tap the ball', 'Nearest standard view in parallel projection, like a drawing'],
   orbit: ['Double tap, then drag', 'Orbit around the point under the finger'],
-  zin: ['Double tap', 'Zoom in'],
-  zout: ['Triple tap', 'Zoom out'],
-  pinch: ['Spread, pinch fingers', 'Zoom in / Zoom out'],
-  pan2: ['Drag with two fingers', 'Pan'],
+  zin: ['Double touch', 'Zoom in'],
+  zout: ['Triple touch', 'Zoom out'],
+  pinch: ['Spread / Pinch of two touches', 'Zoom in / Zoom out'],
+  pan2: ['Two touches and drag', 'Pan'],
   scenes: ['Tap a scene in the strip at the bottom', 'Scene; swipe the strip for more'],
   num: ['Tap a part number', 'Fly to the part; again — only this part; again — all. Tap the model — back'],
   hide: ['Hold a number and swipe right', 'Hide numbers; tap the right edge to bring them back'],
   sheet: ['Hold a number and swipe left', 'Part as in nesting'],
-  mL: ['Left button — drag', 'Orbit'], mR: ['Right button or Shift + left — drag', 'Pan'],
-  mW: ['Wheel', 'Zoom toward the point under the cursor'], mD: ['Double click', 'Zoom in ×2; triple click — zoom out ×2'],
+  mL: ['Left button', 'Pan'], mR: ['Right button or Shift + left', 'Pan'],
+  mO: ['Left button on the ball, or double click with hold', 'Rotate'],
+  mW: ['Wheel / Spread, pinch of two fingers', 'Zoom in / Zoom out'], mD: ['Double click', 'Zoom in ×2; triple click — zoom out ×2'],
   mB: ['Double click the ball', 'Nearest standard view in parallel projection, like a drawing'],
   b: { zwb: ['Zoom window', 'Draw a rectangle — it fills the screen'], ms: ['Tape measure', 'Tap two points — distance'],
     pib: ['Part info', 'Tap a part — size and name at the top'], scb: ['Section', 'Tap the model — corner cut; drag the dot; press again — no cut'],
@@ -4726,12 +4761,12 @@ const hpX2 = (x, y) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="
 const hpHold = (x, y) => `<circle class="a hold" cx="${x}" cy="${y}" r="6" fill="none" stroke="#6c98a3" stroke-width="2"/>`;
 const hpMouse = (k) => {
   let x = '<rect x="22" y="12" width="20" height="34" rx="10" fill="#fff" stroke="#1c1c1e" stroke-width="1.6"/>';
-  if (k === 'L' || k === 'D') x += '<path class="ms" d="M31.2 12.9a9.2 9.2 0 0 0-8.4 9.1v1.2h8.4z" fill="#6c98a3"/>';
+  if (k === 'L' || k === 'D' || k === 'O') x += '<path class="ms" d="M31.2 12.9a9.2 9.2 0 0 0-8.4 9.1v1.2h8.4z" fill="#6c98a3"/>';
   if (k === 'R') x += '<path class="ms" d="M32.8 12.9a9.2 9.2 0 0 1 8.4 9.1v1.2h-8.4z" fill="#6c98a3"/>';
   x += '<path d="M32 12.5v10.7M22.4 23.2h19.2" stroke="#1c1c1e" stroke-width="1.2"/>';
   x += k === 'W' ? '<rect class="ms" x="30.2" y="15" width="3.6" height="7" rx="1.8" fill="#6c98a3"/>' + hpAr('M32 3.5v5M29.5 6l2.5-2.5 2.5 2.5M32 50v6M29.5 53.5L32 56l2.5-2.5') : '<rect x="30.6" y="15.5" width="2.8" height="5.5" rx="1.4" fill="#1c1c1e"/>';
   if (k === 'R') x += '<text x="50" y="58" text-anchor="middle" font-size="7.5" font-weight="700" fill="#4d7480">Shift</text>';
-  if (k === 'D') x += hpX2(50, 58);
+  if (k === 'D' || k === 'O') x += hpX2(50, 58);
   return hpS(x);
 };
 const HPG = {
@@ -4771,7 +4806,7 @@ function hpBuild() {
   }
   if (fine) {
     h += `<h4>${HPX.mouse}</h4>`;
-    for (const k of ['L', 'R', 'W', 'D']) h += hpRow(hpMouse(k), HPX['m' + k]);
+    for (const k of ['L', 'O', 'W']) h += hpRow(hpMouse(k), HPX['m' + k]);   // 1.11.8: левая — сдвиг, двойной щелчок — поворот, колесо / щипок; о правой кнопке — ничего
   }
   hpBody.innerHTML = h;
   hpBody.scrollTop = 0;
