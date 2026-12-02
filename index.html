@@ -549,6 +549,26 @@ html, body { color: var(--nf); }
 #vl { background: var(--np); box-shadow: inset 0 0 0 1px var(--nl), 0 18px 44px rgba(0,0,0,.5); }
 #vl .vr { color: var(--nf); }
 #vl .vr.on { color: #fff; background: var(--lgo); }
+/* 1.13.0: СБОРКА ПО ПОРЯДКУ (K.asm2, KTNium Assembly) - кнопка справа сверху под кнопкой номеров; внизу - шаг назад, пуск и
+   пауза, шаг вперёд, ползунок, выход; над ними - подпись шага; номер детали - крупной капсулой у детали */
+#ordb { left: auto; right: calc(10px + env(safe-area-inset-right)); bottom: auto; top: calc(62px + env(safe-area-inset-top)); }
+#ord { position: fixed; left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right));
+  bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; display: none; height: 44px; align-items: center; gap: 8px; }
+#ord button { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; display: flex; align-items: center;
+  justify-content: center; color: var(--nf); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  background: var(--lgf); box-shadow: var(--lgs); }
+#ord button svg { width: 20px; height: 20px; fill: currentColor; }
+#ord #ords { background: var(--lgo); box-shadow: var(--lgso); }
+#ordr { flex: 1 1 auto; min-width: 40px; height: 28px; margin: 0; accent-color: #6c98a3; touch-action: none; }
+#ordc { position: fixed; left: 0; right: 0; bottom: calc(68px + env(safe-area-inset-bottom)); z-index: 5; display: none; text-align: center;
+  pointer-events: none; }
+#ordc span { display: inline-block; max-width: 92vw; padding: 6px 14px; border-radius: 14px; font-size: 15px; line-height: 19px; color: var(--nf);
+  background: var(--np); box-shadow: inset 0 0 0 1px var(--nl), 0 6px 16px rgba(0,0,0,.3); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }
+#ordk { position: fixed; left: 50%; top: 50%; z-index: 4; display: none; pointer-events: none; transform: translate(-50%, -50%); }
+#ordk b { display: block; padding: 0 .36em; border-radius: .62em; font-size: min(26vw, 19vh); line-height: 1.24em; font-weight: 400; color: #fff;
+  background: var(--lgo); box-shadow: var(--lgso), 0 10px 30px rgba(0,0,0,.35); white-space: nowrap; }
+body.ordon .fb, body.ordon #scenes, body.ordon #pw, body.ordon #zm, body.ordon #asm, body.ordon #asmc, body.ordon #vl, body.ordon #orb { display: none !important; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -564,6 +584,9 @@ html, body { color: var(--nf); }
 <div id="scenes"></div>
 <div id="asmc"><span></span></div>
 <div id="asm"><button id="asmb" type="button" aria-label="Play"></button><input id="asmr" type="range" min="0" max="1000" value="0" step="1" aria-label="Time"></div>
+<div id="ordc"><span></span></div>
+<div id="ordk"><b></b></div>
+<div id="ord"><button id="ordp" type="button" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M6.6 5.5v13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M18.4 6.1v11.8a.8.8 0 0 1-1.24.67L9.5 13.3a1 1 0 0 1 0-1.62l7.66-5.25a.8.8 0 0 1 1.24.67z"/></svg></button><button id="ords" type="button" aria-label="Play"></button><button id="ordn" type="button" aria-label="Next step"><svg viewBox="0 0 24 24"><path d="M17.4 5.5v13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M5.6 6.1v11.8a.8.8 0 0 0 1.24.67l7.66-5.27a1 1 0 0 0 0-1.62L6.84 5.43a.8.8 0 0 0-1.24.67z"/></svg></button><input id="ordr" type="range" min="0" max="1000" value="0" step="1" aria-label="Time"><button id="ordx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button></div>
 <div id="zm"><button class="zb" id="zpl" type="button" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button><button class="zb" id="zmn" type="button" aria-label="−"><svg viewBox="0 0 24 24"><path d="M4.5 12h15"/></svg></button></div>
 <div id="pw"></div>
 <div id="fc" class="gl"></div>
@@ -577,6 +600,9 @@ html, body { color: var(--nf); }
   stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="2.6"/><path d="M8.2 8.3h7.6M8.2 12h7.6M8.2 15.7h4.6"/></svg></button>
 <button id="pwb" class="fb" type="button" aria-label="Part numbers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3.6" width="12" height="4.6" rx="2.3"/><rect x="6" y="9.7" width="12" height="4.6" rx="2.3"/><rect x="6" y="15.8" width="12" height="4.6" rx="2.3"/></svg></button>
+<button id="ordb" class="fb" type="button" aria-label="Assembly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+  stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7.6 4.1v9.4L12 20.8l-7.6-4.1V7.3z"/><path d="M4.4 7.3L12 11.4l7.6-4.1M12 11.4v9.4"/>
+  <path d="M6.9 11.9v4.5l3.4-1.6z" fill="currentColor"/></svg></button>
 <button id="nsb" class="fb" type="button" aria-label="Nesting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 12.5h8.5v8M12 3.5v9M12 8.5h8.5M16 8.5v12"/></svg></button>
 <div id="ring"></div>
@@ -622,6 +648,12 @@ html, body { color: var(--nf); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.13.0 (03.12): СБОРКА ПО ПОРЯДКУ. Его слова 02.12 23:43 «…анимацию сборки изделия… в мини-модели… там сделаем кнопку, и там будет показывать видеоролик. С паузой, со всем, с чем надо… к камере прилетает деталь пластью, B-пластью с капсулой с номером. Потом она отлетает от камеры и приземляется где-то посередине экрана… Почти на весь экран показывается номер. И через 2 секунды она спокойно улетает на сборку… Ящики показывать не надо, как они собираются… показать ящик… в 3D, близко к камере, чтобы было видно на фасаде ящика внутри номер фасада… этот ящик уходит туда вниз, потом этот второй и тот третий верхний», 23:46 «И там должна быть кнопка. Пускай эта кнопка будет справа сверху… Ниже дашь там». Phone 1.11.0 кладёт в мини-модель шаги изделия (K.asm2, KTNium
+// Assembly 1.0.0: детали по порядку крепежа - номер и нормаль B-пласти, фурнитура, ящики снизу вверх - номер и B-пласть
+// фасада). Кнопка справа сверху под кнопкой номеров: остальная модель прячется, изделие - посередине; деталь подлетает к
+// камере B-пластью, номер - крупной капсулой, 2 с, и улетает на место; фурнитура - сразу на место; ящик - целиком, сверху
+// со стороны задней стенки, номер фасада на его внутренней стороне; внизу - шаг назад, пуск и пауза, шаг вперёд, ползунок,
+// выход (всё как было).
 // KTNium Viewer 1.12.2 (02.12): СПИСОК ВЕРСИЙ - ОДНОЙ ПЛАШКОЙ, ЦВЕТА - КАК У ПЛАШКИ СПЕЦИФИКАЦИИ. Его слова 02.12 22:52 «Я не
 // понимаю, зачем ты сделал отдельные капсулы? Я тебе сказал, как кнопка списка, фурнитуры. Нажимаешь на нее, и там плашка. Ты
 // тогда все сделал правильно, просто цвет нужно было поменять. Цвет фона темный и цвет шрифта светлый, как это сделано в плашке
@@ -1308,6 +1340,7 @@ renderer.setAnimationLoop(() => {
   if (anim) { anim(); dirty = true; }
   if (motion) { stepMotion(); dirty = true; }
   if (AS.play) { asmTick(); dirty = true; }   // 1.10.0: сборка
+  if (ORD.on) { ordTick(); dirty = true; }   // 1.13.0: сборка по порядку
   if (dirty) {
     dirty = false;
     orbCube();   // 1.11.8: кубик в шаре — по повороту камеры
@@ -1672,6 +1705,11 @@ function pwTop(size9) {
   pwBtn.style.bottom = 'auto';
   pwBtn.style.top = 'calc(8px + env(safe-area-inset-top))';
   size9(pwBtn, 44);
+  ordBtn.style.left = 'auto';   // 1.13.0: сборка по порядку - под кнопкой номеров
+  ordBtn.style.right = 'calc(10px + env(safe-area-inset-right))';
+  ordBtn.style.bottom = 'auto';
+  ordBtn.style.top = 'calc(62px + env(safe-area-inset-top))';
+  size9(ordBtn, 44);
   if (PW.n) pwPlace();
 }
 window.addEventListener('resize', () => { if (K && root) fbPlace(); });
@@ -2376,7 +2414,8 @@ function pwPlace() {   // между полосой названия и кноп
   // 1.9.26: кнопка номеров — справа сверху: список — под ней вплотную, снизу — до «+»
   const pb = pwBtn.style.display === 'flex' ? pwBtn.getBoundingClientRect() : null, zp = $('zpl').getBoundingClientRect();
   if (pb && pb.top < H / 2) {
-    const t9 = pb.bottom + 10, b9 = zp.height ? zp.top - 10 : H - 80;
+    const ob9 = ordBtn.style.display === 'flex' ? ordBtn.getBoundingClientRect() : null;   // 1.13.0: под кнопкой сборки
+    const t9 = (ob9 && ob9.height ? ob9.bottom : pb.bottom) + 10, b9 = zp.height ? zp.top - 10 : H - 80;
     const h9 = Math.min(Math.max(120, b9 - t9), (2 * PK + 1) * PSH);
     pwEl.style.top = t9 + 'px';
     pwEl.style.height = h9 + 'px';
@@ -4251,6 +4290,257 @@ asmBtn.addEventListener('click', e => { e.stopPropagation(); asmPlay(!AS.play); 
 asmRng.addEventListener('input', () => { if (!AS.on) return; if (AS.play) asmPlay(false); asmSet(Number(asmRng.value) / 1000 * AS.dur); asmIco(); });
 for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'wheel']) asmEl.addEventListener(ev, e => e.stopPropagation(), { passive: true });
 
+// ===== 1.13.0: СБОРКА ПО ПОРЯДКУ (K.asm2 - KTNium Assembly): кнопка справа сверху под кнопкой номеров =====
+// Деталь подлетает к камере B-пластью (номер - крупной капсулой, 2 с) и улетает на место; фурнитура - сразу на место; ящики -
+// целиком, внутренней стороной фасада к камере (номер фасада), снизу вверх. Остальная модель спрятана; выход - всё как было
+const ORD = { on: false, P: null, st: [], t: 0, dur: 0, play: false, last: 0, keep: [], cam0: null };
+const ordBtn = $('ordb'), ordEl = $('ord'), ordCap = $('ordc'), ordNum = $('ordk'), ordRng = $('ordr'), ordPl = $('ords');
+const ORD_T = { p: [0.85, 2.0, 1.15], h: [0, 0, 1.0], d: [0.95, 2.2, 1.3] };   // подлёт, показ, на место (с)
+const ORD_L = RU ? { part: 'Деталь', hw: 'Фурнитура', dr: 'Ящик', of: 'из', lv: ['нижний', 'средний', 'верхний'], fac: 'фасад', done: 'Собрано' }
+  : { part: 'Part', hw: 'Hardware', dr: 'Drawer', of: 'of', lv: ['bottom', 'middle', 'top'], fac: 'front', done: 'Assembled' };
+const ordEO = k => 1 - Math.pow(1 - Math.max(0, Math.min(1, k)), 3);
+const ordEIO = k => { k = Math.max(0, Math.min(1, k)); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+function ordData() { return K && Array.isArray(K.asm2) && K.asm2.length ? K.asm2[0] : null; }
+function ordInit() { ordBtn.style.display = ordData() && !ORD.on ? 'flex' : 'none'; }
+function ordFind(P, pid) { let r = null; P.traverse(o => { if (!r && o !== P && o.userData && o.userData.pid === pid) r = o; }); return r; }
+function ordPrep(o) {
+  o.updateMatrixWorld(true);
+  const Mf = o.matrixWorld.clone(), pf = new V3(), qf = new THREE.Quaternion(), sf = new V3();
+  Mf.decompose(pf, qf, sf);
+  const bb = new THREE.Box3().setFromObject(o), C = bb.getCenter(new V3()), S = bb.getSize(new V3());
+  const cL = C.clone().applyMatrix4(Mf.clone().invert());
+  ORD.keep.push([o, o.visible, o.position.clone(), o.quaternion.clone(), o.scale.clone()]);
+  return { o, pf, qf, sf, C, S, cL, vis: o.visible, pInv: o.parent.matrixWorld.clone().invert(), dims: [S.x, S.y, S.z].sort((a, b) => b - a) };
+}
+// базис показа в «масштабированных» осях предмета: b - к камере, u - вдоль длинной стороны экрана (деталь) или вверх (ящик)
+function ordBasis(x, nW, uW) {
+  const qi = x.qf.clone().invert();
+  const b = nW.clone().applyQuaternion(qi).normalize();
+  let u = uW.clone().applyQuaternion(qi);
+  u.addScaledVector(b, -u.dot(b));
+  if (u.lengthSq() < 1e-8) { u = Math.abs(b.y) < 0.9 ? new V3(0, 1, 0) : new V3(1, 0, 0); u.addScaledVector(b, -u.dot(b)); }
+  u.normalize();
+  return { b, u, w: new V3().crossVectors(b, u) };
+}
+function ordPart(x, bL) {
+  const nW = new V3().fromArray(bL || [0, 0, 1]).multiply(x.sf).applyQuaternion(x.qf).normalize();
+  const ax = [new V3(1, 0, 0), new V3(0, 1, 0), new V3(0, 0, 1)], ex = [x.S.x, x.S.y, x.S.z];
+  let bi = -1;
+  for (let i = 0; i < 3; i++) if (Math.abs(ax[i].dot(nW)) < 0.5 && (bi < 0 || ex[i] > ex[bi])) bi = i;
+  x.B = ordBasis(x, nW, ax[Math.max(0, bi)]);
+}
+function ordDrawer(x, s) {
+  const f = s.f !== undefined ? ordFind(x.o, s.f) : null;
+  let nW = new V3(0, 0, 1);
+  if (f) {
+    f.updateMatrixWorld(true);
+    const pF = new V3(), qF = new THREE.Quaternion(), sF = new V3();
+    f.matrixWorld.decompose(pF, qF, sF);
+    nW = new V3().fromArray(s.fb || [0, 1, 0]).multiply(sF).applyQuaternion(qF).normalize();
+    x.fcL = new THREE.Box3().setFromObject(f).getCenter(new V3()).applyMatrix4(x.o.matrixWorld.clone().invert());   // середина фасада в осях ящика
+  }
+  x.B = ordBasis(x, nW, new V3(0, 1, 0));
+}
+function ordCamB() {
+  cam.updateMatrixWorld();
+  const e = cam.matrixWorld.elements;
+  return { R: new V3(e[0], e[1], e[2]).normalize(), U: new V3(e[4], e[5], e[6]).normalize(), F: new V3(-e[8], -e[9], -e[10]).normalize(), E: cam.position.clone() };
+}
+// место показа перед камерой: деталь - длинной стороной вдоль длинной стороны экрана, B-пластью к камере; ящик - сверху
+// со стороны задней стенки, внутренняя сторона фасада - к камере, чуть сбоку
+function ordShow(x, kind) {
+  const cb = ordCamB(), h = win.h / zoomZ, a = cam.aspect, hx = h * a, hy = h, port = hy >= hx;
+  const lh = Math.max(hx, hy), sh = Math.min(hx, hy), fill = kind === 'd' ? 0.6 : 0.74;
+  const d = Math.max(nearP * 6, x.dims[0] / (2 * lh * fill), x.dims[1] / (2 * sh * fill));
+  const X = cb.E.clone().addScaledVector(cb.F, d).addScaledVector(cb.R, win.cx * d).addScaledVector(cb.U, win.cy * d);
+  let Bt, Ut;
+  if (kind === 'd') {
+    const yaw = 0.3, tilt = 0.45, Z = cb.F.clone().negate().multiplyScalar(Math.cos(yaw)).addScaledVector(cb.R, Math.sin(yaw)).normalize();
+    Bt = Z.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(cb.U, -Math.sin(tilt)).normalize();
+    Ut = cb.U.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(Z, Math.sin(tilt)).normalize();
+  } else {
+    Bt = cb.F.clone().negate().addScaledVector(cb.R, 0.1).addScaledVector(cb.U, 0.07).normalize();
+    Ut = (port ? cb.U : cb.R).clone();
+  }
+  Ut.addScaledVector(Bt, -Ut.dot(Bt)).normalize();
+  const Wt = new V3().crossVectors(Bt, Ut);
+  const mT = new THREE.Matrix4().makeBasis(Ut, Wt, Bt), mS = new THREE.Matrix4().makeBasis(x.B.u, x.B.w, x.B.b).transpose();
+  return { X, q: new THREE.Quaternion().setFromRotationMatrix(mT.multiply(mS)), d, cb, h };
+}
+function ordOrg(x, X, q) { return X.clone().sub(x.cL.clone().multiply(x.sf).applyQuaternion(q)); }
+function ordPose(x, p, q) {
+  const W = new THREE.Matrix4().compose(p, q, x.sf);
+  x.pInv.clone().multiply(W).decompose(x.o.position, x.o.quaternion, x.o.scale);
+}
+function ordCapOf(e, i) {
+  const n = ORD.st.length, L = ORD_L, h = (i + 1) + ' / ' + n + ' · ';
+  if (e.k === 'h') return h + L.hw;
+  if (e.k === 'd') {
+    const lv = e.s.lv || 1, nl = e.s.nl || 1;
+    const nm = nl === 3 ? L.lv[lv - 1] : (lv === 1 ? L.lv[0] : (lv === nl ? L.lv[2] : ''));
+    return h + L.dr + ' ' + lv + ' ' + L.of + ' ' + nl + (nm ? ' — ' + nm : '') + (e.s.n ? ' · ' + L.fac + ' ' + e.s.n : '');
+  }
+  return h + L.part + (e.s.n ? ' ' + e.s.n : '');
+}
+function ordSet(t) {
+  t = Math.max(0, Math.min(ORD.dur, t));
+  ORD.t = t;
+  let num = null, cap = '';
+  for (let i = 0; i < ORD.st.length; i++) {
+    const e = ORD.st[i], ti = e.T[0], th = e.T[1], to = e.T[2], t1 = e.t0 + ti, t2 = t1 + th, t3 = t2 + to;
+    if (t < e.t0) { for (const x of e.os) x.o.visible = false; continue; }
+    for (const x of e.os) x.o.visible = x.vis;
+    if (t >= t3) { for (const x of e.os) ordPose(x, x.pf, x.qf); continue; }
+    cap = ordCapOf(e, i);
+    if (e.k === 'h') {
+      const k = ordEIO((t - t2) / to), cb = ordCamB();
+      for (const x of e.os) {
+        const C1 = x.C.clone().add(cb.E.clone().sub(x.C).multiplyScalar(0.55 * (1 - k)));
+        ordPose(x, ordOrg(x, C1, x.qf), x.qf);
+      }
+      continue;
+    }
+    const x = e.os[0], S = ordShow(x, e.k);
+    if (t < t1) {
+      const k = ordEO((t - e.t0) / ti), X = S.X.clone().addScaledVector(S.cb.U, -2.3 * S.h * S.d).lerp(S.X, k);
+      ordPose(x, ordOrg(x, X, S.q), S.q);
+    } else if (t < t2) {
+      ordPose(x, ordOrg(x, S.X, S.q), S.q);
+      if (e.s.n) {
+        const P9 = e.k === 'd' && x.fcL ? S.X.clone().add(x.fcL.clone().sub(x.cL).multiply(x.sf).applyQuaternion(S.q)) : S.X;
+        num = { n: String(e.s.n), X: P9, a: Math.max(0, Math.min(1, (t - t1) / 0.25, (t2 - t) / 0.25)) };
+      }
+    } else {
+      const k = ordEIO((t - t2) / to), q = S.q.clone().slerp(x.qf, k);
+      ordPose(x, ordOrg(x, S.X.clone().lerp(x.C, k), q), q);
+    }
+  }
+  if (num) {
+    const v = num.X.clone().project(cam), Wd = window.innerWidth, Ht = window.innerHeight;
+    ordNum.style.left = Math.max(70, Math.min(Wd - 70, (v.x + 1) / 2 * Wd)) + 'px';
+    ordNum.style.top = Math.max(80, Math.min(Ht - 150, (1 - v.y) / 2 * Ht)) + 'px';
+    if (ordNum.firstChild.textContent !== num.n) {
+      ordNum.firstChild.textContent = num.n;   // номер - почти на всю ширину экрана (длинный - мельче)
+      ordNum.firstChild.style.fontSize = Math.round(Math.min(0.36 * Wd, 0.26 * Ht) * Math.min(1, 3 / Math.max(3, num.n.length))) + 'px';
+    }
+    ordNum.style.opacity = String(num.a);
+    ordNum.style.display = 'block';
+  } else ordNum.style.display = 'none';
+  if (!cap && t >= ORD.dur - 0.35) cap = ORD_L.done;
+  if (ordCap.firstChild.textContent !== cap) ordCap.firstChild.textContent = cap;
+  ordCap.style.display = cap ? 'block' : 'none';
+  if (document.activeElement !== ordRng || ORD.play) ordRng.value = String(Math.round(t / ORD.dur * 1000));
+  dirty = true;
+}
+function ordTick() {
+  if (ORD.play) {
+    const now = performance.now();
+    let dt = (now - ORD.last) / 1000;
+    ORD.last = now;
+    if (dt > 0.1) dt = 0.1;
+    let t = ORD.t + dt;
+    if (t >= ORD.dur) { t = ORD.dur; ORD.play = false; ordIco(); }
+    ordSet(t);
+  } else ordSet(ORD.t);   // камера двигалась - деталь перед ней тоже
+}
+function ordIco() { ordPl.innerHTML = ORD.play ? ASM_ICO.pause : (ORD.t >= ORD.dur - 1e-3 ? ASM_ICO.again : ASM_ICO.play); }
+function ordPlay(on) {
+  if (!ORD.on) return;
+  if (on && ORD.t >= ORD.dur - 1e-3) ordSet(0);
+  ORD.play = !!on;
+  ORD.last = performance.now();
+  ordIco();
+  dirty = true;
+}
+function ordStepT(dir) {
+  const ts = ORD.st.map(e => e.t0);
+  if (dir > 0) { const n = ts.find(x => x > ORD.t + 0.05); return n !== undefined ? n : ORD.dur; }
+  let p = 0;
+  for (const x of ts) if (x < ORD.t - 0.4) p = x;
+  return p;
+}
+function ordEnter() {
+  const D = ordData();
+  if (!D || !root || ORD.on) return;
+  const P = (byPid.get(D.pid) || [])[0];
+  if (!P) return;
+  if (AS.on && AS.play) asmPlay(false);
+  finishMotion();
+  anim = null;
+  setTool(null);
+  if (typeof foc !== 'undefined' && foc) focOff();
+  root.updateMatrixWorld(true);
+  ORD.keep = [];
+  ORD.st = [];
+  for (const s of D.steps || []) {
+    const os = (s.p || []).map(pid => ordFind(P, pid)).filter(Boolean);
+    if (!os.length) continue;
+    const e = { s, k: s.k, T: ORD_T[s.k] || ORD_T.p, os: os.map(ordPrep) };
+    if (e.k === 'p') ordPart(e.os[0], s.b);
+    else if (e.k === 'd') ordDrawer(e.os[0], s);
+    ORD.st.push(e);
+  }
+  if (!ORD.st.length) return;
+  const bb = new THREE.Box3().setFromObject(P), C = bb.getCenter(new V3()), R = Math.max(0.2, bb.getSize(new V3()).length() / 2);
+  const path = new Set();
+  for (let o = P; o && o !== scene; o = o.parent) path.add(o);
+  for (const a of path) if (a !== P) for (const c of a.children) if (!path.has(c)) { ORD.keep.push([c, c.visible, null]); c.visible = false; }
+  ORD.cam0 = { E: cam.position.clone(), F: fwd(), win: { ...win }, par, zoomZ, zoomT, piv: pivot.clone(), pok: pivotOk, nearP };
+  const D9 = fwd().negate();
+  D9.y = Math.max(D9.y, 0.32);
+  D9.normalize();
+  const h = Math.tan(17.5 * Math.PI / 180), half = Math.min(h, h * cam.aspect), dist = R / half * 1.08;
+  par = false;
+  zoomZ = zoomT = 1;
+  place(C.clone().addScaledVector(D9, dist), C, { cx: 0, cy: 0, h });
+  pivot.copy(C);
+  pivotOk = true;
+  nearFor(dist);
+  proj();
+  let t = 0.3;
+  for (const e of ORD.st) { e.t0 = t; t += e.T[0] + e.T[1] + e.T[2] + 0.2; }
+  ORD.dur = t + 0.2;
+  ORD.on = true;
+  document.body.classList.add('ordon');
+  ordEl.style.display = 'flex';
+  ordBtn.style.display = 'none';
+  ordSet(0);
+  ordPlay(true);
+}
+function ordExit() {
+  if (!ORD.on) return;
+  ORD.play = false;
+  ORD.on = false;
+  for (const [o, v, p, q, s] of ORD.keep) { o.visible = v; if (p) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); } }
+  ORD.keep = [];
+  ORD.st = [];
+  const c = ORD.cam0;
+  if (c) {
+    par = c.par; zoomZ = c.zoomZ; zoomT = c.zoomT; nearP = c.nearP;
+    place(c.E, c.E.clone().add(c.F), c.win);
+    pivot.copy(c.piv); pivotOk = c.pok;
+    proj();
+  }
+  document.body.classList.remove('ordon');
+  ordEl.style.display = 'none';
+  ordCap.style.display = 'none';
+  ordNum.style.display = 'none';
+  root.updateMatrixWorld(true);
+  ordInit();
+  dirty = true;
+}
+ordBtn.addEventListener('click', e => { e.stopPropagation(); ordEnter(); });
+ordPl.addEventListener('click', e => { e.stopPropagation(); ordPlay(!ORD.play); });
+$('ordp').addEventListener('click', e => { e.stopPropagation(); ordSet(ordStepT(-1)); ordIco(); });
+$('ordn').addEventListener('click', e => { e.stopPropagation(); ordSet(ordStepT(1)); ordIco(); });
+$('ordx').addEventListener('click', e => { e.stopPropagation(); ordExit(); });
+ordRng.addEventListener('input', () => { if (!ORD.on) return; if (ORD.play) ordPlay(false); ordSet(Number(ordRng.value) / 1000 * ORD.dur); ordIco(); });
+for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'wheel']) { ordEl.addEventListener(ev, e => e.stopPropagation(), { passive: true }); ordBtn.addEventListener(ev, e => e.stopPropagation(), { passive: true }); }
+window.__ord = () => ({ on: ORD.on, t: +ORD.t.toFixed(2), dur: +ORD.dur.toFixed(2), play: ORD.play, n: ORD.st.length, cap: ordCap.textContent,
+  num: ordNum.style.display === 'block' ? ordNum.textContent : '', btn: ordBtn.style.display });
+window.__ordSet = t => { if (ORD.play) ordPlay(false); ordSet(t); ordIco(); };
+
+
 // сечение: плоскость сцены и линии разреза
 let cutObj = null;
 const cutCache = new Map();
@@ -4719,6 +5009,7 @@ async function open(id) {
     }
     if (AS.on) asmSet(0);   // 1.10.0: начало сборки — первый кадр
     verInit();   // 1.12.0: версии - список и дата в названии
+    ordInit();   // 1.13.0: кнопка сборки по порядку
     msg('');
     window.__ready = true;
   } catch (e) {
