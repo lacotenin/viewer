@@ -603,6 +603,10 @@ html, body { color: var(--nf); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.11.12 (02.12): РУЛЕТКА В РОВНОМ ПАРАЛЛЕЛЬНОМ ВИДЕ - КАК НА ЧЕРТЕЖЕ. Его слова 02.12 09:51: «когда мы находимся в
+// параллельной проекции, вид спереди, сверху, сбоку… чтобы рулетка… привязывалась к точкам, как на чертеже… чтобы мы мерили
+// именно расстояние от точки до точки как в лейауте… размерная линия… идет ровно, параллельно этой проекции, независимо от
+// того, куда попала точка». measLen: в ровном параллельном виде глубина точек не считается.
 // KTNium Viewer 1.11.11 (02.12): СТАРАЯ ССЫЛКА ПЕРЕИМЕНОВАННОЙ МОДЕЛИ ВЕДЁТ НА НОВУЮ. Его слова 02.12 09:37: «под старой ссылкой можно
 // перейти на свежий файл, чтобы они были привязаны… если человек заходит под старой ссылкой, под старым именем, то его
 // перенаправляет на новую», 09:39: «все 10 ссылок должны вести к одному файлу». open(): ответ - файл-переход - открыть его цель.
@@ -2069,6 +2073,20 @@ function snapPt(x, y, R1, R2) {
   }
   return hit;
 }
+// 1.11.12: ровный параллельный вид (спереди, сверху, сбоку…: par и взгляд вдоль оси модели) — размер как на чертеже: расстояние
+// между точками в плоскости экрана, глубина точек не в счёт; в перспективе и в параллельной аксонометрии — как было, в 3D
+function measFlat() {
+  if (!par) return null;
+  const F = fwd();
+  return Math.max(Math.abs(F.x), Math.abs(F.y), Math.abs(F.z)) > 0.9999 ? F : null;
+}
+function measLen(a, b) {
+  const d = b.clone().sub(a), F = measFlat();
+  if (F) d.addScaledVector(F, -d.dot(F));
+  return d.length();
+}
+window.__ms = () => ({ a: meas && meas.a ? meas.a.toArray() : null, b: meas && meas.b ? meas.b.toArray() : null, flat: !!measFlat(), f: fwd().toArray(), lab: mlab.style.display === 'none' ? '' : mlab.textContent });
+window.__ml = (a, b) => measLen(new V3().fromArray(a), new V3().fromArray(b));
 function measDraw() {
   let h = '', lab = null;
   const b3 = meas && (meas.b || (lp && meas.a && !meas.b ? lp.p : null));   // лупа — вторая точка вживую
@@ -2080,7 +2098,7 @@ function measDraw() {
     if (pa && pb) h += '<line x1="' + f(pa[0]) + '" y1="' + f(pa[1]) + '" x2="' + f(pb[0]) + '" y2="' + f(pb[1]) + '" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' +
       '<line x1="' + f(pa[0]) + '" y1="' + f(pa[1]) + '" x2="' + f(pb[0]) + '" y2="' + f(pb[1]) + '" stroke="#6c98a3" stroke-width="2.2" stroke-linecap="round"/>';
     for (const q of [pa, pb]) if (q) h += '<circle cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" r="5.5" fill="#fff" stroke="#6c98a3" stroke-width="2.2"/>';
-    if (pa && pb && !A3) lab = { x: (pa[0] + pb[0]) / 2, y: (pa[1] + pb[1]) / 2, t: Math.round(a3.distanceTo(b3) * 1000) + (RU ? ' мм' : ' mm') };
+    if (pa && pb && !A3) lab = { x: (pa[0] + pb[0]) / 2, y: (pa[1] + pb[1]) / 2, t: Math.round(measLen(a3, b3) * 1000) + (RU ? ' мм' : ' mm') };
   }
   if (moEl.__h !== h) { moEl.innerHTML = h; moEl.__h = h; }
   if (lab) { mlab.textContent = lab.t; mlab.style.left = lab.x + 'px'; mlab.style.top = lab.y + 'px'; mlab.style.display = 'block'; }
