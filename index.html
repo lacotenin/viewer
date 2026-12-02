@@ -603,6 +603,11 @@ html, body { color: var(--nf); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.11.13 (02.12): ПОЛ И ПОТОЛОК ПРЯЧУТСЯ ПО КАМЕРЕ. Его слова 02.12 18:22: «И сделай так, чтобы в мини-модели
+// тоже так работало» (про KTNium Ground 1.2.0: пол прячется, когда камера ниже земли, потолок — когда выше потолка). Phone 1.9.1
+// помечает узлы extras cover = 'floor' / 'ceil'; здесь: пол — камера ниже нуля модели, потолок — камера выше низа потолка
+// (габарит узла в мире). Прячется слоем (layers 1 — камера и лучи его не видят), видимость сцен и фокуса не трогается;
+// shown() слой учитывает (рулетка, разрез, капсулы).
 // KTNium Viewer 1.11.12 (02.12): РУЛЕТКА В РОВНОМ ПАРАЛЛЕЛЬНОМ ВИДЕ - КАК НА ЧЕРТЕЖЕ. Его слова 02.12 09:51: «когда мы находимся в
 // параллельной проекции, вид спереди, сверху, сбоку… чтобы рулетка… привязывалась к точкам, как на чертеже… чтобы мы мерили
 // именно расстояние от точки до точки как в лейауте… размерная линия… идет ровно, параллельно этой проекции, независимо от
@@ -1101,6 +1106,37 @@ sun.position.set(0.4, 1, 0.6);
 cam.add(sun);
 scene.add(cam);
 let dirty = true, anim = null, root = null, K = null, size = 5;
+// 1.11.13: пол и потолок — по камере: [{ o, k: 'floor' | 'ceil', low, h }]; земля — ноль модели в мире
+let COV = [], covGround = 0;
+function covInit() {
+  COV = [];
+  if (!root) return;
+  root.updateMatrixWorld(true);
+  covGround = root.localToWorld(new V3(0, 0, 0)).y;
+  let marked = false;
+  root.traverse(o => { if (o.userData && o.userData.cover) marked = true; });
+  root.traverse(o => {
+    let k = o.userData && o.userData.cover;
+    if (!marked && !k && o.userData && o.userData.nm !== undefined) {   // выгрузка до Phone 1.9.1 — по имени узла
+      const n = String(o.userData.nm);
+      k = /(?<!\p{L})(?:пол|floor)(?!\p{L})/iu.test(n) ? 'floor' : (/(?<!\p{L})(?:потолок|ceiling)(?!\p{L})/iu.test(n) ? 'ceil' : null);
+    }
+    if (k !== 'floor' && k !== 'ceil') return;
+    const low = k === 'ceil' ? new THREE.Box3().setFromObject(o).min.y : covGround;
+    if (isFinite(low)) COV.push({ o, k, low, h: false });
+  });
+}
+function covTick() {
+  const y = cam.position.y;
+  for (const c of COV) {
+    const hide = c.k === 'floor' ? y < c.low : y > c.low;
+    if (hide === c.h) continue;
+    c.h = hide;
+    c.o.traverse(x => x.layers.set(hide ? 1 : 0));
+  }
+}
+window.__cov = () => COV.map(c => [c.k, +c.low.toFixed(3), c.h, String(c.o.userData.nm || '')]);
+window.__camSet = (e, t) => { place(new V3().fromArray(e), new V3().fromArray(t), win); proj(); dirty = true; };   // 1.11.13: проба
 let xray = false;   // 1.7.0: рентген (двойной тап)
 const bs = new THREE.Sphere(new V3(), 5);
 // кадр: окно в долях фокусного (центр cx, cy и полувысота h); ширина — h · пропорции экрана
@@ -1224,6 +1260,7 @@ renderer.setAnimationLoop(() => {
   if (dirty) {
     dirty = false;
     orbCube();   // 1.11.8: кубик в шаре — по повороту камеры
+    if (COV.length) covTick();   // 1.11.13: пол и потолок — по камере
     if (secP) secTick();   // 1.7.0: грани угла — к камере
     if (DIMS.length) dimTick();   // 1.9.29: цифры размеров — одного роста на экране
     if (composer && !xray) {   // 1.7.0: в рентгене — без затенения
@@ -1243,7 +1280,7 @@ const pivot = new V3();
 let pivotOk = false;
 const ndc = (x, y) => new THREE.Vector2((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
 const fwd = () => new V3(0, 0, -1).applyQuaternion(cam.quaternion);
-function shown(o) { for (; o; o = o.parent) if (!o.visible) return false; return true; }
+function shown(o) { for (; o; o = o.parent) if (!o.visible || !(o.layers.mask & 1)) return false; return true; }   // 1.11.13: + слой (пол / потолок)
 function clipOk(p) {
   const cp = renderer.clippingPlanes;
   if (cp.length && cp[0].distanceToPoint(p) < 0) return false;
@@ -4540,6 +4577,7 @@ async function open(id) {
     new THREE.Box3().setFromObject(root).getBoundingSphere(bs);
     size = Math.max(0.5, bs.radius * 2);
     addDims(root);   // 1.9.29: размеры SketchUp (после габарита модели — на него не влияют)
+    covInit();   // 1.11.13: пол и потолок
     animIndex();
     asmInit();   // 1.10.0: сборка — до первой сцены (спрятанное)
     if (!K.camera) {
