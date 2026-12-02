@@ -540,6 +540,20 @@ html, body { color: var(--nf); }
    пластиковым, непрозрачным… чтобы он был такой же текстуры, как и сфера, чтобы он был как будто бы стеклянный»): грани прозрачные
    (заливка - блик стекла #ocw, плотность по свету), сквозь них видны задние грани и рёбра; ровный вид шаром (parB) - заливка
    акцентом #6c98a3 (#oca), с поворотом возвращается стекло */
+/* 1.12.1: ВЕРСИИ - ПЛАШКАМИ, КАК СПИСОК НОМЕРОВ (его слова 02.12 22:42 «Почему плашка с версиями файла белого цвета, если у нас там
+   темная тема?», 22:43 «Как плашка список»). Было: список версий (1.12.0) - белое стекло с тёмным текстом (цвета светлого стиля
+   до Night Mist), тёмная тема его не перекрашивала. Теперь: подложки нет, каждая версия - капсула серого стекла, как капсулы
+   списка номеров (#pw .c): высота 34, текст - цвет текста темы, кант, тень; открытая версия - акцентом */
+#vl { left: calc(-4px + env(safe-area-inset-left)); padding: 14px 16px 22px 14px; border-radius: 0; background: none; box-shadow: none;
+  pointer-events: none; }   /* поле - под тени капсул (список прокручивается и режет всё, что за полем) */
+#vl .vr { position: relative; width: fit-content; max-width: 100%; box-sizing: border-box; height: 34px; line-height: 34px; padding: 0 13px;
+  border-radius: 17px; font-size: 14px; font-weight: 400; color: var(--nf); pointer-events: auto;
+  background: var(--lgf); box-shadow: var(--lgs); text-shadow: var(--lgt); }
+#vl .vr::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: .7px; pointer-events: none; background: var(--lgr);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
+#vl .vr + .vr { margin-top: 6px; }
+#vl .vr.on { color: var(--nf); background: var(--lgo); box-shadow: var(--lgso); text-shadow: 0 0 4px rgba(16,36,42,.35); }
 </style>
 <script type="importmap">
 { "imports": {
@@ -613,6 +627,9 @@ html, body { color: var(--nf); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.12.1 (02.12): ВЕРСИИ - ПЛАШКАМИ, КАК СПИСОК НОМЕРОВ. Его слова 02.12 22:42 «Почему плашка с версиями файла белого
+// цвета, если у нас там темная тема?», 22:43 «Как плашка список». Было: список версий - белое стекло с тёмным текстом (свои цвета
+// из светлого стиля, тёмная тема их не перекрашивала). Теперь каждая версия - капсула серого стекла, как капсулы списка номеров.
 // KTNium Viewer 1.12.0 (02.12): ВЕРСИИ МИНИ-МОДЕЛИ. Его слова 02.12 21:59 «…там, где у нас идет кнопка, на которую мы нажимаем, и
 // она показывает название файла… когда мы нажимаем на эту кнопку, там выходили файлы этого проекта… экспортированные мной…
 // Лучше, чтобы в конце, в скобках, была дата… 02.12.2026. Или даже не 2026, а просто 26… верхний, который самый свежий», 22:01
@@ -3726,7 +3743,7 @@ function vlShow(on) {
     b.addEventListener('click', ev => { ev.stopPropagation(); verGo(e, i); });
     vlEl.appendChild(b);
   });
-  vlEl.style.top = ($('bar').getBoundingClientRect().bottom + 8) + 'px';
+  vlEl.style.top = ($('bar').getBoundingClientRect().bottom - 6) + 'px';   // 1.12.1: у списка поле 14 - капсула в 8 под названием
   vlEl.style.display = 'block';
 }
 function verGo(e, i) {   // открыть версию: свежую - по адресу ссылки, прежнюю - по её метке
