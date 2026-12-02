@@ -603,6 +603,10 @@ html, body { color: var(--nf); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.11.14 (02.12): СТЕНЫ ПРЯЧУТСЯ ПО КАМЕРЕ. Его слова 02.12 19:42 «добавь мне метку стена, wall, и если камера
+// находится за ней, то есть если камера смотрит на изнанку текстуры, то тогда стена должна прятаться», 19:50 «Да, конечно,
+// сделай» (так же в мини-модели). Phone 1.9.2 помечает узел extras cover = 'wall' и кладёт лицо стены wall = { p, n } (точка
+// и нормаль крашеной стороны в осях узла, метры); здесь: стена прячется, когда камера за её лицом ((глаз - P) · N < 0).
 // KTNium Viewer 1.11.13 (02.12): ПОЛ И ПОТОЛОК ПРЯЧУТСЯ ПО КАМЕРЕ. Его слова 02.12 18:22: «И сделай так, чтобы в мини-модели
 // тоже так работало» (про KTNium Ground 1.2.0: пол прячется, когда камера ниже земли, потолок — когда выше потолка). Phone 1.9.1
 // помечает узлы extras cover = 'floor' / 'ceil'; здесь: пол — камера ниже нуля модели, потолок — камера выше низа потолка
@@ -1107,6 +1111,7 @@ cam.add(sun);
 scene.add(cam);
 let dirty = true, anim = null, root = null, K = null, size = 5;
 // 1.11.13: пол и потолок — по камере: [{ o, k: 'floor' | 'ceil', low, h }]; земля — ноль модели в мире
+// 1.11.14: стена — { o, k: 'wall', P, N, low: 0, h }: лицо в мире (точка и нормаль крашеной стороны)
 let COV = [], covGround = 0;
 function covInit() {
   COV = [];
@@ -1121,15 +1126,23 @@ function covInit() {
       const n = String(o.userData.nm);
       k = /(?<!\p{L})(?:пол|floor)(?!\p{L})/iu.test(n) ? 'floor' : (/(?<!\p{L})(?:потолок|ceiling)(?!\p{L})/iu.test(n) ? 'ceil' : null);
     }
+    if (k === 'wall') {   // 1.11.14: лицо стены - из осей узла в мир
+      const w = o.userData.wall;
+      if (!w || !Array.isArray(w.p) || !Array.isArray(w.n)) return;
+      const P = o.localToWorld(new V3().fromArray(w.p));
+      const N = o.localToWorld(new V3().fromArray(w.p).add(new V3().fromArray(w.n))).sub(P);
+      if (isFinite(P.x) && isFinite(N.x) && N.lengthSq() > 1e-12) COV.push({ o, k, P, N: N.normalize(), low: 0, h: false });
+      return;
+    }
     if (k !== 'floor' && k !== 'ceil') return;
     const low = k === 'ceil' ? new THREE.Box3().setFromObject(o).min.y : covGround;
     if (isFinite(low)) COV.push({ o, k, low, h: false });
   });
 }
 function covTick() {
-  const y = cam.position.y;
+  const y = cam.position.y, E = cam.position;
   for (const c of COV) {
-    const hide = c.k === 'floor' ? y < c.low : y > c.low;
+    const hide = c.k === 'floor' ? y < c.low : (c.k === 'ceil' ? y > c.low : E.clone().sub(c.P).dot(c.N) < 0);   // 1.11.14: стена - камера за лицом
     if (hide === c.h) continue;
     c.h = hide;
     c.o.traverse(x => x.layers.set(hide ? 1 : 0));
