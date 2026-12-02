@@ -603,6 +603,9 @@ html, body { color: var(--nf); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.11.11 (02.12): СТАРАЯ ССЫЛКА ПЕРЕИМЕНОВАННОЙ МОДЕЛИ ВЕДЁТ НА НОВУЮ. Его слова 02.12 09:37: «под старой ссылкой можно
+// перейти на свежий файл, чтобы они были привязаны… если человек заходит под старой ссылкой, под старым именем, то его
+// перенаправляет на новую», 09:39: «все 10 ссылок должны вести к одному файлу». open(): ответ - файл-переход - открыть его цель.
 // KTNium Viewer 1.11.10 (02.12): КУБИК В ШАРЕ ЧУТЬ БОЛЬШЕ, РЁБРА ТЁМНО-СЕРЫЕ. Его слова 02.12 09:22: «Сделай кубик в мини-модели чуть
 // больше и задай ему не белые ребра, а такие темно-серые».
 // - Ребро кубика 17 px (было 15); рёбра rgb(52,55,58) вместо белых, в стекле и в акценте; задние рёбра бледнее.
@@ -4482,6 +4485,23 @@ async function open(id) {
       r = await resp.json();
     }
     if (r.error) throw new Error(/Not in|No folder|Invalid|not found|не найден|Недопустим|идентификатор/i.test(r.error) ? (RU ? 'модель не найдена' : 'model not found') : r.error);
+    // 1.11.11: файл-переход (Phone 1.8.0: модель переименована, «обновить ссылку» - да) - маленький glb с extras.ktn.redirect:
+    // открывается новая ссылка, адрес страницы - тоже новый; цепочка переходов - не длиннее 12
+    if (r.data && r.data.length < 6000) {
+      let to = '';
+      try {
+        const b = atob(r.data), n = b.charCodeAt(12) | (b.charCodeAt(13) << 8) | (b.charCodeAt(14) << 16);
+        const j = JSON.parse(decodeURIComponent(escape(b.substr(20, n))));
+        to = String((j.extras && j.extras.ktn && j.extras.ktn.redirect) || '').trim();
+      } catch (e) { to = ''; }
+      if (to && to !== id) {
+        open.hops = (open.hops || 0) + 1;
+        if (open.hops > 12) throw new Error(RU ? 'модель не найдена' : 'model not found');
+        cfg.id = to;
+        try { if (!GS && /github[.]io$/i.test(location.hostname) && /^[A-Za-z0-9_\-]+$/.test(to)) history.replaceState(null, '', '/' + to + location.hash); } catch (e) { /* адрес - как был */ }
+        return open(to);
+      }
+    }
     titleSet(nice(r.name));   // 1.9.3: кружок — первая буква, развёрнутое — название
     document.title = nice(r.name);
     const bin = Uint8Array.from(atob(r.data), ch => ch.charCodeAt(0));
