@@ -603,6 +603,9 @@ html, body { color: var(--nf); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.11.10 (02.12): КУБИК В ШАРЕ ЧУТЬ БОЛЬШЕ, РЁБРА ТЁМНО-СЕРЫЕ. Его слова 02.12 09:22: «Сделай кубик в мини-модели чуть
+// больше и задай ему не белые ребра, а такие темно-серые».
+// - Ребро кубика 17 px (было 15); рёбра rgb(52,55,58) вместо белых, в стекле и в акценте; задние рёбра бледнее.
 // KTNium Viewer 1.11.9 (01.12): КУБИК В ШАРЕ - СТЕКЛО, В РОВНОМ ВИДЕ - АКЦЕНТ. Его слова 01.12 18:20: «когда мы нажимаем два раза на
 // сферу, на квадратик… чтобы этот квадратик становился цвета акцентного цвета. А когда мы его сдвигаем, ну, начинаем крутить орбиту,
 // этот цвет теряется, и он становится как сейчас. Но… мне не нравится, как он у тебя смотрится таким пластиковым, непрозрачным, а я
@@ -4591,7 +4594,7 @@ function orbCube() {
   const q = cam.quaternion, key = [q.x, q.y, q.z, q.w].map(v => v.toFixed(3)).join(',') + (acc ? 'a' : '');
   if (key === orbCubeKey) return;
   orbCubeKey = key;
-  const inv = q.clone().invert(), A = 7.5, L = new V3(-0.45, 0.65, 0.62).normalize();
+  const inv = q.clone().invert(), A = 8.5, L = new V3(-0.45, 0.65, 0.62).normalize();   // 1.11.10: ребро 17 px (было 15)
   // 1.11.9: стекло - сперва задние грани (бледно, видны сквозь передние), потом передние; ровный вид шаром - акцент
   let hb = '', hf = '';
   for (const n of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
@@ -4601,8 +4604,8 @@ function orbCube() {
     const pts = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => nw.clone().addScaledVector(u, a).addScaledVector(w, b).multiplyScalar(A).applyQuaternion(inv));
     const P = '<polygon points="' + pts.map(p => (18 + p.x).toFixed(2) + ',' + (18 - p.y).toFixed(2)).join(' ') + '"';
     const lt = Math.max(0, nv.dot(L));
-    if (nv.z < 0) hb += P + ' fill="url(#' + (acc ? 'oca' : 'ocw') + ')" fill-opacity="' + (acc ? '.10' : '.12') + '" stroke="rgba(' + (acc ? '180,214,222' : '255,255,255') + ',.30)"/>';
-    else hf += P + ' fill="url(#' + (acc ? 'oca' : 'ocw') + ')" fill-opacity="' + (acc ? 0.66 + 0.3 * lt : 0.30 + 0.48 * lt).toFixed(3) + '" stroke="rgba(' + (acc ? '206,232,238' : '255,255,255') + ',.92)"/>';
+    if (nv.z < 0) hb += P + ' fill="url(#' + (acc ? 'oca' : 'ocw') + ')" fill-opacity="' + (acc ? '.10' : '.12') + '" stroke="rgba(52,55,58,.38)"/>';   // 1.11.10: рёбра тёмно-серые
+    else hf += P + ' fill="url(#' + (acc ? 'oca' : 'ocw') + ')" fill-opacity="' + (acc ? 0.66 + 0.3 * lt : 0.30 + 0.48 * lt).toFixed(3) + '" stroke="rgba(52,55,58,.95)"/>';
   }
   const h = hb + hf;
   g.innerHTML = h;
