@@ -44,7 +44,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 /* 1.9.11: масштаб картинки — круглые «+» и «−» слева от ленты сцен (стекло, как у плашек); лента начинается за ними и
    режется по бокам (плашки не заезжают под кнопки) */
 #zm { position: fixed; left: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 3; display: flex; gap: 8px; }
-#zm .zb { width: 40px; height: 40px; border-radius: 20px; border: 0; padding: 0; display: flex; align-items: center;
+#zm .zb { width: 44px; height: 44px; border-radius: 22px; border: 0; padding: 0; display: flex; align-items: center;
   justify-content: center; font: inherit; font-size: 26px; font-weight: 500; line-height: 1; color: #1c1c1e; cursor: pointer;
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   background: linear-gradient(180deg, rgba(255,255,255,.66), rgba(255,255,255,.34));
@@ -293,6 +293,15 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
 #title.open .tl { display: none; }
 #title.open .tt { display: inline; }
 #title.hid { display: none; }
+/* 1.12.0: версии мини-модели - список под кнопкой названия */
+#vl { position: fixed; left: calc(10px + env(safe-area-inset-left)); z-index: 4; display: none; max-width: calc(100vw - 20px);
+  max-height: 52vh; overflow-y: auto; box-sizing: border-box; padding: 5px; border-radius: 18px; pointer-events: auto;
+  background: linear-gradient(180deg, rgba(255,255,255,.80), rgba(255,255,255,.62)); -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 8px 20px rgba(0,0,0,.16), 0 1px 3px rgba(0,0,0,.12); }
+#vl .vr { height: 40px; line-height: 40px; padding: 0 14px; border-radius: 13px; font-size: 14px; font-weight: 600; color: #1c1c1e;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#vl .vr + .vr { margin-top: 2px; }
+#vl .vr.on { color: #fff; background: linear-gradient(180deg, rgba(124,168,179,.86), rgba(77,116,128,.78)); }
 #dm { position: relative; display: none; flex: 0 1 auto; min-width: 0; height: 30px; border-radius: 15px; overflow: hidden; color: #000;
   pointer-events: auto; cursor: pointer; background: var(--lgf); -webkit-backdrop-filter: var(--lgb); backdrop-filter: var(--lgb);
   box-shadow: var(--lgs); text-shadow: var(--lgt); }
@@ -541,6 +550,7 @@ html, body { color: var(--nf); }
 <body>
 <canvas id="c"></canvas>
 <div id="bar"><div id="title"><span class="tl"></span><span class="tt"></span></div><div id="dm"><div class="dmi"></div></div></div>
+<div id="vl"></div>
 <div id="pn"></div>
 <div id="scenes"></div>
 <div id="asmc"><span></span></div>
@@ -603,6 +613,16 @@ html, body { color: var(--nf); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.12.0 (02.12): ВЕРСИИ МИНИ-МОДЕЛИ. Его слова 02.12 21:59 «…там, где у нас идет кнопка, на которую мы нажимаем, и
+// она показывает название файла… когда мы нажимаем на эту кнопку, там выходили файлы этого проекта… экспортированные мной…
+// Лучше, чтобы в конце, в скобках, была дата… 02.12.2026. Или даже не 2026, а просто 26… верхний, который самый свежий», 22:01
+// «Да, делай». Phone 1.10.0 кладёт в мини-модель список версий (extras.ktn.versions: m - метка, d - «02.12.26», h - «21:59»), cur -
+// эта версия, vi - метка файла списка (свежий список подгружается и в старой версии), ln - имя ссылки, lid / mt - адрес и метка
+// ссылки. Кнопка названия (кружок): разворачивается - под ней список «Имя (02.12.26)», свежая сверху, за день несколько - со
+// временем, открытая - выделена; щелчок - открыть ту версию (свежую - по адресу ссылки). Название - с датой открытой версии.
+// KTNium Viewer 1.11.15 (02.12): «+» И «−» - ТОГО ЖЕ РАЗМЕРА, ЧТО ОСТАЛЬНЫЕ КРУГЛЫЕ КНОПКИ. Его слова 02.12 22:03 «сделай
+// пожалуйста кнопки плюс минус в мини модели такого же размера как и все остальные». Было: «+» и «−» всегда 40, кнопки
+// столбика - 44 (мельче, только если не входят по высоте); теперь «+» и «−» - размер кнопок столбика (fbPlace).
 // KTNium Viewer 1.11.14 (02.12): СТЕНЫ ПРЯЧУТСЯ ПО КАМЕРЕ. Его слова 02.12 19:42 «добавь мне метку стена, wall, и если камера
 // находится за ней, то есть если камера смотрит на изнанку текстуры, то тогда стена должна прятаться», 19:50 «Да, конечно,
 // сделай» (так же в мини-модели). Phone 1.9.2 помечает узел extras cover = 'wall' и кладёт лицо стены wall = { p, n } (точка
@@ -1113,6 +1133,7 @@ let dirty = true, anim = null, root = null, K = null, size = 5;
 // 1.11.13: пол и потолок — по камере: [{ o, k: 'floor' | 'ceil', low, h }]; земля — ноль модели в мире
 // 1.11.14: стена — { o, k: 'wall', P, N, low: 0, h }: лицо в мире (точка и нормаль крашеной стороны)
 let COV = [], covGround = 0;
+let VERS = null, NAME0 = '';   // 1.12.0: версии мини-модели (свежая первой) и имя из файла
 function covInit() {
   COV = [];
   if (!root) return;
@@ -1603,7 +1624,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
     orbEl.style.bottom = 'calc(' + ob9 + 'px + env(safe-area-inset-bottom))';
     zmE.style.left = zmE.style.right = '';
     zmE.style.bottom = 'calc(' + (ob9 + 76) + 'px + env(safe-area-inset-bottom))';
-    zbs.forEach(el => { size9(el, 40); el.style.fontSize = ''; });
+    zbs.forEach(el => { size9(el, sz9); el.style.fontSize = ''; });   // 1.11.15: как кнопки столбика (было 40)
     pwTop(size9);
     return;
   }
@@ -1624,7 +1645,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
   orbEl.style.bottom = 'calc(' + b0 + 'px + env(safe-area-inset-bottom))';
   zmE.style.left = zmE.style.right = '';
   zmE.style.bottom = 'calc(' + (b0 + 76) + 'px + env(safe-area-inset-bottom))';
-  zbs.forEach(el => { size9(el, 40); el.style.fontSize = ''; });
+  zbs.forEach(el => { size9(el, sz); el.style.fontSize = ''; });   // 1.11.15: как кнопки столбика (было 40)
   pwTop(size9);
 }
 // 1.9.26: кнопка номеров деталей — справа сверху, вместо «?» (его «Кнопку деталей вместо знака вопроса»)
@@ -3622,8 +3643,10 @@ function titleToggle() {
     void titleEl.offsetWidth;
     titleEl.classList.remove('open');
     titleEl.style.width = '';
+    vlShow(false);   // 1.12.0
   } else {   // развернуть вправо: по длине названия, не шире строки
     titleEl.classList.add('open');
+    vlShow(true);   // 1.12.0: версии - списком под кнопкой
     titleEl.style.transition = 'none';
     titleEl.style.width = 'auto';
     const bs9 = getComputedStyle($('bar')), bw = $('bar').clientWidth - parseFloat(bs9.paddingLeft) - parseFloat(bs9.paddingRight), dw = dmEl.classList.contains('on') ? Math.min(dmEl.scrollWidth, 120) + 10 : 0;
@@ -3654,6 +3677,72 @@ function dmToggle() {   // размер <-> материал во всю шир�
   dmIn.scrollLeft = 0;
 }
 titleEl.addEventListener('click', titleToggle);
+// ---- 1.12.0: ВЕРСИИ МИНИ-МОДЕЛИ ----
+const vlEl = $('vl');
+// подпись версии: «02.12.26»; за день версий несколько - «02.12.26 21:59»
+function vLabel(e, all) { return e.d + (e.h && all.some(x => x !== e && x.d === e.d) ? ' ' + e.h : ''); }
+function verCur() { const c = (K && K.cur) || cfg.id; return (VERS && VERS.find(e => e.m === c)) || null; }   // выгрузка до Phone 1.10.0 - своя метка из адреса
+function verName() { return String((K && K.ln) || NAME0).replace(/ v\d{12}$/, ''); }
+function verTitle() {
+  if (!VERS || VERS.length < 2) return;
+  const c = verCur();
+  titleSet(verName() + (c ? ' (' + vLabel(c, VERS) + ')' : ''));
+}
+async function verGet(tag) {   // список версий - из файла списка (маленький glb, тем же путём, что модель)
+  let r;
+  if (GS) r = await call('model', tag);
+  else {
+    const resp = await fetch(cfg.exec + '?m=' + encodeURIComponent(tag) + '&raw=1', { credentials: 'omit', cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    r = await resp.json();
+  }
+  if (!r || r.error || !r.data) return null;
+  const b = atob(r.data), n = (b.charCodeAt(12) | (b.charCodeAt(13) << 8) | (b.charCodeAt(14) << 16) | (b.charCodeAt(15) << 24)) >>> 0;
+  const j = JSON.parse(decodeURIComponent(escape(b.substr(20, n))));
+  const l = j && j.extras && j.extras.ktn && j.extras.ktn.versions;
+  return Array.isArray(l) ? l.filter(e => e && e.m) : null;
+}
+async function verInit() {
+  VERS = K && Array.isArray(K.versions) ? K.versions.filter(e => e && e.m) : null;
+  verTitle();
+  // метка списка: из модели; у версии, выгруженной до Phone 1.10.0, - из адреса (&vi=) или из памяти вкладки (страница Google)
+  let vi = (K && K.vi) || new URLSearchParams(location.search).get('vi') || '';
+  if (!vi) { try { vi = sessionStorage.getItem('ktnvi:' + cfg.id) || ''; } catch (e) { vi = ''; } }
+  vi = String(vi).replace(/[^0-9a-f]/gi, '');
+  if (!vi) return;
+  try {
+    const l = await verGet(vi);
+    if (l && l.length) { VERS = l; verTitle(); if (vlEl.style.display === 'block') vlShow(true); }
+  } catch (e) { /* список - из самой модели */ }
+}
+function vlShow(on) {
+  if (!on || !VERS || VERS.length < 2) { vlEl.style.display = 'none'; return; }
+  vlEl.textContent = '';
+  const nm = verName();
+  VERS.forEach((e, i) => {
+    const b = document.createElement('div');
+    b.className = 'vr' + (e.m === ((K && K.cur) || cfg.id) ? ' on' : '');
+    b.textContent = nm + ' (' + vLabel(e, VERS) + ')';
+    b.addEventListener('click', ev => { ev.stopPropagation(); verGo(e, i); });
+    vlEl.appendChild(b);
+  });
+  vlEl.style.top = ($('bar').getBoundingClientRect().bottom + 8) + 'px';
+  vlEl.style.display = 'block';
+}
+function verGo(e, i) {   // открыть версию: свежую - по адресу ссылки, прежнюю - по её метке
+  if (e.m === ((K && K.cur) || cfg.id)) { if (titleEl.classList.contains('open')) titleToggle(); return; }
+  const id = i === 0 && K.mt ? K.mt : e.m;
+  const vi = String((K && K.vi) || new URLSearchParams(location.search).get('vi') || (function () { try { return sessionStorage.getItem('ktnvi:' + cfg.id) || ''; } catch (x) { return ''; } })());
+  try { if (vi) sessionStorage.setItem('ktnvi:' + id, vi); } catch (x) { /* без памяти вкладки - список из модели */ }
+  if (GS) { window.open(cfg.exec + '?m=' + encodeURIComponent(id), '_top'); return; }
+  if (i === 0 && K.lid && /github[.]io$/i.test(location.hostname)) { location.href = '/' + K.lid; return; }
+  const base = /\/viewer\//.test(location.pathname) ? location.pathname.replace(/[^\/]*$/, '') : '/viewer/';
+  location.href = base + '?m=' + encodeURIComponent(id) + (vi ? '&vi=' + encodeURIComponent(vi) : '');
+}
+// нажатие в модель - список закрывается вместе с названием
+renderer.domElement.addEventListener('pointerdown', () => { if (vlEl.style.display === 'block' && titleEl.classList.contains('open')) titleToggle(); }, true);
+window.__vers = () => ({ n: VERS ? VERS.length : 0, cur: (K && K.cur) || cfg.id, title: titleEl.querySelector('.tt').textContent, vl: vlEl.style.display,
+  rows: [...vlEl.querySelectorAll('.vr')].map(x => [x.textContent, x.className]) });
 dmEl.addEventListener('click', dmToggle);
 // фокус: деталь — своими (непрозрачными) копиями материалов, остальное — рентгеном; камера — к детали, не вплотную
 function focOn(o) {
@@ -4570,7 +4659,8 @@ async function open(id) {
         return open(to);
       }
     }
-    titleSet(nice(r.name));   // 1.9.3: кружок — первая буква, развёрнутое — название
+    NAME0 = nice(r.name);   // 1.12.0
+    titleSet(NAME0);   // 1.9.3: кружок — первая буква, развёрнутое — название
     document.title = nice(r.name);
     const bin = Uint8Array.from(atob(r.data), ch => ch.charCodeAt(0));
     const g = await new Promise((ok, no) => new GLTFLoader().parse(bin.buffer, '', ok, no));
@@ -4611,6 +4701,7 @@ async function open(id) {
       goTo(null, true);
     }
     if (AS.on) asmSet(0);   // 1.10.0: начало сборки — первый кадр
+    verInit();   // 1.12.0: версии - список и дата в названии
     msg('');
     window.__ready = true;
   } catch (e) {
