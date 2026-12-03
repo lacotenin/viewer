@@ -662,6 +662,15 @@ body.ordon .fb, body.ordon #scenes, body.ordon #pw, body.ordon #zm, body.ordon #
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.17.0 (03.12): СБОРКА МЕДЛЕННЕЕ, КОНФИРМАТЫ - ВСЁ ИЗДЕЛИЕ. Его 13:29 «…слишком быстро, во-первых, камера скачет
+// туда-сюда. Надо… в 2 раза медленнее, в 3 раза медленнее. И когда ты показываешь, как вкручиваются конфирматы, то ты слишком
+// близко приближаешь саму зону. А надо показывать это, чтобы было видно все изделие, чтобы было понятно, куда это стало»:
+// время сборки и перелёты камеры между шагами - втрое медленнее (ORD_SLOW; назад - как было); конфирматы и саморезы шага -
+// одним видом: всё изделие (и соседнее, к которому крутят) со стороны головок, без крупного плана каждой группы.
+// Версии (его 13:24 «…там будет написано название самого файла… А в плашке ниже будут идти вот эти названия, которые я буду писать
+// в этом окошке у себя в скетчапе… Самый последний внизу будет называться названием проекта… Если я не пишу комментарий… название
+// проекта и дата выгрузки»): в названии - только имя файла (без даты); в списке - подпись версии из окна «Поделиться» (Phone
+// 1.13.0, запись n), без подписи - «Имя (дата)», самая первая (внизу) без подписи - имя.
 // KTNium Viewer 1.16.0 (03.12): ВЕСЬ ШКАФ ПО ПОРЯДКУ. Его 01:11 - модули собираются вне ниши и вставляются в неё; тумбы с
 // ящиками - посреди ниши, выдвинутые вперёд; планка за ручкой - склейка на шкантах и саморезах, потом конфирматами ко всем
 // тумбам (ящики - вынуть); одна половина шкафа, вторая; цоколь, карниз, нижняя левая и правая планки, верхняя левая и правая -
@@ -3800,8 +3809,13 @@ function verCur() { const c = (K && K.cur) || cfg.id; return (VERS && VERS.find(
 function verName() { return String((K && K.ln) || NAME0).replace(/ v\d{12}$/, ''); }
 function verTitle() {
   if (!VERS || VERS.length < 2) return;
-  const c = verCur();
-  titleSet(verName() + (c ? ' (' + vLabel(c, VERS) + ')' : ''));
+  titleSet(verName());   // 1.17.0: только имя файла - версия видна в списке (своя - выделена)
+}
+// 1.17.0: строка версии в списке - подпись из окна «Поделиться»; без неё - «Имя (дата)», самая первая - имя
+function verRow(e, i, nm) {
+  const n9 = String((e && e.n) || '').trim();
+  if (n9) return n9;
+  return i === VERS.length - 1 ? nm : nm + ' (' + vLabel(e, VERS) + ')';
 }
 async function verGet(tag) {   // список версий - из файла списка (маленький glb, тем же путём, что модель)
   let r;
@@ -3837,7 +3851,7 @@ function vlShow(on) {
   VERS.forEach((e, i) => {
     const b = document.createElement('div');
     b.className = 'vr' + (e.m === ((K && K.cur) || cfg.id) ? ' on' : '');
-    b.textContent = nm + ' (' + vLabel(e, VERS) + ')';
+    b.textContent = verRow(e, i, nm);   // 1.17.0
     b.addEventListener('click', ev => { ev.stopPropagation(); verGo(e, i); });
     vlEl.appendChild(b);
   });
@@ -4355,6 +4369,7 @@ for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'wheel']) asmEl.addE
 const ORD = { on: false, P: null, st: [], t: 0, dur: 0, goal: 0, last: 0, keep: [], cam0: null, labs: [], lt: null, zf: 0, zt: 0, lw: 0.072, lh: 0.05,
   mf: 0, mt: 0, pl: [], hw: [], rep: [], mods: [], ckCur: null, cmv: null };   // 1.16.0: mods - изделия перед нишей; ck - камера шага   // 1.14.0: mf / mt - свёрнута (кнопка между стрелками); pl - плоскости комнаты (точка, нормаль внутрь)
 const ordBtn = $('ordb'), ordEl = $('ord'), ordCap = $('ordc'), ordNum = $('ordk'), ordPv = $('ordp'), ordNx = $('ordn'), ordMn = $('ordm'), ordCoEl = $('ordco');
+const ORD_SLOW = 3;   // 1.17.0 (его 13:29 «…в 2 раза медленнее, в 3 раза медленнее»): секунда сборки - три секунды на экране
 const ORD_T = { p: [0.85, 0.3, 1.6], h: [0, 0, 1.0], d: [0.95, 0.3, 1.8] };   // подлёт, показ, на место (с); 1.14.0: на место - к изделию и внутрь
 const ORD_L = RU ? { part: 'Деталь', hw: 'Фурнитура', dr: 'Ящик', of: 'из', lv: ['нижний', 'средний', 'верхний'], fac: 'фасад', done: 'Собрано', sup: 'Опоры',
     ins: 'на место', fac2: 'Фасад', dout: 'Ящики — вынуть', mag: 'Магниты' }
@@ -4783,7 +4798,7 @@ function ordTick() {
   if (ORD.mf !== ORD.mt) ORD.mf = ORD.mt > ORD.mf ? Math.min(ORD.mt, ORD.mf + dt / 0.4) : Math.max(ORD.mt, ORD.mf - dt / 0.4);
   let t = ORD.t;
   const mv = t !== ORD.goal;
-  if (t < ORD.goal) t = Math.min(ORD.goal, t + dt);
+  if (t < ORD.goal) t = Math.min(ORD.goal, t + dt / ORD_SLOW);   // 1.17.0: втрое медленнее
   else if (t > ORD.goal) t = Math.max(ORD.goal, t - dt * 1.5);   // назад - быстрее
   ordSet(t);   // и стоя: камера двигалась - деталь перед ней тоже
   if (mv && t === ORD.goal) ordIco();
@@ -5078,6 +5093,15 @@ function hwBuild(roots, a9) {
     for (const x of e.os) if (x.lb && !x.lb.isEmpty()) occAll.push({ s: i, md: e.mod || null, b: x.lb.clone().applyMatrix4(x.o.matrixWorld).expandByScalar(-0.001) });
   }
   const occFor = i => { const md = ORD.st[i].mod || null; return occAll.filter(z => z.s <= i && (!md || z.md === md)).map(z => z.b); };
+  // 1.17.0: коробка изделия детали (на своём месте) - для вида «всё изделие» у конфирматов
+  const rootSet = new Set(roots), rootBox = new Map();
+  const prBoxOf = o => {
+    let r = o;
+    while (r && !rootSet.has(r)) r = r.parent;
+    if (!r) return null;
+    if (!rootBox.has(r)) rootBox.set(r, new THREE.Box3().setFromObject(r));
+    return rootBox.get(r);
+  };
   // по шагам
   const prSeen = new Set();
   for (let i = 0; i < ORD.st.length; i++) {
@@ -5110,6 +5134,24 @@ function hwBuild(roots, a9) {
       const ext = Math.max(...g.it.map(c => c.Hd.distanceTo(T)), 0.05);
       const w = g.u.clone().negate().add(a9.clone().multiplyScalar(0.55)).addScaledVector(up, 0.2).normalize();   // со стороны головок, чуть спереди
       g.cam = hwCamPick(T, w, Math.max(0.6, ext * 2.0), occFor(i), e.mod ? e.mod.bb : null);
+    }
+    // 1.17.0 (его 13:29 «…слишком близко приближаешь саму зону. А надо… чтобы было видно все изделие»): у конфирматов шага - один
+    // вид: изделие целиком (и то, к которому крутят), со стороны головок - среднее направление крупных планов групп (они сняты)
+    e.camScr = null;
+    e.scrB = null;
+    if (e.grp.length) {
+      const B = new THREE.Box3(), wS = new V3();
+      for (const g of e.grp) {
+        for (const c of g.it) for (const o of [c.f.o, c.m.o]) { const pb = prBoxOf(o); if (pb) B.union(pb); }
+        if (g.cam) wS.add(g.cam.E.clone().sub(g.cam.T).normalize());
+        g.cam = null;
+      }
+      if (!B.isEmpty()) {
+        const w = wS.lengthSq() > 0.04 ? wS.normalize() : a9.clone().addScaledVector(up, 0.42).normalize();
+        if (w.y < 0.2) { w.y = 0.2; w.normalize(); }   // не снизу и не вровень - изделие сверху видно
+        e.scrB = B.clone().expandByScalar(0.05);
+        e.camScr = ordFrame(e.scrB, w, true);
+      }
     }
     const jt = e.pins.map(p => p.b.cw).concat(e.dows.map(d => d.J));
     if (jt.length && (e.pins.length || mv || !prSeen.has(e.pr))) {   // крупно - штоки всегда, шканты - первый раз в изделии
@@ -5162,7 +5204,7 @@ function hwPlan(e) {
     if (e.dir) { P.in1 = [u, u += 0.7]; if (e.camIns) P.cz = [u, u += 0.6]; P.ins = [u, u += 0.9]; if (e.locks.length) P.lock = [u, u += 0.7]; }
     else P.in1 = [u, u += 0.8];
   }
-  for (const g of e.grp || []) { g.cz = [u, u += 0.7]; g.scr = [u, u += 1.5]; }
+  (e.grp || []).forEach((g, gi) => { g.cz = [u, u += gi && e.camScr ? 0.15 : 0.7]; g.scr = [u, u += 1.5]; });   // 1.17.0: вид один - дальше без перелёта
   if (e.camIns || (e.grp && e.grp.length)) P.cb = [u, u += 0.7];
   e.P = P;
   return Math.max(u, 0.3);
@@ -5193,6 +5235,7 @@ function hwCamAt(e, u, off) {
   const ks = [];
   if (e.camIns && e.P.cz) ks.push([e.P.cz, sh(e.camIns)]);
   for (const g of e.grp || []) if (g.cam) ks.push([g.cz, sh(g.cam)]);
+  if (e.camScr && e.grp && e.grp.length) ks.push([e.grp[0].cz, sh(e.camScr)]);   // 1.17.0: всё изделие - камера и за стеной (стена за камерой прячется сама)
   if (!ks.length || !e.P.cb) return;
   if (u < ks[0][0][0] || u > e.P.cb[1]) { if (u < ks[0][0][0] - 0.05) e.camS = null; return; }
   if (!e.camS) e.camS = { E: cam.position.clone(), T: pivot.clone() };
@@ -5524,7 +5567,7 @@ function ordCamGo(ck) {
 function ordCamTick(now) {
   const m = ORD.cmv;
   if (!m) return;
-  const k = ordEIO((now - m.s) / 900);
+  const k = ordEIO((now - m.s) / (900 * ORD_SLOW));   // 1.17.0: перелёт к виду шага - втрое медленнее
   const T = m.T0.clone().lerp(m.ck.T, k);
   place(m.E0.clone().lerp(m.ck.E, k), T, { cx: 0, cy: 0, h: win.h });
   pivot.copy(T);
@@ -5783,6 +5826,18 @@ window.__ordHw = () => ({ hw: (ORD.hw || []).length, st: ORD.st.map(e => [e.k, e
 window.__ordRoom = () => ({ pl: ORD.pl.map(p => [p.P.toArray().map(v => +v.toFixed(3)), p.N.toArray().map(v => +v.toFixed(2)), !!p.A]), cam: cam.position.toArray().map(v => +v.toFixed(3)),
   A: ORD.st.map(e => e.os[0].A ? e.os[0].A.toArray().map(v => +v.toFixed(2)) : null), mf: +ORD.mf.toFixed(2) });
 window.__ordSet = t => { ORD.goal = t; ordSet(t); ordIco(); };
+window.__ordScr = () => ORD.st.map((e, i) => e.camScr ? [i, e.k, e.grp.length, +(e.t0 + e.T[0] + e.T[1] + (e.grp[0].scr[0] + e.grp[0].scr[1]) / 2).toFixed(2)] : null).filter(Boolean);
+window.__ordScrChk = i => {   // 1.17.0: шаг i посреди вкручивания первой группы - где коробка изделия в кадре (NDC)
+  const e = ORD.st[i];
+  if (!e || !e.camScr) return null;
+  const t = e.t0 + e.T[0] + e.T[1] + (e.grp[0].scr[0] + e.grp[0].scr[1]) / 2;
+  ORD.goal = t; ordSet(t); cam.updateMatrixWorld(true);
+  const off = e.k === 'mi' ? null : (e.mod ? e.mod.off : null), b = e.scrB.clone();
+  if (off) b.translate(off);
+  let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+  for (const f of ORD_CN) { const v = new V3(f[0] ? b.max.x : b.min.x, f[1] ? b.max.y : b.min.y, f[2] ? b.max.z : b.min.z).project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+  return { t: +t.toFixed(2), k: e.k, x: [+x0.toFixed(2), +x1.toFixed(2)], y: [+y0.toFixed(2), +y1.toFixed(2)], d: +cam.position.distanceTo(e.camScr.T.clone().add(off || new V3())).toFixed(2) };
+};
 window.__ordFwd = () => { ordFwd(); return ORD.goal; };
 window.__ordBack = () => { ordBack(); return ORD.goal; };
 window.__ordLbl = n => (ORD.lt && ORD.lt[n] ? ORD.lt[n].c.toDataURL('image/png') : '');
