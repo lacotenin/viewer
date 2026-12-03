@@ -703,6 +703,15 @@ body.fbs .fb { transition: transform .34s cubic-bezier(.2,.9,.25,1); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.19.3 (03.12): ШТОКИ, ПОЛКОДЕРЖАТЕЛИ, ВЫБОРКИ - КАК В ЖИЗНИ. Его 21:18 «…как у меня может встать… 19-я средняя
+// стойка между 18-м дном и 27-м верхом? Каким образом она может встать, если на 18-м дне у меня 3 растекса?», 21:21 «…3 штока
+// торчат из дна. Эта стойка туда не встанет… научил плагин понимать эти штоки. Понимать, как ставится полка с полкодержателями.
+// Что она может только сверху вниз встать. Значит, сверху не должно быть препятствий ни одного. Как шканты становятся только с
+// одной стороны… Если есть какие-то склейки, то значит это цельный элемент, и он тоже считается. Если там есть какая-то
+// ступенька, и она мешает детали встать, что ее там не повернешь никак, значит это тоже должно считаться»: в свободной сборке
+// (ordFreePlan) деталь начинает посадку целиком над штырями, на которые садится, и по пути к этому месту они - помеха (полку на
+// MAORI - только сверху, сбоку под кронштейны не завести); выборки и ступеньки: материал вокруг выборки - помеха (стойку под
+// стоящий верх на штоки дна не опустить - упирается); склейка - цельный предмет с коробкой у каждой своей детали.
 // KTNium Viewer 1.19.2 (03.12): ЛИФТ НОМЕРОВ - ВНИЗУ. Его 21:07 «В свободной сборке поставь, пожалуйста, номера деталей, кнопки
 // внизу, и сделай их лифтом, чтобы они ездили туда-сюда»: кнопки номеров - внизу в ряд (по номерам слева направо), прокрутка
 // влево-вправо, справа - выход; модуль - посередине экрана, как в сборке модуля (сдвиг влево под боковой лифт снят).
@@ -6378,9 +6387,9 @@ function ordEnterFree() {
 function ordFreeStart() {
   const a9 = ORD.a9, up = new V3(0, 1, 0), tg = new V3().crossVectors(up, a9).normalize();
   const F = { it: [], seq: [], J: [], MB: new THREE.Box3() };
-  const add = (k, os, nums, lab, always) => {
+  const add = (k, os, nums, lab, always, bxs) => {
     const it = { k, os, nums, lab, always: !!always, lk: -1, bad: '', fl: null, mv: null, cur: null, rest: null, pl: null };
-    it.bx = os.map(x => (x.lb && !x.lb.isEmpty() ? x.lb.clone().applyMatrix4(x.o.matrixWorld) : new THREE.Box3().setFromObject(x.o))).filter(b => !b.isEmpty());
+    it.bx = bxs || os.map(x => (x.lb && !x.lb.isEmpty() ? x.lb.clone().applyMatrix4(x.o.matrixWorld) : new THREE.Box3().setFromObject(x.o))).filter(b => !b.isEmpty());
     for (const b of it.bx) F.MB.union(b);
     // направления захода (1.19.1): горизонтальная - спереди, вертикальная - сверху, ящик - спереди, опоры - снизу
     const sz = it.bx.reduce((a, b) => a.union(b), new THREE.Box3()).getSize(new V3()), hor = sz.y <= Math.min(sz.x, sz.z);
@@ -6399,7 +6408,11 @@ function ordFreeStart() {
       x.o.traverse(z => { const n = z.userData && z.userData.num; if (z !== x.o && n !== undefined && n !== null && String(n) !== '') ns.push({ z, n: String(n) }); });
       if (!ns.length) { ff.push(x); continue; }
       ns.sort((p, q) => (parseInt(p.n, 10) || 0) - (parseInt(q.n, 10) || 0));
-      const it = add('g', [x], ns.map(v => v.n), ns.map(v => v.n).join('\n'));
+      // 1.19.3 (его 21:21 «…склейки… цельный элемент… ступенька… тоже должно считаться»): склейка - один предмет, коробка - у
+      // каждой её детали (ступенька между ними - пустая)
+      const bxs = [];
+      for (const c of x.o.children) { if (c.userData.ordLab || c.userData.hw) continue; const lb = ordLocalBox(c); if (!lb.isEmpty()) bxs.push(lb.applyMatrix4(c.matrixWorld)); }
+      const it = add('g', [x], ns.map(v => v.n), ns.map(v => v.n).join('\n'), false, bxs.length ? bxs : null);
       for (const v of ns) {   // склейка: капсулы - у каждой её детали, на обеих пластях
         const lb = ordLocalBox(v.z);
         if (lb.isEmpty()) continue;
@@ -6461,13 +6474,23 @@ function ordFreeLook(it, lk) {
 // стоящие - заново по порядку постановки (красная - как будто её нет), красные - ещё раз после всех стоящих (встаёт, когда
 // поставили то, чего ей не хватало); у красной путь - до упора в то, что стоит сейчас
 function ordFreeEval() {
-  const F = ORD.free, S = [], red = [];
-  for (const it of F.seq) { it.pl = ordFreePlan(it, S); it.bad = it.pl.bad; if (!it.bad) S.push(it); else red.push(it); }
+  // S - стоят и закреплены (к ним можно крепиться); H - физически на месте (и висящие, «не к чему крепиться»): мешают следующим.
+  // 1.19.3 (его 21:18): висящий верх был «как будто его нет» - стойка вставала под него; теперь висящий - тоже помеха
+  const F = ORD.free, S = [], H = [], red = [];
+  for (const it of F.seq) {
+    it.pl = ordFreePlan(it, S, H);
+    it.bad = it.pl.bad;
+    if (!it.bad) S.push(it); else red.push(it);
+    if (!it.bad || it.bad === 'air') H.push(it);
+  }
   for (let ch = true; ch;) {
     ch = false;
-    for (const it of red) if (it.bad) { const pl = ordFreePlan(it, S); if (!pl.bad) { it.pl = pl; it.bad = ''; S.push(it); ch = true; } }
+    for (const it of red) if (it.bad) {
+      const pl = ordFreePlan(it, S, H.filter(z => z !== it));
+      if (!pl.bad) { it.pl = pl; it.bad = ''; S.push(it); if (!H.includes(it)) H.push(it); ch = true; }
+    }
   }
-  for (const it of red) if (it.bad) it.pl = ordFreePlan(it, S.filter(z => z !== it));
+  for (const it of red) if (it.bad) it.pl = ordFreePlan(it, S.filter(z => z !== it), H.filter(z => z !== it));
   for (const it of F.seq) it.rest = ordFreeAt(it.pl, it.pl.go);
 }
 // коробка b, идущая по d (единичный) на длину L, впервые задевает коробку o: путь до касания (Infinity - не задевает)
@@ -6485,50 +6508,89 @@ function ofHit(b, d, L, o) {
   return s0;
 }
 const ofSeg = (p, d, L) => new THREE.Box3().setFromPoints([p, p.clone().addScaledVector(d, L)]).expandByScalar(0.004);
+// коробка A без коробки H - до 6 коробок вокруг
+function ofSub(A, H) {
+  const I = A.clone().intersect(H);
+  if (I.isEmpty()) return [A];
+  const out = [], a = A.min, b = A.max, i = I.min, j = I.max;
+  const mk = (x0, x1, y0, y1, z0, z1) => { if (x1 - x0 > 1e-6 && y1 - y0 > 1e-6 && z1 - z0 > 1e-6) out.push(new THREE.Box3(new V3(x0, y0, z0), new V3(x1, y1, z1))); };
+  mk(a.x, i.x, a.y, b.y, a.z, b.z); mk(j.x, b.x, a.y, b.y, a.z, b.z);
+  mk(i.x, j.x, a.y, i.y, a.z, b.z); mk(i.x, j.x, j.y, b.y, a.z, b.z);
+  mk(i.x, j.x, i.y, j.y, a.z, i.z); mk(i.x, j.x, i.y, j.y, j.z, b.z);
+  return out;
+}
+const ofCut = (bs, hs) => hs.reduce((ps, h) => ps.flatMap(p => ofSub(p, h)), bs);
+const ofVol = bs => bs.reduce((s, b) => { const z = b.getSize(new V3()); return s + z.x * z.y * z.z; }, 0);
 // путь предмета: снаружи по направлению захода D - к началу посадки (Pre), потом по оси штырей (v) - на место; упёрся - там
-// стоит. Помехи: стоящие (кроме внахлёст по замыслу - выборки), их торчащие штоки и шканты (кроме тех, на которые он садится);
-// штыри стоящих не с той стороны - помеха, свой шток к стоящей не с той стороны - едет с ним. bad: 'air' - не к чему крепиться
-// (встаёт на место), 'dir' - штыри с разных сторон, 'block' - путь занят
-function ordFreePlan(P, S) {
-  const F = ORD.free, inS = new Set(S), Z = new V3();
+// стоит. 1.19.3 (его 21:18 «…как у меня может встать… 19-я средняя стойка между 18-м дном и 27-м верхом… если на 18-м дне у меня
+// 3 растекса?», 21:21 «…3 штока торчат из дна… Понимать, как ставится полка с полкодержателями. Что она может только сверху вниз
+// встать. Значит, сверху не должно быть препятствий ни одного. Как шканты становятся только с одной стороны… склейки… цельный
+// элемент… какая-то ступенька, и она мешает детали встать, что ее там не повернешь никак, значит это тоже должно считаться»):
+// - начало посадки - там, где деталь целиком над штырями, на которые садится (штоки дна - над их концами, полка MAORI - над
+//   кронштейнами); по пути к нему эти штыри - помеха (полку не завести сбоку под кронштейны - только сверху);
+// - внахлёст по замыслу (выборка, ступенька): было - друг другу не мешали вовсе (стойка вставала под верх, в выборку которого она
+//   заходит); теперь выборка - в большей из двух, и её материал вокруг выборки - помеха: заходить в выборку можно только так,
+//   как её туда завести (стойку под стоящий верх - не опустить на штоки);
+// - склейка - цельный предмет: каждая её деталь - своей коробкой (ступенька между ними - пустая).
+// Помехи ещё: стоящие детали, их торчащие штоки и шканты (кроме тех, на которые садится эта); штыри стоящих не с той стороны;
+// свой шток к стоящей не с той стороны - едет с ним. bad: 'air' - не к чему крепиться (встаёт на место), 'dir' - штыри с разных
+// сторон, 'block' - путь занят
+function ordFreePlan(P, S, H) {
+  const F = ORD.free, inS = new Set(S), inH = new Set(H), Z = new V3();
   const mine = F.J.filter(j => j.a === P || j.b === P), near = mine.filter(j => inS.has(j.a === P ? j.b : j.a));
   const air = !P.always && S.length && mine.length && !near.length;
   const pj = near.filter(j => j.k !== 'conf');
   let best = null;
   for (const j of pj) { const w = ordJv(j, P), n = pj.filter(z => ordJv(z, P).dot(w) > 0.95).length; if (!best || n > best.n) best = { w, n }; }
-  const v = best ? best.w : null, ok = j => !v || ordJv(j, P).dot(v) > 0.95;
-  const clr = v ? Math.max(...pj.filter(ok).map(j => (j.dv ? j.c : j.s))) : 0, cross = pj.filter(j => !ok(j));
-  const shr = (b, d) => b.clone().expandByScalar(-d), obs = [], mb = P.bx.map(b => b.clone());
+  const v = best ? best.w : null, ok = j => !v || ordJv(j, P).dot(v) > 0.95, cross = pj.filter(j => !ok(j));
+  const U0 = P.bx.reduce((a, b) => a.union(b), new THREE.Box3());
+  // штырь стыка: у кого он и куда торчит (шток - из детали со штоком, шкант - из стоящей)
+  const pin = j => { const h = j.k === 'dow' ? (j.a === P ? j.b : j.a) : j.a; return { h, b: ofSeg(j.p, h === j.a ? j.n : j.n.clone().negate(), j.s) }; };
+  const own = [];
+  let clr = 0;
+  if (v) for (const j of pj.filter(ok)) {
+    const q = pin(j), w = v.clone().negate();
+    if (q.h === P) { clr = Math.max(clr, j.s + 0.002); continue; }
+    own.push(q.b);
+    clr = Math.max(clr, ordRng(q.b, w)[1] - ordRng(U0, w)[0] + 0.002);
+  }
+  const shr = (b, d) => b.clone().expandByScalar(-d), obs = [], pairs = [], mb = P.bx.map(b => b.clone());
   if (!P.always) {
-    for (const Q of S) {
-      if (P.bx.some(a => Q.bx.some(b => shr(a, 0.0015).intersectsBox(shr(b, 0.0015))))) continue;
-      for (const b of Q.bx) obs.push(shr(b, 0.0015));
+    for (const j of cross) {   // штыри стоящих не с той стороны - помеха; свой шток - едет с деталью
+      const q = pin(j);
+      if (q.h === P) mb.push(q.b); else obs.push(q.b);
     }
-    for (const j of F.J) {
-      if (j.k === 'conf') continue;
-      const own = j.a === P || j.b === P;
-      if (own && !cross.includes(j)) continue;
-      const ia = inS.has(j.a), ib = inS.has(j.b);
-      if (!own) {
-        if (ia === ib || (j.k !== 'dow' && !ia)) continue;
-        obs.push(ofSeg(j.p, ia ? j.n : j.n.clone().negate(), j.s));
-      } else if (j.k === 'dow') obs.push(ofSeg(j.p, j.a !== P ? j.n : j.n.clone().negate(), j.s));
-      else if (j.a !== P) obs.push(ofSeg(j.p, j.n, j.s));
-      else mb.push(ofSeg(j.p, j.n, j.s));
+    for (const j of F.J) {   // торчащие штыри стоящих, на которые ещё ничего не надето
+      if (j.k === 'conf' || j.a === P || j.b === P) continue;
+      const ia = inH.has(j.a), ib = inH.has(j.b);
+      if (ia === ib || (j.k !== 'dow' && !ia)) continue;
+      obs.push(ofSeg(j.p, ia ? j.n : j.n.clone().negate(), j.s));
+    }
+    for (const Q of H) {
+      const ov = [];
+      for (const a of P.bx) for (const b of Q.bx) if (shr(a, 0.0015).intersectsBox(shr(b, 0.0015))) ov.push(a.clone().intersect(b));
+      if (!ov.length) { for (const b of Q.bx) obs.push(shr(b, 0.0015)); continue; }
+      if (ofVol(Q.bx) >= ofVol(P.bx)) for (const pc of ofCut(Q.bx.map(b => b.clone()), ov)) obs.push(shr(pc, 0.0015));   // выборка - в стоящей
+      else pairs.push({ mv: ofCut(P.bx.map(b => b.clone()), ov).map(pc => shr(pc, 0.0015)).concat(mb.slice(P.bx.length)), st: Q.bx.map(b => shr(b, 0.0015)) });   // выборка - в этой
     }
   }
   const Pre = v ? v.clone().multiplyScalar(-clr) : Z.clone(), MR = d => ordRng(F.MB, d);
   const U = mb.reduce((a, b) => a.union(b), new THREE.Box3());
-  const run = (bs, d, L) => { let s = L; for (const b of bs) for (const o of obs) s = Math.min(s, ofHit(b, d, L, o)); return s; };
+  const run = (off, d, L, wo) => {   // wo - и штыри, на которые садится (по пути к началу посадки)
+    let s = L;
+    for (const b0 of mb) { const b = b0.clone().translate(off); for (const o of obs) s = Math.min(s, ofHit(b, d, L, o)); if (wo) for (const o of own) s = Math.min(s, ofHit(b, d, L, o)); }
+    for (const pr of pairs) for (const b0 of pr.mv) { const b = b0.clone().translate(off); for (const o of pr.st) s = Math.min(s, ofHit(b, d, L, o)); }
+    return s;
+  };
   let pick = null;
   for (const D of P.pref) {
     const L1 = Math.max(0.05, MR(D)[1] - ordRng(U.clone().translate(Pre), D)[0] + 0.05), A = Pre.clone().addScaledVector(D, L1);
-    const nd = D.clone().negate(), s1 = run(mb.map(b => b.clone().translate(A)), nd, L1);
+    const s1 = run(A, D.clone().negate(), L1, true);
     let go = s1;
-    if (s1 >= L1 - 1e-7 && clr > 0) go = L1 + run(mb.map(b => b.clone().translate(Pre)), v, clr);
+    if (s1 >= L1 - 1e-7 && clr > 0) go = L1 + run(Pre, v, clr, false);
     const pl = { D: D.clone(), v, A, Pre, L1, L2: clr, go, full: go >= L1 + clr - 1e-7 };
     if (pl.full) { pick = pl; break; }
-    if (!pick || go > pick.go) pick = pl;
+    if (!pick || L1 + clr - go < pick.L1 + pick.L2 - pick.go) pick = pl;   // упёрлась - с той стороны, откуда ближе всего к месту
   }
   pick.bad = !pick.full ? (cross.length ? 'dir' : 'block') : (air ? 'air' : '');
   return pick;
