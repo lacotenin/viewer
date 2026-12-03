@@ -604,12 +604,19 @@ body.ordmod #ordbar { display: block; }
   touch-action: pan-x; scrollbar-width: none; }
 #ofl::-webkit-scrollbar { display: none; }
 body.ordfree #ofl { display: flex; }
-#ofl button { flex: 0 0 auto; min-width: 46px; height: 46px; padding: 0 5px; border: 0; border-radius: 23px; display: flex; flex-direction: column;
+/* 1.20.1 (его 22:20): верхний лифт - поставленные, от кнопки названия вправо (левый край и высота - ordFreeTop) */
+#ofl2 { position: fixed; left: 64px; right: calc(4px + env(safe-area-inset-right)); top: calc(env(safe-area-inset-top)); height: 78px;
+  z-index: 6; display: none; flex-direction: row; align-items: center; gap: 8px; padding: 0 12px; overflow-x: auto; overflow-y: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x; scrollbar-width: none; }
+#ofl2::-webkit-scrollbar { display: none; }
+body.ordfree #ofl2 { display: flex; }
+.ofhop { position: fixed; z-index: 7; pointer-events: none; transition: transform .38s cubic-bezier(.3,.7,.3,1); }
+#ofl button, #ofl2 button, .ofhop { flex: 0 0 auto; min-width: 46px; height: 46px; padding: 0 5px; border: 0; border-radius: 23px; display: flex; flex-direction: column;
   align-items: center; justify-content: center; font: inherit; font-size: 17px; line-height: 18px; color: var(--nf); background: var(--lgf);
   box-shadow: var(--lgs); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-x; }
-#ofl button.two { font-size: 13px; line-height: 15px; }
-#ofl button.on { background: var(--lgo); box-shadow: var(--lgso); color: #fff; }
-#ofl button.bad { background: #d64b45; box-shadow: 0 4px 14px rgba(214,75,69,.45); color: #fff; }
+#ofl button.two, #ofl2 button.two, .ofhop.two { font-size: 13px; line-height: 15px; }
+#ofl button.on, #ofl2 button.on, .ofhop.on { background: var(--lgo); box-shadow: var(--lgso); color: #fff; }
+#ofl button.bad, #ofl2 button.bad, .ofhop.bad { background: #d64b45; box-shadow: 0 4px 14px rgba(214,75,69,.45); color: #fff; }
 body.ordfree #ordp, body.ordfree #ordn, body.ordfree #ordm, body.ordfree #ordbar, body.ordfree #ordc, body.ordfree #ordk { display: none !important; }
 body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !important; }
 #ordbar .tr { position: absolute; left: 0; right: 0; top: 13px; height: 4px; border-radius: 2px; background: rgba(128,128,128,.5);
@@ -642,7 +649,7 @@ body.fbs .fb { transition: transform .34s cubic-bezier(.2,.9,.25,1); }
 <div id="ordbar"><div class="tr"></div><div class="fl"></div><div class="th"></div></div>
 <div id="ofl"></div>
 <div id="ord"><button id="ordp" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5.6M11.2 6.2L5.4 12l5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordm" type="button" aria-label="Minimize"><svg viewBox="0 0 24 24"><rect x="4.6" y="6.6" width="14.8" height="10.8" rx="2" stroke="currentColor" stroke-width="2.2" fill="none"/></svg></button><button id="ordn" type="button" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M5 12h13.4M12.8 6.2l5.8 5.8-5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button></div>
-<div id="zm"><button class="zb" id="zxr" type="button" aria-label="X-Ray">X</button><button class="zb" id="zpl" type="button" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button><button class="zb" id="zmn" type="button" aria-label="−"><svg viewBox="0 0 24 24"><path d="M4.5 12h15"/></svg></button></div>
+<div id="ofl2"></div><div id="zm"><button class="zb" id="zxr" type="button" aria-label="X-Ray">X</button><button class="zb" id="zpl" type="button" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button><button class="zb" id="zmn" type="button" aria-label="−"><svg viewBox="0 0 24 24"><path d="M4.5 12h15"/></svg></button></div>
 <div id="pw"></div>
 <div id="fc" class="gl"></div>
 <div id="sh"></div>
@@ -705,6 +712,10 @@ body.fbs .fb { transition: transform .34s cubic-bezier(.2,.9,.25,1); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.20.1 (03.12): ПОСТАВЛЕННЫЕ - НАВЕРХ. Его 22:20 «…Пускай поставленные детали улетают наверх… слева направо,
+// возле кнопки названия, от кнопки названия и вправо. Тоже так же лифтом, пускай они едут туда-сюда»: в свободной сборке два
+// лифта - внизу непоставленные по номерам, вверху (от кнопки названия вправо) поставленные по порядку постановки; кнопка
+// перелетает между ними (ordFreeHop). Было (1.20.0): поставленные - в конце нижнего лифта.
 // KTNium Viewer 1.20.0 (03.12): ТЕЛА ВМЕСТО КОРОБОК. Его 21:51 «…ты должен научить плагин понимать пересечение, физическое
 // пересечение тела детали с телом других деталей и с телом крепежей. И таким образом мы облегчим и код, и минимизируем
 // ошибки»: в свободной сборке помеха на пути детали - пересечение тел, а не коробок. Тело детали - её треугольники на месте,
@@ -1699,7 +1710,7 @@ function begin(e) {
 }
 // 1.3.2: движение пальца — модели, а не окну (шторка Safari в приложении закрывалась движением вниз); 1.8.0: и полоса
 // сцен, капсулы, карточка — свои (в 1.7.0 эта строка выпала при переделке жестов — вернул)
-document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #ns, #dm, #hp, #ofl') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
+document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #ns, #dm, #hp, #ofl, #ofl2') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
 // 1.9.4: касание модели, ленты сцен, капсул, карточки раскроя и ручки куба — себе целиком (preventDefault на touchstart):
 // системной лупе, выделению и увеличению iOS не достаётся (жесты — на pointer-событиях, им это не мешает)
 for (const el9 of [canvas, $('scenes'), $('pw'), $('sh'), $('hdm')]) if (el9) el9.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
@@ -1920,6 +1931,7 @@ function pwTop(size9) {
   if (PW.n) pwPlace();
 }
 window.addEventListener('resize', () => { if (K && root) fbPlace(); });
+window.addEventListener('resize', () => { if (ORD.free) setTimeout(ordFreeTop, 60); });   // 1.20.1: верхний лифт - у кнопки названия
 // 1.9.14: после поворота Safari отдаёт размер окна не сразу — раскладка кнопок ещё раз
 window.addEventListener('orientationchange', () => { for (const t of [300, 800]) setTimeout(() => { if (K && root) fbPlace(); }, t); });
 // 1.18.0 (его 18:27 «…кнопку слева, которая прячет фасады»): фасады - детали «(ф)» (и фасады ящиков); нажал - спрятаны, кнопка
@@ -6399,7 +6411,7 @@ function ordJointOrder(prio, J, fixed) {
 // (1.19.5: встаёт на место красная целиком; 1.19.1-1.19.4 - упиралась и стояла там): путь снаружи или посадка по штырям заняты тем, что уже стоит (детали, торчащие
 // штоки и шканты), штыри стоящих - с разных сторон; не к чему крепиться (соседи по крепежу ещё не стоят) - на месте, рёбра
 // красные. Стоящие проверяются заново по порядку постановки (красная - как будто её нет), красные - ещё раз после всех стоящих
-const OFL = $('ofl');
+const OFL = $('ofl'), OFL2 = $('ofl2');   // 1.20.1: внизу - непоставленные, вверху - поставленные
 const OF_GH = new THREE.MeshBasicMaterial({ color: 0xdfe3e7, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
 const OF_GL = new LineMaterial({ color: 0x8c949b, linewidth: EW, worldUnits: false, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide });
 OF_GL.uniforms.resolution.value = edgeMat.uniforms.resolution.value;   // одна на двоих - окно меняется вместе
@@ -6471,6 +6483,8 @@ function ordFreeStart() {
     it.btn = b;
   }
   OFL.scrollLeft = 0;
+  OFL2.textContent = '';
+  ordFreeTop();   // 1.20.1
   ORD.free = F;
   ORD.pre = true;   // шкалы времени нет
   document.body.classList.add('ordfree');
@@ -6810,7 +6824,32 @@ function ordFreeNk(it) { const v = parseInt(it.nums[0], 10); return isFinite(v) 
 function ordFreeLift() {
   const F = ORD.free;
   const rest = F.it.filter(it => !F.seq.includes(it)).sort((p, q) => ordFreeNk(p) - ordFreeNk(q));
-  for (const it of rest.concat(F.seq)) if (it.btn) OFL.appendChild(it.btn);
+  for (const it of rest) if (it.btn) OFL.appendChild(it.btn);
+  for (const it of F.seq) if (it.btn) OFL2.appendChild(it.btn);   // 1.20.1: поставленные - в верхнем лифте
+}
+// 1.20.1: верхний лифт - от кнопки названия вправо, по её высоте
+function ordFreeTop() {
+  const t = $('title'), r = t ? t.getBoundingClientRect() : null;
+  if (!r || !r.width) return;
+  OFL2.style.left = Math.round(r.right + 2) + 'px';
+  OFL2.style.top = Math.round(r.top + r.height / 2 - 39) + 'px';
+}
+// 1.20.1 (его 22:20 «…поставленные детали улетают наверх»): кнопка перелетает в другой лифт - её копия летит от старого места
+// к новому, сама кнопка показывается, когда копия долетела
+function ordFreeHop(btn, put) {
+  const r0 = btn.getBoundingClientRect();
+  put();
+  const box = btn.parentElement;
+  if (box === OFL2) box.scrollLeft = box.scrollWidth;   // новая поставленная - на виду
+  const r1 = btn.getBoundingClientRect();
+  if (!r0.width || !r1.width) return;
+  const g = btn.cloneNode(true);
+  g.className = btn.className + ' ofhop';
+  Object.assign(g.style, { left: r0.left + 'px', top: r0.top + 'px', width: r0.width + 'px', height: r0.height + 'px', margin: '0' });
+  document.body.appendChild(g);
+  btn.style.visibility = 'hidden';
+  requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transform = `translate(${r1.left - r0.left}px, ${r1.top - r0.top}px)`; }));
+  setTimeout(() => { g.remove(); btn.style.visibility = ''; }, 420);
 }
 // стоящую снять можно, если путь наружу свободен - тот же путь, что на место, наоборот, при всех прочих стоящих. Красную (её
 // как будто нет), ящики, опоры и прочую фурнитуру - всегда
@@ -6838,7 +6877,7 @@ function ordFreeTog(it) {
   if (it.fl) k0 = 1 - Math.min(1, (now - it.fl.t0) / it.fl.dur);   // летит - назад с того же места
   if (on) F.seq.splice(F.seq.indexOf(it), 1);
   else F.seq.push(it);
-  ordFreeLift();   // 1.20.0
+  if (it.btn) ordFreeHop(it.btn, ordFreeLift); else ordFreeLift();   // 1.20.0; 1.20.1: кнопка перелетает в другой лифт
   ordFreeEval();
   ordFreeLook(it, 1);
   for (const x of it.os) x.o.visible = x.vis;
@@ -6913,6 +6952,7 @@ function ordFreeEnd() {
     if (it.rd) { for (const r of it.rd) r.removeFromParent(); it.rd = null; }   // 1.19.4: красная пелена
   }
   OFL.textContent = '';
+  OFL2.textContent = '';   // 1.20.1
   ORD.free = null;
   document.body.classList.remove('ordfree');
 }
