@@ -711,6 +711,11 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.20.4 (04.12): ПОЛОСА СТОЛБИКА - ТОЖЕ КОЛЕСО. Его 00:28 «Сделай так, чтобы зона вот этого лифта слева, когда
+// она пустая, чтобы она все равно крутила колесо. Чтобы на ней не срабатывала прокрутка модели»: палец (и колесо мыши) на полосе
+// столбика - от потолка до пола, по ширине кнопок, в пустом месте между ними, над и под ними - ведёт колесо, как на кнопке;
+// модель там не двигается и тап по ней не идёт (fbBand). Окошки поверх модели (Part info, комментарий) - как были; в сборке,
+// где столбика нет, полосы нет.
 // KTNium Viewer 1.20.3 (04.12): СТОЛБИК КНОПОК - КОЛЕСО. Его 00:13 «Этот столбик слева в мини-модели, который ты лифтом
 // сделал с кнопками, он уезжает полностью вниз за один раз и все. И его очень тяжело потом обратно вытащить. Сделай его
 // плавным, как сцену внизу… без магнита… Как его оставили, так пускай и будет… чтобы он уезжал вниз, и как змейка… когда уже,
@@ -1974,7 +1979,7 @@ fcBtn.addEventListener('click', () => facHide(!FAC.hid));
 // 1.20.3 (его 00:13): столбик кнопок - колесо. Палец на кнопке повёл вверх-вниз - столбик за пальцем, нажатия нет; отпустил -
 // катится и встаёт где придётся; не повёл - нажатие кнопки, как было. Кнопки по кругу: круг - окно от потолка (под названием)
 // до пола (низ нижней кнопки на месте) и за полом место под все кнопки, кроме 3 (в альбомном - кроме 2 рядов)
-const FBH = { vis: [], g: null, s: 0, mv: 0, drag: null, raf: 0, t: 0, sw: 0, eat: null };
+const FBH = { vis: [], g: null, s: 0, mv: 0, drag: null, raf: 0, t: 0, sw: 0 };
 const fbMod = (a, p) => ((a % p) + p) % p;
 function fbWheel() {
   const all9 = FBH.vis.filter(el => el.style.display === 'flex');
@@ -2018,28 +2023,29 @@ function fbTick() {
   if (FBH.mv) FBH.raf = requestAnimationFrame(fbTick);
 }
 function fbKick() { if (!FBH.raf) { FBH.t = performance.now(); FBH.raf = requestAnimationFrame(fbTick); } }
+// 1.20.4 (его 00:28): палец на полосе столбика - прямо на модели (не на окошке поверх неё), от потолка до пола, по ширине
+// кнопок - тоже колесо; столбик спрятан (сборка) - полосы нет
+function fbBand(e) {
+  const g = FBH.g;
+  if (!g || e.target !== canvas || e.isPrimary === false) return false;
+  if (!g.els.some(el => el.getClientRects().length)) return false;
+  return e.clientX >= g.x0 && e.clientX <= g.x1 && e.clientY >= g.wt && e.clientY <= g.wt + g.wh;
+}
 document.addEventListener('pointerdown', e => {
   const el = e.target && e.target.closest ? e.target.closest('.fb') : null;
-  if (!el || !FBH.vis.includes(el)) {   // катится - касание его полосы (и между кнопками) его останавливает, модель не трогает
-    const g = FBH.g;
-    if (g && Math.abs(FBH.mv) > 40 && e.clientX >= g.x0 && e.clientX <= g.x1 && e.clientY >= g.wt && e.clientY <= g.wt + g.wh) {
-      FBH.mv = 0;
-      FBH.eat = e.pointerId;
-      e.stopPropagation();
-      e.preventDefault();
-    }
-    return;
-  }
+  const btn = !!el && FBH.vis.includes(el);
+  if (!btn && !fbBand(e)) return;
   if (!FBH.g) fbWheel();
   if (!FBH.g) return;
+  if (!btn) { e.stopPropagation(); e.preventDefault(); }   // полоса - колесу: модель не двигается, тапа по ней нет
   if (Math.abs(FBH.mv) > 40) FBH.sw = performance.now();   // катился - касание его останавливает, это не нажатие
   FBH.mv = 0;
-  FBH.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, s0: FBH.s, moved: false, h: [[e.timeStamp || performance.now(), 0]] };
+  FBH.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, s0: FBH.s, moved: false, band: !btn, h: [[e.timeStamp || performance.now(), 0]] };
 }, true);
 document.addEventListener('pointermove', e => {
-  if (FBH.eat === e.pointerId) { e.stopPropagation(); return; }
   const d = FBH.drag;
   if (!d || d.id !== e.pointerId || !FBH.g) return;
+  if (d.band) e.stopPropagation();
   const dy = e.clientY - d.y0;
   if (!d.moved) {
     if (Math.abs(dy) < 6 || Math.abs(dy) < Math.abs(e.clientX - d.x0)) return;
@@ -2053,10 +2059,10 @@ document.addEventListener('pointermove', e => {
   fbLay();
 }, true);
 const fbUp = e => {
-  if (FBH.eat === e.pointerId) { FBH.eat = null; e.stopPropagation(); return; }
   const d = FBH.drag;
   if (!d || d.id !== e.pointerId) return;
   FBH.drag = null;
+  if (d.band) e.stopPropagation();
   if (!d.moved || !FBH.g) return;
   FBH.sw = performance.now();
   const a = d.h[0], z = d.h[d.h.length - 1], t = e.timeStamp || performance.now();
@@ -2067,10 +2073,11 @@ const fbUp = e => {
 };
 document.addEventListener('pointerup', fbUp, true);
 document.addEventListener('pointercancel', fbUp, true);
-document.addEventListener('wheel', e => {   // ПК: колесо над столбиком - столбик
+document.addEventListener('wheel', e => {   // ПК: колесо над столбиком и его полосой - столбик, не модель
   const el = e.target && e.target.closest ? e.target.closest('.fb') : null;
-  if (!el || !FBH.vis.includes(el) || !FBH.g) return;
+  if (!((el && FBH.vis.includes(el)) || fbBand(e)) || !FBH.g) return;
   e.preventDefault();
+  e.stopPropagation();
   FBH.mv = 0;
   FBH.s = fbMod(FBH.s - e.deltaY, FBH.g.P);
   fbLay();
