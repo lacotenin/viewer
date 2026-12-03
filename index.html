@@ -592,6 +592,22 @@ body.ordmod #ordc { display: none !important; }   /* 1.18.1 (его 19:31): по
   bottom: calc(72px + env(safe-area-inset-bottom)); height: 30px; z-index: 5; display: none; touch-action: none; cursor: pointer;
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 body.ordmod #ordbar { display: block; }
+/* 1.19.0: СВОБОДНАЯ СБОРКА (его 03.12 20:00): справа - лифт номеров деталей (прокрутка); стрелок, шкалы и подписи нет - шар,
+   «+ / −», выход; ссылка на модуль (?asm=) - без ленты сцен, капсул деталей и кнопки фасадов */
+#ofl { position: fixed; right: calc(env(safe-area-inset-right) - 4px); top: calc(52px + env(safe-area-inset-top));
+  bottom: calc(246px + env(safe-area-inset-bottom)); width: 80px; z-index: 5; display: none; flex-direction: column; align-items: center;
+  gap: 8px; padding: 10px 0 26px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  scrollbar-width: none; }
+#ofl::-webkit-scrollbar { display: none; }
+body.ordfree #ofl { display: flex; }
+#ofl button { flex: 0 0 auto; min-width: 46px; height: 46px; padding: 0 5px; border: 0; border-radius: 23px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; font: inherit; font-size: 17px; line-height: 18px; color: var(--nf); background: var(--lgf);
+  box-shadow: var(--lgs); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
+#ofl button.two { font-size: 13px; line-height: 15px; }
+#ofl button.on { background: var(--lgo); box-shadow: var(--lgso); color: #fff; }
+#ofl button.bad { background: #d64b45; box-shadow: 0 4px 14px rgba(214,75,69,.45); color: #fff; }
+body.ordfree #ordp, body.ordfree #ordn, body.ordfree #ordm, body.ordfree #ordbar, body.ordfree #ordc, body.ordfree #ordk { display: none !important; }
+body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !important; }
 #ordbar .tr { position: absolute; left: 0; right: 0; top: 13px; height: 4px; border-radius: 2px; background: rgba(128,128,128,.5);
   box-shadow: 0 1px 4px rgba(0,0,0,.25); }
 #ordbar .fl { position: absolute; left: 0; top: 13px; width: 0; height: 4px; border-radius: 2px; background: var(--na, #6c98a3); }
@@ -620,6 +636,7 @@ body.fbs .fb { transition: transform .34s cubic-bezier(.2,.9,.25,1); }
 <div id="ordk"><b></b></div>
 <div id="ordco"><span></span><i></i></div>
 <div id="ordbar"><div class="tr"></div><div class="fl"></div><div class="th"></div></div>
+<div id="ofl"></div>
 <div id="ord"><button id="ordp" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5.6M11.2 6.2L5.4 12l5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordm" type="button" aria-label="Minimize"><svg viewBox="0 0 24 24"><rect x="4.6" y="6.6" width="14.8" height="10.8" rx="2" stroke="currentColor" stroke-width="2.2" fill="none"/></svg></button><button id="ordn" type="button" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M5 12h13.4M12.8 6.2l5.8 5.8-5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button></div>
 <div id="zm"><button class="zb" id="zpl" type="button" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button><button class="zb" id="zmn" type="button" aria-label="−"><svg viewBox="0 0 24 24"><path d="M4.5 12h15"/></svg></button></div>
 <div id="pw"></div>
@@ -684,6 +701,20 @@ body.fbs .fb { transition: transform .34s cubic-bezier(.2,.9,.25,1); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.19.0 (03.12): СВОБОДНАЯ СБОРКА, ССЫЛКА НА МОДУЛЬ, РЕЙКИ - ПОСЛЕ СТОЙКИ. Его 20:00 «…плагин ставит сначала
+// рейки в воздух со шкантами, которые на 30 миллиметров, а потом уже для них ставит стойку… сделай… левую секцию… в отдельной
+// ссылке… когда я захожу в режим сборки, справа сбоку должны быть номера деталей. Сверху вниз это должен быть лифт… вместо
+// этого модуля показывает его фантом… полупрозрачный, с номерами деталей… светло-серенький… еще и крепежи… как в SketchUp
+// X-Ray… нажимаем на номер детали, она… просто прилетает туда, в то место, где она должна быть… по законам физики и
+// твердотельных материалов эта деталь не может туда встать… прилетает, но она становится красной… нажимаем на нее еще раз…
+// она улетает обратно в свой номер». Стыки деталей - по отверстиям (ordJoints: штоки, шканты, конфирматы и саморезы).
+// Очерёдность модуля (ordRealOrder): деталь между боковинами - когда стоит то, к чему она крепится. Ссылка «…/viewer/?m=…&asm=<pid
+// или имя изделия>» открывается на этом модуле (ordLinkInit), «Сборка» в ней - свободная сборка (ordEnterFree, ordFree*):
+// модуль на своём месте фантомом, справа - лифт номеров, нажатие на номер или деталь - на место / обратно в кнопку, красная -
+// не встанет (не к чему крепиться, штыри стоящих с разных сторон, путь посадки или подхода занят); красная встаёт, когда
+// поставили то, чего ей не хватало. Очерёдность анимации - те же правила (ordJointOrder): в левой секции перегородка - раньше
+// задней стенки (штоки задней стенки - в перегородку), рейки - после своих стоек. MAORI (винт снаружи сквозь стойку) - как
+// конфирмат.
 // KTNium Viewer 1.18.2 (03.12): ДЕТАЛЬ ЛЕТИТ К КАМЕРЕ, ГДЕ ОНА СЕЙЧАС; ИМЕНА КОПИЙ. Его 20:07 «…когда идет анимация, если я
 // кручу модель… детали не прилетают к камере, они прилетают там, где они с самого начала начинают прилетать»: место показа у
 // камеры считалось один раз, в начале полёта; теперь, пока деталь летит к камере, - от камеры в этот миг (крутишь - летит к
@@ -1466,7 +1497,7 @@ renderer.setAnimationLoop(() => {
     if (COV.length) covTick();   // 1.11.13: пол и потолок — по камере
     if (secP) secTick();   // 1.7.0: грани угла — к камере
     if (DIMS.length) dimTick();   // 1.9.29: цифры размеров — одного роста на экране
-    if (composer && !xray) {   // 1.7.0: в рентгене — без затенения
+    if (composer && !xray && !ORD.free) {   // 1.7.0: в рентгене — без затенения; 1.19.0: и в свободной сборке (фантом)
       try { composer.render(); if (!aoChecked && root) aoCheck(); } catch (e) { aoOff(e && e.message); }
       if (!composer) renderer.render(scene, cam);
     } else renderer.render(scene, cam);
@@ -1700,6 +1731,7 @@ function end(e) {
     else {
       tap = isTap ? { t: now, x: e.clientX, y: e.clientY } : null;
       if (tap && ORD.pick && !ORD.on) { ordPickAt(e.clientX, e.clientY); tap = null; }   // 1.18.0: сборка - модуль под пальцем
+      else if (tap && ORD.free) { const x9 = e.clientX, y9 = e.clientY; tapCancel(); tapT = setTimeout(() => { tapT = 0; ordFreeTap(x9, y9); }, DT_MS); }   // 1.19.0: деталь под пальцем (если тап не двойной)
       else if (tap && (tool || foc)) tapLater(e.clientX, e.clientY);   // 1.7.0: рулетка / Part info / сечение / снять фокус — если это не первый тап двойного
     }
     down0 = null;
@@ -4493,7 +4525,7 @@ for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'wheel']) asmEl.addE
 // Деталь подлетает к камере B-пластью (номер - крупной капсулой, 2 с) и улетает на место; фурнитура - сразу на место; ящики -
 // целиком, внутренней стороной фасада к камере (номер фасада), снизу вверх. Остальная модель спрятана; выход - всё как было
 const ORD = { on: false, P: null, st: [], t: 0, dur: 0, goal: 0, last: 0, keep: [], cam0: null, labs: [], lt: null, zf: 0, zt: 0, lw: 0.072, lh: 0.05,
-  mf: 0, mt: 0, pl: [], hw: [], rep: [], mods: [], ckCur: null, cmv: null, pick: false, mod: false, pre: false, oth: [], mfac: [], mat: [], hin: [], scrub: false, drag: null };   // 1.16.0: mods - изделия перед нишей; ck - камера шага   // 1.14.0: mf / mt - свёрнута (кнопка между стрелками); pl - плоскости комнаты (точка, нормаль внутрь)
+  mf: 0, mt: 0, pl: [], hw: [], rep: [], mods: [], ckCur: null, cmv: null, pick: false, mod: false, pre: false, oth: [], mfac: [], mat: [], hin: [], scrub: false, drag: null, free: null, link: null };   // 1.16.0: mods - изделия перед нишей; ck - камера шага   // 1.14.0: mf / mt - свёрнута (кнопка между стрелками); pl - плоскости комнаты (точка, нормаль внутрь)
 const ordBtn = $('ordb'), ordEl = $('ord'), ordCap = $('ordc'), ordNum = $('ordk'), ordPv = $('ordp'), ordNx = $('ordn'), ordMn = $('ordm'), ordCoEl = $('ordco');
 const ORD_SLOW = 1.18;   // 1.17.0 (его 13:29 «…в 2 раза медленнее, в 3 раза медленнее»): секунда сборки - три секунды на экране; 1.18.0 (его
 // 18:27 «…среднее между тем, что было, и тем, что есть»): две; 1.18.1 (его 19:37 «Сделай анимацию на 70% быстрее»): 2 / 1,7
@@ -5029,6 +5061,7 @@ function ordBack() {
 function ordTick() {
   const now = performance.now();
   ordCamTick(now);   // 1.16.0
+  if (ORD.free) { ordFreeTick(now); return; }   // 1.19.0: свободная сборка - времени нет, только полёты деталей
   let dt = (now - ORD.last) / 1000;
   ORD.last = now;
   if (dt > 0.1) dt = 0.1;
@@ -6034,7 +6067,7 @@ function ordCapNm(o) {
 function ordShwSnap() {
   return { cb: ordCamB(), h: win.h / zoomZ, a: cam.aspect, cx: win.cx, cy: win.cy, cam: { E: cam.position.clone(), T: pivot.clone() }, pv: 0 };
 }
-function ordEnterMod(D) {
+function ordEnterMod(D, free) {   // 1.19.0: free - свободная сборка (модуль на своём месте)
   const P = (byPid.get(D.pid) || [])[0];
   if (!P || ORD.on || !root) return false;
   if (FAC.hid) facHide(false);   // фасады ящиков - в сборке
@@ -6097,7 +6130,7 @@ function ordEnterMod(D) {
   // модуль собирается перед своим местом: вперёд на свою глубину + 35 см
   const up = new V3(0, 1, 0), tg = new V3().crossVectors(up, a9).normalize(), sz = bb.getSize(new V3());
   const dep = Math.abs(sz.x * a9.x) + Math.abs(sz.z * a9.z);
-  const md = { pr, P, nm: pr.nm, bb, fwd: a9.clone().multiplyScalar(dep + 0.35), lat: new V3(), ver: new V3(), pre: new V3(), off: new V3() };
+  const md = { pr, P, nm: pr.nm, bb, fwd: free ? new V3() : a9.clone().multiplyScalar(dep + 0.35), lat: new V3(), ver: new V3(), pre: new V3(), off: new V3() };
   pr.bb = bb;
   for (const e of L) { e.mod = md; e.pn = pr.nm; e.prB = bb; e.ck = null; }
   const mi = { s: { k: 'mi' }, k: 'mi', T: [0, 0, 2.7], os: [], fol: [], mod: null, md, pr: D, pn: pr.nm };
@@ -6189,6 +6222,12 @@ function ordEnterMod(D) {
   let w = cam.position.clone().sub(cD).normalize();
   if (w.dot(a9) < 0.25 || Math.abs(w.y) > 0.85) w = D9.clone();
   const ck = ordFrame(bD, w, true);
+  if (free) {   // 1.19.0: справа - лифт номеров: модуль - левее (посередине остального) и чуть дальше
+    const lw = 86 / window.innerWidth, F9 = ck.T.clone().sub(ck.E), d9 = F9.length() / (1 - lw), R9 = F9.clone().cross(new V3(0, 1, 0)).normalize();
+    const sh = R9.multiplyScalar(d9 * Math.tan(17.5 * Math.PI / 180) * cam.aspect * lw);
+    ck.E = ck.T.clone().sub(F9.normalize().multiplyScalar(d9)).add(sh);
+    ck.T = ck.T.clone().add(sh);
+  }
   nearFor(ck.E.distanceTo(ck.T));
   nearP = Math.min(nearP, 0.02);
   proj();
@@ -6198,8 +6237,328 @@ function ordEnterMod(D) {
   ordBarBuild();
   ordBarSet();
   ordIco();
+  if (free) ordFreeStart();   // 1.19.0
   dirty = true;
   return true;
+}
+// ===== 1.19.0: СТЫКИ ДЕТАЛЕЙ, СВОБОДНАЯ СБОРКА, ССЫЛКА НА МОДУЛЬ (его 03.12 20:00) =====
+// стыки предметов (шагов сборки или предметов свободной сборки) по отверстиям: шток растекса (шток - в одной, эксцентрик - в
+// другой), шкант (устья вместе, нормали навстречу), конфирмат и саморез (сквозное в одной, остриё - в другой). Стык:
+// { k: 'pin' | 'dow' | 'conf', a, b, n - ось от a к b (наружу из пласти a), s - выступ штыря, p - устье }
+function ordJoints(us) {
+  const own = new Map();
+  for (const u of us) for (const x of u.os) own.set(x.o, u);
+  const uOf = o => { for (let z = o; z; z = z.parent) { const u = own.get(z); if (u) return u; } return null; };
+  const H = [];
+  for (const u of us) for (const x of u.os) for (const h of hwHoles(x.o)) { const v = uOf(h.o); if (v) { h.u = v; H.push(h); } }
+  const J = [];
+  for (const b of H) {
+    if (b.k !== 'bolt') continue;
+    const mo = /MAORI/i.test(b.nm);   // MAORI: винт - снаружи сквозь стойку в эксцентрик полки (после постановки) - как конфирмат
+    let best = null, bl = 0.015, bs = 0;
+    for (const c of H) {
+      if (c.k !== 'cam' || c.u === b.u) continue;
+      const v = c.cw.clone().sub(b.cw), s = v.dot(b.nw), lat = v.addScaledVector(b.nw, -s).length();
+      if (s > (mo ? 0.002 : 0.006) && s < 0.06 && lat < bl) { bl = lat; best = c; bs = s; }
+    }
+    if (best) J.push({ k: mo ? 'conf' : 'pin', a: b.u, b: best.u, n: b.nw.clone(), s: mo ? 0 : bs + 0.006, p: b.cw.clone() });
+  }
+  const DW = H.filter(h => h.k === 'dow'), used = new Set();
+  for (const a of DW) {
+    if (used.has(a)) continue;
+    let best = null, bd = 0.004;
+    for (const b of DW) {
+      if (b === a || used.has(b) || b.u === a.u || a.nw.dot(b.nw) > -0.7) continue;
+      const d = a.cw.distanceTo(b.cw);
+      if (d < bd) { bd = d; best = b; }
+    }
+    if (!best) continue;
+    used.add(a);
+    used.add(best);
+    J.push({ k: 'dow', a: a.u, b: best.u, n: a.nw.clone(), s: 0.016, p: a.cw.clone() });
+  }
+  const bxs = [];
+  for (const u of us) for (const x of u.os) { const lb = ordLocalBox(x.o); if (!lb.isEmpty()) bxs.push({ u, lb, inv: x.o.matrixWorld.clone().invert() }); }
+  for (const f of H) {
+    if (f.k !== 'conf' && f.k !== 'scr') continue;
+    const pr = f.cw.clone().addScaledVector(f.nw, 0.006), q = bxs.find(z => z.u !== f.u && z.lb.containsPoint(pr.clone().applyMatrix4(z.inv)));
+    if (q && !J.some(j => j.k === 'conf' && j.a === f.u && j.b === q.u)) J.push({ k: 'conf', a: f.u, b: q.u, n: f.nw.clone(), s: 0, p: f.cw.clone() });
+  }
+  return J;
+}
+// очерёдность по стыкам: из списка (по предпочтению) - первая, у которой уже стоит то, к чему она крепится (или ей не к чему),
+// её штыри стоящих надеваются с одной стороны и после неё не запрётся другая (ей пришлось бы надеваться на штыри с разных
+// сторон); такой нет - первая готовая и не запертая, потом - первая готовая; fixed - уже впереди (дно с опорами)
+function ordJointOrder(prio, J, fixed) {
+  const S = new Set(fixed), out = fixed.slice(), rest = prio.filter(e => !S.has(e)), pj = new Map();
+  for (const j of J) for (const u of [j.a, j.b]) { if (!pj.has(u)) pj.set(u, []); pj.get(u).push(j); }
+  const oth = (j, X) => (j.a === X ? j.b : j.a);
+  const dirs = (X, S2) => (pj.get(X) || []).filter(j => j.k !== 'conf' && S2.has(oth(j, X))).map(j => (j.a === X ? j.n : j.n.clone().negate()));
+  const locked = (X, S2) => { const d = dirs(X, S2); return d.some(v => d.some(w => v.dot(w) < 0.95)); };
+  const ready = (X, S2) => { const js = pj.get(X) || []; return !js.length || ![...S2].some(z => pj.has(z)) || js.some(j => S2.has(oth(j, X))); };
+  const lockOth = (X, S2) => { const S3 = new Set(S2).add(X); return (pj.get(X) || []).some(j => j.k !== 'conf' && !S3.has(oth(j, X)) && locked(oth(j, X), S3)); };
+  while (rest.length) {
+    let i = rest.findIndex(X => ready(X, S) && !locked(X, S) && !lockOth(X, S));
+    if (i < 0) i = rest.findIndex(X => ready(X, S) && !locked(X, S));
+    if (i < 0) i = rest.findIndex(X => ready(X, S));
+    if (i < 0) i = 0;
+    const [X] = rest.splice(i, 1);
+    S.add(X);
+    out.push(X);
+  }
+  return out;
+}
+// свободная сборка: «…справа сбоку должны быть номера деталей. Сверху вниз это должен быть лифт… вместо этого модуля
+// показывает его фантом. Такой полупрозрачный, с номерами деталей… светло-серенький… на этом фантоме должны быть еще и
+// крепежи… как это выглядит в SketchUp X-Ray… нажимаем на номер детали, она… просто прилетает туда, в то место, где она должна
+// быть… по законам физики и твердотельных материалов эта деталь не может туда встать… прилетает, но она становится красной…
+// нажимаем на нее еще раз… она улетает обратно в свой номер». Модуль - на своём месте, всё собрано (крепёж на местах) и
+// фантомом: грани светло-серые, полупрозрачные, без глубины (видно, что внутри), рёбра светлее, крепёж - как есть, капсулы
+// номеров - на пластях к камере. Справа - лифт: предметы по номерам (склейка - номерами своих деталей, опоры, ящики, прочая
+// фурнитура - кнопкой «Ф»). Нажатие на номер или на деталь - деталь летит от кнопки на место (или обратно в кнопку). Не встанет
+// (красная): не к чему крепиться (все её соседи по крепежу ещё не стоят), штоки или шканты стоящих - с разных сторон (не надеть),
+// путь посадки по штырям или подход снаружи занят тем, что уже стоит (детали, торчащие штоки и шканты). Стоящие проверяются
+// заново по порядку постановки (красная - как будто её нет), красные - ещё раз после всех стоящих
+const OFL = $('ofl');
+const OF_GH = new THREE.MeshBasicMaterial({ color: 0xdfe3e7, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+const OF_RED = new THREE.MeshStandardMaterial({ color: 0xd64b45, emissive: 0x3a0a08, roughness: 0.6, metalness: 0, flatShading: true, side: THREE.DoubleSide });   // сетки без нормалей - плоская заливка, как у деталей
+const OF_GL = new LineMaterial({ color: 0x8c949b, linewidth: EW, worldUnits: false, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide });
+OF_GL.uniforms.resolution.value = edgeMat.uniforms.resolution.value;   // одна на двоих - окно меняется вместе
+const OF_L = RU ? { f: 'Ф', s: 'Оп', d: 'Я' } : { f: 'HW', s: 'Leg', d: 'Dr' };
+function ordEnterFree() {
+  if (!ORD.link || ORD.on) return false;
+  return ordEnterMod(ORD.link, true);
+}
+function ordFreeStart() {
+  const a9 = ORD.a9, up = new V3(0, 1, 0), tg = new V3().crossVectors(up, a9).normalize();
+  const F = { it: [], seq: [], J: [], MB: new THREE.Box3(), dirs: [a9.clone(), up.clone(), tg.clone(), tg.clone().negate(), up.clone().negate(), a9.clone().negate()] };
+  const add = (k, os, nums, lab, always) => {
+    const it = { k, os, nums, lab, always: !!always, lk: -1, bad: '', fl: null, D: null };
+    it.bx = os.map(x => (x.lb && !x.lb.isEmpty() ? x.lb.clone().applyMatrix4(x.o.matrixWorld) : new THREE.Box3().setFromObject(x.o))).filter(b => !b.isEmpty());
+    for (const b of it.bx) F.MB.union(b);
+    F.it.push(it);
+    return it;
+  };
+  const ff = [];
+  for (const e of ORD.st) {
+    if (e.k === 'p') add('p', e.os, [String(e.s.n || '')], String(e.s.n || '?'));
+    else if (e.k === 'd') add('d', e.os, [String(e.s.n || '')], String(e.s.n || OF_L.d), true);
+    else if (e.k === 's') add('s', e.os, [], OF_L.s, true);
+    else if (e.k === 'h') for (const x of e.os) {
+      const ns = [];
+      x.o.traverse(z => { const n = z.userData && z.userData.num; if (z !== x.o && n !== undefined && n !== null && String(n) !== '') ns.push({ z, n: String(n) }); });
+      if (!ns.length) { ff.push(x); continue; }
+      ns.sort((p, q) => (parseInt(p.n, 10) || 0) - (parseInt(q.n, 10) || 0));
+      const it = add('g', [x], ns.map(v => v.n), ns.map(v => v.n).join('\n'));
+      for (const v of ns) {   // склейка: капсулы - у каждой её детали, на обеих пластях
+        const lb = ordLocalBox(v.z);
+        if (lb.isEmpty()) continue;
+        const s = lb.getSize(new V3()), k = s.x <= s.y && s.x <= s.z ? 0 : (s.y <= s.z ? 1 : 2), b = [0, 0, 0];
+        b[k] = 1;
+        for (const bb of [b, b.map(c => -c)]) { const m = ordLabel(v.z, v.n, bb, tg, ordCapNm(v.z)); if (m) ORD.labs.push(m); }
+      }
+      it.sub = ns;
+    }
+  }
+  if (ff.length) add('f', ff, [], OF_L.f, true);
+  F.J = ordJoints(F.it);
+  for (const m of ORD.labs) { m.visible = true; for (const c of [].concat(m.material)) { c.side = THREE.FrontSide; c.needsUpdate = true; } }   // номер - на пласти к камере
+  for (const it of F.it) { ordFreeMats(it); ordFreeLook(it, 0); }
+  // лифт: по номерам, без номера - в конце
+  const nk = it => { const v = parseInt(it.nums[0], 10); return isFinite(v) ? v : 1e9; };
+  OFL.textContent = '';
+  for (const it of F.it.slice().sort((p, q) => nk(p) - nk(q))) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const ls = it.lab.split('\n');
+    if (ls.length > 1) { b.classList.add('two'); for (const s of ls) { const sp = document.createElement('span'); sp.textContent = s; b.appendChild(sp); } }
+    else b.textContent = it.lab;
+    b.addEventListener('click', ev => { ev.stopPropagation(); ordFreeTog(it); });
+    OFL.appendChild(b);
+    it.btn = b;
+  }
+  OFL.scrollTop = 0;
+  ORD.free = F;
+  ORD.pre = true;   // шкалы времени нет
+  document.body.classList.add('ordfree');
+  dirty = true;
+}
+// сетки предмета (своё - запомнить), рёбра, стенки отверстий; крепёж - как есть (кроме опор: они сами - предмет)
+function ordFreeMats(it) {
+  it.ms = [];
+  it.ls = [];
+  it.ws = [];
+  const rec = (o, hw) => {
+    if (o.userData && o.userData.hw) { if (it.k !== 's') return; hw = true; }
+    if (o.isLineSegments2) it.ls.push([o, o.material]);
+    else if (o.isMesh) {
+      if (o.userData.hole) it.ws.push(o);
+      else if ((hw || !o.userData.ordLab) && o.material !== ORD_INV) it.ms.push([o, o.material]);
+    }
+    for (const c of o.children) rec(c, hw);
+  };
+  for (const x of it.os) rec(x.o, false);
+}
+// вид предмета: 0 - фантом, 1 - стоит, 2 - не встанет (красный)
+function ordFreeLook(it, lk) {
+  if (it.lk === lk) return;
+  it.lk = lk;
+  for (const [m, mt] of it.ms) m.material = lk === 0 ? OF_GH : (lk === 2 ? OF_RED : mt);
+  for (const [l, mt] of it.ls) l.material = lk === 0 ? OF_GL : mt;
+  for (const w of it.ws) w.visible = lk !== 0;
+  dirty = true;
+}
+// стоящие - заново по порядку постановки: красная - как будто её нет
+function ordFreeEval() {
+  const S = [], red = [];
+  for (const it of ORD.free.seq) { it.bad = ordFreeBad(it, S); if (!it.bad) S.push(it); else red.push(it); }
+  for (let ch = true; ch;) {   // красная - ещё раз, как будто её ставят сейчас (стойку поставили позже рейки - рейка встаёт)
+    ch = false;
+    for (const it of red) if (it.bad && !ordFreeBad(it, S)) { it.bad = ''; S.push(it); ch = true; }
+  }
+}
+function ordFreeBad(P, S) {
+  const F = ORD.free;
+  if (P.always || !S.length) return '';
+  const inS = new Set(S), mine = F.J.filter(j => j.a === P || j.b === P), near = mine.filter(j => inS.has(j.a === P ? j.b : j.a));
+  if (mine.length && !near.length) return 'air';   // не к чему крепиться
+  let v = null, clr = 0;
+  for (const j of near) {
+    if (j.k === 'conf') continue;
+    const w = j.a === P ? j.n.clone() : j.n.clone().negate();   // к стоящей - вдоль оси стыка
+    if (v && v.dot(w) < 0.95) return 'dir';   // штыри с разных сторон - не надеть
+    if (!v) v = w;
+    clr = Math.max(clr, j.s);
+  }
+  const shr = (b, d) => b.clone().expandByScalar(-d), obs = [];
+  for (const Q of S) {
+    if (P.bx.some(a => Q.bx.some(b => shr(a, 0.0015).intersectsBox(shr(b, 0.0015))))) continue;   // внахлёст по замыслу (выборка) - не мешают
+    for (const b of Q.bx) obs.push(shr(b, 0.0015));
+  }
+  for (const j of F.J) {   // штыри стоящих, к которым ещё ничего не надето
+    if (j.k === 'conf' || j.a === P || j.b === P) continue;
+    const ia = inS.has(j.a), ib = inS.has(j.b);
+    if (ia === ib || (j.k === 'pin' && !ia)) continue;
+    const d = ia ? j.n : j.n.clone().negate();
+    obs.push(new THREE.Box3().setFromPoints([j.p, j.p.clone().addScaledVector(d, j.s)]).expandByScalar(0.004));
+  }
+  const hit = bs => bs.some(s => obs.some(b => s.intersectsBox(b)));
+  const B = P.bx.map(b => b.clone()), B0 = v ? B.map(b => b.clone().translate(v.clone().multiplyScalar(-clr))) : B;
+  if (v && hit(B.map((b, i) => b.clone().union(B0[i]).expandByScalar(-0.0005)))) return 'block';   // посадка на штыри
+  const MS = F.MB.getSize(new V3());
+  for (const D of F.dirs) {   // подход снаружи
+    const sw = B0.map(b => {
+      const s = b.getSize(new V3()), L = Math.abs(MS.x * D.x) + Math.abs(MS.y * D.y) + Math.abs(MS.z * D.z) + Math.abs(s.x * D.x) + Math.abs(s.y * D.y) + Math.abs(s.z * D.z) + 0.1;
+      return b.clone().union(b.clone().translate(D.clone().multiplyScalar(L))).expandByScalar(-0.0005);
+    });
+    if (!hit(sw)) { P.D = D; return ''; }
+  }
+  return 'block';
+}
+// вид и кнопки - по порядку (летящий - вид при посадке)
+function ordFreeSync() {
+  const F = ORD.free;
+  for (const it of F.it) {
+    const on = F.seq.includes(it);
+    if (!it.fl) ordFreeLook(it, on ? (it.bad ? 2 : 1) : 0);
+    const pl = on && !(it.fl && it.fl.inn);
+    it.btn.classList.toggle('on', pl && !it.bad);
+    it.btn.classList.toggle('bad', pl && !!it.bad);
+  }
+}
+function ordFreeTog(it) {
+  const F = ORD.free;
+  if (!F) return;
+  const now = performance.now(), on = F.seq.includes(it);
+  let k0 = 0;
+  if (it.fl) k0 = 1 - Math.min(1, (now - it.fl.t0) / it.fl.dur);   // летит - назад с того же места
+  if (on) F.seq.splice(F.seq.indexOf(it), 1);
+  else F.seq.push(it);
+  ordFreeEval();
+  ordFreeLook(it, 1);
+  for (const x of it.os) x.o.visible = x.vis;
+  const dur = on ? 750 : 950;
+  it.fl = { inn: !on, dur, t0: now - k0 * dur };
+  ordFreeSync();
+  dirty = true;
+}
+function ordFreeTick(now) {
+  const F = ORD.free;
+  let fly = false;
+  for (const it of F.it) {
+    const f = it.fl;
+    if (!f) continue;
+    fly = true;
+    const k = Math.min(1, (now - f.t0) / f.dur), u = f.inn ? ordEIO(k) : 1 - ordEIO(k);   // u: 0 - у кнопки, 1 - на месте
+    const r = it.btn.getBoundingClientRect(), dm = 0.45, cE = cam.position.clone();
+    const v9 = new V3((r.left + r.width / 2) / window.innerWidth * 2 - 1, 1 - (r.top + r.height / 2) / window.innerHeight * 2, 0.5).unproject(cam).sub(cE).normalize();
+    const Pb = cE.clone().addScaledVector(v9, dm), D = it.D || ORD.a9;
+    for (const x of it.os) {
+      const s0 = Math.min(1, 40 / Math.max(1e-6, x.dims[0] * window.innerHeight / (2 * dm * (win.h / zoomZ))));
+      const Q = x.C.clone().addScaledVector(D, Math.max(0.25, 0.5 * x.dims[0])), a = (1 - u) * (1 - u), b = 2 * u * (1 - u), d = u * u;
+      const c = Pb.clone().multiplyScalar(a).addScaledVector(Q, b).addScaledVector(x.C, d), sc = s0 + (1 - s0) * Math.pow(u, 1.5);
+      ordPose(x, ordOrg(x, c, x.qf, sc), x.qf, sc);
+    }
+    if (k >= 1) {
+      it.fl = null;
+      if (!f.inn) for (const x of it.os) ordPose(x, x.pf, x.qf);
+      ordFreeSync();
+    }
+  }
+  if (fly) dirty = true;
+}
+// касание детали: стоящая или красная под пальцем - обратно в кнопку; иначе - ближний фантом на место
+function ordFreeTap(x, y) {
+  const F = ORD.free;
+  if (!F) return;
+  const own = new Map(), ms = [];
+  for (const it of F.it) for (const [m] of it.ms) { own.set(m, it); ms.push(m); }
+  ray.setFromCamera(ndc(x, y), cam);
+  const hs = ray.intersectObjects(ms, false).filter(h => shown(h.object));
+  if (!hs.length) return;
+  const h = hs.find(z => F.seq.includes(own.get(z.object))) || hs[0];
+  ordFreeTog(own.get(h.object));
+}
+function ordFreeEnd() {
+  const F = ORD.free;
+  if (!F) return;
+  for (const it of F.it) {
+    for (const [m, mt] of it.ms) m.material = mt;
+    for (const [l, mt] of it.ls) l.material = mt;
+    for (const w of it.ws) w.visible = true;
+  }
+  OFL.textContent = '';
+  ORD.free = null;
+  document.body.classList.remove('ordfree');
+}
+// 1.19.0 (его 20:00 «…секцию, левую секцию… в отдельной ссылке… чтобы сразу открыл»): ?asm=<pid или имя изделия> - страница
+// открывается на этом модуле (остальное спрятано; ленты сцен, капсул деталей и кнопки фасадов нет), «Сборка» - свободная
+// сборка этого модуля
+function ordLinkInit() {
+  const q = (QS.get('asm') || '').trim();
+  if (!q || !K || !Array.isArray(K.asm2)) return;
+  const D = K.asm2.find(a => a && (String(a.pid) === q || String(a.nm) === q));
+  const P = D && (byPid.get(D.pid) || [])[0];
+  if (!P) return;
+  ORD.link = D;
+  root.updateMatrixWorld(true);
+  const path = new Set();
+  for (let o = P; o && o !== scene; o = o.parent) path.add(o);
+  for (const a of path) if (a !== P) for (const c of a.children) if (!path.has(c)) c.visible = false;
+  document.body.classList.add('asmlink');
+  const bb = new THREE.Box3().setFromObject(P), C = bb.getCenter(new V3());
+  let w = cam.position.clone().sub(C).normalize();
+  if (Math.abs(w.y) > 0.85) w = new V3(0.35, 0.45, 1).normalize();
+  anim = null;
+  par = false;
+  zoomZ = zoomT = 1;
+  const ck = ordFrame(bb, w, true);
+  place(ck.E, ck.T, { cx: 0, cy: 0, h: Math.tan(17.5 * Math.PI / 180) });
+  pivot.copy(ck.T);
+  pivotOk = true;
+  nearFor(ck.E.distanceTo(ck.T));
+  proj();
+  dirty = true;
 }
 // 1.18.1 (его 19:40 «…на средней тумбе почему-то сначала поставилась одна боковина, и вместо того, чтобы вторая боковина…
 // начинают ставиться верха… Надо как в первой… Боковина, задняя стенка, боковина и потом верха», 19:42 «…ставит наружные все
@@ -6247,8 +6606,13 @@ function ordRealOrder(L, a9) {
     else rest.push(e);
   }
   inn.sort((a, b) => { const A = info.get(a), B = info.get(b); return Math.abs(A.y0 - B.y0) > 0.01 ? A.y0 - B.y0 : A.t0 - B.t0; });
+  // 1.19.0 (его 20:00 «…плагин ставит сначала рейки в воздух со шкантами, которые на 30 миллиметров, а потом уже для них
+  // ставит стойку»): тот же порядок - по стыкам (ordJointOrder): деталь - когда уже стоит то, к чему она крепится (рейка - после
+  // своей стойки, ко второй боковине - после неё), и не раньше той, что после неё уже не наденется (задняя стенка со штоками в
+  // стойку - после стойки)
+  const prio = head.concat(bottom && !head.includes(bottom) ? [bottom] : [], under, [first], backs, inn, [second], oback, tops, rest);
   const ex = L.filter(e => !info.has(e) && !head.includes(e));
-  const out = head.concat(bottom && !head.includes(bottom) ? [bottom] : [], under, [first], backs, inn, [second], oback, tops, rest, ex);
+  const out = ordJointOrder(prio, ordJoints(L.filter(e => e.k === 'p')), head).concat(ex);
   if (out.length !== L.length || new Set(out).size !== L.length) return;
   L.splice(0, L.length, ...out);
 }
@@ -6695,6 +7059,7 @@ function ordExitKeep() {
 }
 function ordExit(keepCam) {
   if (!ORD.on) return;
+  ordFreeEnd();   // 1.19.0
   ORD.on = false;
   ORD.pre = false;
   ORD.drag = null;
@@ -6738,7 +7103,7 @@ function ordExit(keepCam) {
   ordInit();
   dirty = true;
 }
-ordBtn.addEventListener('click', e => { e.stopPropagation(); ordPickStart(); });   // 1.18.0: сначала - выбор модуля
+ordBtn.addEventListener('click', e => { e.stopPropagation(); if (ORD.link) ordEnterFree(); else ordPickStart(); });   // 1.18.0: сначала - выбор модуля; 1.19.0: ссылка на модуль - свободная сборка
 ordPv.addEventListener('click', e => { e.stopPropagation(); ordBack(); });
 ordNx.addEventListener('click', e => { e.stopPropagation(); ordFwd(); });
 ordMn.addEventListener('click', e => { e.stopPropagation(); if (ORD.on) ordMinSet(!ORD.mt); });
@@ -6749,7 +7114,8 @@ window.__ord = () => ({ pick: ORD.pick, mod: ORD.mod, pre: ORD.pre, on: ORD.on, 
   lt: ORD.lt ? Object.keys(ORD.lt).length : -1, labs: (ORD.labs || []).length, zf: +ORD.zf.toFixed(2), mf: +ORD.mf.toFixed(2),
   vis: ORD.st.map(e => (e.lab && e.lab.visible ? 'L' : '') + (e.cap && e.cap.visible ? 'C' : '')).join(',') });
 window.__ordZoom = () => { ordZoom(); return ORD.zt; };
-window.__ordDbg = src => (new Function('c', src))({ ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K });   // 1.18.0: проба
+window.__ordDbg = src => (new Function('c', src))({ ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreeBad, ordFreeEval });
+window.__ordFree = () => (ORD.free ? { n: ORD.free.it.length, seq: ORD.free.seq.map(it => it.lab), it: ORD.free.it.map(it => [it.lab, it.k, ORD.free.seq.includes(it), it.bad, it.lk, !!it.fl]) } : null);   // 1.19.0: проба   // 1.18.0: проба
 window.__ordXY = pid => { const P = (byPid.get(pid) || [])[0]; if (!P) return null; const c = new THREE.Box3().setFromObject(P).getCenter(new V3()).project(cam); return [(c.x + 1) / 2 * window.innerWidth, (1 - c.y) / 2 * window.innerHeight]; };   // 1.18.0: проба
 window.__ordMod = () => ORD.on && ORD.mod ? { st: ORD.st.map(e => [e.k, e.s.n || '', +e.t0.toFixed(2), e.os[0] && e.os[0].D ? e.os[0].D.toArray().map(v => +v.toFixed(2)) : null, e.os[0] ? !!e.os[0].flipA : null, e.camIns ? 1 : 0, e.camScr ? 1 : 0, (e.pins || []).length, (e.grp || []).length]),
   ws: ordWs().map(v => +v.toFixed(2)), hw: ORD.hw.length, mat: ORD.mat.length, hin: ORD.hin.length, oth: ORD.oth.length, mfac: ORD.mfac.length, cam: cam.position.toArray().map(v => +v.toFixed(3)) } : null;
@@ -7196,7 +7562,7 @@ async function open(id) {
         open.hops = (open.hops || 0) + 1;
         if (open.hops > 12) throw new Error(RU ? 'модель не найдена' : 'model not found');
         cfg.id = to;
-        try { if (!GS && /github[.]io$/i.test(location.hostname) && /^[A-Za-z0-9_\-]+$/.test(to)) history.replaceState(null, '', '/' + to + location.hash); } catch (e) { /* адрес - как был */ }
+        try { if (!GS && !QS.get('asm') && /github[.]io$/i.test(location.hostname) && /^[A-Za-z0-9_\-]+$/.test(to)) history.replaceState(null, '', '/' + to + location.hash); } catch (e) { /* адрес - как был */ }
         return open(to);
       }
     }
@@ -7249,6 +7615,7 @@ async function open(id) {
     if (AS.on) asmSet(0);   // 1.10.0: начало сборки — первый кадр
     verInit();   // 1.12.0: версии - список и дата в названии
     ordInit();   // 1.13.0: кнопка сборки по порядку
+    ordLinkInit();   // 1.19.0: ссылка на модуль
     msg('');
     window.__ready = true;
   } catch (e) {
@@ -7589,7 +7956,7 @@ window.__zm = () => ({ z: zoomZ, t: zoomT, minus: zmBtn.style.display, sw: getCo
 window.__v = { pos: () => cam.position.toArray().map(x => +x.toFixed(4)), dir: () => fwd().toArray().map(x => +x.toFixed(4)), show: i => show(i, false), tick: () => { if (anim) anim(); if (motion) stepMotion(); if (composer && !xray) composer.render(); else renderer.render(scene, cam); }, look: () => look, sec: () => secP && { p: secP.toArray(), sg: secSg }, cut: () => secCutObj ? secCutObj.geometry.attributes.instanceStart.count : 0, caps: () => { const r = {}; for (const o of [capObj, capScene]) if (o) o.traverse(x => { if (x.isMesh) r[x.material.name] = (r[x.material.name] || 0) + x.geometry.attributes.position.count / 3; }); return r; }, xray: () => xray, meas: () => meas && { a: meas.a && meas.a.toArray(), b: meas.b && meas.b.toArray(), mm: meas.a && meas.b ? Math.round(meas.a.distanceTo(meas.b) * 1000) : null }, sh: () => SH && { i: SH.i, z: SH.z, holes: (SH.sh.holes || []).length, dims: SH.svg.querySelectorAll('text').length, lg: SH.svg.parentNode.querySelector('.lg').innerText }, cm: () => [cmBtn.style.display, cmEl.style.display, cmEl.textContent], pw: () => ({ nb: PW.nb, n: PW.n, w: PW.w, to: PW.to, foc: foc ? foc.o.userData.nm : null, vis: PW.pool.filter(c => c.style.display === 'block').map(c => c.textContent + (c.classList.contains('on') ? '*' : '')) }), info: () => piCard.style.display === 'none' ? null : piCard.innerText, lp: () => lp && { x: lp.x, y: lp.y, p: lp.p && lp.p.toArray() }, sw: () => ({ s: SW.s, max: SW.max, mv: SW.mv, to: SW.to, n: SW.n, X: SW.X, A: SW.A }), iso: () => !!(foc && foc.iso), hid: () => { let n = 0; if (root) root.traverse(o => { if (o.isMesh && !o.isLineSegments2 && !shown(o)) n++; }); return n; }, fb: () => [zwBtn, msEl, piBtn, scEl, lkEl, cmBtn, rpBtn, nsBtn].map(b => b.style.display === 'flex' ? [b.id, Math.round(b.getBoundingClientRect().left), Math.round(b.getBoundingClientRect().width)] : null).filter(Boolean), tool: () => tool, zr: () => zrEl.style.display, pinfo: () => (pinfo && pinfo.o ? pinfo.o.userData.nm : null), pwon: () => [...document.querySelectorAll('#pw .c.on')].map(c => c.textContent), pwh: () => ({ hid: !!PW.hid, open: PW.open, of: PW.of, L: PW.pool.filter(c => c.style.display === 'block').map(c => Math.round(c.getBoundingClientRect().left)), C: PW.pool.filter(c => c.style.display === 'block').map(c => { const r = c.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2), Math.round(r.width)]; }), B: (() => { const r = pwBtn.getBoundingClientRect(); return pwBtn.style.display === 'flex' ? [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2), Math.round(r.width), pwBtn.classList.contains('on')] : null; })(), N: (() => { const r = nsBtn.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; })(), W: window.innerWidth }), top: () => ({ tw: Math.round(titleEl.getBoundingClientRect().width), open: titleEl.classList.contains('open'), hid: titleEl.classList.contains('hid'), tl: titleEl.querySelector('.tl').textContent, tt: titleEl.querySelector('.tt').textContent, dm: dmEl.classList.contains('on') ? dmIn.textContent : null, mat: dmEl.classList.contains('mat'), dmw: Math.round(dmEl.getBoundingClientRect().width), sw: dmIn.scrollWidth, cw: dmIn.clientWidth, pn: pnEl.style.display === 'block' ? pnEl.textContent : null, fc: $('fc').style.display }), capstat: () => capStat, ns: () => (pnIsOn(nsEl) ? { i: NS.i, n: NS.cols.length, title: nsEl.querySelector('.ph b').textContent, cnt: nsEl.querySelector('.ph span').textContent, drawn: NS.cols.map(x => x.cv.filter(S => S.done).length), sheets: NS.cols.map(x => x.cv.length), W: NS.W, tx: (nsEl.querySelector('.nr').style.transform || '') } : null), rp: () => (pnIsOn(rpEl) ? { rows: RPX ? RPX.rows : null, list: rpLines(), shown: [...rpEl.querySelectorAll('.rl .r')].map(r => r.innerText.replace(/\s*\n\s*/g, ' | ')), btns: [...rpEl.querySelectorAll('.rb button')].map(b => b.textContent), h: rpEl.getBoundingClientRect().height } : null), state: () => ({ holes: holeN, edges: edgeN, motion: !!motion, anim: !!anim, n: AN.length, ao: !!composer, aoOff: window.__aoOff || '', clip: renderer.clippingPlanes.length, win: { ...win }, par, parB }) };
 Object.assign(window.__v, { asm: () => ({ on: AS.on, t: +AS.t.toFixed(3), dur: AS.dur, play: AS.play, n: AS.tr.length, clip: AS.clip, ms: +AS.ms.toFixed(1), capN: AS.capN, err: AS.capErr || '', nm: AS.nm || '', pos: AS.tr.map(e => e.o.position.toArray().map(x => +x.toFixed(4))) }), asmSet: t => asmSet(t), asmPlay: on => asmPlay(on) });   // 1.10.0
 // 1.9.10: открыта по названию на GitHub — в адресе короткая ссылка /НАЗВАНИЕ (без viewer/?m=), страница не перезагружается
-if (cfg.id && /github\.io$/i.test(location.hostname) && !/^[0-9a-f]{12}$/i.test(cfg.id) && /^[A-Za-z0-9_-]+$/.test(cfg.id)) {
+if (cfg.id && !QS.get('asm') && /github\.io$/i.test(location.hostname) && !/^[0-9a-f]{12}$/i.test(cfg.id) && /^[A-Za-z0-9_-]+$/.test(cfg.id)) {
   try { history.replaceState(null, '', '/' + cfg.id + location.hash); } catch (e) { /* адрес — как был */ }
 }
 if (cfg.id) {
