@@ -712,6 +712,15 @@ body.fbs .fb { transition: transform .34s cubic-bezier(.2,.9,.25,1); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.20.2 (03.12): ПОВОРОТ ПРИ ЗАВОДЕ. Его 22:29 «…эти планки, верхние и нижние… ничем не отличаются по
+// монтажу… Нижняя планка доходит до низа верхней полки, у которой тоже есть зуб попереду… эту планку… можно развернуть. Как
+// раз этот 1 мм для этого и остался… А сверху не должна краснеть… Не забывай, что детали еще можно вращать, когда ты их
+// засовываешь в шкаф»: деталь шла на место только сдвигом, повёрнутой, как стоит; планка 30 (371 мм) под верхом 27/28 с зубом 28
+// не проходила под зубом (проём 354 мм) - красная; нижняя 32 не краснела только потому, что полку над ней поставили позже.
+// Теперь: прямо не заходит - деталь или склейка заходит наклонённой (ofTiltPlan): поворот вокруг оси поперёк её длины, сдвинута
+// вбок на столько, на сколько наклон её расширил; там поворачивается обратно (шаги до 3° и угол, при котором она выше всего -
+// тот самый миллиметр), сдвигается к началу посадки и садится, как прямая. В полёте видно: заходит наклонённой, выпрямляется,
+// подходит, садится. Снять зажатую - тем же путём наоборот.
 // KTNium Viewer 1.20.1 (03.12): ПОСТАВЛЕННЫЕ - НАВЕРХ. Его 22:20 «…Пускай поставленные детали улетают наверх… слева направо,
 // возле кнопки названия, от кнопки названия и вправо. Тоже так же лифтом, пускай они едут туда-сюда»: в свободной сборке два
 // лифта - внизу непоставленные по номерам, вверху (от кнопки названия вправо) поставленные по порядку постановки; кнопка
@@ -6727,6 +6736,100 @@ function ofHitBody(p, off, d, L, q) {
     a = s;
   }
 }
+// 1.20.2: тела, повёрнутые на q вокруг точки c (уменьшенные - тоже; разрешённые пересечения - как у исходного тела)
+function ofRotBody(B, q, c) {
+  const T = new Float32Array(B.T.length), a = new V3();
+  for (let i = 0; i < T.length; i += 3) {
+    a.set(B.T[i] - c.x, B.T[i + 1] - c.y, B.T[i + 2] - c.z).applyQuaternion(q);
+    T[i] = a.x + c.x; T[i + 1] = a.y + c.y; T[i + 2] = a.z + c.z;
+  }
+  const r = ofMake(T);
+  r.src = B.src || B;
+  return r;
+}
+// 1.20.2: тела bs, сдвинутые на off, задевают помехи (разрешённые пересечения не в счёт)
+function ofHitAt(bs, obs, off) {
+  const b9 = new THREE.Box3();
+  for (const p of bs) {
+    b9.copy(p.bx).translate(off);
+    for (const o of obs) {
+      if (!b9.intersectsBox(o.bx)) continue;
+      if (ofTouch(p, off, o, p.src && p.src.ov ? p.src.ov.get(o) : null)) return true;
+    }
+  }
+  return false;
+}
+// тела bs от off по d на L: путь до первой помехи (wo - и штыри, на которые садится)
+function ofRun(bs, obs, ownB, off, d, L, wo) {
+  let s = L;
+  for (const p of bs) {
+    for (const o of obs) s = Math.min(s, ofHitBody(p, off, d, s, o));
+    if (wo) for (const o of ownB) s = Math.min(s, ofHitBody(p, off, d, s, o));
+  }
+  return s;
+}
+// 1.20.2 (его 22:29 «Не забывай, что детали еще можно вращать, когда ты их засовываешь в шкаф»): прямо не заходит - заход
+// наклонённой. Ось поворота - поперёк длины детали (вокруг середины её тел), наклон сначала к самой тонкой стороне, от малых
+// углов (OF_TILT); место поворота Q - у начала посадки, сдвинутое вбок на столько, на сколько наклон расширил деталь (или нет), и
+// чуть вдоль длины (OF_TILT_S: до 2 мм - встать посередине своего проёма). В Q: наклонённая стоит свободно; поворачивается
+// обратно шагами до 3° и через угол, при котором она длиннее всего (atan(толщина/длина): тут и проверяется «тот самый
+// миллиметр») - тела почти без уменьшения (OF_SH_ROT, 0,1 мм: деталь без запаса по длине не развернуть); выпрямленная
+// сдвигается к началу посадки; заходит снаружи наклонённой по одному из направлений захода; садится по оси штырей, как прямая.
+// Не нашлось за OF_TILT_MS - красная, как была
+const OF_TILT = [12, 20, 30, 45, 60, 90], OF_TILT_MS = 70, OF_SH_ROT = 0.0001, OF_TILT_S = [0, 0.0005, -0.0005, 0.001, -0.001, 0.002, -0.002];
+// тело, уменьшенное на sh с каждой стороны (как ofShrink); помнится на теле
+function ofShrinkBy(B, sh) {
+  const k9 = 'sh' + sh;
+  if (B[k9]) return B[k9];
+  const c = B.bx.getCenter(new V3()), z = B.bx.getSize(new V3()), cc = [c.x, c.y, c.z];
+  const kk = [z.x, z.y, z.z].map(v => (v > 4 * sh ? 1 - 2 * sh / v : 0.5));
+  const T = new Float32Array(B.T.length);
+  for (let i = 0; i < T.length; i++) { const a = i % 3; T[i] = cc[a] + (B.T[i] - cc[a]) * kk[a]; }
+  const r = ofMake(T);
+  r.ex = B.ex;
+  r.src = B;
+  return (B[k9] = r);
+}
+function ofTiltPlan(P, mb, obs, ownB, Pre, v, clr, MR) {
+  const t0 = performance.now(), all = obs.concat(ownB);
+  if (v && clr > 0 && ofRun(mb, obs, ownB, Pre, v, clr, false) < clr - 1e-7) return null;   // сесть не даёт - поворот не поможет
+  const mt = mb.map(b => ofShrinkBy(b.src || b, OF_SH_ROT));
+  const U = mt.reduce((a, b) => a.union(b.bx), new THREE.Box3()), c0 = U.getCenter(new V3()), sz = U.getSize(new V3());
+  const K = ['x', 'y', 'z'], E = { x: new V3(1, 0, 0), y: new V3(0, 1, 0), z: new V3(0, 0, 1) };
+  const kL = K.reduce((a, b) => (sz[b] > sz[a] ? b : a)), ktOf = kc => K.find(k => k !== kc && k !== kL);
+  const KC = K.filter(k => k !== kL).sort((a, b) => sz[ktOf(a)] - sz[ktOf(b)]);   // сначала наклон к самой тонкой стороне
+  for (const deg of OF_TILT) for (const kc of KC) {
+    const kt = ktOf(kc), L = sz[kL], t = sz[kt], th = deg * Math.PI / 180, crit = Math.atan2(t, L);
+    const g = (L * Math.sin(th) + t * Math.cos(th) - t) / 2 + 0.002;
+    for (const sg of [1, -1]) {
+      if (performance.now() - t0 > OF_TILT_MS) return null;
+      const qa = a => new THREE.Quaternion().setFromAxisAngle(E[kc], sg * a);
+      const rb = mb.map(B => ofRotBody(B, qa(th), c0));   // на подходе - уменьшенные, как прямые (касание не помеха)
+      const as = [th];
+      for (let a = th - 0.05; a > crit; a -= 0.05) as.push(a);
+      if (crit < th) as.push(crit);
+      as.push(crit * 0.5);
+      const sw = as.map(a => mt.map(B => ofRotBody(B, qa(a), c0)));   // поворот обратно - почти без запаса
+      sw.push(mt);
+      const Ur = rb.reduce((a, b) => a.union(b.bx), new THREE.Box3());
+      for (const os of [1, -1, 0]) for (const s9 of OF_TILT_S) {
+        if (performance.now() - t0 > OF_TILT_MS) return null;
+        const Q = Pre.clone().addScaledVector(E[kt], os * g).addScaledVector(E[kL], s9);
+        if (sw.some(bs => ofHitAt(bs, all, Q))) continue;
+        const dq = Pre.clone().sub(Q), Lo = dq.length(), od = Lo > 1e-6 ? dq.normalize() : null;
+        if (od && ofRun(mb, obs, ownB, Q, od, Lo, true) < Lo - 1e-7) continue;
+        for (const D of P.pref) {
+          const L1 = Math.max(0.05, MR(D)[1] - ordRng(Ur.clone().translate(Q), D)[0] + 0.05), A = Q.clone().addScaledVector(D, L1);
+          if (ofRun(rb, obs, ownB, A, D.clone().negate(), L1, true) < L1 - 1e-7) continue;
+          const Ls = th * Math.max(L, t) * 0.5;
+          return { D: D.clone(), v, A, Pre, L1, L2: v ? clr : 0, go: L1 + Ls + Lo + (v ? clr : 0), full: true,
+            rot: { ax: E[kc].clone().multiplyScalar(sg), th, c0: c0.clone(), Q, od, Ls, Lo } };
+        }
+      }
+    }
+  }
+  return null;
+}
 // путь предмета: снаружи по направлению захода D - к началу посадки (Pre), потом по оси штырей (v) - на место; упёрся - всё
 // равно на место, красный (1.19.5; путь - с той стороны, откуда дошёл ближе всего). 1.19.3 (его 21:18 «…как у меня может встать… 19-я средняя стойка между 18-м дном и 27-м верхом… если на 18-м дне у меня
 // 3 растекса?», 21:21 «…3 штока торчат из дна… Понимать, как ставится полка с полкодержателями. Что она может только сверху вниз
@@ -6793,14 +6896,43 @@ function ordFreePlan(P, S, H) {
     if (pl.full) { pick = pl; break; }
     if (!pick || L1 + clr - go < pick.L1 + pick.L2 - pick.go) pick = pl;   // упёрлась - с той стороны, откуда ближе всего к месту
   }
+  if (!pick.full && !P.always && (P.k === 'p' || P.k === 'g')) {   // 1.20.2: прямо не заходит - наклонённой
+    // те же стоящие - тот же ответ: помнится на время свободной сборки (поиск поворота - самое долгое)
+    const ix = q => F.it.indexOf(q), key = ix(P) + '|' + S.map(ix).sort((a, b) => a - b).join(',') + '|' + H.map(ix).sort((a, b) => a - b).join(',');
+    const memo = F.tilt || (F.tilt = new Map());
+    let tp = memo.get(key);
+    if (tp === undefined) {
+      tp = ofTiltPlan(P, mb, obs, ownB, Pre, v, clr, MR);
+      if (memo.size > 400) memo.clear();
+      memo.set(key, tp);
+    }
+    if (tp) pick = Object.assign({}, tp, { rot: Object.assign({}, tp.rot) });
+  }
   pick.bad = !pick.full ? (cross.length ? 'dir' : 'block') : (air ? 'air' : '');
-  pick.go = pick.L1 + pick.L2;   // 1.19.5 (его 21:51 «Красная деталь должна становиться на свое место, но быть красной»)
+  pick.go = pick.L1 + (pick.rot ? pick.rot.Ls + pick.rot.Lo : 0) + pick.L2;   // 1.19.5 (его 21:51 «Красная деталь должна становиться на свое место, но быть красной»)
   return pick;
 }
 // место на пути: d - пройдено от начала захода
 function ordFreeAt(pl, d) {
+  const r = pl.rot;   // 1.20.2: заход наклонённой - подход, поворот на месте Q, сдвиг к началу посадки, посадка
+  if (r) {
+    if (d <= pl.L1) return pl.A.clone().addScaledVector(pl.D, -Math.max(0, d));
+    d -= pl.L1;
+    if (d <= r.Ls) return r.Q.clone();
+    d -= r.Ls;
+    if (d <= r.Lo) return r.od ? r.Q.clone().addScaledVector(r.od, d) : r.Q.clone();
+    d -= r.Lo;
+    return pl.v ? pl.Pre.clone().addScaledVector(pl.v, Math.min(d, pl.L2)) : pl.Pre.clone();
+  }
   if (d <= pl.L1 || !pl.v) return pl.A.clone().addScaledVector(pl.D, -Math.min(d, pl.L1));
   return pl.Pre.clone().addScaledVector(pl.v, Math.min(d - pl.L1, pl.L2));
+}
+// 1.20.2: наклон на пути: на подходе - весь, при повороте - убывает до нуля, дальше нет (null)
+function ordFreeTiltAt(pl, d) {
+  const r = pl.rot;
+  if (!r) return null;
+  const k = d <= pl.L1 ? 1 : (d >= pl.L1 + r.Ls ? 0 : 1 - (d - pl.L1) / r.Ls);
+  return k > 1e-6 ? new THREE.Quaternion().setFromAxisAngle(r.ax, r.th * k) : null;
 }
 // вид и кнопки - по порядку; стоящий не там, где ему место сейчас, - едет туда
 function ordFreeSync() {
@@ -6892,18 +7024,30 @@ function ordFreeFly(it, u, f) {
   const pl = it.pl, r = it.btn.getBoundingClientRect(), dm = 0.45, cE = cam.position.clone(), k1 = 0.45;
   const v9 = new V3((r.left + r.width / 2) / window.innerWidth * 2 - 1, 1 - (r.top + r.height / 2) / window.innerHeight * 2, 0.5).unproject(cam).sub(cE).normalize();
   const Pb = cE.clone().addScaledVector(v9, dm);
-  let off = null, w = 1;
-  if (u >= k1) { const t = (u - k1) / (1 - k1); off = f.inn ? ordFreeAt(pl, pl.go * ordEO(t)) : pl.A.clone().lerp(f.from || new V3(), t); }
-  else w = ordEIO(u / k1);
+  let off = null, w = 1, q9 = null;
+  const pr = pl.rot, home = !f.from || f.from.lengthSq() < 1e-8;
+  if (u >= k1) {
+    const t = (u - k1) / (1 - k1);
+    if (f.inn || (pr && home)) {   // 1.20.2: наклонённая - по своему пути (и снять - им же наоборот)
+      const d9 = pl.go * (f.inn ? ordEO(t) : t);
+      off = ordFreeAt(pl, d9);
+      q9 = ordFreeTiltAt(pl, d9);
+    } else off = pl.A.clone().lerp(f.from || new V3(), t);
+  } else w = ordEIO(u / k1);
+  const r0 = pr && (f.inn || home) ? new THREE.Quaternion().setFromAxisAngle(pr.ax, pr.th) : null;
+  const rc = (x, q, o) => x.C.clone().sub(pr.c0).applyQuaternion(q).add(pr.c0).add(o);   // середина части при наклоне q
   for (const x of it.os) {
-    let c, sc = 1;
-    if (off) c = x.C.clone().add(off);
-    else {
+    let c, sc = 1, q = x.qf;
+    if (off) {
+      c = q9 ? rc(x, q9, off) : x.C.clone().add(off);
+      if (q9) q = q9.clone().multiply(x.qf);
+    } else {
       const s0 = Math.min(1, 40 / Math.max(1e-6, x.dims[0] * window.innerHeight / (2 * dm * (win.h / zoomZ))));
-      c = Pb.clone().lerp(x.C.clone().add(pl.A), w);
+      c = Pb.clone().lerp(r0 ? rc(x, r0, pl.A) : x.C.clone().add(pl.A), w);
+      if (r0) q = x.qf.clone().slerp(r0.clone().multiply(x.qf), w);
       sc = s0 + (1 - s0) * Math.pow(w, 1.5);
     }
-    ordPose(x, ordOrg(x, c, x.qf, sc), x.qf, sc);
+    ordPose(x, ordOrg(x, c, q, sc), q, sc);
   }
 }
 function ordFreeTick(now) {
@@ -7558,7 +7702,7 @@ window.__ord = () => ({ pick: ORD.pick, mod: ORD.mod, pre: ORD.pre, on: ORD.on, 
   lt: ORD.lt ? Object.keys(ORD.lt).length : -1, labs: (ORD.labs || []).length, zf: +ORD.zf.toFixed(2), mf: +ORD.mf.toFixed(2),
   vis: ORD.st.map(e => (e.lab && e.lab.visible ? 'L' : '') + (e.cap && e.cap.visible ? 'C' : '')).join(',') });
 window.__ordZoom = () => { ordZoom(); return ORD.zt; };
-window.__ordDbg = src => (new Function('c', src))({ ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval, ofTouch, ofShrink, ordFreeCanOut, ofHitBody, ofBoxBody, ofSeg, ordJv, ordRng });
+window.__ordDbg = src => (new Function('c', src))({ ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval, ofTouch, ofShrink, ordFreeCanOut, ofHitBody, ofBoxBody, ofSeg, ordJv, ordRng, ofTiltPlan, ordFreeAt, ordFreeTiltAt, ofRotBody, ofHitAt, ofRun, ofShrinkBy });
 window.__ordFree = () => (ORD.free ? { n: ORD.free.it.length, seq: ORD.free.seq.map(it => it.lab), it: ORD.free.it.map(it => [it.lab, it.k, ORD.free.seq.includes(it), it.bad, it.lk, !!it.fl, it.cur ? +it.cur.length().toFixed(3) : null]) } : null);   // 1.19.0: проба   // 1.18.0: проба
 window.__ordXY = pid => { const P = (byPid.get(pid) || [])[0]; if (!P) return null; const c = new THREE.Box3().setFromObject(P).getCenter(new V3()).project(cam); return [(c.x + 1) / 2 * window.innerWidth, (1 - c.y) / 2 * window.innerHeight]; };   // 1.18.0: проба
 window.__ordMod = () => ORD.on && ORD.mod ? { st: ORD.st.map(e => [e.k, e.s.n || '', +e.t0.toFixed(2), e.os[0] && e.os[0].D ? e.os[0].D.toArray().map(v => +v.toFixed(2)) : null, e.os[0] ? !!e.os[0].flipA : null, e.camIns ? 1 : 0, e.camScr ? 1 : 0, (e.pins || []).length, (e.grp || []).length]),
