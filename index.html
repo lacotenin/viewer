@@ -703,6 +703,13 @@ body.fbs .fb { transition: transform .34s cubic-bezier(.2,.9,.25,1); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.19.4 (03.12): ФАНТОМ ПЕРЕД ДЕТАЛЬЮ - В ПРИОРИТЕТЕ, НЕ ВСТАНЕТ - КРАСНАЯ ЦЕЛИКОМ. Его 21:43 «…хочу нажать
+// на фантом, а из-за того, что под ним деталь уже, то воспринимается деталь. Сделай так, что фантом перед деталью имеет
+// приоритет, а то иначе я никак не выберу его»: в свободной сборке нажатие берёт ближнее к пальцу - фантом или стоящую
+// деталь (ordFreeTap). Было (1.19.0): стоящая деталь была в приоритете, даже за фантомом. 21:45 «…чтобы деталь, которая не
+// может встать, чтобы она краснела полностью, как краснеет в кетчапе деталь, когда она длиннее формата листа»: у детали,
+// которая не встанет, грани - под красной пеленой, как у Materials в SketchUp (255, 60, 60, непрозрачность 70/255), рёбра -
+// красные, как были (ordFreeRed). Было (1.19.1, его 20:50): красные только рёбра.
 // KTNium Viewer 1.19.3 (03.12): ШТОКИ, ПОЛКОДЕРЖАТЕЛИ, ВЫБОРКИ - КАК В ЖИЗНИ. Его 21:18 «…как у меня может встать… 19-я средняя
 // стойка между 18-м дном и 27-м верхом? Каким образом она может встать, если на 18-м дне у меня 3 растекса?», 21:21 «…3 штока
 // торчат из дна. Эта стойка туда не встанет… научил плагин понимать эти штоки. Понимать, как ставится полка с полкодержателями.
@@ -6379,6 +6386,9 @@ const OF_GL = new LineMaterial({ color: 0x8c949b, linewidth: EW, worldUnits: fal
 OF_GL.uniforms.resolution.value = edgeMat.uniforms.resolution.value;   // одна на двоих - окно меняется вместе
 const OF_RL = new LineMaterial({ color: 0xe02d26, linewidth: 2 * EW, worldUnits: false, side: THREE.DoubleSide });   // 1.19.1: не встанет - рёбра красные
 OF_RL.uniforms.resolution.value = edgeMat.uniforms.resolution.value;
+// 1.19.4 (его 21:45): не встанет - красная целиком: пелена поверх граней, как у Materials в SketchUp (OVER_RGBA 255, 60, 60, 70)
+const OF_RF = new THREE.MeshBasicMaterial({ color: 0xff3c3c, transparent: true, opacity: 70 / 255, depthWrite: false, side: THREE.DoubleSide,
+  toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
 const OF_L = RU ? { f: 'Ф', s: 'Оп', d: 'Я' } : { f: 'HW', s: 'Leg', d: 'Dr' };
 function ordEnterFree() {
   if (!ORD.link || ORD.on) return false;
@@ -6462,14 +6472,31 @@ function ordFreeMats(it) {
   };
   for (const x of it.os) rec(x.o, false);
 }
-// вид предмета: 0 - фантом, 1 - стоит, 2 - не встанет (рёбра красные, грани свои)
+// вид предмета: 0 - фантом, 1 - стоит, 2 - не встанет (1.19.4: красная целиком - грани под красной пеленой, рёбра красные)
 function ordFreeLook(it, lk) {
   if (it.lk === lk) return;
   it.lk = lk;
   for (const [m, mt] of it.ms) m.material = lk === 0 ? OF_GH : mt;
   for (const [l, mt] of it.ls) l.material = lk === 0 ? OF_GL : (lk === 2 ? OF_RL : mt);
   for (const w of it.ws) w.visible = lk !== 0;
+  ordFreeRed(it, lk === 2);
   dirty = true;
+}
+// 1.19.4: красная пелена - копии сеток предмета (та же геометрия) поверх граней; лучом не берутся, на выходе снимаются
+function ordFreeRed(it, on) {
+  if (on && !it.rd) {
+    it.rd = [];
+    for (const [m] of it.ms) {
+      const r = new THREE.Mesh(m.geometry, OF_RF);
+      r.raycast = () => {};
+      r.renderOrder = 2;
+      r.userData.ordLab = true;   // служебное, как капсулы: обходы деталей его пропускают
+      r.userData.ordRed = 1;
+      m.add(r);
+      it.rd.push(r);
+    }
+  }
+  if (it.rd) for (const r of it.rd) r.visible = on;
 }
 // стоящие - заново по порядку постановки (красная - как будто её нет), красные - ещё раз после всех стоящих (встаёт, когда
 // поставили то, чего ей не хватало); у красной путь - до упора в то, что стоит сейчас
@@ -6686,8 +6713,7 @@ function ordFreeTap(x, y) {
   ray.setFromCamera(ndc(x, y), cam);
   const hs = ray.intersectObjects(ms, false).filter(h => shown(h.object));
   if (!hs.length) return;
-  const h = hs.find(z => F.seq.includes(own.get(z.object))) || hs[0];
-  ordFreeTog(own.get(h.object));
+  ordFreeTog(own.get(hs[0].object));   // 1.19.4: ближнее к пальцу - фантом перед стоящей деталью в приоритете
 }
 function ordFreeEnd() {
   const F = ORD.free;
@@ -6696,6 +6722,7 @@ function ordFreeEnd() {
     for (const [m, mt] of it.ms) m.material = mt;
     for (const [l, mt] of it.ls) l.material = mt;
     for (const w of it.ws) w.visible = true;
+    if (it.rd) { for (const r of it.rd) r.removeFromParent(); it.rd = null; }   // 1.19.4: красная пелена
   }
   OFL.textContent = '';
   ORD.free = null;
