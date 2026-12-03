@@ -52,6 +52,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
   box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.55), 0 8px 20px rgba(0,0,0,.16), 0 1px 3px rgba(0,0,0,.12); }
 #zm .zb.dn { transform: scale(.92); }
 #zm #zmn { display: flex; }   /* 1.9.26: «−» всегда на виду (было: только при масштабе больше 1) */
+#zm #zxr { font-size: 22px; font-weight: 600; }   /* 1.20.0: X-Ray */
+#zm #zxr.on { color: #fff; background: var(--lgo, #6c98a3); }
 #sw { margin-left: 58px; -webkit-clip-path: inset(-40px 0 -40px 0); clip-path: inset(-40px 0 -40px 0); }
 #scenes.zm2 #sw { margin-left: 106px; }
 /* 1.9.12: альбомный — лента во всю ширину низа (за безопасными полями выреза); «+» и «−» — в сетке кнопок слева */
@@ -640,7 +642,7 @@ body.fbs .fb { transition: transform .34s cubic-bezier(.2,.9,.25,1); }
 <div id="ordbar"><div class="tr"></div><div class="fl"></div><div class="th"></div></div>
 <div id="ofl"></div>
 <div id="ord"><button id="ordp" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5.6M11.2 6.2L5.4 12l5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordm" type="button" aria-label="Minimize"><svg viewBox="0 0 24 24"><rect x="4.6" y="6.6" width="14.8" height="10.8" rx="2" stroke="currentColor" stroke-width="2.2" fill="none"/></svg></button><button id="ordn" type="button" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M5 12h13.4M12.8 6.2l5.8 5.8-5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button></div>
-<div id="zm"><button class="zb" id="zpl" type="button" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button><button class="zb" id="zmn" type="button" aria-label="−"><svg viewBox="0 0 24 24"><path d="M4.5 12h15"/></svg></button></div>
+<div id="zm"><button class="zb" id="zxr" type="button" aria-label="X-Ray">X</button><button class="zb" id="zpl" type="button" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button><button class="zb" id="zmn" type="button" aria-label="−"><svg viewBox="0 0 24 24"><path d="M4.5 12h15"/></svg></button></div>
 <div id="pw"></div>
 <div id="fc" class="gl"></div>
 <div id="sh"></div>
@@ -703,6 +705,19 @@ body.fbs .fb { transition: transform .34s cubic-bezier(.2,.9,.25,1); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.20.0 (03.12): ТЕЛА ВМЕСТО КОРОБОК. Его 21:51 «…ты должен научить плагин понимать пересечение, физическое
+// пересечение тела детали с телом других деталей и с телом крепежей. И таким образом мы облегчим и код, и минимизируем
+// ошибки»: в свободной сборке помеха на пути детали - пересечение тел, а не коробок. Тело детали - её треугольники на месте,
+// как в модели (выборки, ступеньки, вырезы, четверти); склейка - тело у каждой её детали; крепёж (штоки, шканты, кронштейны)
+// - стержень. Деталь при проверке чуть меньше себя (1,5 мм с каждой стороны): касание - не помеха. Особое правило «внахлёст
+// по замыслу» (выборка - в большей детали, её материал вокруг - помеха: ofSub, ofCut, пары) убрано - тела на своих местах
+// не пересекаются сами; где в модели одна в другой (четверть, врезное, магнит в отверстии) - этот объём им друг для друга
+// разрешён, прочее - помеха (ordFreeOverlaps). Ящики, опоры и прочая фурнитура - коробкой, как были.
+// Его 22:04 «…если деталь уже стоит и она зажата со всех сторон, то есть ее снять физически нельзя, то она просто два раза
+// мигает красным и остается на месте… кнопки деталей, которые уже поставлены, уходили в конец. По очереди, но в конец. Чтобы
+// слева оставались непоставленные детали»: снять стоящую - только если путь наружу свободен (ordFreeCanOut), иначе дважды
+// мигает красным и стоит; лифт - непоставленные по номерам, за ними поставленные по порядку постановки (ordFreeLift).
+// Его 22:05 «А над плюсиком сделай кнопку X. Это будет X-Ray»: кнопка «X» над «+» - рентген вкл/выкл (setXray).
 // KTNium Viewer 1.19.5 (03.12): КРАСНАЯ - НА СВОЁМ МЕСТЕ. Его 21:51 «Красная деталь должна становиться на свое место, но быть
 // красной»: деталь, которой путь занят (штыри с разных сторон, упор), летит на своё место и стоит там красная (ordFreePlan:
 // пройдено - весь путь, bad остаётся); следующим она не мешает, как и была (красная - как будто её нет). Было (1.19.1, его
@@ -1837,7 +1852,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
   const vis = all.filter(x => x[1]).map(x => x[0]), n = vis.length, av = window.innerWidth - 20;
   // 1.9.12: альбомный — кнопки слева двумя столбиками над лентой сцен (по порядку слева направо, сверху вниз), нижний ряд —
   // «+» и «−»; кнопка списка номеров — справа над лентой
-  const land = window.innerWidth > window.innerHeight, zmE = $('zm'), zbs = [$('zpl'), $('zmn')];
+  const land = window.innerWidth > window.innerHeight, zmE = $('zm'), zbs = [$('zxr'), $('zpl'), $('zmn')];   // 1.20.0: и X-Ray
   document.body.classList.toggle('land', land);
   const size9 = (el, sz9) => { el.style.width = el.style.height = sz9 + 'px'; el.style.borderRadius = sz9 / 2 + 'px'; const sv = el.querySelector('svg'); if (sv) sv.style.width = sv.style.height = Math.round(sz9 * 0.59) + 'px'; };
   if (land) {
@@ -6405,6 +6420,7 @@ function ordFreeStart() {
     const it = { k, os, nums, lab, always: !!always, lk: -1, bad: '', fl: null, mv: null, cur: null, rest: null, pl: null };
     it.bx = bxs || os.map(x => (x.lb && !x.lb.isEmpty() ? x.lb.clone().applyMatrix4(x.o.matrixWorld) : new THREE.Box3().setFromObject(x.o))).filter(b => !b.isEmpty());
     for (const b of it.bx) F.MB.union(b);
+    it.bodies = ordItemBodies(k, os, it.bx);   // 1.20.0
     // направления захода (1.19.1): горизонтальная - спереди, вертикальная - сверху, ящик - спереди, опоры - снизу
     const sz = it.bx.reduce((a, b) => a.union(b), new THREE.Box3()).getSize(new V3()), hor = sz.y <= Math.min(sz.x, sz.z);
     const an = a9.clone().negate(), dn = up.clone().negate(), tn = tg.clone().negate();
@@ -6438,13 +6454,13 @@ function ordFreeStart() {
     }
   }
   if (ff.length) add('f', ff, [], OF_L.f, true);
+  ordFreeOverlaps(F);   // 1.20.0
   F.J = ordJoints(F.it);
   for (const m of ORD.labs) { m.visible = true; for (const c of [].concat(m.material)) { c.side = THREE.FrontSide; c.needsUpdate = true; } }   // номер - на пласти к камере
   for (const it of F.it) { ordFreeMats(it); ordFreeLook(it, 0); }
   // лифт: по номерам (слева направо), без номера - в конце
-  const nk = it => { const v = parseInt(it.nums[0], 10); return isFinite(v) ? v : 1e9; };
   OFL.textContent = '';
-  for (const it of F.it.slice().sort((p, q) => nk(p) - nk(q))) {
+  for (const it of F.it.slice().sort((p, q) => ordFreeNk(p) - ordFreeNk(q))) {
     const b = document.createElement('button');
     b.type = 'button';
     const ls = it.lab.split('\n');
@@ -6524,34 +6540,179 @@ function ordFreeEval() {
   for (const it of red) if (it.bad) it.pl = ordFreePlan(it, S.filter(z => z !== it), H.filter(z => z !== it));
   for (const it of F.seq) it.rest = ordFreeAt(it.pl, it.pl.go);
 }
-// коробка b, идущая по d (единичный) на длину L, впервые задевает коробку o: путь до касания (Infinity - не задевает)
-function ofHit(b, d, L, o) {
+// коробка b, идущая по d (единичный) на длину L, и коробка o: [путь до касания, путь до расхождения] (null - не задевает)
+function ofSpan(b, d, L, o) {
   let s0 = 0, s1 = L;
   for (const ax of ['x', 'y', 'z']) {
     const dv = d[ax], lo = o.min[ax] - b.max[ax], hi = o.max[ax] - b.min[ax];
-    if (Math.abs(dv) < 1e-9) { if (!(lo < 0 && hi > 0)) return Infinity; continue; }
+    if (Math.abs(dv) < 1e-9) { if (!(lo < 0 && hi > 0)) return null; continue; }
     let t0 = lo / dv, t1 = hi / dv;
     if (t0 > t1) [t0, t1] = [t1, t0];
     s0 = Math.max(s0, t0);
     s1 = Math.min(s1, t1);
-    if (s0 >= s1) return Infinity;
+    if (s0 >= s1) return null;
   }
-  return s0;
+  return [s0, s1];
 }
 const ofSeg = (p, d, L) => new THREE.Box3().setFromPoints([p, p.clone().addScaledVector(d, L)]).expandByScalar(0.004);
-// коробка A без коробки H - до 6 коробок вокруг
-function ofSub(A, H) {
-  const I = A.clone().intersect(H);
-  if (I.isEmpty()) return [A];
-  const out = [], a = A.min, b = A.max, i = I.min, j = I.max;
-  const mk = (x0, x1, y0, y1, z0, z1) => { if (x1 - x0 > 1e-6 && y1 - y0 > 1e-6 && z1 - z0 > 1e-6) out.push(new THREE.Box3(new V3(x0, y0, z0), new V3(x1, y1, z1))); };
-  mk(a.x, i.x, a.y, b.y, a.z, b.z); mk(j.x, b.x, a.y, b.y, a.z, b.z);
-  mk(i.x, j.x, a.y, i.y, a.z, b.z); mk(i.x, j.x, j.y, b.y, a.z, b.z);
-  mk(i.x, j.x, i.y, j.y, a.z, i.z); mk(i.x, j.x, i.y, j.y, j.z, b.z);
-  return out;
+// 1.20.0: ТЕЛА. Тело - треугольники в мире на месте (T, по 9 чисел), их коробки (tb, по 6), коробка тела (bx) и «точная
+// коробка» (ex: все треугольники лежат на гранях коробки - тогда проверка коробкой и есть проверка телом)
+const OF_SH = 0.0015, OF_ST = 0.003, OF_EPS = 0.00005, OF_TMAX = 4000;
+function ofMake(T) {
+  const bx = new THREE.Box3(), a = new V3();
+  for (let i = 0; i < T.length; i += 3) bx.expandByPoint(a.set(T[i], T[i + 1], T[i + 2]));
+  const lo = [bx.min.x, bx.min.y, bx.min.z], hi = [bx.max.x, bx.max.y, bx.max.z], on = (i, k, v) => Math.abs(T[i + k] - v) < OF_EPS;
+  let ex = true;
+  for (let i = 0; i < T.length && ex; i += 9) {
+    let ok = false;
+    for (let k = 0; k < 3 && !ok; k++) for (const v of [lo[k], hi[k]]) if (on(i, k, v) && on(i + 3, k, v) && on(i + 6, k, v)) { ok = true; break; }
+    ex = ok;
+  }
+  const tb = new Float32Array(T.length / 9 * 6);
+  for (let i = 0, j = 0; i < T.length; i += 9, j += 6) for (let k = 0; k < 3; k++) {
+    tb[j + k] = Math.min(T[i + k], T[i + 3 + k], T[i + 6 + k]);
+    tb[j + 3 + k] = Math.max(T[i + k], T[i + 3 + k], T[i + 6 + k]);
+  }
+  return { bx, ex, T, tb };
 }
-const ofCut = (bs, hs) => hs.reduce((ps, h) => ps.flatMap(p => ofSub(p, h)), bs);
-const ofVol = bs => bs.reduce((s, b) => { const z = b.getSize(new V3()); return s + z.x * z.y * z.z; }, 0);
+const OF_BI = [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 4, 5, 0, 5, 1, 1, 5, 6, 1, 6, 2, 2, 6, 7, 2, 7, 3, 3, 7, 4, 3, 4, 0];
+function ofBoxBody(b) {   // коробка как тело (крепёж, ящики, опоры)
+  const c = [[b.min.x, b.min.y, b.min.z], [b.max.x, b.min.y, b.min.z], [b.max.x, b.max.y, b.min.z], [b.min.x, b.max.y, b.min.z],
+    [b.min.x, b.min.y, b.max.z], [b.max.x, b.min.y, b.max.z], [b.max.x, b.max.y, b.max.z], [b.min.x, b.max.y, b.max.z]];
+  const T = new Float32Array(OF_BI.length * 3);
+  OF_BI.forEach((v, i) => { T[i * 3] = c[v][0]; T[i * 3 + 1] = c[v][1]; T[i * 3 + 2] = c[v][2]; });
+  const r = ofMake(T);
+  r.ex = true;
+  return r;
+}
+// тело детали o - её сетки (без подписей, стенок отверстий, крепежа и прицепленного на время сборки), как у ordLocalBox
+function ordBody(o) {
+  o.updateMatrixWorld(true);
+  const t = [], a = new V3();
+  const rec = m => {
+    if (m !== o && m.userData && (m.userData.ordAtt || m.userData.hw)) return;
+    if (m.isMesh && !m.isLineSegments2 && !m.userData.ordLab && !m.userData.hole && m.geometry && m.geometry.attributes.position) {
+      const g = m.geometry, pos = g.attributes.position, ix = g.index, n = ix ? ix.count : pos.count;
+      for (let i = 0; i + 2 < n; i += 3) for (let k = 0; k < 3; k++) { a.fromBufferAttribute(pos, ix ? ix.getX(i + k) : i + k).applyMatrix4(m.matrixWorld); t.push(a.x, a.y, a.z); }
+    }
+    for (const c of m.children) rec(c);
+  };
+  rec(o);
+  return t.length && t.length / 9 <= OF_TMAX ? ofMake(new Float32Array(t)) : null;
+}
+// тела предмета: деталь - своё, склейка - у каждой её детали; ящики, опоры, прочая фурнитура - коробки; нет тела - коробка
+function ordItemBodies(k, os, bx) {
+  let src = [];
+  if (k === 'p') src = os.map(x => x.o);
+  else if (k === 'g') for (const x of os) for (const c of x.o.children) { if (!c.userData.ordLab && !c.userData.hw) src.push(c); }
+  const out = src.map(ordBody).filter(Boolean);
+  return out.length ? out : bx.map(ofBoxBody);
+}
+// тело чуть меньше себя: к середине своей коробки на OF_SH с каждой стороны (касание - не помеха); один раз на тело
+function ofShrink(B) {
+  if (B.sh) return B.sh;
+  const c = B.bx.getCenter(new V3()), z = B.bx.getSize(new V3()), cc = [c.x, c.y, c.z];
+  const kk = [z.x, z.y, z.z].map(v => (v > 4 * OF_SH ? 1 - 2 * OF_SH / v : 0.5));
+  const T = new Float32Array(B.T.length);
+  for (let i = 0; i < T.length; i++) { const a = i % 3; T[i] = cc[a] + (B.T[i] - cc[a]) * kk[a]; }
+  const r = ofMake(T);
+  r.ex = B.ex;
+  r.src = B;
+  return (B.sh = r);
+}
+// точка внутри тела (луч - чётность пересечений; у точной коробки - коробка)
+function ofInside(pt, B) {
+  if (!B.bx.containsPoint(pt)) return false;
+  if (B.ex) return true;
+  const T = B.T, ex = pt.x + 100, ey = pt.y + 0.13, ez = pt.z + 0.07;
+  let n = 0;
+  for (let j = 0; j < T.length; j += 9) if (ofSegTri(pt.x, pt.y, pt.z, ex, ey, ez, T[j], T[j + 1], T[j + 2], T[j + 3], T[j + 4], T[j + 5], T[j + 6], T[j + 7], T[j + 8]) >= 0) n++;
+  return n % 2 === 1;
+}
+// тела разных предметов, пересекающиеся на своих местах (в модели одна в другой: четверть, врезное, магнит в отверстии), -
+// объём их пересечения им друг для друга разрешён (b.ov: другое тело -> коробка); на пути - помеха всё прочее
+function ordFreeOverlaps(F) {
+  const Z = new V3(), all = [];
+  for (const it of F.it) for (const b of it.bodies) { b.it = it; b.ov = null; all.push(b); }
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+    const a = all[i], b = all[j];
+    if (a.it === b.it || !a.bx.intersectsBox(b.bx)) continue;
+    const hit = ofTouch(ofShrink(a), Z, b) || ofTouch(ofShrink(b), Z, a) ||
+      ofInside(a.bx.getCenter(new V3()), b) || ofInside(b.bx.getCenter(new V3()), a);
+    if (!hit) continue;
+    const R = a.bx.clone().intersect(b.bx).expandByScalar(0.002);
+    (a.ov || (a.ov = new Map())).set(b, R);
+    (b.ov || (b.ov = new Map())).set(a, R);
+  }
+}
+// отрезок a-b пересекает треугольник p0 p1 p2 (Мёллер - Трумбор; в плоскости треугольника - нет): доля отрезка до точки, иначе -1
+function ofSegTri(ax, ay, az, bx, by, bz, p0x, p0y, p0z, p1x, p1y, p1z, p2x, p2y, p2z) {
+  const e1x = p1x - p0x, e1y = p1y - p0y, e1z = p1z - p0z, e2x = p2x - p0x, e2y = p2y - p0y, e2z = p2z - p0z;
+  const dx = bx - ax, dy = by - ay, dz = bz - az;
+  const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x;
+  const det = e1x * px + e1y * py + e1z * pz;
+  if (Math.abs(det) < 1e-15) return -1;
+  const inv = 1 / det, tx = ax - p0x, ty = ay - p0y, tz = az - p0z;
+  const u = (tx * px + ty * py + tz * pz) * inv;
+  if (u < 0 || u > 1) return -1;
+  const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x;
+  const v = (dx * qx + dy * qy + dz * qz) * inv;
+  if (v < 0 || u + v > 1) return -1;
+  const t = (e2x * qx + e2y * qy + e2z * qz) * inv;
+  return t >= 0 && t <= 1 ? t : -1;
+}
+// треугольники пересекаются: ребро одного протыкает другой (P сдвинут на ox, oy, oz); точка в разрешённой коробке R - не в счёт
+const OFV = new Float64Array(9);
+function ofTriTri(P, i, ox, oy, oz, Q, j, R) {
+  const A = OFV;
+  for (let k = 0; k < 3; k++) { A[k * 3] = P[i + k * 3] + ox; A[k * 3 + 1] = P[i + k * 3 + 1] + oy; A[k * 3 + 2] = P[i + k * 3 + 2] + oz; }
+  const ok = (ax, ay, az, bx, by, bz, t) => {
+    if (t < 0) return false;
+    if (!R) return true;
+    const x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t;
+    return !(x >= R.min.x && x <= R.max.x && y >= R.min.y && y <= R.max.y && z >= R.min.z && z <= R.max.z);
+  };
+  for (let k = 0; k < 3; k++) {
+    const a = k * 3, b = ((k + 1) % 3) * 3;
+    if (ok(A[a], A[a + 1], A[a + 2], A[b], A[b + 1], A[b + 2], ofSegTri(A[a], A[a + 1], A[a + 2], A[b], A[b + 1], A[b + 2], Q[j], Q[j + 1], Q[j + 2], Q[j + 3], Q[j + 4], Q[j + 5], Q[j + 6], Q[j + 7], Q[j + 8]))) return true;
+    if (ok(Q[j + a], Q[j + a + 1], Q[j + a + 2], Q[j + b], Q[j + b + 1], Q[j + b + 2], ofSegTri(Q[j + a], Q[j + a + 1], Q[j + a + 2], Q[j + b], Q[j + b + 1], Q[j + b + 2], A[0], A[1], A[2], A[3], A[4], A[5], A[6], A[7], A[8]))) return true;
+  }
+  return false;
+}
+// тело p, сдвинутое на o, пересекает тело q (R - разрешённая коробка: там пересечение не в счёт)
+function ofTouch(p, o, q, R) {
+  const P = p.T, PB = p.tb, Q = q.T, QB = q.tb, ox = o.x, oy = o.y, oz = o.z, n = q.bx.min, x = q.bx.max;
+  for (let i = 0, bi = 0; i < P.length; i += 9, bi += 6) {
+    const x0 = PB[bi] + ox, y0 = PB[bi + 1] + oy, z0 = PB[bi + 2] + oz, x1 = PB[bi + 3] + ox, y1 = PB[bi + 4] + oy, z1 = PB[bi + 5] + oz;
+    if (x1 < n.x || x0 > x.x || y1 < n.y || y0 > x.y || z1 < n.z || z0 > x.z) continue;
+    for (let j = 0, bj = 0; j < Q.length; j += 9, bj += 6) {
+      if (x1 < QB[bj] || x0 > QB[bj + 3] || y1 < QB[bj + 1] || y0 > QB[bj + 4] || z1 < QB[bj + 2] || z0 > QB[bj + 5]) continue;
+      if (ofTriTri(P, i, ox, oy, oz, Q, j, R)) return true;
+    }
+  }
+  return false;
+}
+// тело p (уже уменьшенное), сдвинутое на off, идёт по d на L: путь до первого касания тела q (Infinity - не задевает).
+// Коробки - где тела вообще могут встретиться; там - шагами OF_ST и уточнение до 0,3 мм. На своих местах одна в другой
+// (ordFreeOverlaps) - пересечение в их общей коробке не в счёт
+function ofHitBody(p, off, d, L, q) {
+  const sp = ofSpan(p.bx.clone().translate(off), d, L, q.bx);
+  if (!sp) return Infinity;
+  const R = p.src && p.src.ov ? p.src.ov.get(q) : null;
+  if (p.ex && q.ex && !R) return sp[0];
+  const o = new V3(), at = s => ofTouch(p, o.copy(off).addScaledVector(d, s), q, R);
+  let a = -1;
+  for (let s = sp[0]; ; s = Math.min(s + OF_ST, sp[1])) {
+    if (at(s)) {
+      if (a < 0) return s;
+      let lo = a, hi = s;
+      while (hi - lo > 0.0003) { const mid = (lo + hi) / 2; if (at(mid)) hi = mid; else lo = mid; }
+      return lo;
+    }
+    if (s >= sp[1]) return Infinity;
+    a = s;
+  }
+}
 // путь предмета: снаружи по направлению захода D - к началу посадки (Pre), потом по оси штырей (v) - на место; упёрся - всё
 // равно на место, красный (1.19.5; путь - с той стороны, откуда дошёл ближе всего). 1.19.3 (его 21:18 «…как у меня может встать… 19-я средняя стойка между 18-м дном и 27-м верхом… если на 18-м дне у меня
 // 3 растекса?», 21:21 «…3 штока торчат из дна… Понимать, как ставится полка с полкодержателями. Что она может только сверху вниз
@@ -6559,10 +6720,8 @@ const ofVol = bs => bs.reduce((s, b) => { const z = b.getSize(new V3()); return 
 // элемент… какая-то ступенька, и она мешает детали встать, что ее там не повернешь никак, значит это тоже должно считаться»):
 // - начало посадки - там, где деталь целиком над штырями, на которые садится (штоки дна - над их концами, полка MAORI - над
 //   кронштейнами); по пути к нему эти штыри - помеха (полку не завести сбоку под кронштейны - только сверху);
-// - внахлёст по замыслу (выборка, ступенька): было - друг другу не мешали вовсе (стойка вставала под верх, в выборку которого она
-//   заходит); теперь выборка - в большей из двух, и её материал вокруг выборки - помеха: заходить в выборку можно только так,
-//   как её туда завести (стойку под стоящий верх - не опустить на штоки);
-// - склейка - цельный предмет: каждая её деталь - своей коробкой (ступенька между ними - пустая).
+// - выборки, ступеньки, склейки (1.20.0): тела как в модели - деталь проходит, где проходит её тело, и упирается, где тело
+//   встречает тело стоящей (склейка - тело каждой её детали, ступенька между ними пустая);
 // Помехи ещё: стоящие детали, их торчащие штоки и шканты (кроме тех, на которые садится эта); штыри стоящих не с той стороны;
 // свой шток к стоящей не с той стороны - едет с ним. bad: 'air' - не к чему крепиться (встаёт на место), 'dir' - штыри с разных
 // сторон, 'block' - путь занят
@@ -6585,32 +6744,29 @@ function ordFreePlan(P, S, H) {
     own.push(q.b);
     clr = Math.max(clr, ordRng(q.b, w)[1] - ordRng(U0, w)[0] + 0.002);
   }
-  const shr = (b, d) => b.clone().expandByScalar(-d), obs = [], pairs = [], mb = P.bx.map(b => b.clone());
+  const obs = [], mb = P.bodies.map(ofShrink);   // 1.20.0: тела; своё - чуть меньше себя (касание - не помеха)
   if (!P.always) {
     for (const j of cross) {   // штыри стоящих не с той стороны - помеха; свой шток - едет с деталью
       const q = pin(j);
-      if (q.h === P) mb.push(q.b); else obs.push(q.b);
+      if (q.h === P) mb.push(ofShrink(ofBoxBody(q.b))); else obs.push(ofBoxBody(q.b));
     }
     for (const j of F.J) {   // торчащие штыри стоящих, на которые ещё ничего не надето
       if (j.k === 'conf' || j.a === P || j.b === P) continue;
       const ia = inH.has(j.a), ib = inH.has(j.b);
       if (ia === ib || (j.k !== 'dow' && !ia)) continue;
-      obs.push(ofSeg(j.p, ia ? j.n : j.n.clone().negate(), j.s));
+      obs.push(ofBoxBody(ofSeg(j.p, ia ? j.n : j.n.clone().negate(), j.s)));
     }
-    for (const Q of H) {
-      const ov = [];
-      for (const a of P.bx) for (const b of Q.bx) if (shr(a, 0.0015).intersectsBox(shr(b, 0.0015))) ov.push(a.clone().intersect(b));
-      if (!ov.length) { for (const b of Q.bx) obs.push(shr(b, 0.0015)); continue; }
-      if (ofVol(Q.bx) >= ofVol(P.bx)) for (const pc of ofCut(Q.bx.map(b => b.clone()), ov)) obs.push(shr(pc, 0.0015));   // выборка - в стоящей
-      else pairs.push({ mv: ofCut(P.bx.map(b => b.clone()), ov).map(pc => shr(pc, 0.0015)).concat(mb.slice(P.bx.length)), st: Q.bx.map(b => shr(b, 0.0015)) });   // выборка - в этой
-    }
+    for (const Q of H) for (const b of Q.bodies) obs.push(b);   // 1.20.0: тела стоящих
   }
+  const ownB = own.map(ofBoxBody);
   const Pre = v ? v.clone().multiplyScalar(-clr) : Z.clone(), MR = d => ordRng(F.MB, d);
-  const U = mb.reduce((a, b) => a.union(b), new THREE.Box3());
+  const U = mb.reduce((a, b) => a.union(b.bx), new THREE.Box3());
   const run = (off, d, L, wo) => {   // wo - и штыри, на которые садится (по пути к началу посадки)
     let s = L;
-    for (const b0 of mb) { const b = b0.clone().translate(off); for (const o of obs) s = Math.min(s, ofHit(b, d, L, o)); if (wo) for (const o of own) s = Math.min(s, ofHit(b, d, L, o)); }
-    for (const pr of pairs) for (const b0 of pr.mv) { const b = b0.clone().translate(off); for (const o of pr.st) s = Math.min(s, ofHit(b, d, L, o)); }
+    for (const p of mb) {
+      for (const o of obs) s = Math.min(s, ofHitBody(p, off, d, s, o));
+      if (wo) for (const o of ownB) s = Math.min(s, ofHitBody(p, off, d, s, o));
+    }
     return s;
   };
   let pick = null;
@@ -6648,14 +6804,41 @@ function ordFreeSync() {
     it.btn.classList.toggle('bad', pl && !!it.bad);
   }
 }
+// 1.20.0 (его 22:04): номер предмета для порядка в лифте (без номера - в конце)
+function ordFreeNk(it) { const v = parseInt(it.nums[0], 10); return isFinite(v) ? v : 1e9; }
+// лифт: непоставленные - по номерам слева, за ними поставленные - по порядку постановки
+function ordFreeLift() {
+  const F = ORD.free;
+  const rest = F.it.filter(it => !F.seq.includes(it)).sort((p, q) => ordFreeNk(p) - ordFreeNk(q));
+  for (const it of rest.concat(F.seq)) if (it.btn) OFL.appendChild(it.btn);
+}
+// стоящую снять можно, если путь наружу свободен - тот же путь, что на место, наоборот, при всех прочих стоящих. Красную (её
+// как будто нет), ящики, опоры и прочую фурнитуру - всегда
+function ordFreeCanOut(it) {
+  const F = ORD.free;
+  if (it.always || it.bad) return true;
+  const o = F.seq.filter(z => z !== it);
+  return ordFreePlan(it, o.filter(z => !z.bad), o.filter(z => !z.bad || z.bad === 'air')).full;
+}
+// снять нельзя - дважды мигает красным и стоит
+function ordFreeBlink(it) {
+  const lk = it.lk;
+  [0, 170, 340, 510].forEach((t, i) => setTimeout(() => {
+    if (!ORD.free || !ORD.free.it.includes(it) || it.fl) return;
+    it.lk = -1;
+    ordFreeLook(it, i % 2 ? lk : 2);
+  }, t));
+}
 function ordFreeTog(it) {
   const F = ORD.free;
   if (!F) return;
   const now = performance.now(), on = F.seq.includes(it);
+  if (on && !(it.fl && it.fl.inn) && !ordFreeCanOut(it)) { ordFreeBlink(it); return; }   // 1.20.0: зажата - не снять
   let k0 = 0;
   if (it.fl) k0 = 1 - Math.min(1, (now - it.fl.t0) / it.fl.dur);   // летит - назад с того же места
   if (on) F.seq.splice(F.seq.indexOf(it), 1);
   else F.seq.push(it);
+  ordFreeLift();   // 1.20.0
   ordFreeEval();
   ordFreeLook(it, 1);
   for (const x of it.os) x.o.visible = x.vis;
@@ -7335,7 +7518,7 @@ window.__ord = () => ({ pick: ORD.pick, mod: ORD.mod, pre: ORD.pre, on: ORD.on, 
   lt: ORD.lt ? Object.keys(ORD.lt).length : -1, labs: (ORD.labs || []).length, zf: +ORD.zf.toFixed(2), mf: +ORD.mf.toFixed(2),
   vis: ORD.st.map(e => (e.lab && e.lab.visible ? 'L' : '') + (e.cap && e.cap.visible ? 'C' : '')).join(',') });
 window.__ordZoom = () => { ordZoom(); return ORD.zt; };
-window.__ordDbg = src => (new Function('c', src))({ ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval });
+window.__ordDbg = src => (new Function('c', src))({ ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval, ofTouch, ofShrink, ordFreeCanOut, ofHitBody, ofBoxBody, ofSeg, ordJv, ordRng });
 window.__ordFree = () => (ORD.free ? { n: ORD.free.it.length, seq: ORD.free.seq.map(it => it.lab), it: ORD.free.it.map(it => [it.lab, it.k, ORD.free.seq.includes(it), it.bad, it.lk, !!it.fl, it.cur ? +it.cur.length().toFixed(3) : null]) } : null);   // 1.19.0: проба   // 1.18.0: проба
 window.__ordXY = pid => { const P = (byPid.get(pid) || [])[0]; if (!P) return null; const c = new THREE.Box3().setFromObject(P).getCenter(new V3()).project(cam); return [(c.x + 1) / 2 * window.innerWidth, (1 - c.y) / 2 * window.innerHeight]; };   // 1.18.0: проба
 window.__ordMod = () => ORD.on && ORD.mod ? { st: ORD.st.map(e => [e.k, e.s.n || '', +e.t0.toFixed(2), e.os[0] && e.os[0].D ? e.os[0].D.toArray().map(v => +v.toFixed(2)) : null, e.os[0] ? !!e.os[0].flipA : null, e.camIns ? 1 : 0, e.camScr ? 1 : 0, (e.pins || []).length, (e.grp || []).length]),
@@ -7847,7 +8030,13 @@ async function open(id) {
 // 1.9.11: масштаб картинки — «+» и «−» слева от ленты сцен: окно кадра уже вокруг середины (zoomZ в proj) — картинка
 // крупнее ровно по центру, камера на месте; переход к другой сцене масштаб не сбрасывает. «−» — справа от «+», пока
 // масштаб больше 1; лента сцен начинается за кнопками
-const zpBtn = $('zpl'), zmBtn = $('zmn');
+const zpBtn = $('zpl'), zmBtn = $('zmn'), xrBtn = $('zxr');
+// 1.20.0 (его 22:05 «А над плюсиком сделай кнопку X. Это будет X-Ray»): рентген вкл/выкл
+xrBtn.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  setXray(!xray);
+  xrBtn.classList.toggle('on', xray);
+});
 let zmId = 0;
 function zmUi(z) {
   zmBtn.style.display = 'flex';   // 1.9.26: «−» всегда на виду
