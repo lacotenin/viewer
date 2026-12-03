@@ -592,17 +592,19 @@ body.ordmod #ordc { display: none !important; }   /* 1.18.1 (его 19:31): по
   bottom: calc(72px + env(safe-area-inset-bottom)); height: 30px; z-index: 5; display: none; touch-action: none; cursor: pointer;
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 body.ordmod #ordbar { display: block; }
-/* 1.19.0: СВОБОДНАЯ СБОРКА (его 03.12 20:00): справа - лифт номеров деталей (прокрутка); стрелок, шкалы и подписи нет - шар,
-   «+ / −», выход; ссылка на модуль (?asm=) - без ленты сцен, капсул деталей и кнопки фасадов */
-#ofl { position: fixed; right: calc(env(safe-area-inset-right) - 4px); top: calc(52px + env(safe-area-inset-top));
-  bottom: calc(246px + env(safe-area-inset-bottom)); width: 80px; z-index: 5; display: none; flex-direction: column; align-items: center;
-  gap: 8px; padding: 10px 0 26px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
-  scrollbar-width: none; }
+/* 1.19.0: СВОБОДНАЯ СБОРКА (его 03.12 20:00): лифт номеров деталей (прокрутка); стрелок, шкалы и подписи нет - шар, «+ / −»,
+   выход; ссылка на модуль (?asm=) - без ленты сцен, капсул деталей и кнопки фасадов. 1.19.2 (его 21:07 «…номера деталей, кнопки
+   внизу, и сделай их лифтом, чтобы они ездили туда-сюда»): лифт - внизу, в ряд, влево-вправо (поверх полосы стрелок), справа -
+   выход */
+#ofl { position: fixed; left: calc(4px + env(safe-area-inset-left)); right: calc(62px + env(safe-area-inset-right));
+  bottom: calc(1px + env(safe-area-inset-bottom)); height: 78px; z-index: 6; display: none; flex-direction: row; align-items: center;
+  gap: 8px; padding: 0 12px; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  touch-action: pan-x; scrollbar-width: none; }
 #ofl::-webkit-scrollbar { display: none; }
 body.ordfree #ofl { display: flex; }
 #ofl button { flex: 0 0 auto; min-width: 46px; height: 46px; padding: 0 5px; border: 0; border-radius: 23px; display: flex; flex-direction: column;
   align-items: center; justify-content: center; font: inherit; font-size: 17px; line-height: 18px; color: var(--nf); background: var(--lgf);
-  box-shadow: var(--lgs); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
+  box-shadow: var(--lgs); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-x; }
 #ofl button.two { font-size: 13px; line-height: 15px; }
 #ofl button.on { background: var(--lgo); box-shadow: var(--lgso); color: #fff; }
 #ofl button.bad { background: #d64b45; box-shadow: 0 4px 14px rgba(214,75,69,.45); color: #fff; }
@@ -701,6 +703,9 @@ body.fbs .fb { transition: transform .34s cubic-bezier(.2,.9,.25,1); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.19.2 (03.12): ЛИФТ НОМЕРОВ - ВНИЗУ. Его 21:07 «В свободной сборке поставь, пожалуйста, номера деталей, кнопки
+// внизу, и сделай их лифтом, чтобы они ездили туда-сюда»: кнопки номеров - внизу в ряд (по номерам слева направо), прокрутка
+// влево-вправо, справа - выход; модуль - посередине экрана, как в сборке модуля (сдвиг влево под боковой лифт снят).
 // KTNium Viewer 1.19.1 (03.12): КОЛЬЦА КОЛОДЦА, УПОР ВМЕСТО КРАСНОЙ, MAORI. Его 20:49 «…кольцо колодца и дно… устье и кольцо
 // дна, должны иметь тоже черную окантовку, как все линии… а то они сливаются и не видно»: у настоящих отверстий сборки устье и
 // кольцо дна (у сквозного - оба устья) - чёрной линией в 1 точку, как рёбра. 20:50 «…Когда деталь прилетает, если она туда не
@@ -1659,7 +1664,7 @@ function begin(e) {
 }
 // 1.3.2: движение пальца — модели, а не окну (шторка Safari в приложении закрывалась движением вниз); 1.8.0: и полоса
 // сцен, капсулы, карточка — свои (в 1.7.0 эта строка выпала при переделке жестов — вернул)
-document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #ns, #dm, #hp') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // текст комментария листается
+document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #ns, #dm, #hp, #ofl') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
 // 1.9.4: касание модели, ленты сцен, капсул, карточки раскроя и ручки куба — себе целиком (preventDefault на touchstart):
 // системной лупе, выделению и увеличению iOS не достаётся (жесты — на pointer-событиях, им это не мешает)
 for (const el9 of [canvas, $('scenes'), $('pw'), $('sh'), $('hdm')]) if (el9) el9.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
@@ -6264,12 +6269,6 @@ function ordEnterMod(D, free) {   // 1.19.0: free - свободная сбор�
   let w = cam.position.clone().sub(cD).normalize();
   if (w.dot(a9) < 0.25 || Math.abs(w.y) > 0.85) w = D9.clone();
   const ck = ordFrame(bD, w, true);
-  if (free) {   // 1.19.0: справа - лифт номеров: модуль - левее (посередине остального) и чуть дальше
-    const lw = 86 / window.innerWidth, F9 = ck.T.clone().sub(ck.E), d9 = F9.length() / (1 - lw), R9 = F9.clone().cross(new V3(0, 1, 0)).normalize();
-    const sh = R9.multiplyScalar(d9 * Math.tan(17.5 * Math.PI / 180) * cam.aspect * lw);
-    ck.E = ck.T.clone().sub(F9.normalize().multiplyScalar(d9)).add(sh);
-    ck.T = ck.T.clone().add(sh);
-  }
   nearFor(ck.E.distanceTo(ck.T));
   nearP = Math.min(nearP, 0.02);
   proj();
@@ -6415,7 +6414,7 @@ function ordFreeStart() {
   F.J = ordJoints(F.it);
   for (const m of ORD.labs) { m.visible = true; for (const c of [].concat(m.material)) { c.side = THREE.FrontSide; c.needsUpdate = true; } }   // номер - на пласти к камере
   for (const it of F.it) { ordFreeMats(it); ordFreeLook(it, 0); }
-  // лифт: по номерам, без номера - в конце
+  // лифт: по номерам (слева направо), без номера - в конце
   const nk = it => { const v = parseInt(it.nums[0], 10); return isFinite(v) ? v : 1e9; };
   OFL.textContent = '';
   for (const it of F.it.slice().sort((p, q) => nk(p) - nk(q))) {
@@ -6428,7 +6427,7 @@ function ordFreeStart() {
     OFL.appendChild(b);
     it.btn = b;
   }
-  OFL.scrollTop = 0;
+  OFL.scrollLeft = 0;
   ORD.free = F;
   ORD.pre = true;   // шкалы времени нет
   document.body.classList.add('ordfree');
