@@ -625,9 +625,8 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 #ordbar .tk { position: absolute; top: 8px; width: 2px; height: 14px; margin-left: -1px; border-radius: 1px; background: var(--nf); opacity: .8; }
 #ordbar .th { position: absolute; top: 5px; left: 0; width: 20px; height: 20px; margin-left: -10px; border-radius: 10px;
   background: var(--na, #6c98a3); box-shadow: 0 0 0 2px #fff, 0 3px 10px rgba(0,0,0,.35); }
-/* 1.18.0: столбик кнопок слева - уезжает вниз (виден кусочек), как капсулы номеров вправо */
+/* 1.20.3: столбик кнопок слева - колесо (fbWheel): палец ведёт его сам */
 .fb { touch-action: none; }
-body.fbs .fb { transition: transform .34s cubic-bezier(.2,.9,.25,1); }
 </style>
 <script type="importmap">
 { "imports": {
@@ -712,6 +711,14 @@ body.fbs .fb { transition: transform .34s cubic-bezier(.2,.9,.25,1); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.20.3 (04.12): СТОЛБИК КНОПОК - КОЛЕСО. Его 00:13 «Этот столбик слева в мини-модели, который ты лифтом
+// сделал с кнопками, он уезжает полностью вниз за один раз и все. И его очень тяжело потом обратно вытащить. Сделай его
+// плавным, как сцену внизу… без магнита… Как его оставили, так пускай и будет… чтобы он уезжал вниз, и как змейка… когда уже,
+// допустим, остается на экране 3 кнопки, то сверху начинают идти последние кнопки… как будто бы это колесико»: столбик едет
+// за пальцем вверх-вниз; отпустил - катится с той же скоростью и встаёт где придётся (как лента сцен, без доводки); касание
+// катящегося его останавливает. Кнопки по кругу (fbWheel): ушедшая вниз (в пол - низ столбика на своём месте) возвращается
+// сверху (из-под потолка - под названием), когда внизу остаётся 3 кнопки (в альбомном - 2 ряда). Было (1.18.0): провёл вниз
+// - столбик целиком уезжал за низ экрана, оставался кусочек; тап по кусочку - обратно.
 // KTNium Viewer 1.20.2 (03.12): ПОВОРОТ ПРИ ЗАВОДЕ. Его 22:29 «…эти планки, верхние и нижние… ничем не отличаются по
 // монтажу… Нижняя планка доходит до низа верхней полки, у которой тоже есть зуб попереду… эту планку… можно развернуть. Как
 // раз этот 1 мм для этого и остался… А сверху не должна краснеть… Не забывай, что детали еще можно вращать, когда ты их
@@ -1900,7 +1907,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
     zbs.forEach(el => { size9(el, sz9); el.style.fontSize = ''; });   // 1.11.15: как кнопки столбика (было 40)
     pwTop(size9);
     FBH.vis = vis;   // 1.18.0
-    fbSlide();
+    fbWheel();
     return;
   }
   // 1.9.26 (его «Кнопки поставь столбиком слева, минус поставь под плюс и подними их немного вверх. Минус всегда на виду.
@@ -1923,7 +1930,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
   zbs.forEach(el => { size9(el, sz); el.style.fontSize = ''; });   // 1.11.15: как кнопки столбика (было 40)
   pwTop(size9);
   FBH.vis = vis;   // 1.18.0
-  fbSlide();
+  fbWheel();
 }
 // 1.9.26: кнопка номеров деталей — справа сверху, вместо «?» (его «Кнопку деталей вместо знака вопроса»)
 function pwTop(size9) {
@@ -1964,45 +1971,111 @@ function facHide(on) {
   try { pwBuild(); } catch (e) { /* список номеров - как был */ }
 }
 fcBtn.addEventListener('click', () => facHide(!FAC.hid));
-// 1.18.0 (его 18:27 «Левая колонка кнопок должна уезжать вниз так же, как уезжает… вправо»): провёл пальцем вниз по кнопке
-// столбика - столбик уезжает за низ экрана, виден кусочек верхней кнопки; тап или провёл вверх по кусочку - обратно
-const FBH = { hid: false, vis: [], dn: null, sw: 0, st: 0 };
-function fbSlide() {
-  const els = FBH.vis.filter(el => el.style.display === 'flex');
-  if (!els.length) return;
-  let top = Infinity;
-  for (const el of els) { const tr = el.style.transform; el.style.transform = ''; top = Math.min(top, el.getBoundingClientRect().top); el.style.transform = tr; }
-  const d = FBH.hid ? Math.max(0, window.innerHeight - 14 - top) : 0;
-  for (const el of els) el.style.transform = d ? 'translateY(' + Math.round(d) + 'px)' : '';
+// 1.20.3 (его 00:13): столбик кнопок - колесо. Палец на кнопке повёл вверх-вниз - столбик за пальцем, нажатия нет; отпустил -
+// катится и встаёт где придётся; не повёл - нажатие кнопки, как было. Кнопки по кругу: круг - окно от потолка (под названием)
+// до пола (низ нижней кнопки на месте) и за полом место под все кнопки, кроме 3 (в альбомном - кроме 2 рядов)
+const FBH = { vis: [], g: null, s: 0, mv: 0, drag: null, raf: 0, t: 0, sw: 0, eat: null };
+const fbMod = (a, p) => ((a % p) + p) % p;
+function fbWheel() {
+  const all9 = FBH.vis.filter(el => el.style.display === 'flex');
+  for (const el of all9) { el.style.transform = ''; el.style.clipPath = ''; el.style.opacity = ''; el.style.visibility = ''; }
+  const els = all9.filter(el => el.getBoundingClientRect().height > 0);   // спрятанные стилем (сборка) - не в круге
+  if (!els.length) { FBH.g = null; FBH.s = 0; FBH.mv = 0; return; }
+  const rs = els.map(el => el.getBoundingClientRect()), h = rs[0].height;
+  const tops = [...new Set(rs.map(r => Math.round(r.top)))].sort((a, b) => a - b);
+  const land = document.body.classList.contains('land');
+  const wt = $('bar').getBoundingClientRect().bottom + (land ? 4 : 10), wh = Math.max(...rs.map(r => r.bottom)) - wt;
+  const pitch = tops.length > 1 ? tops[1] - tops[0] : h + 8, hid = Math.max(0, tops.length - (land ? 2 : 3));
+  FBH.g = { els, y0: rs.map(r => r.top - wt), h, wt, wh, P: wh + Math.max(h, hid * pitch),
+    x0: Math.min(...rs.map(r => r.left)) - 6, x1: Math.max(...rs.map(r => r.right)) + 6 };
+  FBH.s = fbMod(FBH.s, FBH.g.P);
+  fbLay();
 }
-function fbHide(on) {
-  if (FBH.hid === !!on) return;
-  FBH.hid = !!on;
-  document.body.classList.add('fbs');
-  clearTimeout(FBH.st);
-  FBH.st = setTimeout(() => document.body.classList.remove('fbs'), 400);
-  fbSlide();
+// место кнопок при сдвиге s: в окне - целиком, у пола и потолка - срезана и прозрачнее, за полом - не видна
+function fbLay() {
+  const g = FBH.g;
+  if (!g) return;
+  g.els.forEach((el, i) => {
+    let z = fbMod(g.y0[i] + FBH.s, g.P);
+    if (z > g.P - g.h) z -= g.P;   // выходит сверху, из-под потолка
+    const ct = Math.max(0, -z), cb = Math.max(0, z + g.h - g.wh), f = 1 - (ct + cb) / g.h, d = z - g.y0[i];
+    el.style.transform = Math.abs(d) > 0.01 ? 'translate3d(0,' + d.toFixed(1) + 'px,0)' : '';
+    el.style.clipPath = ct > 0 || cb > 0 ? 'inset(' + ct.toFixed(1) + 'px -40px ' + cb.toFixed(1) + 'px -40px)' : '';
+    el.style.opacity = f < 1 ? Math.max(0, f).toFixed(3) : '';
+    el.style.visibility = f > 0.02 ? '' : 'hidden';
+  });
 }
+// отпустил - катится с той же скоростью и замедляется (как лента сцен)
+function fbTick() {
+  FBH.raf = 0;
+  const now = performance.now(), dt = Math.min(0.034, Math.max(0.001, (now - (FBH.t || now)) / 1000 || 0.016));
+  FBH.t = now;
+  if (!FBH.mv || FBH.drag || !FBH.g) return;
+  FBH.s = fbMod(FBH.s + FBH.mv * dt, FBH.g.P);
+  FBH.mv *= Math.pow(0.998, dt * 1000);
+  if (Math.abs(FBH.mv) < 8) FBH.mv = 0;
+  fbLay();
+  if (FBH.mv) FBH.raf = requestAnimationFrame(fbTick);
+}
+function fbKick() { if (!FBH.raf) { FBH.t = performance.now(); FBH.raf = requestAnimationFrame(fbTick); } }
 document.addEventListener('pointerdown', e => {
   const el = e.target && e.target.closest ? e.target.closest('.fb') : null;
-  if (!el || !FBH.vis.includes(el)) return;
-  FBH.dn = { id: e.pointerId, x: e.clientX, y: e.clientY, done: false };
+  if (!el || !FBH.vis.includes(el)) {   // катится - касание его полосы (и между кнопками) его останавливает, модель не трогает
+    const g = FBH.g;
+    if (g && Math.abs(FBH.mv) > 40 && e.clientX >= g.x0 && e.clientX <= g.x1 && e.clientY >= g.wt && e.clientY <= g.wt + g.wh) {
+      FBH.mv = 0;
+      FBH.eat = e.pointerId;
+      e.stopPropagation();
+      e.preventDefault();
+    }
+    return;
+  }
+  if (!FBH.g) fbWheel();
+  if (!FBH.g) return;
+  if (Math.abs(FBH.mv) > 40) FBH.sw = performance.now();   // катился - касание его останавливает, это не нажатие
+  FBH.mv = 0;
+  FBH.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, s0: FBH.s, moved: false, h: [[e.timeStamp || performance.now(), 0]] };
 }, true);
 document.addEventListener('pointermove', e => {
-  const d = FBH.dn;
-  if (!d || d.id !== e.pointerId || d.done) return;
-  const dx = e.clientX - d.x, dy = e.clientY - d.y;
-  if (!FBH.hid && dy > 22 && dy > Math.abs(dx)) { d.done = true; FBH.sw = performance.now(); fbHide(true); }
-  else if (FBH.hid && dy < -16 && -dy > Math.abs(dx)) { d.done = true; FBH.sw = performance.now(); fbHide(false); }
+  if (FBH.eat === e.pointerId) { e.stopPropagation(); return; }
+  const d = FBH.drag;
+  if (!d || d.id !== e.pointerId || !FBH.g) return;
+  const dy = e.clientY - d.y0;
+  if (!d.moved) {
+    if (Math.abs(dy) < 6 || Math.abs(dy) < Math.abs(e.clientX - d.x0)) return;
+    d.moved = true;
+  }
+  const t = e.timeStamp || performance.now();
+  FBH.sw = performance.now();
+  FBH.s = d.s0 + dy;
+  d.h.push([t, dy]);
+  while (d.h.length > 2 && t - d.h[0][0] > 90) d.h.shift();
+  fbLay();
 }, true);
-document.addEventListener('pointerup', e => {
-  const d = FBH.dn;
+const fbUp = e => {
+  if (FBH.eat === e.pointerId) { FBH.eat = null; e.stopPropagation(); return; }
+  const d = FBH.drag;
   if (!d || d.id !== e.pointerId) return;
-  FBH.dn = null;
-  if (!d.done && FBH.hid) { FBH.sw = performance.now(); fbHide(false); }   // спрятан - тап по кусочку возвращает
-}, true);
-document.addEventListener('pointercancel', e => { if (FBH.dn && FBH.dn.id === e.pointerId) FBH.dn = null; }, true);
-document.addEventListener('click', e => {   // провёл или вернул столбик - это не нажатие кнопки
+  FBH.drag = null;
+  if (!d.moved || !FBH.g) return;
+  FBH.sw = performance.now();
+  const a = d.h[0], z = d.h[d.h.length - 1], t = e.timeStamp || performance.now();
+  const v = z[0] > a[0] && t - z[0] < 80 ? (z[1] - a[1]) / (z[0] - a[0]) * 1000 : 0;   // точки в секунду; палец замер - стоит
+  FBH.s = fbMod(FBH.s, FBH.g.P);
+  FBH.mv = Math.abs(v) > 30 ? v : 0;
+  fbKick();
+};
+document.addEventListener('pointerup', fbUp, true);
+document.addEventListener('pointercancel', fbUp, true);
+document.addEventListener('wheel', e => {   // ПК: колесо над столбиком - столбик
+  const el = e.target && e.target.closest ? e.target.closest('.fb') : null;
+  if (!el || !FBH.vis.includes(el) || !FBH.g) return;
+  e.preventDefault();
+  FBH.mv = 0;
+  FBH.s = fbMod(FBH.s - e.deltaY, FBH.g.P);
+  fbLay();
+}, { capture: true, passive: false });
+document.addEventListener('click', e => {   // провёл или остановил столбик - это не нажатие кнопки
   if (!FBH.sw || performance.now() - FBH.sw > 700) return;
   const el = e.target && e.target.closest ? e.target.closest('.fb') : null;
   if (!el || !FBH.vis.includes(el)) return;
