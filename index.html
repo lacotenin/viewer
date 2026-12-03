@@ -575,6 +575,12 @@ body.ordon.ordmin #zm { display: flex !important; }
 #ordk { position: fixed; left: 50%; top: 50%; z-index: 4; display: none; pointer-events: none; transform: translate(-50%, -50%); }
 #ordk b { display: block; padding: 0 .36em; border-radius: .62em; font-size: min(26vw, 19vh); line-height: 1.24em; font-weight: 400; color: #fff;
   background: var(--lgo); box-shadow: var(--lgso), 0 10px 30px rgba(0,0,0,.35); white-space: nowrap; }
+#ordco { position: fixed; z-index: 4; display: none; pointer-events: none; transform: translate(-50%, -100%); }   /* 1.16.0: сноска */
+#ordco span { display: block; max-width: 72vw; padding: 7px 12px; border-radius: 12px; font-size: 15px; line-height: 19px; font-weight: 600;
+  color: var(--nf); background: var(--np); box-shadow: inset 0 0 0 1px var(--nl), 0 6px 16px rgba(0,0,0,.3); text-align: center; }
+#ordco i { position: relative; display: block; width: 2px; height: 46px; margin: 0 auto; background: var(--nf); }
+#ordco i:after { content: ''; position: absolute; left: -8px; bottom: -9px; width: 14px; height: 14px; border-radius: 9px; border: 2px solid var(--nf);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.3), inset 0 0 0 1px rgba(0,0,0,.3); }
 body.ordon .fb, body.ordon #scenes, body.ordon #pw, body.ordon #zm, body.ordon #asm, body.ordon #asmc, body.ordon #vl, body.ordon #orb { display: none !important; }
 </style>
 <script type="importmap">
@@ -593,6 +599,7 @@ body.ordon .fb, body.ordon #scenes, body.ordon #pw, body.ordon #zm, body.ordon #
 <div id="asm"><button id="asmb" type="button" aria-label="Play"></button><input id="asmr" type="range" min="0" max="1000" value="0" step="1" aria-label="Time"></div>
 <div id="ordc"><span></span></div>
 <div id="ordk"><b></b></div>
+<div id="ordco"><span></span><i></i></div>
 <div id="ord"><button id="ordp" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5.6M11.2 6.2L5.4 12l5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordm" type="button" aria-label="Minimize"><svg viewBox="0 0 24 24"><rect x="4.6" y="6.6" width="14.8" height="10.8" rx="2" stroke="currentColor" stroke-width="2.2" fill="none"/></svg></button><button id="ordn" type="button" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M5 12h13.4M12.8 6.2l5.8 5.8-5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button></div>
 <div id="zm"><button class="zb" id="zpl" type="button" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button><button class="zb" id="zmn" type="button" aria-label="−"><svg viewBox="0 0 24 24"><path d="M4.5 12h15"/></svg></button></div>
 <div id="pw"></div>
@@ -655,6 +662,14 @@ body.ordon .fb, body.ordon #scenes, body.ordon #pw, body.ordon #zm, body.ordon #
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.16.0 (03.12): ВЕСЬ ШКАФ ПО ПОРЯДКУ. Его 01:11 - модули собираются вне ниши и вставляются в неё; тумбы с
+// ящиками - посреди ниши, выдвинутые вперёд; планка за ручкой - склейка на шкантах и саморезах, потом конфирматами ко всем
+// тумбам (ящики - вынуть); одна половина шкафа, вторая; цоколь, карниз, нижняя левая и правая планки, верхняя левая и правая -
+// на неодимовых магнитах (сноска); накладной профиль в секциях, планочки 30 мм на шкантах, ящики, фасады; предпоследний фасад
+// открывается на 155° (сноска Blum CLIP top BLUMOTION 155°); 01:31 «Не забывай, что это все должен умень плагин а не ты».
+// Все изделия выгрузки (Assembly 1.2.0); порядок, перед нишей и на место (вбок, вверх, назад; со штоками - вдоль них),
+// конфирматы к соседям - когда изделие на месте; шканты 8 × 30 и саморезы 4 × 30 - нарисованы, шканты - у детали, что
+// приходит позже, деталь садится вдоль них; MAORI - как растекс; камера - к изделию, к месту, к магнитам, к фасаду.
 // KTNium Viewer 1.15.0 (03.12): КРЕПЁЖ И ПОСАДКА КАК НА ОБЪЕКТЕ. Его 01:11: «посмотрел, как выглядит в интернете Хетих Rastax
 // 15×34… поставил во все, там где Rastax, такую текстуру Rastax. А там, где ответка, поставил точно такой же штифт… в отверстие
 // 8×13… Деталь должна залетать Rastax в шток… Шток не может пересекать деталь… Когда деталь ложится на изделие в сборку, надо
@@ -4338,11 +4353,13 @@ for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'wheel']) asmEl.addE
 // Деталь подлетает к камере B-пластью (номер - крупной капсулой, 2 с) и улетает на место; фурнитура - сразу на место; ящики -
 // целиком, внутренней стороной фасада к камере (номер фасада), снизу вверх. Остальная модель спрятана; выход - всё как было
 const ORD = { on: false, P: null, st: [], t: 0, dur: 0, goal: 0, last: 0, keep: [], cam0: null, labs: [], lt: null, zf: 0, zt: 0, lw: 0.072, lh: 0.05,
-  mf: 0, mt: 0, pl: [], hw: [], rep: [] };   // 1.14.0: mf / mt - свёрнута (кнопка между стрелками); pl - плоскости комнаты (точка, нормаль внутрь)
-const ordBtn = $('ordb'), ordEl = $('ord'), ordCap = $('ordc'), ordNum = $('ordk'), ordPv = $('ordp'), ordNx = $('ordn'), ordMn = $('ordm');
+  mf: 0, mt: 0, pl: [], hw: [], rep: [], mods: [], ckCur: null, cmv: null };   // 1.16.0: mods - изделия перед нишей; ck - камера шага   // 1.14.0: mf / mt - свёрнута (кнопка между стрелками); pl - плоскости комнаты (точка, нормаль внутрь)
+const ordBtn = $('ordb'), ordEl = $('ord'), ordCap = $('ordc'), ordNum = $('ordk'), ordPv = $('ordp'), ordNx = $('ordn'), ordMn = $('ordm'), ordCoEl = $('ordco');
 const ORD_T = { p: [0.85, 0.3, 1.6], h: [0, 0, 1.0], d: [0.95, 0.3, 1.8] };   // подлёт, показ, на место (с); 1.14.0: на место - к изделию и внутрь
-const ORD_L = RU ? { part: 'Деталь', hw: 'Фурнитура', dr: 'Ящик', of: 'из', lv: ['нижний', 'средний', 'верхний'], fac: 'фасад', done: 'Собрано', sup: 'Опоры' }
-  : { part: 'Part', hw: 'Hardware', dr: 'Drawer', of: 'of', lv: ['bottom', 'middle', 'top'], fac: 'front', done: 'Assembled', sup: 'Supports' };
+const ORD_L = RU ? { part: 'Деталь', hw: 'Фурнитура', dr: 'Ящик', of: 'из', lv: ['нижний', 'средний', 'верхний'], fac: 'фасад', done: 'Собрано', sup: 'Опоры',
+    ins: 'на место', fac2: 'Фасад', dout: 'Ящики — вынуть', mag: 'Магниты' }
+  : { part: 'Part', hw: 'Hardware', dr: 'Drawer', of: 'of', lv: ['bottom', 'middle', 'top'], fac: 'front', done: 'Assembled', sup: 'Supports',
+    ins: 'into place', fac2: 'Front', dout: 'Drawers out', mag: 'Magnets' };
 const ordEO = k => 1 - Math.pow(1 - Math.max(0, Math.min(1, k)), 3);
 const ordEIO = k => { k = Math.max(0, Math.min(1, k)); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
 function ordData() { return K && Array.isArray(K.asm2) && K.asm2.length ? K.asm2[0] : null; }
@@ -4459,7 +4476,7 @@ function ordLabel(o, n, bL, dW) {
   X.normalize();
   const Y = new V3().crossVectors(Z, X);
   if (o.matrixWorld.determinant() < 0) Y.negate();   // зеркальная деталь - надпись не наоборот
-  const tx = ordTex(String(n)), hg = Math.max(0.03, Math.min(0.42 * ex[sa], 0.3 * ex[la])), wd = Math.min(hg * tx.a, 0.92 * ex[la]);
+  const tx = ordTex(String(n)), hg = Math.max(0.03, Math.min(0.09, 0.3 * ex[sa], 0.3 * ex[la])), wd = Math.min(hg * tx.a, 0.92 * ex[la]);   // 1.15.0: как в SketchUp - небольшая (до 9 см)
   const mt = new THREE.MeshBasicMaterial({ map: tx.t, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(wd, hg), mt);
@@ -4476,7 +4493,9 @@ function ordLabel(o, n, bL, dW) {
 // вшитый в страницу (в картинку svg он не попадает сам)
 async function ordLblPrep() {
   const D = ordData();
-  if (!D || !D.lbl || ORD.lt) return;
+  if (!D || ORD.lt) return;
+  const LB = {};   // 1.16.0: этикетки всех изделий
+  for (const a of K.asm2) if (a && a.lbl) for (const n of Object.keys(a.lbl)) if (!(n in LB)) LB[n] = a.lbl[n];
   ORD.lt = {};
   let src = '';
   for (const sh of document.styleSheets) {
@@ -4487,9 +4506,9 @@ async function ordLblPrep() {
   }
   const css = src ? "@font-face{font-family:'KTNium Stroke';src:" + src + ";font-weight:100 900;font-style:normal;}" : '';
   const lw = (D.lw || 72) / 1000, lh = (D.lh || 50) / 1000;
-  for (const n of Object.keys(D.lbl)) {
+  for (const n of Object.keys(LB)) {
     try {
-      let sv = String(D.lbl[n]);
+      let sv = String(LB[n]);
       if (!/^<svg[^>]*xmlns=/.test(sv)) sv = sv.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
       const W = 1024, H = Math.round(W * lh / lw), c = document.createElement('canvas');
       sv = sv.replace(/<svg([^>]*)>/, (m0, a) => '<svg' + a.replace(/\s(width|height)="[^"]*"/g, '') + ' width="' + W + '" height="' + H + '">' +
@@ -4609,44 +4628,76 @@ function ordPose(x, p, q, k = 1) {
   x.pInv.clone().multiply(W).decompose(x.o.position, x.o.quaternion, x.o.scale);
 }
 function ordCapOf(e, i) {
-  const n = ORD.st.length, L = ORD_L, h = (i + 1) + ' / ' + n + ' · ';
-  if (e.k === 'h') return h + L.hw;
-  if (e.k === 's') return h + L.sup;
+  const n = ORD.st.length, L = ORD_L, h = (i + 1) + ' / ' + n + ' · ', pn = e.pn ? ' · ' + e.pn : '';   // 1.16.0: и изделие
+  if (e.k === 'mi') return h + e.pn + ' — ' + L.ins;
+  if (e.k === 'fo') return h + L.fac2 + (e.fo.n ? ' ' + e.fo.n : '') + ' — 155°';
+  if (e.k === 'do') return h + L.dout;
+  if (e.k === 'h') return h + (e.mag ? L.mag : L.hw) + pn;
+  if (e.fac) return h + L.fac2 + (e.s.n ? ' ' + e.s.n : '');
+  if (e.k === 's') return h + L.sup + pn;
   if (e.k === 'd') {
     const lv = e.s.lv || 1, nl = e.s.nl || 1;
     const nm = nl === 3 ? L.lv[lv - 1] : (lv === 1 ? L.lv[0] : (lv === nl ? L.lv[2] : ''));
-    return h + L.dr + ' ' + lv + ' ' + L.of + ' ' + nl + (nm ? ' — ' + nm : '') + (e.s.n ? ' · ' + L.fac + ' ' + e.s.n : '');
+    return h + L.dr + ' ' + lv + ' ' + L.of + ' ' + nl + (nm ? ' — ' + nm : '') + (e.s.n ? ' · ' + L.fac + ' ' + e.s.n : '') + pn;
   }
-  return h + L.part + (e.s.n ? ' ' + e.s.n : '');
+  return h + L.part + (e.s.n ? ' ' + e.s.n : '') + pn;
 }
 function ordSet(t) {
   t = Math.max(0, Math.min(ORD.dur, t));
   ORD.t = t;
-  let num = null, cap = '';
+  let num = null, cap = '', co = null, act = null;
+  for (const md of ORD.mods) ordModPut(md, ordModOff(md, t));   // 1.16.0: изделие перед нишей - на время t
   for (let i = 0; i < ORD.st.length; i++) {
     const e = ORD.st[i], ti = e.T[0], th = e.T[1], to = e.T[2], t1 = e.t0 + ti, t2 = t1 + th, t3 = t2 + to;
+    if (t >= e.t0) act = e;
+    const off = e.mod ? e.mod.off : null;
     if (e.P) hwAt(e, t - t2);   // 1.15.0: растексы, конфирматы
-    if (t < e.t0) { for (const x of e.os) x.o.visible = false; continue; }
+    if (e.k === 'mi') {   // 1.16.0: изделие - на место (смещение - выше); крупно - штоки, конфирматы к соседям
+      if (t >= e.t0 && t < t3) { cap = ordCapOf(e, i); hwCamAt(e, t - t2, null); }
+      continue;
+    }
+    if (e.k === 'fo') {   // 1.16.0: фасад - на 155° вокруг оси петель
+      if (t < e.t0) continue;
+      const f = e.fo, x = f.x, k = ordEIO(hwK(t - e.t0, [0.35, 2.1]));
+      const qa = new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), f.sg * f.ang * k);
+      ordPose(x, f.ax.clone().add(x.pf.clone().sub(f.ax).applyQuaternion(qa)), qa.clone().multiply(x.qf));
+      co = e;
+      if (t < t3) cap = ordCapOf(e, i);
+      continue;
+    }
+    if (e.k === 'do') {   // 1.16.0: ящики тумб - вынуть (вперёд, из корпуса)
+      if (t < e.t0) continue;
+      const k = ordEIO((t - e.t0) / (to * 0.8));
+      for (const x of e.os) {
+        if (t >= t3) { x.o.visible = false; continue; }
+        x.o.visible = x.vis;
+        ordPose(x, x.pf.clone().add(x.out.clone().multiplyScalar(k)), x.qf);
+      }
+      if (t < t3) cap = ordCapOf(e, i);
+      continue;
+    }
+    if (t < e.t0) { if (!e.rep) for (const x of e.os) x.o.visible = false; continue; }   // 1.16.0: ящик второй раз - до своего шага не трогать
     for (const x of e.os) x.o.visible = x.vis;
     if (e.lab) e.lab.visible = t < t3;   // 1.14.0 (его 00:48 «когда деталь в сборке, на ней капсула с номером»): у камеры и в
     if (e.cap) e.cap.visible = !e.lab || t >= t3;   // полёте - бирка, на месте - капсула
+    if (e.co && t < t3 + 0.4) co = e;
     if (t >= t3) { for (const x of e.os) ordPose(x, x.pf, x.qf); continue; }
     cap = ordCapOf(e, i);
     if (e.k === 's') {   // 1.15.0: опоры - снизу в отверстия дна
       const k = ordEIO(hwK(t - t2, e.P.rise));
       for (const x of e.os) ordPose(x, ordOrg(x, x.C.clone().addScaledVector(new V3(0, 1, 0), -0.14 * (1 - k)), x.qf), x.qf);
-      hwCamAt(e, t - t2);
+      hwCamAt(e, t - t2, off);
       continue;
     }
     if (e.k === 'h') {
-      const k = ordEIO((t - t2) / to), cb = ordCamB();
-      for (const x of e.os) {
-        const C1 = x.C.clone().add(cb.E.clone().sub(x.C).multiplyScalar(0.55 * (1 - k)));
+      const k = ordEIO((t - t2) / Math.min(to, 1.0)), cb = ordCamB();
+      for (const x of e.os) {   // от камеры - на место (изделие перед нишей: место - со сдвигом, он - у изделия)
+        const C1 = x.C.clone().add(cb.E.clone().sub(off ? x.C.clone().add(off) : x.C).multiplyScalar(0.55 * (1 - k)));
         ordPose(x, ordOrg(x, C1, x.qf), x.qf);
       }
       continue;
     }
-    const x = e.os[0], S = ordShow(x, e.k);
+    const x = e.os[0], S0 = ordShow(x, e.k), S = off ? { ...S0, Cc: S0.Cc.clone().sub(off) } : S0;   // 1.16.0: у камеры - без сдвига изделия
     let c9, q9 = S.q, k9 = S.k, w9 = 0;
     if (t < t1) {   // снизу из-за экрана
       c9 = S.Cc.clone().addScaledVector(S.cb.U, -(1.3 * S.h * S.d + 0.6 * x.dims[0] * S.k)).lerp(S.Cc, ordEO((t - e.t0) / ti));
@@ -4655,13 +4706,24 @@ function ordSet(t) {
     else {   // 1.14.0: к месту перед изделием (уже повёрнута как в сборке), потом - внутрь, на место; 1.15.0: со штоками - вдоль них
       const r = hwPath(e, x, S, t - t2);
       c9 = r.c; q9 = r.q; k9 = r.k; w9 = r.w;
-      hwCamAt(e, t - t2);
+      hwCamAt(e, t - t2, off);
     }
-    if (w9 > 0 && ORD.pl.length) c9 = ordRoomFit(x, c9, q9, k9, w9);
+    if (w9 > 0 && ORD.pl.length) c9 = off ? ordRoomFit(x, c9.clone().add(off), q9, k9, w9).sub(off) : ordRoomFit(x, c9, q9, k9, w9);
     ordPose(x, ordOrg(x, c9, q9, k9), q9, k9);
 
     if (ORD.mf >= 0.999) x.o.visible = false;   // свёрнута - в кнопке
   }
+  if (act && act.ck && ORD.ckCur !== act.ck) ordCamGo(act.ck);   // 1.16.0: шаг сменился - камера к его виду
+  if (co && ORD.mf < 0.5) {   // 1.16.0: сноска - магниты, петли
+    let P9 = co.coP || null;
+    if (co.coO && co.coO.length) {
+      root.updateMatrixWorld(true);
+      const b = new THREE.Box3();
+      for (const o of co.coO) b.union(new THREE.Box3().setFromObject(o));
+      if (!b.isEmpty()) P9 = b.getCenter(new V3());
+    }
+    ordCoAt(co.co, P9);
+  } else ordCoAt(null);
   if (num) {
     const v = num.X.clone().project(cam), Wd = window.innerWidth, Ht = window.innerHeight;
     ordNum.style.left = Math.max(70, Math.min(Wd - 70, (v.x + 1) / 2 * Wd)) + 'px';
@@ -4684,7 +4746,10 @@ function ordSet(t) {
 // из сборки - к камере. Время идёт к цели (goal): точка остановки - деталь у камеры, в конце - «Собрано»
 function ordWs() {
   const r = [];
-  for (const e of ORD.st) if (e.k === 'p' || e.k === 'd') r.push(e.t0 + e.T[0] + 1e-3);
+  for (const e of ORD.st) {
+    if (e.k === 'p' || e.k === 'd') r.push(e.t0 + e.T[0] + 1e-3);
+    else if (e.mag && e.stop) r.push(e.t0 + e.T[2] - 0.05);   // 1.16.0: магниты на месте, сноска - ждут
+  }
   return r;
 }
 function ordFwd() {
@@ -4710,6 +4775,7 @@ function ordBack() {
 }
 function ordTick() {
   const now = performance.now();
+  ordCamTick(now);   // 1.16.0
   let dt = (now - ORD.last) / 1000;
   ORD.last = now;
   if (dt > 0.1) dt = 0.1;
@@ -4813,7 +4879,37 @@ function hwInit() {
   top.translate(0, 0.00035, 0);
   const disc = new THREE.CircleGeometry(0.0041, 24);   // отверстие под шток в торце
   disc.rotateX(-Math.PI / 2);
-  HW.geo = { cam, camTop, bolt, conf, thr, top, disc };
+  // 1.16.0: шкант 8 × 30 (бук, фаски); саморез 4 × 30 (потай Ø8, крест)
+  HW.wood = new THREE.MeshStandardMaterial({ color: 0xd3b07c, metalness: 0, roughness: 0.8 });
+  const dow = new THREE.LatheGeometry([new V2(0.0001, -0.015), new V2(0.0033, -0.015), new V2(0.004, -0.0143), new V2(0.004, 0.0143), new V2(0.0033, 0.015), new V2(0.0001, 0.015)], 18);
+  const scr = new THREE.LatheGeometry([new V2(0.0001, 0.0002), new V2(0.004, 0.0002), new V2(0.004, -0.0004), new V2(0.0019, -0.0034), new V2(0.0019, -0.0275),
+    new V2(0.0008, -0.0298), new V2(0.0001, -0.03)], 22);
+  class Hs extends THREE.Curve {
+    getPoint(t, v = new THREE.Vector3()) { const a = t * 14 * Math.PI * 2; return v.set(Math.cos(a) * 0.0019, -0.0038 - t * 0.023, Math.sin(a) * 0.0019); }
+  }
+  const sthr = new THREE.TubeGeometry(new Hs(), 220, 0.00042, 5, false);
+  const stop = new THREE.CircleGeometry(0.0039, 24);
+  stop.rotateX(-Math.PI / 2);
+  stop.translate(0, 0.00025, 0);
+  HW.cross = tex(g => {   // головка самореза: крест
+    g.strokeStyle = '#2b2e31';
+    g.lineCap = 'round';
+    g.lineWidth = 30; g.beginPath(); g.moveTo(66, 128); g.lineTo(190, 128); g.moveTo(128, 66); g.lineTo(128, 190); g.stroke();
+    g.lineWidth = 8; g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(128, 128, 118, 0, Math.PI * 2); g.stroke();
+  });
+  HW.bolts = new Map();
+  // 1.16.0: петля Blum CLIP top на фасаде - чашка Ø35 (тёмная, с кантом) и винты
+  HW.dark = new THREE.MeshStandardMaterial({ color: 0x3a3d40, metalness: 0.7, roughness: 0.45, envMap: HW.env, envMapIntensity: 0.8 });
+  const cup = new THREE.CircleGeometry(0.0172, 40);
+  cup.rotateX(-Math.PI / 2);
+  cup.translate(0, 0.0003, 0);
+  const cupR = new THREE.RingGeometry(0.0166, 0.0194, 40);
+  cupR.rotateX(-Math.PI / 2);
+  cupR.translate(0, 0.0005, 0);
+  const cupS = new THREE.CircleGeometry(0.003, 18);
+  cupS.rotateX(-Math.PI / 2);
+  cupS.translate(0, 0.0005, 0);
+  HW.geo = { cam, camTop, bolt, conf, thr, top, disc, dow, scr, sthr, stop, cup, cupR, cupS };
 }
 function hwMesh(parts) {
   const g = new THREE.Group();
@@ -4834,12 +4930,32 @@ function hwPut(o, g, c, n) {
 }
 function hwKind(nm) {
   nm = String(nm || '');
-  if (/Cam Rastex/i.test(nm)) return 'cam';
-  if (/Resp Rastex/i.test(nm)) return 'bolt';
+  if (/^Cam (Rastex|MAORI)/i.test(nm)) return 'cam';   // 1.16.0: и MAORI
+  if (/Resp (Rastex|MAORI)/i.test(nm)) return 'bolt';
   if (/Conf-Mark/i.test(nm)) return 'mark';
   if (/\.\.\.Conf$/i.test(nm) || /^Conf$/i.test(nm)) return 'conf';
   if (/^\.\.\.10\.\.\.thh\.\.\.Hole$/i.test(nm)) return 'sup';
+  if (/Dowel/i.test(nm)) return 'dow';   // 1.16.0: шканты
+  if (/^\.\.\.4\.\.\.thh$/i.test(nm)) return 'scr';   // 1.16.0: саморезы склейки
+  if (/Blum CLIP top/i.test(nm)) return 'cup';   // 1.16.0: петли на фасадах
   return '';
+}
+// 1.16.0: шток - вылет по растексу (головка - в его середине)
+function hwBoltGeo(pz) {
+  pz = Math.max(0.016, Math.min(0.05, pz));
+  const key = Math.round(pz * 2000);
+  if (HW.bolts.has(key)) return HW.bolts.get(key);
+  const V2 = THREE.Vector2, d = key / 2000 - 0.0342, bp = [new V2(0.0001, -0.013)];
+  for (let y = -0.013; y < -0.0012; y += 0.0016) bp.push(new V2(0.0036, y), new V2(0.0041, y + 0.0008));
+  bp.push(new V2(0.0041, 0.0012), new V2(0.0027, 0.0019), new V2(0.0027, 0.0255 + d), new V2(0.0021, 0.0272 + d), new V2(0.0021, 0.0284 + d),
+    new V2(0.0037, 0.0302 + d), new V2(0.0037, 0.0318 + d), new V2(0.0026, 0.0336 + d), new V2(0.0001, 0.0342 + d));
+  const g = new THREE.LatheGeometry(bp, 28);
+  HW.bolts.set(key, g);
+  return g;
+}
+function hwScrewMesh(scr) {
+  return scr ? hwMesh([[HW.geo.scr, HW.steel], [HW.geo.sthr, HW.steel], [HW.geo.stop, HW.cross]])
+    : hwMesh([[HW.geo.conf, HW.steel], [HW.geo.thr, HW.steel], [HW.geo.top, HW.head]]);
 }
 // отверстия деталей изделия P: { o, k, c, n (оси o, n - из детали), cw, nw (мир), th - толщина детали }
 function hwHoles(P) {
@@ -4853,15 +4969,15 @@ function hwHoles(P) {
     const ctr = lb.getCenter(new V3()), sz = lb.getSize(new V3()), sh = o.userData.sheet && +o.userData.sheet.t > 0 ? +o.userData.sheet.t / 1000 : 0;
     const th = sh || Math.min(sz.x, sz.y, sz.z);
     for (const h of o.userData.holes) {
-      const k = hwKind(hk[h[7]] && hk[h[7]][0]);
+      const hn = String(hk[h[7]] && hk[h[7]][0]), k = hwKind(hn);
       if (!k) continue;
       const c = new V3(h[0], h[1], h[2]), n = new V3(h[3], h[4], h[5]).normalize();
       if (c.clone().sub(ctr).dot(n) < 0) n.negate();
       if (k !== 'sup' && c.clone().sub(ctr).dot(n) < Math.min(sz.x, sz.y, sz.z) / 2 - 0.0015) continue;   // дно глухого - не пласть
-      out.push({ o, k, c, n, th, cw: o.localToWorld(c.clone()), nw: n.clone().transformDirection(o.matrixWorld) });
-      if ((k === 'bolt' || k === 'conf') && /thh/i.test(String(hk[h[7]][0]))) {   // сквозное: в выгрузке - круг одной пласти, вторая - напротив
+      out.push({ o, k, c, n, th, nm: hn, r: h[6], cw: o.localToWorld(c.clone()), nw: n.clone().transformDirection(o.matrixWorld) });
+      if ((k === 'bolt' || k === 'conf' || k === 'dow' || k === 'scr') && /thh/i.test(hn)) {   // сквозное: в выгрузке - круг одной пласти, вторая - напротив
         const c2 = c.clone().addScaledVector(n, -th), n2 = n.clone().negate();
-        out.push({ o, k, c: c2, n: n2, th, cw: o.localToWorld(c2.clone()), nw: n2.clone().transformDirection(o.matrixWorld) });
+        out.push({ o, k, c: c2, n: n2, th, nm: hn, cw: o.localToWorld(c2.clone()), nw: n2.clone().transformDirection(o.matrixWorld) });
       }
     }
   });
@@ -4874,63 +4990,111 @@ function hwStepOf(o) {
 }
 // крепёж изделия: растексы и штоки - сразу на деталях; пары; шаги - направление посадки, повороты растексов, группы
 // конфирматов, крупные планы
-function hwBuild(P, a9) {
+function hwBuild(roots, a9) {
   hwInit();
   ORD.hw = [];
-  const H = hwHoles(P), up = new V3(0, 1, 0);
+  const H = [], up = new V3(0, 1, 0);
+  for (const R of roots) H.push(...hwHoles(R));   // 1.16.0: все изделия и фасады
   for (const h of H) {
     h.s = hwStepOf(h.o);
-    if (h.k === 'cam') h.g = hwPut(h.o, hwMesh([[HW.geo.cam, HW.zinc], [HW.geo.camTop, HW.cap]]), h.c, h.n);
+    if (h.k === 'cam') {
+      h.g = hwPut(h.o, hwMesh([[HW.geo.cam, HW.zinc], [HW.geo.camTop, HW.cap]]), h.c, h.n);
+      if (/MAORI/i.test(h.nm)) h.g.scale.set(0.8, 0.96, 0.8);   // 1.16.0: MAORI Ø12
+    }
+    else if (h.k === 'cup') hwPut(h.o, hwMesh(h.r > 0.008 ? [[HW.geo.cup, HW.dark], [HW.geo.cupR, HW.zinc]] : [[HW.geo.cupS, HW.cross]]), h.c, h.n);   // 1.16.0: чашка, винты
   }
   const holeD = new THREE.MeshBasicMaterial({ color: 0x262626, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   ORD.hwMat = holeD;
-  // шток - растекс: центр растекса на оси штока в 12-60 мм от пласти
+  // 1.16.0: шаг стыка - позже из двух; деталь изделия, что собирается перед нишей, к другому изделию - когда встаёт на место
+  const modOf = s => (s >= 0 && ORD.st[s] && ORD.st[s].mod) || null;
+  const stOf = (a, b) => {
+    if (a < 0 || b < 0) return -1;
+    const i = Math.max(a, b), m = modOf(i);
+    return m && m !== modOf(Math.min(a, b)) && m.e ? ORD.st.indexOf(m.e) : i;
+  };
+  // шток - растекс: центр растекса на оси штока в 6-60 мм от пласти
   const pins = [];
   for (const b of H) {
     if (b.k !== 'bolt') continue;
-    let best = null, bl = 0.015;
+    let best = null, bl = 0.015, bs = 0;
     for (const c of H) {
       if (c.k !== 'cam' || c.o === b.o) continue;
       const v = c.cw.clone().sub(b.cw), s = v.dot(b.nw), lat = v.addScaledVector(b.nw, -s).length();
-      if (s > 0.012 && s < 0.06 && lat < bl) { bl = lat; best = c; }
+      if (s > 0.006 && s < 0.06 && lat < bl) { bl = lat; best = c; bs = s; }
     }
     if (!best) continue;
-    b.g = hwPut(b.o, hwMesh([[HW.geo.bolt, HW.steel]]), b.c, b.n);
-    pins.push({ b, c: best });
+    const mo = /MAORI/i.test(b.nm);
+    b.g = hwPut(b.o, hwMesh([[hwBoltGeo(bs + 0.0057), HW.steel]]), b.c, b.n);
+    if (mo) b.g.scale.set(0.7, 1, 0.7);
+    pins.push({ b, c: best, st: stOf(b.s, best.s), same: b.s === best.s, pz: bs + 0.0057 });
+    if (b.s >= 0 && b.s === best.s) b.g.visible = false;   // 1.16.0: внутри стыка с начала - не рисовать
     // отверстие под шток в торце детали с растексом
     const d = hwMesh([[HW.geo.disc, holeD]]);
     hwPut(best.o, d, best.o.worldToLocal(b.cw.clone().addScaledVector(b.nw, -0.0002)), b.nw.clone().negate().transformDirection(best.o.matrixWorld.clone().invert()));
+    if (mo) d.scale.set(0.7, 1, 0.7);
   }
-  // конфирмат - метка: на оси сквозного Ø8; головка - на наружной пласти
-  const confs = [], pb = [];
+  // 1.16.0: шканты 8 × 30 - пары отверстий: устья совпадают (до 4 мм), нормали навстречу; шкант - у детали, что приходит позже
+  const dows = [], DW = H.filter(h => h.k === 'dow');
+  for (const a of DW) {
+    if (a.used) continue;
+    let best = null, bd = 0.004;
+    for (const b of DW) {
+      if (b === a || b.used || b.o === a.o || a.nw.dot(b.nw) > -0.7) continue;
+      const d = a.cw.distanceTo(b.cw);
+      if (d < bd) { bd = d; best = b; }
+    }
+    if (!best) continue;
+    a.used = best.used = true;
+    const L = best.s > a.s ? best : a, E = L === a ? best : a, J = a.cw.clone().add(best.cw).multiplyScalar(0.5);
+    if (L.s < 0 || L.s === E.s) continue;   // в одном шаге - внутри стыка с начала
+    const g = hwPut(L.o, hwMesh([[HW.geo.dow, HW.wood]]), L.o.worldToLocal(J.clone()), L.nw.clone().transformDirection(L.o.matrixWorld.clone().invert()));
+    dows.push({ L, E, J, g, st: stOf(L.s, E.s), same: false });
+  }
+  // конфирмат - метка: на оси сквозного Ø8; головка - на наружной пласти; 1.16.0: и саморезы склейки
+  const confs = [], pbs = new Set();
   for (const e of ORD.st) for (const x of e.os) {
-    if (e.k === 'p') pb.push(x.o);
-    else if (e.k === 'd') x.o.traverse(z => { if (Array.isArray(z.userData.holes) && z.userData.holes.length) pb.push(z); });
+    if (e.k === 'p') pbs.add(x.o);
+    else if (e.k === 'd') x.o.traverse(z => { if (Array.isArray(z.userData.holes) && z.userData.holes.length) pbs.add(z); });
   }
-  const pbx = pb.map(o => ({ o, inv: o.matrixWorld.clone().invert(), lb: ordLocalBox(o) }));
+  const pbx = [...pbs].map(o => ({ o, inv: o.matrixWorld.clone().invert(), lb: ordLocalBox(o) }));
   for (const f of H) {
-    if (f.k !== 'conf') continue;
+    if (f.k !== 'conf' && f.k !== 'scr') continue;
     const pr = f.cw.clone().addScaledVector(f.nw, 0.006), q = pbx.find(z => z.o !== f.o && !z.lb.isEmpty() && z.lb.containsPoint(pr.clone().applyMatrix4(z.inv)));
     if (!q) continue;   // эта пласть ни к чему не прилегает - головка здесь, пара - с другой стороны
     const u = f.nw.clone(), Hd = f.cw.clone().addScaledVector(u, -f.th);   // в материал соседа; головка - на наружной пласти
-    confs.push({ f, m: { o: q.o, s: hwStepOf(q.o) }, u, Hd });
+    const ms = hwStepOf(q.o);
+    confs.push({ f, m: { o: q.o, s: ms }, u, Hd, scr: f.k === 'scr', st: stOf(f.s, ms), same: f.s >= 0 && f.s === ms });
   }
   // стык внутри одного шага (ящик собран заранее) - конфирматы уже стоят
   for (const c of confs) {
-    if (c.f.s < 0 || c.f.s !== c.m.s) continue;
-    hwPut(c.f.o, hwMesh([[HW.geo.conf, HW.steel], [HW.geo.thr, HW.steel], [HW.geo.top, HW.head]]), c.f.o.worldToLocal(c.Hd.clone()), c.u.clone().negate().transformDirection(c.f.o.matrixWorld.clone().invert()));
+    if (!c.same) continue;
+    hwPut(c.f.o, hwScrewMesh(c.scr), c.f.o.worldToLocal(c.Hd.clone()), c.u.clone().negate().transformDirection(c.f.o.matrixWorld.clone().invert()));
   }
-  // по шагам
+  // 1.16.0: крупный план - не сквозь детали: коробки деталей, что стоят к шагу (изделие перед нишей - только его)
+  const occAll = [];
   for (let i = 0; i < ORD.st.length; i++) {
     const e = ORD.st[i];
-    e.pins = pins.filter(p => (p.b.s === i && p.c.s < i && p.c.s >= 0) || (p.c.s === i && p.b.s < i && p.b.s >= 0));
-    e.dir = null;
-    if (e.pins.length) { const p = e.pins[0]; e.dir = p.c.s === i ? p.b.nw.clone().negate() : p.b.nw.clone(); }
+    if ((e.k !== 'p' && e.k !== 'd') || e.rep) continue;
+    for (const x of e.os) if (x.lb && !x.lb.isEmpty()) occAll.push({ s: i, md: e.mod || null, b: x.lb.clone().applyMatrix4(x.o.matrixWorld).expandByScalar(-0.001) });
+  }
+  const occFor = i => { const md = ORD.st[i].mod || null; return occAll.filter(z => z.s <= i && (!md || z.md === md)).map(z => z.b); };
+  // по шагам
+  const prSeen = new Set();
+  for (let i = 0; i < ORD.st.length; i++) {
+    const e = ORD.st[i];
+    e.pins = []; e.dows = []; e.grp = []; e.locks = []; e.dir = null; e.camIns = null;
+    if (e.rep || e.k === 'do' || e.k === 'fo' || e.k === 's' || e.k === 'h') continue;
+    e.pins = pins.filter(p => !p.same && p.st === i);
+    e.dows = dows.filter(d => !d.same && d.st === i);
+    const mv = e.k === 'mi' ? e.md : null;   // изделие, что встаёт на место
+    if (e.pins.length) { const p = e.pins[0], cm = mv ? modOf(p.c.s) === mv : p.c.s === i; e.dir = cm ? p.b.nw.clone().negate() : p.b.nw.clone(); }
+    else if (e.dows.length) e.dir = e.dows[0].L.nw.clone();   // 1.16.0: вдоль шкантов
+    e.clr = e.pins.length ? Math.max(...e.pins.map(p => p.pz)) + 0.006 : (e.dows.length ? 0.021 : 0.048);   // 1.16.0: зазор до посадки - вылет + 6 мм
     e.locks = e.pins.map(p => p.c.g).filter(Boolean);
     // конфирматы стыка - когда стоят обе детали; группы - по паре деталей
     const gs = new Map();
     for (const c of confs) {
-      if (c.f.s < 0 || c.m.s < 0 || c.f.s === c.m.s || Math.max(c.f.s, c.m.s) !== i) continue;
+      if (c.same || c.st !== i) continue;
       const key = c.f.o.uuid + '|' + c.m.o.uuid;
       if (!gs.has(key)) gs.set(key, { it: [], u: c.u.clone() });
       gs.get(key).it.push(c);
@@ -4938,27 +5102,50 @@ function hwBuild(P, a9) {
     e.grp = [...gs.values()];
     for (const g of e.grp) {
       for (const c of g.it) {
-        const s = hwMesh([[HW.geo.conf, HW.steel], [HW.geo.thr, HW.steel], [HW.geo.top, HW.head]]);
-        c.g = hwPut(c.f.o, s, c.f.o.worldToLocal(c.Hd.clone()), c.u.clone().negate().transformDirection(c.f.o.matrixWorld.clone().invert()));
+        c.g = hwPut(c.f.o, hwScrewMesh(c.scr), c.f.o.worldToLocal(c.Hd.clone()), c.u.clone().negate().transformDirection(c.f.o.matrixWorld.clone().invert()));
         c.g.visible = false;
         c.ul = c.u.clone().transformDirection(c.f.o.matrixWorld.clone().invert());
       }
       const T = g.it.reduce((a, c) => a.add(c.Hd), new V3()).multiplyScalar(1 / g.it.length);
       const ext = Math.max(...g.it.map(c => c.Hd.distanceTo(T)), 0.05);
-      const w = g.u.clone().negate().multiplyScalar(0.6).add(a9).addScaledVector(up, 0.25).normalize();   // спереди, со стороны головок
-      g.cam = hwCamFix(T, w, Math.max(0.55, ext * 2.4));
+      const w = g.u.clone().negate().add(a9.clone().multiplyScalar(0.55)).addScaledVector(up, 0.2).normalize();   // со стороны головок, чуть спереди
+      g.cam = hwCamPick(T, w, Math.max(0.6, ext * 2.0), occFor(i), e.mod ? e.mod.bb : null);
     }
-    if (e.pins.length) {
-      const T = e.pins.reduce((a, p) => a.add(p.b.cw), new V3()).multiplyScalar(1 / e.pins.length);
-      const ext = Math.max(...e.pins.map(p => p.b.cw.distanceTo(T)), 0.05);
-      const w = a9.clone().addScaledVector(up, 0.6).addScaledVector(e.dir, -0.45).normalize();
-      e.camIns = hwCamFix(T, w, Math.max(0.55, ext * 2.2));
+    const jt = e.pins.map(p => p.b.cw).concat(e.dows.map(d => d.J));
+    if (jt.length && (e.pins.length || mv || !prSeen.has(e.pr))) {   // крупно - штоки всегда, шканты - первый раз в изделии
+      if (!e.pins.length) prSeen.add(e.pr);
+      const T = jt.reduce((a, v) => a.add(v), new V3()).multiplyScalar(1 / jt.length);
+      const ext = Math.max(...jt.map(v => v.distanceTo(T)), 0.05);
+      const w = a9.clone().addScaledVector(up, 0.75);   // спереди сверху: видно, как зазор закрывается на штоках
+      if (e.dir) w.addScaledVector(e.dir, -w.dot(e.dir));   // 1.16.0: поперёк движения (деталь не заслоняет стык)
+      if (w.lengthSq() < 0.04) w.copy(up);
+      e.camIns = hwCamPick(T, w.normalize(), Math.max(0.75, ext * 2.2), occFor(i), e.mod ? e.mod.bb : null);
     }
   }
 }
 // камера крупного плана: на T по w, не ближе d0 и не внутри изделия (его коробка + 8 см)
-function hwCamFix(T, w, d0) {
-  const bx = ORD.pbb ? ORD.pbb.clone().expandByScalar(0.08) : null;
+// 1.16.0: камера крупного плана: от стыка к ней - ни одной коробки детали (occ); иначе - повернуть вокруг вертикали, наклонить;
+// под полом - только если иначе никак
+function hwCamPick(T, w0, d0, occ, box) {
+  const up = new V3(0, 1, 0), hit9 = new V3(), fy = ORD.flY;
+  let best = null, bs = 1e9;
+  for (const tl of [0, 0.45, -0.35]) for (const a of [0, 35, -35, 70, -70, 110, -110, 150, -150]) {
+    const w = w0.clone().applyAxisAngle(up, a * Math.PI / 180).addScaledVector(up, tl);
+    if (w.lengthSq() < 1e-6) continue;
+    w.normalize();
+    const c = { T, E: T.clone().addScaledVector(w, d0) }, dir = c.E.clone().sub(T), L = dir.length();   // камера внутри коробки детали - тоже «сквозь»
+    dir.normalize();
+    const ray = new THREE.Ray(T.clone().addScaledVector(dir, 0.03), dir);
+    let n = 0;
+    for (const b of occ) { const p = ray.intersectBox(b, hit9); if (p && p.distanceTo(T) < L) n++; }
+    const sc = n * 10 + (fy !== undefined && c.E.y < fy + 0.05 ? 5 : 0) + Math.abs(a) / 360 + Math.abs(tl) * 0.2;
+    if (sc < bs) { bs = sc; best = c; }
+    if (sc < 1) return c;
+  }
+  return best;
+}
+function hwCamFix(T, w, d0, box) {   // 1.16.0: изделие перед нишей - не внутри него самого (box), прочее - не внутри шкафа
+  const bx = box ? box.clone().expandByScalar(0.08) : (ORD.pbb ? ORD.pbb.clone().expandByScalar(0.08) : null);
   let d = d0, E = T.clone().addScaledVector(w, d);
   while (bx && bx.containsPoint(E) && d < 2.6) { d += 0.1; E = T.clone().addScaledVector(w, d); }
   return { T, E };
@@ -4967,17 +5154,25 @@ function hwCamFix(T, w, d0) {
 function hwPlan(e) {
   const P = {};
   let u = 0;
-  P.go = [u, u += 1.0];
-  if (e.dir) { P.in1 = [u, u += 0.7]; P.cz = [u, u += 0.6]; P.ins = [u, u += 0.9]; if (e.locks.length) P.lock = [u, u += 0.7]; }
-  else P.in1 = [u, u += 0.8];
+  if (e.k === 'mi') {   // 1.16.0: изделие - вбок, вверх, назад; со штоками - вдоль них
+    P.lat = [u, u += 0.8]; P.ver = [u, u += 0.8]; P.bk = [u, u += 1.1];
+    if (e.dir) { if (e.camIns) P.cz = [u, u += 0.6]; P.ins = [u, u += 0.9]; if (e.locks.length) P.lock = [u, u += 0.7]; }
+  } else {
+    P.go = [u, u += 1.0];
+    if (e.dir) { P.in1 = [u, u += 0.7]; if (e.camIns) P.cz = [u, u += 0.6]; P.ins = [u, u += 0.9]; if (e.locks.length) P.lock = [u, u += 0.7]; }
+    else P.in1 = [u, u += 0.8];
+  }
   for (const g of e.grp || []) { g.cz = [u, u += 0.7]; g.scr = [u, u += 1.5]; }
-  if (e.dir || (e.grp && e.grp.length)) P.cb = [u, u += 0.7];
+  if (e.camIns || (e.grp && e.grp.length)) P.cb = [u, u += 0.7];
   e.P = P;
-  return u;
+  return Math.max(u, 0.3);
 }
 const hwK = (u, r) => (r ? Math.max(0, Math.min(1, (u - r[0]) / (r[1] - r[0]))) : 0);
 // крепёж шага на время u (от начала «на место»): растексы повёрнуты, конфирматы вкручены
 function hwAt(e, u) {
+  const end = u >= e.T[2];   // 1.16.0: шаг прошёл - шканты и штоки внутри стыка, не рисовать
+  for (const d of e.dows || []) d.g.visible = !end;
+  for (const p of e.pins || []) if (p.b.g) p.b.g.visible = !end;
   if (e.locks && e.locks.length) {
     const a = Math.PI * ordEIO(e.P && e.P.lock ? hwK(u, e.P.lock) : (u > 0 ? 1 : 0));
     for (const g of e.locks) g.quaternion.copy(g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), a));
@@ -4993,13 +5188,15 @@ function hwAt(e, u) {
   }
 }
 // камера шага: крупно у штоков, у каждой группы конфирматов, назад - туда, где была
-function hwCamAt(e, u) {
+function hwCamAt(e, u, off) {
+  const sh = c => off ? { E: c.E.clone().add(off), T: c.T.clone().add(off) } : c;   // 1.16.0: изделие перед нишей
   const ks = [];
-  if (e.camIns && e.P.cz) ks.push([e.P.cz, e.camIns]);
-  for (const g of e.grp || []) if (g.cam) ks.push([g.cz, g.cam]);
+  if (e.camIns && e.P.cz) ks.push([e.P.cz, sh(e.camIns)]);
+  for (const g of e.grp || []) if (g.cam) ks.push([g.cz, sh(g.cam)]);
   if (!ks.length || !e.P.cb) return;
   if (u < ks[0][0][0] || u > e.P.cb[1]) { if (u < ks[0][0][0] - 0.05) e.camS = null; return; }
   if (!e.camS) e.camS = { E: cam.position.clone(), T: pivot.clone() };
+  ORD.cmv = null;   // 1.16.0: крупный план - главнее перелёта к виду шага
   const seq = [[null, e.camS]].concat(ks).concat([[e.P.cb, e.camS]]);
   let from = e.camS, to = e.camS, k = 1;
   for (let i = 1; i < seq.length; i++) {
@@ -5016,17 +5213,352 @@ function hwCamAt(e, u) {
 }
 // путь детали шага на время u: { c - середина, q, k - масштаб, w - доля «не сквозь комнату» }
 function hwPath(e, x, S, u) {
-  const P = e.P, A2 = e.dir ? x.C.clone().addScaledVector(e.dir, -0.048) : x.C, A1 = x.A ? A2.clone().add(x.A).sub(x.C) : A2;
+  const P = e.P, A2 = e.dir ? x.C.clone().addScaledVector(e.dir, -(e.clr || 0.048)) : x.C, A1 = x.A ? A2.clone().add(x.A).sub(x.C) : A2;
   if (u < P.go[1]) { const k = ordEIO(hwK(u, P.go)); return { c: S.Cc.clone().lerp(A1, k), q: S.q.clone().slerp(x.qf, k), k: S.k + (1 - S.k) * k, w: 1 }; }
   if (u < P.in1[1]) { const k = ordEIO(hwK(u, P.in1)); return { c: A1.clone().lerp(A2, k), q: x.qf, k: 1, w: e.dir ? 1 : 1 - k }; }
   if (P.ins && u < P.ins[1]) { const k = ordEIO(hwK(u, P.ins)); return { c: A2.clone().lerp(x.C, k), q: x.qf, k: 1, w: 0 }; }
   return { c: x.C, q: x.qf, k: 1, w: 0 };
 }
+// ===== 1.16.0: ВЕСЬ ШКАФ ПО ПОРЯДКУ (его 03.12 01:11) =====
+// «…мы не будем собирать все модули там на месте… они будут собираться отдельно вне ниши, а потом вставляться в нишу… нижние
+// все тумбы с ящиками, как они собираются отдельно… посреди ниши выдвинутые вперёд… потом… вставляется на своё место…
+// планка, которая за ручкой… склейка… прикручивается конфирматами ко всем тумбам. Естественно, ящики надо вытащить… одну
+// половину шкафа… вторую… цоколь… карниз… нижнюю левую планку… нижнюю правую… верхнюю левую… верхнюю правую… магниты…
+// сноску… накладной профиль в секциях… планочки на 30 мм… ящики… фасады… предпоследний фасад открывается на 155… сноску,
+// что это блюм, клиптоп Blue Motion 155». Изделия - из выгрузки (Assembly 1.2.0: порядок у каждого); здесь - их порядок:
+// тумбы (на полу) слева направо, склейки «(=)», секции (выше пола), цоколь, карниз, вертикальные планки - снизу вверх, слева
+// направо; накладные профили секций, узкие планки (до 45 мм), ящики, фасады, предпоследний - открыть на 155°. Каждое изделие
+// собирается перед нишей, посередине, на полу, и встаёт на место: вбок, вверх, назад (со штоками - вдоль них).
+const ORD_CO = RU ? { mag: 'Неодимовый магнит перед установкой', hinge: 'Blum CLIP top BLUMOTION 155°' }
+  : { mag: 'Neodymium magnet before installation', hinge: 'Blum CLIP top BLUMOTION 155°' };
+const ORD_MAG = /магнит|magnet/i;
+function ordNm(o) { return String((o.userData && o.userData.nm) || o.name || ''); }
+function ordAll() { return K && Array.isArray(K.asm2) ? K.asm2.filter(a => a && (byPid.get(a.pid) || [])[0]) : []; }
+// диапазон коробки вдоль направления d: [min, max]
+function ordRng(bb, d) {
+  let lo = Infinity, hi = -Infinity;
+  for (const f of ORD_CN) { const v = new V3(f[0] ? bb.max.x : bb.min.x, f[1] ? bb.max.y : bb.min.y, f[2] ? bb.max.z : bb.min.z).dot(d); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  return [lo, hi];
+}
+// шаги одного изделия (как в 1.15.0: опоры первыми, врезное и направляющие - с деталью; магниты - отдельно)
+function ordProdSteps(P, D) {
+  let L = [];
+  for (const s of D.steps || []) {
+    const os = (s.p || []).map(pid => ordFind(P, pid)).filter(Boolean);
+    if (!os.length) continue;
+    const e = { s, k: s.k, T: ORD_T[s.k] || ORD_T.p, os: os.map(ordPrep), pr: D };
+    if (e.k === 'p') ordPart(e.os[0], s.b);
+    else if (e.k === 'd') ordDrawer(e.os[0], s);
+    L.push(e);
+  }
+  const supHole = o => (o.userData.hk || []).some(k => /^\.\.\.10\.\.\.thh\.\.\.Hole$/i.test(String(k && k[0])));
+  const sup = [], hs = L.filter(e => e.k === 'h'), ps = L.filter(e => e.k === 'p');
+  for (const e of hs) e.os = e.os.filter(x => { if (/опор|support|leg/i.test(ordNm(x.o))) { sup.push(x); return false; } return true; });
+  for (const e of L) e.fol = [];
+  for (const e of hs) e.os = e.os.filter(x => {
+    if (ORD_MAG.test(ordNm(x.o))) return true;   // 1.16.0: магниты - своим шагом, со сноской
+    const bf = new THREE.Box3().setFromObject(x.o), vf = bf.getSize(new V3()), v0 = vf.x * vf.y * vf.z;
+    if (!(v0 > 0)) return true;
+    for (const p9 of ps) {
+      const bi = bf.clone().intersect(new THREE.Box3().setFromObject(p9.os[0].o));
+      if (bi.isEmpty()) continue;
+      const vi = bi.getSize(new V3());
+      if (vi.x * vi.y * vi.z > 0.5 * v0) { ORD.rep.push([x.o, x.o.parent]); x.o.userData.ordAtt = true; p9.os[0].o.attach(x.o); p9.fol.push(x); return false; }
+    }
+    return true;
+  });
+  L = L.filter(e => e.k !== 'h' || e.os.length);
+  const RUN_RE = /направляющ|runner|movento|tandem|legrabox|quadro|qdr|metabox|antaro|merivobox/i;
+  for (const e of L) {
+    if (e.k !== 'd') continue;
+    const rs = [];
+    e.os[0].o.traverse(z => { if (z !== e.os[0].o && RUN_RE.test(ordNm(z)) && !rs.some(r => { let a = z.parent; while (a) { if (a === r) return true; a = a.parent; } return false; })) rs.push(z); });
+    for (const r of rs) {
+      const br = new THREE.Box3().setFromObject(r);
+      let best = null, bd = 0.004;
+      for (const p9 of ps) {
+        const bp = new THREE.Box3().setFromObject(p9.os[0].o), d = Math.max(0, bp.min.x - br.max.x, br.min.x - bp.max.x) + Math.max(0, bp.min.y - br.max.y, br.min.y - bp.max.y) + Math.max(0, bp.min.z - br.max.z, br.min.z - bp.max.z);
+        if (d < bd) { bd = d; best = p9; }
+      }
+      if (!best) continue;
+      ORD.keep.push([r, r.visible, r.position.clone(), r.quaternion.clone(), r.scale.clone()]);
+      ORD.rep.push([r, r.parent]);
+      r.userData.ordAtt = true;
+      best.os[0].o.attach(r);
+      best.fol.push({ o: r, vis: r.visible });
+    }
+  }
+  if (sup.length) {
+    const bi = L.findIndex(e => e.k === 'p' && supHole(e.os[0].o));
+    const se = { s: { k: 's' }, k: 's', T: [0, 0, 2.3], os: sup, fol: [], pr: D };
+    if (bi >= 0) { const [be] = L.splice(bi, 1); L.unshift(be, se); } else L.unshift(se);
+  }
+  return L;
+}
+// порядок всего: модули (перед нишей, потом на место), отложенное (профили, узкие планки, ящики), фасады, фасад на 155°
+function ordSeq(prods, facs, a9) {
+  const up = new V3(0, 1, 0), tg = new V3().crossVectors(up, a9).normalize();   // tg - вправо, если смотреть на нишу
+  const along = v => v.dot(tg);
+  for (const pr of prods) { pr.bb = new THREE.Box3().setFromObject(pr.P); pr.sz = pr.bb.getSize(new V3()); pr.c = pr.bb.getCenter(new V3()); }
+  const all = new THREE.Box3();
+  for (const pr of prods) all.union(pr.bb);
+  const fy = ORD.flY !== undefined ? ORD.flY : all.min.y, top = all.max.y, nc = all.getCenter(new V3());
+  const byY = (a, b) => Math.abs(a.bb.min.y - b.bb.min.y) > 0.05 ? a.bb.min.y - b.bb.min.y : along(a.c) - along(b.c);
+  const thin = pr => Math.min(pr.sz.x, pr.sz.y, pr.sz.z) <= 0.12;
+  const glue = pr => /\(=\)/.test(pr.nm);
+  const vert = pr => pr.sz.y > Math.max(pr.sz.x, pr.sz.z);
+  const cab = prods.filter(pr => !thin(pr) && !glue(pr));
+  const base = cab.filter(pr => pr.bb.min.y < fy + 0.1).sort((a, b) => along(a.c) - along(b.c));
+  const upper = cab.filter(pr => !base.includes(pr)).sort(byY);
+  const glues = prods.filter(glue);
+  const strips = prods.filter(pr => thin(pr) && !glue(pr));
+  const plinth = strips.filter(pr => !vert(pr) && pr.bb.min.y < fy + 0.1).sort((a, b) => along(a.c) - along(b.c));
+  const corn = strips.filter(pr => !vert(pr) && !plinth.includes(pr) && pr.bb.max.y > top - 0.12).sort((a, b) => along(a.c) - along(b.c));
+  const fill = strips.filter(pr => vert(pr)).sort(byY);
+  const rest = strips.filter(pr => !plinth.includes(pr) && !corn.includes(pr) && !fill.includes(pr)).sort(byY);
+  // магниты соседних изделий (на боковине секции) - к планке, что на них встаёт: отдельным шагом перед ней
+  const magPre = new Map();
+  for (const pr of prods) {
+    if (fill.includes(pr)) continue;
+    for (const e of pr.L) {
+      if (e.k !== 'h') continue;
+      e.os = e.os.filter(x => {
+        if (!ORD_MAG.test(ordNm(x.o))) return true;
+        let best = null, bd = 0.06;
+        for (const f of fill) { const d = f.bb.distanceToPoint(x.C); if (d < bd) { bd = d; best = f; } }
+        if (!best) return true;
+        if (!magPre.has(best)) magPre.set(best, []);
+        magPre.get(best).push(x);
+        return false;
+      });
+    }
+    pr.L = pr.L.filter(e => e.k !== 'h' || e.os.length);
+  }
+  const magFocus = xs => {   // магниты у середины высоты - крупно
+    const ys = xs.map(x => x.C.y).sort((a, b) => a - b), ym = ys[Math.floor(ys.length / 2)];
+    const f = xs.filter(x => Math.abs(x.C.y - ym) < 0.05);
+    return f.length ? f : xs.slice(0, 1);
+  };
+  const magCam = (xs, f, sgn, sh) => {   // камера к магнитам: со стороны их лица, спереди
+    const fo = magFocus(xs), b = new THREE.Box3();
+    for (const x of fo) b.union(new THREE.Box3().setFromObject(x.o));
+    if (sh) b.translate(sh);
+    const c = b.getCenter(new V3()), S = xs[0].S, ai = S.x <= S.y && S.x <= S.z ? 0 : (S.y <= S.z ? 1 : 2);
+    const ax = new V3().setComponent(ai, 1);
+    const s = Math.sign(f.c.clone().sub(c).dot(ax)) * sgn || 1;
+    const D = ax.multiplyScalar(s).addScaledVector(a9, 0.4).addScaledVector(up, 0.18).normalize();   // лицом к магнитам; стена между - прячется сама
+    b.expandByVector(new V3(0.045, 0.045, 0.045));
+    return { ck: ordFrame(b, D, true), fo };
+  };
+  const out = [], prof = [], narrow = [], drawers = [], baseD = [], mods = [];
+  const flP = ORD.pl.find(p => p.A && p.N.y > 0.5), flF = flP ? ordRng(flP.A, a9)[1] : Infinity;   // край пола перед нишей
+  const mod = (pr, kind) => {
+    let L = pr.L;
+    if (kind === 'upper') {   // секции: накладной профиль и узкие планки - после всех изделий
+      L = [];
+      for (const e of pr.L) {
+        if (e.k === 'p' && e.os[0].dims[1] <= 0.045) { narrow.push(e); continue; }
+        if (e.k === 'h') {
+          const pf = e.os.filter(x => x.dims[1] <= 0.02 && x.dims[0] >= 0.3);
+          if (pf.length) { e.os = e.os.filter(x => !pf.includes(x)); prof.push({ s: { k: 'h' }, k: 'h', T: ORD_T.h, os: pf, fol: [], pr: e.pr, prO: pr }); }
+          if (!e.os.length) continue;
+        }
+        L.push(e);
+      }
+    }
+    if (kind === 'base') for (const e of L) if (e.k === 'd') baseD.push(e);
+    const isFill = fill.includes(pr);
+    if (isFill) L = L.filter(e => e.k !== 'h').concat(L.filter(e => e.k === 'h'));   // планка, потом её магниты
+    if (!L.length) return;
+    // перед нишей, посередине, на полу: вперёд на свою глубину + 0,3 м (на полу), вбок к середине ниши, вниз до пола; путь - не
+    // сквозь стены и короб потолка: иначе - ближе к нише
+    const dep = Math.abs(pr.sz.x * a9.x) + Math.abs(pr.sz.z * a9.z), [, pf9] = ordRng(pr.bb, a9);
+    const lat = tg.clone().multiplyScalar(tg.dot(nc.clone().sub(pr.c))), ver = up.clone().multiplyScalar(fy - pr.bb.min.y);
+    let fw = Math.max(dep + 0.012, Math.min(dep + 0.3, flF - pf9 - 0.02)), best9 = null;
+    for (const c of [fw, dep + 0.15, dep + 0.06, dep + 0.012]) {
+      if (c > fw + 1e-6) continue;
+      const h9 = ordModHit(pr.bb, lat, ver, a9.clone().multiplyScalar(c));
+      if (!best9 || h9 < best9[1] - 1e-4) best9 = [c, h9];
+      if (h9 <= 0) break;
+    }
+    const md = { pr, P: pr.P, nm: pr.nm, bb: pr.bb, fwd: a9.clone().multiplyScalar(best9[0]), lat, ver, pre: new V3(), off: new V3() };
+    const mp = isFill ? magPre.get(pr) : null;
+    if (mp && mp.length) {   // магниты на соседнем изделии - на месте, со сноской
+      const mc = magCam(mp, pr, 1, null);
+      out.push({ s: { k: 'h' }, k: 'h', T: [0, 0, 2.2], os: mp, fol: [], pr: pr.a, pn: pr.nm, mag: true, stop: true, co: ORD_CO.mag, coO: mc.fo.map(x => x.o), ck: mc.ck });
+    }
+    for (const e of L) {
+      e.mod = md;
+      e.pn = pr.nm;
+      e.prB = pr.bb;
+      if (isFill && e.k === 'h' && e.os.some(x => ORD_MAG.test(ordNm(x.o)))) {
+        e.mag = true;
+        e.T = [0, 0, 2.2];
+        e.co = ORD_CO.mag;
+        md.mag = e;
+      }
+      out.push(e);
+    }
+    if (kind === 'glue' && baseD.length) {   // ящики тумб - вынуть: планку - конфирматами изнутри
+      const os = [];
+      for (const e of baseD) for (const x of e.os) { os.push(x); x.out = a9.clone().multiplyScalar(Math.abs(x.S.x * a9.x) + Math.abs(x.S.z * a9.z) + 0.08); }
+      out.push({ s: { k: 'do' }, k: 'do', T: [0, 0, 1.5], os, fol: [], pr: pr.a, pn: '' });
+      for (const e of baseD) drawers.push({ ...e, rep: true, orig: e, mod: null, P: null, T: ORD_T.d });   // ящики - обратно в конце
+    }
+    const mi = { s: { k: 'mi' }, k: 'mi', T: [0, 0, 2.7], os: [], fol: [], mod: null, md, pr: pr.a, pn: pr.nm };
+    md.e = mi;
+    md.snap = !!(mp && mp.length) || !!md.mag;   // на магниты - защёлкивается
+    out.push(mi);
+    mods.push(md);
+  };
+  for (const pr of base) mod(pr, 'base');
+  for (const pr of glues) mod(pr, 'glue');
+  for (const pr of upper) mod(pr, 'upper');
+  for (const pr of plinth.concat(corn, fill, rest)) mod(pr, 'strip');
+  for (const e of prof) { e.pn = e.prO.nm; e.prB = e.prO.bb; }
+  for (const e of narrow) { const pr = prods.find(p => p.a === e.pr); if (pr) { e.prB = pr.bb; e.pn = pr.nm; } }
+  out.push(...prof, ...narrow, ...drawers);
+  // фасады - детали «(ф)» рядом с изделиями, слева направо; предпоследний - открыть на 155°
+  const fac = [];
+  for (const c of facs) {
+    const x = ordPrep(c);
+    x.vis = true;
+    const nL = a9.clone().negate().transformDirection(c.matrixWorld.clone().invert());
+    const ai = [0, 1, 2].reduce((a, i) => Math.abs(nL.getComponent(i)) > Math.abs(nL.getComponent(a)) ? i : a, 0), bL = [0, 0, 0];
+    bL[ai] = Math.sign(nL.getComponent(ai)) || 1;
+    ordPart(x, bL);
+    fac.push({ s: { k: 'p', p: [c.userData.pid], n: c.userData.num !== undefined ? String(c.userData.num) : '', b: bL }, k: 'p', T: ORD_T.p, os: [x], fol: [], fac: true,
+      prB: new THREE.Box3().setFromObject(c), pn: '' });
+  }
+  fac.sort((a, b) => along(a.os[0].C) - along(b.os[0].C));
+  out.push(...fac);
+  const h155 = e => { const o = e.os[0].o, hk = o.userData.hk || []; return (o.userData.holes || []).some(h => /155/.test(String(hk[h[7]] && hk[h[7]][0]))); };
+  const f155 = fac.find(h155);   // фасад на петлях 155° (у него - предпоследний), нет - предпоследний
+  if (f155 || fac.length >= 2) {
+    const f = f155 || fac[fac.length - 2], x = f.os[0], fb = new THREE.Box3().setFromObject(x.o);
+    let hc = null;   // петли - по отверстиям Blum Ø35 на фасаде
+    const hs = x.o.userData.holes, hk = x.o.userData.hk || [];
+    if (Array.isArray(hs)) {
+      const cs = hs.filter(h => /Blum/i.test(String(hk[h[7]] && hk[h[7]][0])) && h[6] > 0.01).map(h => x.o.localToWorld(new V3(h[0], h[1], h[2])));
+      if (cs.length) hc = cs.reduce((a, v) => a.add(v), new V3()).multiplyScalar(1 / cs.length);
+    }
+    const [lo, hi] = ordRng(fb, tg), [, f1] = ordRng(fb, a9), mid = (lo + hi) / 2;
+    let left = true;
+    if (hc) left = along(hc) < mid;
+    else { const sec = upper.concat(base).sort((a, b) => Math.abs(along(a.c) - along(x.C)) - Math.abs(along(b.c) - along(x.C)))[0]; left = sec ? along(x.C) < along(sec.c) : true; }
+    const eA = left ? lo : hi;
+    const ax = x.C.clone().addScaledVector(tg, eA - along(x.C)).addScaledVector(a9, f1 + 0.002 - x.C.dot(a9));   // ось - у лица, по кромке петель
+    const free = x.C.clone().sub(ax).setY(0);
+    const sg = free.clone().applyAxisAngle(up, 0.1).sub(free).dot(a9) > 0 ? 1 : -1;   // свободный край - в комнату
+    const w = hi - lo, sb = fb.clone().expandByVector(new V3(Math.abs(a9.x) * w, 0, Math.abs(a9.z) * w));
+    sb.expandByPoint(ax.clone().addScaledVector(tg, left ? -w : w));
+    out.push({ s: { k: 'fo' }, k: 'fo', T: [0, 0, 2.4], os: [], fol: [], fo: { x, ax, sg, ang: 155 * Math.PI / 180, n: f.s.n }, co: ORD_CO.hinge,
+      coP: ax.clone().setY(x.C.y), pn: '', ck: ordFrame(sb, a9.clone().addScaledVector(tg, left ? 0.55 : -0.55).addScaledVector(up, 0.3).normalize()) });
+  }
+  // камера: изделие перед нишей - крупно; на место - ниша с ним; отложенное - своё изделие; фасады - весь шкаф
+  const D9 = a9.clone().addScaledVector(up, 0.42).addScaledVector(tg, -0.2).normalize();
+  for (const md of mods) {
+    const fu = md.fwd.clone().add(md.lat).add(md.ver);
+    md.bbD = md.bb.clone().translate(fu);
+    md.ck = ordFrame(md.bbD.clone().expandByScalar(0.1), D9);
+    md.ckMi = ordFrame(md.bbD.clone().union(md.bb), D9);
+    md.e.ck = md.ckMi;
+    if (md.mag) { const mc = magCam(md.mag.os.filter(x => ORD_MAG.test(ordNm(x.o))), md.pr, -1, fu); md.mag.ck = mc.ck; md.mag.coO = mc.fo.map(x => x.o); }
+  }
+  const ckAll = ordFrame(all, D9), ckPr = new Map();
+  for (const e of out) {
+    if (e.ck) continue;
+    if (e.mod) { e.ck = e.mod.ck; continue; }
+    if (e.k === 'do') { const b = new THREE.Box3(); for (const x of e.os) b.union(new THREE.Box3().setFromObject(x.o)); b.expandByVector(a9.clone().multiplyScalar(0.6)); e.ck = ordFrame(b, D9); continue; }
+    if (e.fac || !e.pr) { e.ck = ckAll; continue; }
+    if (!ckPr.has(e.pr)) { const pr = prods.find(p => p.a === e.pr); ckPr.set(e.pr, pr ? ordFrame(pr.bb.clone().expandByScalar(0.05), D9) : ckAll); }
+    e.ck = ckPr.get(e.pr);
+  }
+  ORD.mods = mods;
+  return out;
+}
+// путь изделия на место (вбок, вверх, назад): насколько его коробка заходит за стены и в короб потолка (м, 0 - нет)
+function ordModHit(bb, lat, ver, fwd) {
+  const S0 = bb.clone().translate(lat.clone().add(ver).add(fwd)), S1 = bb.clone().translate(ver.clone().add(fwd)), S2 = bb.clone().translate(fwd);
+  let h = 0;
+  for (const U of [S0.clone().union(S1), S1.clone().union(S2), S2.clone().union(bb)]) for (const pl of ORD.pl) {
+    if (pl.A) {
+      if (pl.N.y > 0) continue;   // пол - стоит на нём
+      if (U.max.x <= pl.A.min.x + 1e-3 || U.min.x >= pl.A.max.x - 1e-3 || U.max.z <= pl.A.min.z + 1e-3 || U.min.z >= pl.A.max.z - 1e-3) continue;
+      h = Math.max(h, U.max.y - pl.P.y - 0.002);
+      continue;
+    }
+    h = Math.max(h, -Math.min(...ORD_CN.map(f => new V3(f[0] ? U.max.x : U.min.x, f[1] ? U.max.y : U.min.y, f[2] ? U.max.z : U.min.z).sub(pl.P).dot(pl.N))) - 0.002);
+  }
+  return h;
+}
+// камера на коробку bb по направлению D9 (от цели к камере): вся коробка в кадре (снизу - кнопки), в комнате
+function ordFrame(bb, D9, free) {
+  const C = bb.getCenter(new V3()), F = D9.clone().negate(), up = new V3(0, 1, 0);
+  const R = new V3().crossVectors(F, up).normalize(), U = new V3().crossVectors(R, F).normalize();
+  const ty = Math.tan(17.5 * Math.PI / 180) * 0.8, tx = ty * cam.aspect / 0.8 * 0.92;
+  let d = 0.4;
+  for (const f of ORD_CN) {
+    const v = new V3(f[0] ? bb.max.x : bb.min.x, f[1] ? bb.max.y : bb.min.y, f[2] ? bb.max.z : bb.min.z).sub(C);
+    const z = v.dot(F);
+    d = Math.max(d, Math.abs(v.dot(R)) / tx - z, Math.abs(v.dot(U)) / ty - z);
+  }
+  const E = C.clone().addScaledVector(D9, d * 1.05);
+  if (!free) ordInRoom(E);
+  return { E, T: C };
+}
+function ordInRoom(E) {   // 1.14.0: камера - в комнате (не за стеной, не под полом, не над потолком)
+  for (let it = 0; it < 3; it++) {
+    for (const pl of ORD.pl) { if (pl.A) continue; const s9 = E.clone().sub(pl.P).dot(pl.N) - 0.3; if (s9 < 0) E.addScaledVector(pl.N, -s9); }
+    if (ORD.flY !== undefined && E.y < ORD.flY + 0.3) E.y = ORD.flY + 0.3;
+    if (ORD.ceY !== undefined && E.y > ORD.ceY - 0.3) E.y = ORD.ceY - 0.3;
+  }
+  return E;
+}
+// камера шага: сменился - плавно (0,9 с) к его виду; дальше - свободна (крутить, крупные планы шага)
+function ordCamGo(ck) {
+  if (!ck || ORD.ckCur === ck) return;
+  ORD.ckCur = ck;
+  ORD.cmv = { E0: cam.position.clone(), T0: pivot.clone(), ck, s: performance.now() };
+}
+function ordCamTick(now) {
+  const m = ORD.cmv;
+  if (!m) return;
+  const k = ordEIO((now - m.s) / 900);
+  const T = m.T0.clone().lerp(m.ck.T, k);
+  place(m.E0.clone().lerp(m.ck.E, k), T, { cx: 0, cy: 0, h: win.h });
+  pivot.copy(T);
+  pivotOk = true;
+  proj();
+  if (k >= 1) ORD.cmv = null;
+  dirty = true;
+}
+// смещение изделия (перед нишей) на время t: вбок, вверх, назад, вдоль штоков (на магниты - защёлкивается)
+function ordModOff(md, t) {
+  const e = md.e, P = e && e.P;
+  if (!P || e.t0 === undefined || t < e.t0) return md.lat.clone().add(md.ver).add(md.fwd).add(md.pre);
+  const u = t - e.t0, kb = hwK(u, P.bk);
+  const k1 = ordEIO(hwK(u, P.lat)), k2 = ordEIO(hwK(u, P.ver)), k3 = md.snap ? kb * kb : ordEIO(kb), k4 = P.ins ? ordEIO(hwK(u, P.ins)) : 1;
+  return md.lat.clone().multiplyScalar(1 - k1).addScaledVector(md.ver, 1 - k2).addScaledVector(md.fwd, 1 - k3).addScaledVector(md.pre, 1 - k4);
+}
+function ordModPut(md, off) {
+  md.off = off;
+  md.P.position.copy(md.p0).add(off.clone().applyMatrix3(md.Li));
+}
+// сноска: плашка с линией к точке
+function ordCoAt(txt, P) {
+  if (!txt || !P) { ordCoEl.style.display = 'none'; return; }
+  const v = P.clone().project(cam), W = window.innerWidth, H = window.innerHeight;
+  if (v.z > 1 || v.z < -1) { ordCoEl.style.display = 'none'; return; }
+  const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H;
+  if (ordCoEl.firstChild.textContent !== txt) ordCoEl.firstChild.textContent = txt;
+  ordCoEl.style.left = Math.max(70, Math.min(W - 70, x)) + 'px';
+  ordCoEl.style.top = Math.max(120, Math.min(H - 130, y)) + 'px';
+  ordCoEl.style.display = 'block';
+}
 function ordEnter() {
-  const D = ordData();
-  if (!D || !root || ORD.on) return;
-  const P = (byPid.get(D.pid) || [])[0];
-  if (!P) return;
+  const As = ordAll();
+  if (!As.length || !root || ORD.on) return;
   if (AS.on && AS.play) asmPlay(false);
   finishMotion();
   anim = null;
@@ -5036,67 +5568,27 @@ function ordEnter() {
   ORD.keep = [];
   ORD.st = [];
   ORD.rep = [];   // 1.15.0: узлы, что на время сборки - у другой детали: [узел, прежний родитель]
-  for (const s of D.steps || []) {
-    const os = (s.p || []).map(pid => ordFind(P, pid)).filter(Boolean);
-    if (!os.length) continue;
-    const e = { s, k: s.k, T: ORD_T[s.k] || ORD_T.p, os: os.map(ordPrep) };
-    if (e.k === 'p') ordPart(e.os[0], s.b);
-    else if (e.k === 'd') ordDrawer(e.os[0], s);
-    ORD.st.push(e);
+  ORD.mods = [];
+  ORD.ckCur = ORD.cmv = null;
+  // 1.16.0: все изделия выгрузки; фасады «(ф)» - рядом с ними
+  const prods = [];
+  for (const D of As) {
+    const P = byPid.get(D.pid)[0], L = ordProdSteps(P, D);
+    if (L.length) prods.push({ a: D, P, nm: String(D.nm || ordNm(P)), L });
   }
-  if (!ORD.st.length) return;
-  // 1.15.0 (его 01:11 «опору H27… с них надо и начинать. И надо показать, как они вставляются в эти отверстия»; «LED… врезной…
-  // он будет ставиться сразу на деталь… накладной… отдельно»): деталь с отверстиями Ø10 под опоры (дно) - первой, сразу за ней -
-  // опоры снизу; фурнитура внутри детали (больше половины объёма - врезной профиль) летит с деталью, прочая - отдельно
-  {
-    const nmOf = o => String((o.userData && o.userData.nm) || o.name || '');
-    const supHole = o => (o.userData.hk || []).some(k => /^\.\.\.10\.\.\.thh\.\.\.Hole$/i.test(String(k && k[0])));
-    const sup = [], hs = ORD.st.filter(e => e.k === 'h'), ps = ORD.st.filter(e => e.k === 'p');
-    for (const e of hs) e.os = e.os.filter(x => { if (/опор|support|leg/i.test(nmOf(x.o))) { sup.push(x); return false; } return true; });
-    for (const e of ORD.st) e.fol = [];
-    for (const e of hs) e.os = e.os.filter(x => {
-      const bf = new THREE.Box3().setFromObject(x.o), vf = bf.getSize(new V3()), v0 = vf.x * vf.y * vf.z;
-      if (!(v0 > 0)) return true;
-      for (const p9 of ps) {
-        const bi = bf.clone().intersect(new THREE.Box3().setFromObject(p9.os[0].o));
-        if (bi.isEmpty()) continue;
-        const vi = bi.getSize(new V3());
-        if (vi.x * vi.y * vi.z > 0.5 * v0) { ORD.rep.push([x.o, x.o.parent]); x.o.userData.ordAtt = true; p9.os[0].o.attach(x.o); p9.fol.push(x); return false; }
-      }
-      return true;
-    });
-    ORD.st = ORD.st.filter(e => e.k !== 'h' || e.os.length);
-    // его 01:35 «Направляющие тоже должны быть на боковинах при демонстрации и сборке»: направляющие ящика - к боковине, у
-    // которой стоят (ближайшая деталь корпуса), прилетают с ней
-    const RUN_RE = /направляющ|runner|movento|tandem|legrabox|quadro|qdr|metabox|antaro|merivobox/i;
-    for (const e of ORD.st) {
-      if (e.k !== 'd') continue;
-      const rs = [];
-      e.os[0].o.traverse(z => { if (z !== e.os[0].o && RUN_RE.test(nmOf(z)) && !rs.some(r => { let a = z.parent; while (a) { if (a === r) return true; a = a.parent; } return false; })) rs.push(z); });
-      for (const r of rs) {
-        const br = new THREE.Box3().setFromObject(r);
-        let best = null, bd = 0.004;
-        for (const p9 of ps) {
-          const bp = new THREE.Box3().setFromObject(p9.os[0].o), d = Math.max(0, bp.min.x - br.max.x, br.min.x - bp.max.x) + Math.max(0, bp.min.y - br.max.y, br.min.y - bp.max.y) + Math.max(0, bp.min.z - br.max.z, br.min.z - bp.max.z);
-          if (d < bd) { bd = d; best = p9; }
-        }
-        if (!best) continue;
-        ORD.keep.push([r, r.visible, r.position.clone(), r.quaternion.clone(), r.scale.clone()]);
-        ORD.rep.push([r, r.parent]);
-        r.userData.ordAtt = true;
-        best.os[0].o.attach(r);
-        best.fol.push({ o: r, vis: r.visible });
-      }
-    }
-    if (sup.length) {
-      const bi = ORD.st.findIndex(e => e.k === 'p' && supHole(e.os[0].o));
-      const se = { s: { k: 's' }, k: 's', T: [0, 0, 2.3], os: sup, fol: [] };
-      if (bi >= 0) { const [be] = ORD.st.splice(bi, 1); ORD.st.unshift(be, se); } else ORD.st.unshift(se);
-    }
+  if (!prods.length) return;
+  const PA = prods[0].P.parent, facs = [], pbs = prods.map(pr => new THREE.Box3().setFromObject(pr.P).expandByScalar(0.06));
+  for (const c of PA.children) {   // фасад изделия из сборки: больше половины его - у изделия (с запасом 6 см)
+    if (prods.some(pr => pr.P === c) || !c.userData || !c.userData.sheet) continue;
+    if (!/\((ф|f)\)/i.test(ordNm(c))) continue;
+    const fb = new THREE.Box3().setFromObject(c), fs = fb.getSize(new V3()), v0 = fs.x * fs.y * fs.z;
+    if (v0 > 0 && pbs.some(b => { const i = fb.clone().intersect(b); if (i.isEmpty()) return false; const s9 = i.getSize(new V3()); return s9.x * s9.y * s9.z > 0.5 * v0; })) facs.push(c);
   }
-  const bb = new THREE.Box3().setFromObject(P), C = bb.getCenter(new V3()), R = Math.max(0.2, bb.getSize(new V3()).length() / 2);
-  const path = new Set();
-  for (let o = P; o && o !== scene; o = o.parent) path.add(o);
+  const bb = new THREE.Box3();
+  for (const pr of prods) bb.union(new THREE.Box3().setFromObject(pr.P));
+  const C = bb.getCenter(new V3());
+  const kept = new Set(prods.map(pr => pr.P).concat(facs)), path = new Set();
+  for (const k of kept) for (let o = k; o && o !== scene; o = o.parent) path.add(o);
   // 1.14.0 (его 00:53 «Расчлени пол потолок и стены в Спальне, задай им метки и пусть в сборке присутствуют они сразу»): пол,
   // потолок и стены (метки, Phone 1.9.1-1.9.2) остаются; прочее - прячется, как было
   const covIn = o => { let r = false; o.traverse(z => { if (z.userData && z.userData.cover) r = true; }); return r; };
@@ -5105,7 +5597,7 @@ function ordEnter() {
     if (!covIn(c)) { ORD.keep.push([c, c.visible, null]); c.visible = false; return; }
     for (const z of c.children) hideBut(z);
   };
-  for (const a of path) if (a !== P) for (const c of a.children) if (!path.has(c)) hideBut(c);
+  for (const a of path) if (!kept.has(a)) for (const c of a.children) if (!path.has(c)) hideBut(c);
   // плоскости комнаты: стены - лицо и нормаль внутрь; пол и потолок - по коробке (у потолка - в её пределах: короб)
   ORD.pl = [];
   let fl9 = null, ce9 = null;
@@ -5117,6 +5609,8 @@ function ordEnter() {
     if (c.k === 'floor') { ORD.pl.push({ P: new V3(0, b.max.y, 0), N: new V3(0, 1, 0), A: b }); if (!fl9 || ar > fl9.ar) fl9 = { y: b.max.y, ar }; }
     else { ORD.pl.push({ P: new V3(0, b.min.y, 0), N: new V3(0, -1, 0), A: b }); if (!ce9 || ar > ce9.ar) ce9 = { y: b.min.y, ar }; }
   }
+  ORD.flY = fl9 ? fl9.y : undefined;
+  ORD.ceY = ce9 ? ce9.y : undefined;
   // перед изделием: к стене, у которой изделие стоит (самая большая сторона к ней, до 0,2 м) - лицом от неё
   let fr9 = null, fa9 = 0;
   { const s9 = bb.getSize(new V3());
@@ -5127,31 +5621,46 @@ function ordEnter() {
       if (gap > -0.05 && gap < 0.2 && ar > fa9) { fa9 = ar; fr9 = new V3(n.x, 0, n.z).normalize(); }
     } }
   ORD.cam0 = { E: cam.position.clone(), F: fwd(), win: { ...win }, par, zoomZ, zoomT, piv: pivot.clone(), pok: pivotOk, nearP };
-  const D9 = fwd().negate();
-  D9.y = Math.max(D9.y, 0.32);
-  D9.normalize();
-  if (fr9) D9.copy(fr9).addScaledVector(new V3(0, 1, 0), 0.42).addScaledVector(new V3().crossVectors(new V3(0, 1, 0), fr9), 0.2).normalize();   // как на объекте: стоишь перед изделием
-  const h = Math.tan(17.5 * Math.PI / 180), half = Math.min(h, h * cam.aspect), dist = R / half * 1.08;
+  const a9 = fr9 ? fr9.clone() : new V3(cam.position.x - C.x, 0, cam.position.z - C.z).normalize();
+  ORD.a9 = a9;
   par = false;
   zoomZ = zoomT = 1;
-  const E9 = C.clone().addScaledVector(D9, dist);
-  for (let it = 0; it < 3; it++) {   // 1.14.0: камера - в комнате (не за стеной, не под полом, не над потолком)
-    for (const pl of ORD.pl) { if (pl.A) continue; const s9 = E9.clone().sub(pl.P).dot(pl.N) - 0.3; if (s9 < 0) E9.addScaledVector(pl.N, -s9); }
-    if (fl9 && E9.y < fl9.y + 0.3) E9.y = fl9.y + 0.3;
-    if (ce9 && E9.y > ce9.y - 0.3) E9.y = ce9.y - 0.3;
+  ORD.st = ordSeq(prods, facs, a9);   // 1.16.0: порядок всего шкафа
+  if (!ORD.st.length) { ordExitKeep(); return; }
+  // в изделиях - только то, что в шагах (прочее - спрятано на время сборки)
+  const own = new Set();
+  for (const e of ORD.st) for (const x of e.os) own.add(x.o);
+  const hideRest = o => {
+    for (const c of o.children) {
+      if (own.has(c) || c.userData.ordLab || c.userData.hw) continue;
+      let has = false;
+      c.traverse(z => { if (own.has(z)) has = true; });
+      if (has) hideRest(c);
+      else if (c.visible) { ORD.keep.push([c, c.visible, null]); c.visible = false; }
+    }
+  };
+  for (const pr of prods) hideRest(pr.P);
+  for (const md of ORD.mods) {   // изделие перед нишей: его узел сдвигается (детали на местах - с ним)
+    ORD.keep.push([md.P, md.P.visible, md.P.position.clone(), md.P.quaternion.clone(), md.P.scale.clone()]);
+    md.p0 = md.P.position.clone();
+    md.Li = new THREE.Matrix3().setFromMatrix4(md.P.parent.matrixWorld.clone().invert());
   }
-  place(E9, C, { cx: 0, cy: 0, h });
-  pivot.copy(C);
+  const ck0 = ordFrame(bb, a9.clone().addScaledVector(new V3(0, 1, 0), 0.42).addScaledVector(new V3().crossVectors(new V3(0, 1, 0), a9), -0.2).normalize());
+  const h = Math.tan(17.5 * Math.PI / 180);
+  place(ck0.E, ck0.T, { cx: 0, cy: 0, h });
+  pivot.copy(ck0.T);
   pivotOk = true;
   projFree = true;   // 1.14.0: узкие детали у камеры (рейки) были ближе ближней границы кадра - не видны
-  nearFor(dist);
+  nearFor(ck0.E.distanceTo(ck0.T));
   nearP = Math.min(nearP, 0.02);   // 1.14.0: бирка у камеры - в 10-25 см
   proj();
   ORD.labs = [];   // 1.13.1: номер - капсулой на детали; 1.14.0: у камеры - бирка (натуральная величина), в сборке - капсула
-  ORD.lw = (D.lw || 72) / 1000;
-  ORD.lh = (D.lh || 50) / 1000;
+  const D0 = ordData();
+  ORD.lw = (D0.lw || 72) / 1000;
+  ORD.lh = (D0.lh || 50) / 1000;
   const port9 = cam.aspect < 1;
   for (const e of ORD.st) {
+    if (e.rep) continue;
     e.lab = e.cap = null;
     if (!e.s.n || (e.k !== 'p' && e.k !== 'd')) continue;
     const x = e.os[0];
@@ -5170,20 +5679,34 @@ function ordEnter() {
       x.aL = new V3().setFromMatrixPosition(e.lab.matrixWorld).applyMatrix4(x.o.matrixWorld.clone().invert());   // середина бирки в осях детали
     }
   }
-  // место перед изделием, откуда деталь заходит на своё (уже повёрнутая как в сборке): лицом от стены или к камере
-  { const a9 = fr9 ? fr9.clone() : new V3(cam.position.x - C.x, 0, cam.position.z - C.z).normalize(), s9 = bb.getSize(new V3());
-    ORD.a9 = a9;
-    const L9 = Math.abs(a9.x) * s9.x + Math.abs(a9.z) * s9.z + 0.15;
-    for (const e of ORD.st) for (const x of e.os) { x.lb = ordLocalBox(x.o); x.A = (e.k === 'p' || e.k === 'd') ? x.C.clone().addScaledVector(a9, L9) : null; } }
+  for (const e of ORD.st) if (e.rep) { e.lab = e.orig.lab; e.cap = e.orig.cap; }   // 1.16.0: ящик второй раз - те же бирка и капсула
+  // место перед изделием, откуда деталь заходит на своё (уже повёрнутая как в сборке): лицом от стены
+  for (const e of ORD.st) for (const x of e.os) {
+    x.lb = ordLocalBox(x.o);
+    if (e.k !== 'p' && e.k !== 'd') continue;
+    const s9 = (e.prB || bb).getSize(new V3());
+    x.A = x.C.clone().addScaledVector(a9, Math.abs(a9.x) * s9.x + Math.abs(a9.z) * s9.z + 0.15);
+  }
   ORD.pbb = bb.clone();
-  hwBuild(P, ORD.a9);   // 1.15.0: крепёж, пары, посадка, крупные планы
+  hwBuild(prods.map(pr => pr.P).concat(facs), a9);   // 1.15.0: крепёж, пары, посадка, крупные планы
   for (const e of ORD.st) {
-    if (e.k === 'p' || e.k === 'd') e.T = [e.T[0], e.T[1], hwPlan(e)];
+    if (e.k === 'p' || e.k === 'd' || e.k === 'mi') e.T = [e.T[0], e.T[1], hwPlan(e)];
     else if (e.k === 's') {   // опоры: камера крупно, снизу - в отверстия дна, камера назад
       const T = e.os.reduce((a, x) => a.add(x.C), new V3()).multiplyScalar(1 / e.os.length), ext = Math.max(...e.os.map(x => x.C.distanceTo(T)), 0.1);
-      e.camIns = hwCamFix(T, ORD.a9.clone().addScaledVector(new V3(0, 1, 0), -0.22).normalize(), Math.max(0.8, ext * 1.8));   // спереди, чуть снизу: опоры под дном
+      e.camIns = hwCamFix(T, ORD.a9.clone().addScaledVector(new V3(0, 1, 0), -0.22).normalize(), Math.max(0.8, ext * 1.8), e.mod ? e.mod.bb : null);   // спереди, чуть снизу: опоры под дном
       e.grp = [];
       e.P = { cz: [0, 0.7], rise: [0.7, 1.7], cb: [1.7, 2.3] };
+    }
+  }
+  for (const md of ORD.mods) {   // со штоками - садится вдоль них; зазор до посадки - не в стену (его 01:11 «не повредив стены»)
+    md.pre = md.e.dir ? md.e.dir.clone().multiplyScalar(-(md.e.clr || 0.048)) : new V3();
+    for (const pl of ORD.pl) {
+      if (pl.A || md.pre.lengthSq() === 0) continue;
+      const b = md.bb.clone().translate(md.pre);
+      const mn = Math.min(...ORD_CN.map(f => new V3(f[0] ? b.max.x : b.min.x, f[1] ? b.max.y : b.min.y, f[2] ? b.max.z : b.min.z).sub(pl.P).dot(pl.N)));
+      if (mn >= -0.001) continue;
+      const k = Math.max(0, 1 - (-mn) / Math.max(1e-6, -md.pre.dot(pl.N)));
+      md.pre.multiplyScalar(k);
     }
   }
   let t = 0.3;
@@ -5201,6 +5724,14 @@ function ordEnter() {
   ordSet(0);
   ordFwd();   // первая деталь - к камере
 }
+// 1.16.0: не вышло - всё как было
+function ordExitKeep() {
+  for (const [o, p0] of (ORD.rep || []).reverse()) { p0.add(o); delete o.userData.ordAtt; }
+  ORD.rep = [];
+  for (const [o, v, p, q, sc] of ORD.keep) { o.visible = v; if (p) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(sc); } }
+  ORD.keep = [];
+  ORD.mods = [];
+}
 function ordExit() {
   if (!ORD.on) return;
   ORD.on = false;
@@ -5214,6 +5745,9 @@ function ordExit() {
   for (const [o, v, p, q, s] of ORD.keep) { o.visible = v; if (p) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); } }
   ORD.keep = [];
   ORD.st = [];
+  ORD.mods = [];   // 1.16.0
+  ORD.cmv = ORD.ckCur = null;
+  ordCoAt(null);
   for (const m of ORD.labs || []) { if (m.parent) m.parent.remove(m); m.geometry.dispose(); m.material.dispose(); }   // 1.13.1
   for (const g of ORD.hw || []) if (g.parent) g.parent.remove(g);   // 1.15.0: крепёж
   ORD.hw = [];
@@ -5245,7 +5779,7 @@ window.__ord = () => ({ on: ORD.on, t: +ORD.t.toFixed(2), dur: +ORD.dur.toFixed(
   vis: ORD.st.map(e => (e.lab && e.lab.visible ? 'L' : '') + (e.cap && e.cap.visible ? 'C' : '')).join(',') });
 window.__ordZoom = () => { ordZoom(); return ORD.zt; };
 window.__ordMin = () => { if (ORD.on) ordMinSet(!ORD.mt); return ORD.mt; };
-window.__ordHw = () => ({ hw: (ORD.hw || []).length, st: ORD.st.map(e => [e.k, e.s.n || '', e.pins ? e.pins.length : 0, e.dir ? e.dir.toArray().map(v => +v.toFixed(2)) : null, (e.grp || []).map(g => g.it.length), (e.fol || []).length, +(e.T[2] || 0).toFixed(1)]) });
+window.__ordHw = () => ({ hw: (ORD.hw || []).length, st: ORD.st.map(e => [e.k, e.s.n || '', e.pins ? e.pins.length : 0, e.dir ? e.dir.toArray().map(v => +v.toFixed(2)) : null, (e.grp || []).map(g => g.it.length), (e.fol || []).length, +(e.T[2] || 0).toFixed(1), e.pn || '', e.dows ? e.dows.length : 0, e.mod ? 1 : 0, e.rep ? 1 : 0, e.mag ? 1 : 0]) });
 window.__ordRoom = () => ({ pl: ORD.pl.map(p => [p.P.toArray().map(v => +v.toFixed(3)), p.N.toArray().map(v => +v.toFixed(2)), !!p.A]), cam: cam.position.toArray().map(v => +v.toFixed(3)),
   A: ORD.st.map(e => e.os[0].A ? e.os[0].A.toArray().map(v => +v.toFixed(2)) : null), mf: +ORD.mf.toFixed(2) });
 window.__ordSet = t => { ORD.goal = t; ordSet(t); ordIco(); };
