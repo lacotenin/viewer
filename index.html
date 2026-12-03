@@ -684,6 +684,12 @@ body.fbs .fb { transition: transform .34s cubic-bezier(.2,.9,.25,1); }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.18.2 (03.12): ДЕТАЛЬ ЛЕТИТ К КАМЕРЕ, ГДЕ ОНА СЕЙЧАС; ИМЕНА КОПИЙ. Его 20:07 «…когда идет анимация, если я
+// кручу модель… детали не прилетают к камере, они прилетают там, где они с самого начала начинают прилетать»: место показа у
+// камеры считалось один раз, в начале полёта; теперь, пока деталь летит к камере, - от камеры в этот миг (крутишь - летит к
+// тебе), пришла - стоит в сцене (вокруг неё крутишь, как было). 20:04 «…я выбираю модуль левый, а в ящике тумба центр
+// написано»: у деталей-копий одного компонента (ящики) имя бралось от последней копии в файле (GLTFLoader делит запись
+// узла между копиями сетки); теперь - имя своего узла.
 // KTNium Viewer 1.18.1 (03.12): КАПСУЛА КАК В SKETCHUP, БЕЗ БИРОК, ШОВ ВО ВЕСЬ ЭКРАН, БЕЗ ПЛАШЕК. Его 19:28 «…чтобы ты убрал
 // бирки, я оставил там капсулы с номерами… Отдельно номер в капсуле и под капсулой название. И название не белым цветом,
 // ничего не видно, черным цветом», 19:29 «Когда показываешь, как закручиваются конфирматы, либо саморезы, либо вообще
@@ -4910,10 +4916,13 @@ function ordSet(t) {
       }
       continue;
     }
-    if (ORD.mod && !e.shw) e.shw = ordShwSnap();   // 1.18.0: деталь пришла - место показа от камеры в этот миг (дальше - в сцене)
+    // 1.18.0: деталь пришла - место показа от камеры в этот миг (дальше - в сцене); 1.18.2 (его 20:07): пока летит к камере -
+    // от камеры, где она сейчас (крутишь модуль - деталь летит к тебе, а не туда, где была камера в начале полёта)
+    if (ORD.mod && (!e.shw || (t < t1 && !ORD.scrub))) { const pv = e.shw ? e.shw.pv : 0; e.shw = ordShwSnap(); e.shw.pv = pv; }
     const x = e.os[0], S0 = ordShow(x, e.k, ORD.mod ? e.shw : null), S = off ? { ...S0, Cc: S0.Cc.clone().sub(off) } : S0;   // 1.16.0: у камеры - без сдвига изделия
     if (ORD.mod && !ORD.scrub) {   // 1.18.0: у камеры - вращение вокруг детали; ушла на место - камера туда, где была, если крутил
-      if (t < t2) { if (e.shw.pv !== 1) { e.shw.pv = 1; pivot.copy(S0.Cc); pivotOk = true; } }
+      if (t < t1) { /* 1.18.2: летит к камере - вращение вокруг модуля, как было */ }
+      else if (t < t2) { if (e.shw.pv !== 1) { e.shw.pv = 1; pivot.copy(S0.Cc); pivotOk = true; } }
       else if (e.shw.pv !== 2) {
         e.shw.pv = 2;
         pivot.copy(e.shw.cam.T);
@@ -7198,7 +7207,12 @@ async function open(id) {
     const g = await new Promise((ok, no) => new GLTFLoader().parse(bin.buffer, '', ok, no));
     root = g.scene;
     { const J = g.parser.json, AS = g.parser.associations;   // 1.7.0: имя узла как в SketchUp (для Part info)
-      root.traverse(o => { const a = AS.get(o); if (a && a.nodes !== undefined && J.nodes[a.nodes] && !o.userData.loose) o.userData.nm = String(J.nodes[a.nodes].name || ''); }); }   // 1.9.5: 'loose' — часть своей группы
+      root.traverse(o => {   // 1.9.5: 'loose' — часть своей группы
+        if (o.userData.loose) return;
+        if (o.userData.name !== undefined) { o.userData.nm = String(o.userData.name); return; }   // 1.18.2: имя своего узла (у копий сетки запись узла общая - имя последней копии)
+        const a = AS.get(o);
+        if (a && a.nodes !== undefined && J.nodes[a.nodes]) o.userData.nm = String(J.nodes[a.nodes].name || '');
+      }); }
     K = (g.parser.json.extras && g.parser.json.extras.ktn) || {};
     K.scenes = K.scenes || [];
     K.hidden_tags = K.hidden_tags || [];
