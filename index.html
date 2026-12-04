@@ -721,6 +721,11 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.28.0 (05.12): КАЖДЫЙ ШОВ - СВОЙ КРУПНЫЙ ПЛАН. Его 01:23 «На что крепится, нужно показывать каждый шов»: было
+// (1.23.0-1.24.0) - по одному крупному плану на вид крепежа, шов - лучший из видных. Теперь у детали на каждый шов (пара деталей):
+// растексы и MAORI - после посадки камера к центральному крепежу шва (шов посадки - без перелёта), его растексы поворачиваются
+// (e.lkS); конфирматы и саморезы - камера к крайнему шва, вкручиваются его крепежи (свой L в e.cls). Пауза перед вкручиванием
+// без плашки - 0,3 с (было 1,1 с под название).
 // KTNium Viewer 1.27.0 (05.12): СКЛЕЙКА - ДЕТАЛЬ, КАМЕРА - К ИСХОДНОЙ ТОЧКЕ, КОНФИРМАТ 70 - ТОЛЬКО СКВОЗЬ СКЛЕЙКУ.
 // Его 05.12 01:14 «Склейка - не связка. Склейка в сборке ведет себя как деталь. И доклейка так же»: обёртка, где все детали -
 // одной склейки («(=N)») или одной доклейки (замена склейки «(/-/N)»), - деталь, не модуль: в выборе модуля её нет
@@ -6178,7 +6183,7 @@ function hwBuild(roots, a9) {
   for (let i = 0; i < ORD.st.length; i++) {
     const e = ORD.st[i];
     e.pins = []; e.dows = []; e.grp = []; e.locks = []; e.dir = null; e.camIns = null;
-    e.lks = e.cls = null;   // 1.23.0
+    e.lks = e.cls = e.lkS = null;   // 1.23.0; 1.28.0: швы
     if (e.rep || e.k === 'do' || e.k === 'fo' || e.k === 's' || e.k === 'h') continue;
     e.pins = pins.filter(p => !p.same && p.st === i);
     e.camFit = null;
@@ -6281,6 +6286,7 @@ function hwBuild(roots, a9) {
       const mid = ln => ln.length % 2 ? [ln[(ln.length - 1) / 2]] : [ln[ln.length / 2 - 1], ln[ln.length / 2]];   // центральный; два - если середина между ними
       const ras = e.pins.filter(p => p.c.g && !/MAORI/i.test(p.b.nm)), mao = e.pins.filter(p => /MAORI/i.test(p.b.nm));
       const mv0 = e.dir ? e.dir.clone().multiplyScalar(-(e.clr || 0.048)) : new V3();   // начало посадки
+      const lkS9 = [];   // 1.28.0: растексы и MAORI по швам
       if (e.dir && (ras.length || mao.length)) {
         const mo = !ras.length, set = mo ? mao : ras;
         const sh = { k: mo ? 'mao' : 'ras', nm: mo ? String(set[0].c.nm).replace(/^Cam\s+/i, '') : ORD_HWN.ras, cam: null, pt: null };
@@ -6304,19 +6310,24 @@ function hwBuild(roots, a9) {
             pt.add(p.c.cw);
           }
           pt.multiplyScalar(1 / its.length);
-          cands.push({ pts, w0: w0.normalize(), axis: mo ? up.clone() : its[0].c.nw.clone().normalize(), pf: pf(pt), pt, g: its[0].c.g || null });
+          const cd9 = { pts, w0: w0.normalize(), axis: mo ? up.clone() : its[0].c.nw.clone().normalize(), pf: pf(pt), pt, g: its[0].c.g || null };
+          cands.push(cd9);
+          const S9 = { k: mo ? 'mao' : 'ras', gs: mo ? [] : sm.map(p => p.c.g).filter(Boolean), cam: null, pt: null };   // 1.28.0: шов - свой крупный план (gs - его растексы; g ставит ordSeamCams)
+          lkS9.push(S9);
+          req(S9, [cd9], mo ? 0.008 : 0.016);
         }
         e.shIns = sh;
         req(sh, cands, mo ? 0.008 : 0.016);
       }
+      e.lkS = lkS9.length ? lkS9 : null;
       const cl = [];
-      for (const kd of [false, true]) {   // конфирматы, потом саморезы - крайний
+      for (const kd of [false, true]) {   // конфирматы, потом саморезы - крайний; 1.28.0: каждый шов - свой крупный план
         const its0 = e.grp.flatMap(g => g.it).filter(c => !!c.scr === kd);
         if (!its0.length) continue;
-        const L = { k: kd ? 'scr' : 'conf', its: its0, cam: null, pt: null, nm: kd ? ORD_HWN.scr : ORD_HWN.conf + ' ' + Math.round((its0[0].len || 0.05) * 1000) };
-        cl.push(L);
-        const cands = [];
         for (const sm of seams(its0, c => c.f.o.uuid + '|' + c.m.o.uuid)) {
+          const L = { k: kd ? 'scr' : 'conf', its: sm, cam: null, pt: null, nm: kd ? ORD_HWN.scr : ORD_HWN.conf + ' ' + Math.round((sm[0].len || 0.05) * 1000) };
+          cl.push(L);
+          const cands = [];
           const ln = line(sm, c => c.Hd);
           for (const c of ln.length > 1 ? [ln[0], ln[ln.length - 1]] : ln) {   // сбоку поперёк оси, чуть со стороны головки (19:47)
             const u = c.u.clone().normalize();
@@ -6324,8 +6335,8 @@ function hwBuild(roots, a9) {
               w0: hwSideW([u], null, c.Hd.clone().sub(cP).setY(0), a9).addScaledVector(u, -0.4).normalize(), axis: u, pf: pf(c.Hd), pt: c.Hd.clone(), g: c.g || null,
               nm: kd ? ORD_HWN.scr : ORD_HWN.conf + ' ' + Math.round((c.len || 0.05) * 1000) });
           }
+          req(L, cands, 0.012);
         }
-        req(L, cands, 0.012);
       }
       if (cl.length) e.cls = cl;
     }
@@ -6510,12 +6521,21 @@ function hwPlan(e) {
     P.go = [u, u += 1.4];
     P.in1 = [u, u += 0.8];
     const si = e.shIns && e.shIns.cam && e.dir ? e.shIns : null;
-    if (si) { si.c = [u, u += 0.8]; si.n = [u, u += 1.1]; }
+    if (si) { si.c = [u, u += 0.8]; si.n = [u, u += ORD_NM_AUTO ? 1.1 : 0.3]; }   // 1.28.0: без плашки - короткая пауза
     if (e.dir) P.ins = [u, u += si ? (si.k === 'mao' ? 1.2 : 1.0) : 0.9];
-    if (e.locks.length) P.lock = [u, u += si ? 1.1 : 0.8];
+    if (e.lkS && e.lkS.length) {   // 1.28.0: каждый шов - камера к нему (шов посадки - без перелёта), поворот его растексов
+      const here = S => !!(si && S.pt && si.pt && S.pt.distanceTo(si.pt) < 1e-6);
+      e.lkS.sort((a, b) => (here(b) ? 1 : 0) - (here(a) ? 1 : 0));
+      const u0 = u;
+      for (const S of e.lkS) {
+        S.c = S.cam && !here(S) ? [u, u += 0.8] : null;
+        S.r = [u, u += S.k === 'mao' ? 0.4 : 1.1];
+      }
+      if (e.locks.length) P.lock = [u0, u];
+    } else if (e.locks.length) P.lock = [u, u += si ? 1.1 : 0.8];
     for (const L of e.cls || []) {
       L.c = L.cam ? [u, u += 0.8] : null;
-      L.n = L.cam ? [u, u += 1.1] : null;
+      L.n = L.cam ? [u, u += ORD_NM_AUTO ? 1.1 : 0.3] : null;
       L.r = [u, u += 1.5];
       for (const c of L.its) { c.r = L.r; c.v0 = L.n ? L.n[0] : L.r[0]; }
     }
@@ -6555,6 +6575,12 @@ function hwAt(e, u) {
   if (e.lks) for (const L of e.lks) {   // 1.23.0: каждый вид - в своё время
     const a = Math.PI * ordEIO(L.r ? hwK(u, L.r) : (u > 0 ? 1 : 0));
     for (const g of L.g) g.quaternion.copy(g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), a));
+  }
+  else if (e.lkS && e.lkS.some(S => S.gs.length)) {   // 1.28.0: каждый шов - в своё время
+    for (const S of e.lkS) {
+      const a = Math.PI * ordEIO(S.r ? hwK(u, S.r) : (u > 0 ? 1 : 0));
+      for (const g of S.gs) g.quaternion.copy(g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), a));
+    }
   }
   else if (e.locks && e.locks.length) {
     const a = Math.PI * ordEIO(e.P && e.P.lock ? hwK(u, e.P.lock) : (u > 0 ? 1 : 0));
@@ -6601,6 +6627,7 @@ function hwCamMod(e, u, off) {
   const ks = [];
   if (e.camJ) ks.push([e.P.go, e.camJ]);
   if (e.shIns && e.shIns.cam && e.shIns.c) ks.push([e.shIns.c, sh(e.shIns.cam)]);
+  for (const S of e.lkS || []) if (S.cam && S.c) ks.push([S.c, sh(S.cam)]);   // 1.28.0: швы растексов и MAORI
   for (const L of e.cls || []) if (L.cam && L.c) ks.push([L.c, sh(L.cam)]);
   if (!ks.length) return;
   if (u >= e.P.cb[1]) { hwCamEnd(e); return; }
