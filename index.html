@@ -617,6 +617,9 @@ body.ordfree #ofl2 { display: flex; }
 #ofl button.two, #ofl2 button.two, .ofhop.two { font-size: 13px; line-height: 15px; }
 #ofl button.on, #ofl2 button.on, .ofhop.on { background: var(--lgo); box-shadow: var(--lgso); color: #fff; }
 #ofl button.bad, #ofl2 button.bad, .ofhop.bad { background: #d64b45; box-shadow: 0 4px 14px rgba(214,75,69,.45); color: #fff; }
+/* 1.21.0: из-за красной (ход вперёд) эта не встанет - красное кольцо */
+#ofl button.futy, #ofl2 button.futy, .ofhop.futy { box-shadow: 0 0 0 3px #d64b45, 0 4px 14px rgba(214,75,69,.45); }
+#ofl button.futy:not(.on):not(.bad), #ofl2 button.futy:not(.on):not(.bad), .ofhop.futy:not(.on):not(.bad) { color: #d64b45; }
 body.ordfree #ordp, body.ordfree #ordn, body.ordfree #ordm, body.ordfree #ordbar, body.ordfree #ordc, body.ordfree #ordk { display: none !important; }
 body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !important; }
 #ordbar .tr { position: absolute; left: 0; right: 0; top: 13px; height: 4px; border-radius: 2px; background: rgba(128,128,128,.5);
@@ -711,6 +714,21 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.21.0 (04.12): ХОД ВПЕРЁД, КАК В ШАХМАТАХ. Его 12:57 «…когда я ставлю полку на полкодержателе… если полка должна
+// висеть на 3 деталях, на боковинах… и на задней стенке… то очевидно, что потом туда не зайдет какая-то боковая стенка… она
+// потом просто не встанет… можно сделать как-то так, чтобы когда ставишь такую полку, чтобы она тоже краснела», 13:01 «…научим
+// плагин продумывать ходы наперед, как в шахматах? Поставили деталь, и даже если она тут поставилась, то при дальнейшей сборке,
+// если есть шаг, при котором дальше что-то не получится, тогда она краснеет»: в свободной сборке встала деталь - проверка, соберётся
+// ли после неё всё остальное (ofLaJob): перебор порядков - сначала те, что встают сразу, упёрлась - шаг назад; по кусочку за кадр,
+// пока деталь летит. Тупик - кто-то из ещё не поставленных уже не встанет (путь занят или штыри с разных сторон: дальше будет
+// только теснее). Висящая (не к чему крепиться) - тоже на месте и мешает так же: проверяется так же. Нет порядка, при котором
+// встанут все, а без неё есть - она красная («как будто её нет», как прочие красные),
+// та, что из-за неё не встанет, мигает красным на своём месте, её кнопка - в красном кольце. Поставил ту - красная встаёт сама
+// (проверка заново после всех стоящих). Не успел за 5 с счёта - не краснеет (ложной тревоги нет). Что не встаёт и без неё - не
+// её вина. Ящики, опоры и прочая фурнитура встают всегда - в переборе их нет. Было (1.20.4): краснела, только если не встаёт сама;
+// полка 22/25 на штоках стойки 19, поставленная раньше стенки 21, вставала, а 21 потом не заходила (то же - планка 29 под полкой
+// 22/25 и т. п.). Проверено: К ШКАФ СПАЛЬНЯ (секции Лев и Прав: порядок сборщика - без красных, полка раньше стенки, планка раньше
+// полки - красные), MAXIMUM-GR-1122 (Верх: порядок плагина Assembly - 190 и 186 краснеют, 8 в кольце; найден порядок без красных).
 // KTNium Viewer 1.20.4 (04.12): ПОЛОСА СТОЛБИКА - ТОЖЕ КОЛЕСО. Его 00:28 «Сделай так, чтобы зона вот этого лифта слева, когда
 // она пустая, чтобы она все равно крутила колесо. Чтобы на ней не срабатывала прокрутка модели»: палец (и колесо мыши) на полосе
 // столбика - от потолка до пола, по ширине кнопок, в пустом месте между ними, над и под ними - ведёт колесо, как на кнопке;
@@ -6557,6 +6575,7 @@ function ordFreeStart() {
   if (ff.length) add('f', ff, [], OF_L.f, true);
   ordFreeOverlaps(F);   // 1.20.0
   F.J = ordJoints(F.it);
+  ofLaPrep(F);   // 1.21.0
   for (const m of ORD.labs) { m.visible = true; for (const c of [].concat(m.material)) { c.side = THREE.FrontSide; c.needsUpdate = true; } }   // номер - на пласти к камере
   for (const it of F.it) { ordFreeMats(it); ordFreeLook(it, 0); }
   // лифт: по номерам (слева направо), без номера - в конце
@@ -6626,22 +6645,197 @@ function ordFreeRed(it, on) {
 function ordFreeEval() {
   // S - стоят и закреплены (к ним можно крепиться); H - физически на месте (и висящие, «не к чему крепиться»): мешают следующим.
   // 1.19.3 (его 21:18): висящий верх был «как будто его нет» - стойка вставала под него; теперь висящий - тоже помеха
+  // 1.21.0: встала (или висит - тоже на месте) - ход вперёд (ordFreeLaRes): из-за неё дальше что-то не встанет - красная, как
+  // будто её нет ('fut'); ответа ещё нет - в очередь, пока - как встала
   const F = ORD.free, S = [], H = [], red = [];
+  F.laq = [];
+  for (const it of F.it) it.futY = null;
   for (const it of F.seq) {
     it.pl = ordFreePlan(it, S, H);
-    it.bad = it.pl.bad;
+    const lr = !it.pl.bad || it.pl.bad === 'air' ? ordFreeLaRes(it, S, H) : null;
+    it.bad = lr ? 'fut' : it.pl.bad;
+    it.futY = lr ? lr.y : null;
     if (!it.bad) S.push(it); else red.push(it);
     if (!it.bad || it.bad === 'air') H.push(it);
   }
   for (let ch = true; ch;) {
     ch = false;
     for (const it of red) if (it.bad) {
-      const pl = ordFreePlan(it, S, H.filter(z => z !== it));
-      if (!pl.bad) { it.pl = pl; it.bad = ''; S.push(it); if (!H.includes(it)) H.push(it); ch = true; }
+      const H9 = H.filter(z => z !== it), pl = ordFreePlan(it, S, H9);
+      if (!pl.bad && !ordFreeLaRes(it, S, H9)) { it.pl = pl; it.bad = ''; it.futY = null; S.push(it); if (!H.includes(it)) H.push(it); ch = true; }
     }
   }
   for (const it of red) if (it.bad) it.pl = ordFreePlan(it, S.filter(z => z !== it), H.filter(z => z !== it));
   for (const it of F.seq) it.rest = ordFreeAt(it.pl, it.pl.go);
+  if (F.la) for (const k of [...F.la.jobs.keys()]) if (!F.laq.some(q => q.k === k)) F.la.jobs.delete(k);   // больше не нужны
+}
+// ===== 1.21.0: ХОД ВПЕРЁД, КАК В ШАХМАТАХ (его 04.12 12:57, 13:01) =====
+// Встала X при стоящих S (H - и висящие; повисла сама - тоже на месте, мешает так же): соберётся ли после неё остальное. Сначала - прямо: кто-то из будущих с ней уже не
+// встаёт, а без неё вставал (перепроверка - поворот ищется дольше). Нет - перебор порядков (ofLaSearch): тупик - кто-то из ещё не
+// поставленных уже не встанет насовсем (путь занят или штыри с разных сторон, и новый сосед этого не изменит - ofLaSt) или никто
+// не встаёт, а ждут; сироты (не к чему крепиться и не будет) - не тупик. С ней тупик при любом порядке, а без неё (она - в очереди со всеми) собирается - виновата она. Что не встаёт
+// и без неё - в переборе нет (не её вина). Ящики, опоры и прочая фурнитура встают всегда - в переборе их нет, не мешают.
+// После постановки Q пересчитываются только соседи Q по крепежу и те, чей путь (коробкой) там, где Q мешает (её коробка + 7 см:
+// штыри); первая - все («не к чему крепиться» появляется, когда что-то уже стоит). Ответ помнится: те же стоящие - тот же ответ
+const OF_LA_SLICE = 6, OF_LA_MAX = 5000, OF_LA_TILT = 160, OF_LA_TILT2 = 400;
+const ofLaBlk = b => b === 'block' || b === 'dir';
+function ofLaPrep(F) {
+  F.nb = new Map(F.it.map(it => [it, new Set()]));   // соседи по крепежу
+  F.pn = new Map(F.it.map(it => [it, new Set()]));   // по штырям (штоки, шканты): задают, куда садиться
+  for (const j of F.J) { F.nb.get(j.a).add(j.b); F.nb.get(j.b).add(j.a); if (j.k !== 'conf') { F.pn.get(j.a).add(j.b); F.pn.get(j.b).add(j.a); } }
+  F.ub = new Map(F.it.map(it => [it, it.bx.reduce((a, b) => a.union(b), new THREE.Box3())]));
+  F.inf = new Map(F.it.map(it => [it, F.ub.get(it).clone().expandByScalar(0.07)]));   // где поставленная мешает: тела и штыри
+  F.ix = new Map(F.it.map((it, i) => [it, i]));
+  F.la = { memo: new Map(), jobs: new Map() };
+  F.laq = [];
+}
+const ofLaSet = (F, a) => a.map(z => F.ix.get(z)).sort((p, q) => p - q).join(',');
+// ответ для X при стоящих S, H: { y - кто из-за неё не встанет } - красная; ответа нет - в очередь (пока - как встала)
+function ordFreeLaRes(it, S, H) {
+  const F = ORD.free;
+  if (it.always || !F.la) return null;
+  const k = F.ix.get(it) + '|' + ofLaSet(F, S) + '|' + ofLaSet(F, H), r = F.la.memo.get(k);
+  if (r === undefined) { if (!F.laq.some(q => q.k === k)) F.laq.push({ k, it, S: S.slice(), H: H.slice() }); return null; }
+  return r.v === 'fut' ? r : null;
+}
+// путь коробкой: от начала захода до места (+ поворот; + 7 см - путь сменится, когда появится сосед)
+function ofLaReach(R, pl) {
+  const U = ORD.free.ub.get(R), b = U.clone();
+  if (pl.A) b.union(U.clone().translate(pl.A));
+  if (pl.Pre) b.union(U.clone().translate(pl.Pre));
+  if (pl.rot) { b.union(U.clone().translate(pl.rot.Q)); const z = U.getSize(new V3()); b.expandByScalar(Math.max(z.x, z.y, z.z) * 0.5); }
+  return b.expandByScalar(0.07);
+}
+// def - не встанет насовсем: куда садиться, уже задано (или задавать некому - соседи по штырям все стоят), и без торчащих штырей
+// стоящих (их закроют соседи, когда встанут) путь тоже занят. Иначе - пока не встаёт (появится сосед - путь сменится)
+function ofLaSt(R, T, H, tms) {
+  const F = ORD.free, pl = ordFreePlan(R, T, H, tms || OF_LA_TILT), s = { bad: pl.bad, rb: ofLaReach(R, pl), def: false };
+  if (ofLaBlk(pl.bad)) s.def = (!!pl.v || ![...F.pn.get(R)].some(z => !T.includes(z))) && ofLaBlk(ordFreePlan(R, T, H, tms || OF_LA_TILT, true).bad);
+  return s;
+}
+// встала Q (из P или из висящих A; hang - повисла: на месте, но не к чему крепиться): кого пересчитать (E - на месте, но не в
+// счёт: не встанут и так)
+function* ofLaUpd(Q, T, A, P, st, E, hang) {
+  const F = ORD.free, T2 = hang ? T : T.concat([Q]), A2 = hang ? A.concat([Q]) : A.filter(z => z !== Q), H2 = T2.concat(A2, E);
+  const ib = F.inf.get(Q), nb = F.nb.get(Q), st2 = new Map(st);
+  for (const R of P.concat(A2)) {
+    if (R === Q || (T.length && !nb.has(R) && !st.get(R).rb.intersectsBox(ib))) continue;
+    st2.set(R, ofLaSt(R, T2, A2.includes(R) ? H2.filter(z => z !== R) : H2));
+    yield 0;
+  }
+  return st2;
+}
+// пока не встающая Y (куда садиться, не задано - соседей по штырям на месте нет) не встанет и потом, если каждый её сосед по
+// штырям либо не встанет сам, либо встаёт сейчас, а с ним Y уже не встаёт насовсем (позже будет только теснее)
+function* ofLaDoom(Y, T, A, E, st, tms) {
+  const F = ORD.free, pn = [...F.pn.get(Y)].filter(z => !T.includes(z));
+  if (!pn.length) return false;
+  for (const N of pn) {
+    const sN = st.get(N);
+    if (!sN) return false;
+    if (ofLaBlk(sN.bad) && sN.def) continue;
+    if (sN.bad) return false;
+    const T2 = T.concat([N]), A2 = A.filter(z => z !== N), H2 = T2.concat(A2, E);
+    const sY = ofLaSt(Y, T2, A2.includes(Y) ? H2.filter(z => z !== Y) : H2, tms);
+    yield 0;
+    if (!sY.def) return false;
+  }
+  return true;
+}
+// можно ли поставить все P (и прикрепить A) в каком-то порядке: перебор в глубину, тупики помнятся (out.best - кто не встал)
+function* ofLaSearch(T0, A0, P0, st0, out, E) {
+  const F = ORD.free, seen = new Set();
+  const rec = function* (T, A, P, st, dp) {
+    const k = ofLaSet(F, T) + '|' + ofLaSet(F, A);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    const all = P.concat(A), blk = all.filter(R => ofLaBlk(st.get(R).bad)), ok = all.filter(R => !st.get(R).bad);
+    let dead = blk.filter(R => st.get(R).def);
+    if (!dead.length) for (const R of blk) if (yield* ofLaDoom(R, T, A, E, st)) { dead = [R]; break; }
+    if (dead.length || (blk.length && !ok.length)) {   // кто-то не встанет насовсем; или никто не встаёт, а ждут
+      if (!out.best || dp > out.best.dp) out.best = { dp, y: dead.length ? dead : blk };
+      return false;
+    }
+    if (!ok.length) return true;   // все на месте (или сироты)
+    for (const Q of ok) {
+      const st2 = yield* ofLaUpd(Q, T, A, P, st, E);
+      if (yield* rec(T.concat([Q]), A.filter(z => z !== Q), P.filter(z => z !== Q), st2, dp + 1)) return true;
+    }
+    return false;
+  };
+  return yield* rec(T0, A0, P0, st0, 0);
+}
+// проверка одной постановки (по кусочку: yield 0 - после каждого расчёта пути, yield 1 - прямая проверка позади)
+function* ofLaJob(q) {
+  const F = ORD.free, X = q.it, T = q.S, H = q.H, A = H.filter(z => !T.includes(z));
+  const P = F.it.filter(z => !z.always && z !== X && !H.includes(z)), all = P.concat(A), st = new Map();
+  for (const R of all) { st.set(R, ofLaSt(R, T, A.includes(R) ? H.filter(z => z !== R) : H)); yield 0; }
+  st.set(X, ofLaSt(X, T, H));
+  const hang = st.get(X).bad === 'air';   // висит (не к чему крепиться) - на месте, прикрепится позже
+  const D = new Set(all.filter(R => ofLaBlk(st.get(R).bad)));   // не встанут и без неё
+  const P2 = P.filter(z => !D.has(z)), A2 = A.filter(z => !D.has(z)), E = A.filter(z => D.has(z));
+  const stW = yield* ofLaUpd(X, T, A2, P2, st, E, hang);
+  const T2 = hang ? T : T.concat([X]), A3 = hang ? A2.concat([X]) : A2, H2 = T2.concat(A3, E), Y = [];
+  for (const R of P2.concat(A2)) {
+    if (!ofLaBlk(stW.get(R).bad)) continue;
+    let y = false;
+    if (stW.get(R).def) {   // перепроверка: поворот ищется дольше
+      const z = ofLaSt(R, T2, A2.includes(R) ? H2.filter(w => w !== R) : H2, OF_LA_TILT2);
+      yield 0;
+      stW.set(R, z);
+      y = z.def;
+    } else y = yield* ofLaDoom(R, T2, A3, E, stW, OF_LA_TILT2);   // пока не встаёт: и потом не встанет?
+    if (y) Y.push(R);
+  }
+  if (Y.length) return { v: 'fut', y: Y, how: 1 };   // прямо запирает
+  yield 1;
+  const o = {};
+  if (yield* ofLaSearch(T2, A3, P2, stW, o, E)) return { v: 'ok' };
+  if (yield* ofLaSearch(T, A2, P2.concat([X]), st, {}, E)) return { v: 'fut', y: o.best ? o.best.y : [], how: 2 };
+  return { v: 'ok' };
+}
+// каждый кадр - кусочек проверки (сначала прямые проверки всех в очереди, потом переборы - по порядку постановки). Ответ
+// «красная» - оценка заново, та, что не встанет, мигает
+function ordFreeLaTick(slice) {
+  const F = ORD.free;
+  if (!F || !F.la || !F.laq.length) return;
+  const la = F.la, t0 = performance.now();
+  while (performance.now() - t0 < (slice || OF_LA_SLICE)) {
+    const q = F.laq.find(z => !la.memo.has(z.k) && !(la.jobs.get(z.k) || {}).p1) || F.laq.find(z => !la.memo.has(z.k));
+    if (!q) return;
+    let j = la.jobs.get(q.k);
+    if (!j) la.jobs.set(q.k, (j = { g: ofLaJob(q), t: 0, p1: false }));
+    const t1 = performance.now();
+    let r;
+    try { r = j.g.next(); } catch (e) { r = { done: true, value: { v: 'na', e: String(e && e.message || e) } }; }
+    j.t += performance.now() - t1;
+    if (!r.done && r.value === 1) j.p1 = true;
+    if (!r.done && j.t <= OF_LA_MAX) continue;
+    const v = r.done ? r.value : { v: 'na' };   // не успел - не краснеет
+    v.ms = Math.round(j.t);
+    if (la.memo.size > 5000) la.memo.clear();
+    la.memo.set(q.k, v);
+    la.jobs.delete(q.k);
+    if (v.v === 'fut') { ordFreeEval(); ordFreeSync(); ordFreeLaShow(v.y); dirty = true; return; }
+  }
+}
+// та, что не встанет: трижды мигает красным на своём месте, её кнопка - на виду (кольцо - ordFreeSync)
+function ordFreeLaShow(Y) {
+  const F = ORD.free;
+  for (const it of Y) [0, 170, 340, 510, 680, 850].forEach((t, i) => setTimeout(() => {
+    if (ORD.free !== F || it.fl) return;
+    it.lk = -1;
+    ordFreeLook(it, i % 2 ? (F.seq.includes(it) ? (it.bad ? 2 : 1) : 0) : 2);
+  }, t));
+  const b = Y[0] && Y[0].btn, box = b && b.parentElement;
+  if (box && box.scrollTo) box.scrollTo({ left: Math.max(0, b.offsetLeft - box.clientWidth / 2 + b.offsetWidth / 2), behavior: 'smooth' });
+}
+// проба: ход вперёд до конца очереди (ms - предел)
+function ordFreeLaRun(ms) {
+  const F = ORD.free, t0 = performance.now();
+  if (!F) return null;
+  while (F.laq.some(q => !F.la.memo.has(q.k)) && performance.now() - t0 < ms) ordFreeLaTick(50);
+  return { q: F.laq.length, memo: F.la.memo.size, left: F.laq.filter(q => !F.la.memo.has(q.k)).length };
 }
 // коробка b, идущая по d (единичный) на длину L, и коробка o: [путь до касания, путь до расхождения] (null - не задевает)
 function ofSpan(b, d, L, o) {
@@ -6870,8 +7064,8 @@ function ofShrinkBy(B, sh) {
   r.src = B;
   return (B[k9] = r);
 }
-function ofTiltPlan(P, mb, obs, ownB, Pre, v, clr, MR) {
-  const t0 = performance.now(), all = obs.concat(ownB);
+function ofTiltPlan(P, mb, obs, ownB, Pre, v, clr, MR, lim) {
+  const t0 = performance.now(), all = obs.concat(ownB), tl = lim || OF_TILT_MS;   // 1.21.0: предел - параметром
   if (v && clr > 0 && ofRun(mb, obs, ownB, Pre, v, clr, false) < clr - 1e-7) return null;   // сесть не даёт - поворот не поможет
   const mt = mb.map(b => ofShrinkBy(b.src || b, OF_SH_ROT));
   const U = mt.reduce((a, b) => a.union(b.bx), new THREE.Box3()), c0 = U.getCenter(new V3()), sz = U.getSize(new V3());
@@ -6882,7 +7076,7 @@ function ofTiltPlan(P, mb, obs, ownB, Pre, v, clr, MR) {
     const kt = ktOf(kc), L = sz[kL], t = sz[kt], th = deg * Math.PI / 180, crit = Math.atan2(t, L);
     const g = (L * Math.sin(th) + t * Math.cos(th) - t) / 2 + 0.002;
     for (const sg of [1, -1]) {
-      if (performance.now() - t0 > OF_TILT_MS) return null;
+      if (performance.now() - t0 > tl) return null;
       const qa = a => new THREE.Quaternion().setFromAxisAngle(E[kc], sg * a);
       const rb = mb.map(B => ofRotBody(B, qa(th), c0));   // на подходе - уменьшенные, как прямые (касание не помеха)
       const as = [th];
@@ -6893,7 +7087,7 @@ function ofTiltPlan(P, mb, obs, ownB, Pre, v, clr, MR) {
       sw.push(mt);
       const Ur = rb.reduce((a, b) => a.union(b.bx), new THREE.Box3());
       for (const os of [1, -1, 0]) for (const s9 of OF_TILT_S) {
-        if (performance.now() - t0 > OF_TILT_MS) return null;
+        if (performance.now() - t0 > tl) return null;
         const Q = Pre.clone().addScaledVector(E[kt], os * g).addScaledVector(E[kL], s9);
         if (sw.some(bs => ofHitAt(bs, all, Q))) continue;
         const dq = Pre.clone().sub(Q), Lo = dq.length(), od = Lo > 1e-6 ? dq.normalize() : null;
@@ -6922,7 +7116,7 @@ function ofTiltPlan(P, mb, obs, ownB, Pre, v, clr, MR) {
 // Помехи ещё: стоящие детали, их торчащие штоки и шканты (кроме тех, на которые садится эта); штыри стоящих не с той стороны;
 // свой шток к стоящей не с той стороны - едет с ним. bad: 'air' - не к чему крепиться (встаёт на место), 'dir' - штыри с разных
 // сторон, 'block' - путь занят
-function ordFreePlan(P, S, H) {
+function ordFreePlan(P, S, H, tms, nop) {   // 1.21.0: tms - предел поиска поворота (ход вперёд - дольше); nop - без торчащих штырей
   const F = ORD.free, inS = new Set(S), inH = new Set(H), Z = new V3();
   const mine = F.J.filter(j => j.a === P || j.b === P), near = mine.filter(j => inS.has(j.a === P ? j.b : j.a));
   const air = !P.always && S.length && mine.length && !near.length;
@@ -6947,7 +7141,7 @@ function ordFreePlan(P, S, H) {
       const q = pin(j);
       if (q.h === P) mb.push(ofShrink(ofBoxBody(q.b))); else obs.push(ofBoxBody(q.b));
     }
-    for (const j of F.J) {   // торчащие штыри стоящих, на которые ещё ничего не надето
+    if (!nop) for (const j of F.J) {   // торчащие штыри стоящих, на которые ещё ничего не надето
       if (j.k === 'conf' || j.a === P || j.b === P) continue;
       const ia = inH.has(j.a), ib = inH.has(j.b);
       if (ia === ib || (j.k !== 'dow' && !ia)) continue;
@@ -6978,11 +7172,11 @@ function ordFreePlan(P, S, H) {
   }
   if (!pick.full && !P.always && (P.k === 'p' || P.k === 'g')) {   // 1.20.2: прямо не заходит - наклонённой
     // те же стоящие - тот же ответ: помнится на время свободной сборки (поиск поворота - самое долгое)
-    const ix = q => F.it.indexOf(q), key = ix(P) + '|' + S.map(ix).sort((a, b) => a - b).join(',') + '|' + H.map(ix).sort((a, b) => a - b).join(',');
+    const ix = q => F.it.indexOf(q), key = ix(P) + '|' + S.map(ix).sort((a, b) => a - b).join(',') + '|' + H.map(ix).sort((a, b) => a - b).join(',') + (tms ? '#' + tms : '') + (nop ? '~' : '');
     const memo = F.tilt || (F.tilt = new Map());
     let tp = memo.get(key);
     if (tp === undefined) {
-      tp = ofTiltPlan(P, mb, obs, ownB, Pre, v, clr, MR);
+      tp = ofTiltPlan(P, mb, obs, ownB, Pre, v, clr, MR, tms);
       if (memo.size > 400) memo.clear();
       memo.set(key, tp);
     }
@@ -7016,7 +7210,8 @@ function ordFreeTiltAt(pl, d) {
 }
 // вид и кнопки - по порядку; стоящий не там, где ему место сейчас, - едет туда
 function ordFreeSync() {
-  const F = ORD.free, now = performance.now();
+  const F = ORD.free, now = performance.now(), fy = new Set();
+  for (const it of F.seq) if (it.bad === 'fut' && it.futY) for (const y of it.futY) fy.add(y);   // 1.21.0
   for (const it of F.it) {
     const on = F.seq.includes(it);
     if (on && !it.fl && it.rest) {
@@ -7028,6 +7223,7 @@ function ordFreeSync() {
     const pl = on && !(it.fl && it.fl.inn);
     it.btn.classList.toggle('on', pl && !it.bad);
     it.btn.classList.toggle('bad', pl && !!it.bad);
+    it.btn.classList.toggle('futy', fy.has(it));   // 1.21.0: из-за красной не встанет - красное кольцо
   }
 }
 // 1.20.0 (его 22:04): номер предмета для порядка в лифте (без номера - в конце)
@@ -7154,6 +7350,7 @@ function ordFreeTick(now) {
     }
   }
   if (act) dirty = true;
+  ordFreeLaTick();   // 1.21.0: ход вперёд - по кусочку за кадр
 }
 // касание детали: стоящая или красная под пальцем - обратно в кнопку; иначе - ближний фантом на место
 function ordFreeTap(x, y) {
@@ -7782,8 +7979,8 @@ window.__ord = () => ({ pick: ORD.pick, mod: ORD.mod, pre: ORD.pre, on: ORD.on, 
   lt: ORD.lt ? Object.keys(ORD.lt).length : -1, labs: (ORD.labs || []).length, zf: +ORD.zf.toFixed(2), mf: +ORD.mf.toFixed(2),
   vis: ORD.st.map(e => (e.lab && e.lab.visible ? 'L' : '') + (e.cap && e.cap.visible ? 'C' : '')).join(',') });
 window.__ordZoom = () => { ordZoom(); return ORD.zt; };
-window.__ordDbg = src => (new Function('c', src))({ ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval, ofTouch, ofShrink, ordFreeCanOut, ofHitBody, ofBoxBody, ofSeg, ordJv, ordRng, ofTiltPlan, ordFreeAt, ordFreeTiltAt, ofRotBody, ofHitAt, ofRun, ofShrinkBy });
-window.__ordFree = () => (ORD.free ? { n: ORD.free.it.length, seq: ORD.free.seq.map(it => it.lab), it: ORD.free.it.map(it => [it.lab, it.k, ORD.free.seq.includes(it), it.bad, it.lk, !!it.fl, it.cur ? +it.cur.length().toFixed(3) : null]) } : null);   // 1.19.0: проба   // 1.18.0: проба
+window.__ordDbg = src => (new Function('c', src))({ ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval, ofTouch, ofShrink, ordFreeCanOut, ofHitBody, ofBoxBody, ofSeg, ordJv, ordRng, ofTiltPlan, ordFreeAt, ordFreeTiltAt, ofRotBody, ofHitAt, ofRun, ofShrinkBy, ordFreeLaRun, ordFreeLaRes, ordFreeLaTick, ofLaSearch, ofLaJob, ofLaSt, ordFreeSync });
+window.__ordFree = () => (ORD.free ? { n: ORD.free.it.length, seq: ORD.free.seq.map(it => it.lab), it: ORD.free.it.map(it => [it.lab, it.k, ORD.free.seq.includes(it), it.bad, it.lk, !!it.fl, it.cur ? +it.cur.length().toFixed(3) : null, it.futY ? it.futY.map(z => z.lab) : null, it.btn ? it.btn.className : '']) } : null);   // 1.19.0: проба   // 1.18.0: проба
 window.__ordXY = pid => { const P = (byPid.get(pid) || [])[0]; if (!P) return null; const c = new THREE.Box3().setFromObject(P).getCenter(new V3()).project(cam); return [(c.x + 1) / 2 * window.innerWidth, (1 - c.y) / 2 * window.innerHeight]; };   // 1.18.0: проба
 window.__ordMod = () => ORD.on && ORD.mod ? { st: ORD.st.map(e => [e.k, e.s.n || '', +e.t0.toFixed(2), e.os[0] && e.os[0].D ? e.os[0].D.toArray().map(v => +v.toFixed(2)) : null, e.os[0] ? !!e.os[0].flipA : null, e.camIns ? 1 : 0, e.camScr ? 1 : 0, (e.pins || []).length, (e.grp || []).length]),
   ws: ordWs().map(v => +v.toFixed(2)), hw: ORD.hw.length, mat: ORD.mat.length, hin: ORD.hin.length, oth: ORD.oth.length, mfac: ORD.mfac.length, cam: cam.position.toArray().map(v => +v.toFixed(3)) } : null;
