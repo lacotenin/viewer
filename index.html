@@ -714,6 +714,17 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.22.0 (04.12): ОЧЕРЁДНОСТЬ СБОРКИ - ПО ЗАКОНАМ ПОСТАНОВКИ, СВОБОДНАЯ СБОРКА - В КОРЗИНУ. Его 16:16 «…ребятам
+// так будет тяжело играться. Нужно уже готовое решение этого хронологии сборки, поэтому надо наши вот эти правила… доработать
+// наш первый вариант сборки. Свободную сборку мы отправляем в корзину. И показываем ребятам, как собирать надо по очереди»,
+// 16:23 «Давай переводи сюда»: в сборке модуля (анимация по «вперёд») детали и склейки идут в порядке, при котором каждая встаёт
+// (тела, штыри, поворот при заводе - 1.20) и после неё встанут все остальные (ход вперёд - 1.21): ordPhysOrder - перебор порядков
+// (ofLaSearch), сначала каркас (как ordRealOrder), потом склейки снизу вверх, потом планки и рейки; упёрлась - шаг назад; опоры -
+// сразу за дном, фурнитура и ящики - как были, после. Склейка (полка из двух деталей) - своим шагом, как деталь: к камере, на место
+// по штокам, подпись - её номера (была внутри шага «Фурнитура» в конце - отсюда полки после реек над ними). Не нашлось за 2,5 с
+// - порядок, как был. Ссылка на модуль (?asm=) - «Сборка» показывает эту анимацию, свободной сборки больше нет (код остался - им
+// считается порядок). Заодно (его 15:21-15:43, Горение: «нажал любую деталь, она покраснела»): деталь без крепежа (планка 1) - не
+// опора; «не к чему крепиться» - только когда стоит что-то с крепежом.
 // KTNium Viewer 1.21.0 (04.12): ХОД ВПЕРЁД, КАК В ШАХМАТАХ. Его 12:57 «…когда я ставлю полку на полкодержателе… если полка должна
 // висеть на 3 деталях, на боковинах… и на задней стенке… то очевидно, что потом туда не зайдет какая-то боковая стенка… она
 // потом просто не встанет… можно сделать как-то так, чтобы когда ставишь такую полку, чтобы она тоже краснела», 13:01 «…научим
@@ -6325,6 +6336,7 @@ function ordEnterMod(D, free) {   // 1.19.0: free - свободная сбор�
   const a9 = fr9 ? fr9.clone() : new V3(cam.position.x - C.x, 0, cam.position.z - C.z).normalize();
   ORD.a9 = a9;
   ordRealOrder(L, a9);   // 1.18.1: очерёдность - как собирают
+  if (!free) ordPhysOrder(L, a9, D);   // 1.22.0: и чтобы каждая встала
   par = false;
   zoomZ = zoomT = 1;
   place(cam.position.clone(), cam.position.clone().add(fwd()), { cx: 0, cy: 0, h: Math.tan(17.5 * Math.PI / 180) });
@@ -6669,6 +6681,91 @@ function ordFreeEval() {
   for (const it of F.seq) it.rest = ordFreeAt(it.pl, it.pl.go);
   if (F.la) for (const k of [...F.la.jobs.keys()]) if (!F.laq.some(q => q.k === k)) F.la.jobs.delete(k);   // больше не нужны
 }
+// ===== 1.22.0: ОЧЕРЁДНОСТЬ ПО ЗАКОНАМ ПОСТАНОВКИ (его 04.12 16:16, 16:23) =====
+// Детали ('p') и склейки (связка с номерами деталей из шага фурнитуры) модуля - предметы, как в свободной сборке: тела, штыри,
+// направления захода; перебор порядков с ходом вперёд (ofLaSearch) от пустого - кандидаты по очереди: каркас (порядок
+// ordRealOrder), склейки снизу вверх, планки и рейки (средняя сторона до 10 см, не под дном); не встающие (сироты) - в конце. Шаги: найденный
+// порядок; опоры - сразу за дном; прочая фурнитура, магниты, ящики - после, как были. Ответ помнится на модуль (ORD.phys)
+const ORD_PHYS_MS = 2500;
+function ordPhysOrder(L, a9, D) {
+  const up = new V3(0, 1, 0), tg = new V3().crossVectors(up, a9).normalize(), an = a9.clone().negate(), dn = up.clone().negate(), tn = tg.clone().negate();
+  const F = { it: [], seq: [], J: [], MB: new THREE.Box3() };
+  const e0 = L.find(e => e.k === 'p'), b0 = e0 ? ordLocalBox(e0.os[0].o) : null;   // дно - первым (ordRealOrder, ordProdSteps)
+  const bY = b0 && !b0.isEmpty() ? b0.applyMatrix4(e0.os[0].o.matrixWorld).max.y : -Infinity;
+  const add = (k, os, nums, bxs, e, x) => {
+    const it = { k, os, nums, lab: nums.join('/'), always: false, bad: '', e, x, bx: bxs };
+    for (const b of bxs) F.MB.union(b);
+    it.bodies = ordItemBodies(k, os, bxs);
+    const U = bxs.reduce((a, b) => a.union(b), new THREE.Box3()), sz = U.getSize(new V3()), hor = sz.y <= Math.min(sz.x, sz.z);
+    it.pref = hor ? [a9, up, tg, tn, dn, an] : [up, a9, tg, tn, dn, an];
+    const d = [sz.x, sz.y, sz.z].sort((p, q) => p - q);
+    it.strip = k === 'p' && d[1] <= 0.1 && U.max.y > bY + 0.003;   // планка, рейка (что под дном - с каркасом)
+    it.y0 = U.min.y;
+    it.id = (k === 'p' ? 'p' : 'g') + os[0].o.uuid;
+    F.it.push(it);
+    return it;
+  };
+  for (const e of L) {
+    if (e.k === 'p') {
+      const x = e.os[0], lb = ordLocalBox(x.o);
+      if (!lb.isEmpty()) add('p', e.os, [String(e.s.n || '')], [lb.applyMatrix4(x.o.matrixWorld)], e, null);
+    } else if (e.k === 'h') for (const x of e.os) {
+      const ns = [];
+      x.o.traverse(z => { const n = z.userData && z.userData.num; if (z !== x.o && n !== undefined && n !== null && String(n) !== '') ns.push(String(n)); });
+      if (!ns.length) continue;
+      ns.sort((p, q) => (parseInt(p, 10) || 0) - (parseInt(q, 10) || 0));
+      const bxs = [];
+      for (const c of x.o.children) { if (c.userData.ordLab || c.userData.hw || c.userData.ordAtt) continue; const lb = ordLocalBox(c); if (!lb.isEmpty()) bxs.push(lb.applyMatrix4(c.matrixWorld)); }
+      if (bxs.length) add('g', [x], ns, bxs, e, x);
+    }
+  }
+  if (!F.it.length) return false;
+  // кандидаты по очереди: каркас - как ordRealOrder, склейки - снизу вверх, планки и рейки - как были
+  const li = it => L.indexOf(it.e);
+  const P0 = F.it.filter(it => it.k === 'p' && !it.strip).sort((a, b) => li(a) - li(b))
+    .concat(F.it.filter(it => it.k === 'g').sort((a, b) => a.y0 - b.y0), F.it.filter(it => it.strip).sort((a, b) => li(a) - li(b)));
+  let order = null;
+  const memo = ORD.phys || (ORD.phys = new Map()), mk = String(D && D.pid), ids = P0.map(it => it.id).sort().join(',');
+  const m0 = memo.get(mk);
+  if (m0 && m0.ids === ids) order = m0.ord.map(id => P0.find(it => it.id === id));
+  else {
+    F.J = ordJoints(F.it);
+    ordFreeOverlaps(F);
+    ofLaPrep(F);
+    const prev = ORD.free, t0 = performance.now();
+    ORD.free = F;   // ход вперёд и пути считаются по ORD.free; кадров в это время нет
+    try {
+      const st = new Map();
+      for (const R of P0) st.set(R, ofLaSt(R, [], []));
+      const out = {}, g = ofLaSearch([], [], P0, st, out, []);
+      let ok = null;
+      for (;;) { const r = g.next(); if (r.done) { ok = r.value; break; } if (performance.now() - t0 > ORD_PHYS_MS) break; }
+      if (ok) order = out.ord.concat(P0.filter(it => !out.ord.includes(it)));   // сироты - в конце
+      ORD.physLog = { pid: D && D.pid, ok, ms: Math.round(performance.now() - t0), n: P0.length };
+    } catch (er) {
+      ORD.physLog = { pid: D && D.pid, err: String(er && er.message || er) };
+    } finally {
+      ORD.free = prev;
+    }
+    if (!order) order = P0;   // не нашлось - кандидаты по очереди (каркас, склейки снизу вверх, планки)
+    memo.set(mk, { ids, ord: order.map(it => it.id) });
+  }
+  // шаги: склейка - своим шагом, как деталь (к камере пластью, на место по штокам; подпись - её номера)
+  const ps = [];
+  for (const it of order) {
+    if (it.k === 'p') { ps.push(it.e); continue; }
+    const x = it.x, lb = ordLocalBox(x.o), z = lb.getSize(new V3()), k = z.x <= z.y && z.x <= z.z ? 0 : (z.y <= z.z ? 1 : 2), bL = [0, 0, 0];
+    bL[k] = 1;
+    ordPart(x, bL);
+    it.e.os = it.e.os.filter(w => w !== x);
+    ps.push({ s: { k: 'p', p: [x.o.userData.pid], n: it.lab }, k: 'p', T: ORD_T.p, os: [x], fol: [], pr: it.e.pr, glue: true });
+  }
+  const legs = L.find(e => e.k === 's'), li9 = legs ? L.indexOf(legs) : -1, bot = li9 > 0 && L[li9 - 1].k === 'p' ? L[li9 - 1] : null;
+  if (legs) { const j = ps.indexOf(bot); ps.splice(j >= 0 ? j + 1 : 0, 0, legs); }
+  const rest = L.filter(e => e.k !== 'p' && e !== legs && !(e.k === 'h' && !e.os.length));
+  L.splice(0, L.length, ...ps, ...rest);
+  return true;
+}
 // ===== 1.21.0: ХОД ВПЕРЁД, КАК В ШАХМАТАХ (его 04.12 12:57, 13:01) =====
 // Встала X при стоящих S (H - и висящие; повисла сама - тоже на месте, мешает так же): соберётся ли после неё остальное. Сначала - прямо: кто-то из будущих с ней уже не
 // встаёт, а без неё вставал (перепроверка - поворот ищется дольше). Нет - перебор порядков (ofLaSearch): тупик - кто-то из ещё не
@@ -6719,7 +6816,7 @@ function* ofLaUpd(Q, T, A, P, st, E, hang) {
   const F = ORD.free, T2 = hang ? T : T.concat([Q]), A2 = hang ? A.concat([Q]) : A.filter(z => z !== Q), H2 = T2.concat(A2, E);
   const ib = F.inf.get(Q), nb = F.nb.get(Q), st2 = new Map(st);
   for (const R of P.concat(A2)) {
-    if (R === Q || (T.length && !nb.has(R) && !st.get(R).rb.intersectsBox(ib))) continue;
+    if (R === Q || (T.some(z => F.nb.get(z).size) && !nb.has(R) && !st.get(R).rb.intersectsBox(ib))) continue;   // 1.22.0: опора - с крепежом
     st2.set(R, ofLaSt(R, T2, A2.includes(R) ? H2.filter(z => z !== R) : H2));
     yield 0;
   }
@@ -6756,10 +6853,10 @@ function* ofLaSearch(T0, A0, P0, st0, out, E) {
       if (!out.best || dp > out.best.dp) out.best = { dp, y: dead.length ? dead : blk };
       return false;
     }
-    if (!ok.length) return true;   // все на месте (или сироты)
+    if (!ok.length) { out.ord = []; return true; }   // все на месте (или сироты); 1.22.0: out.ord - найденный порядок
     for (const Q of ok) {
       const st2 = yield* ofLaUpd(Q, T, A, P, st, E);
-      if (yield* rec(T.concat([Q]), A.filter(z => z !== Q), P.filter(z => z !== Q), st2, dp + 1)) return true;
+      if (yield* rec(T.concat([Q]), A.filter(z => z !== Q), P.filter(z => z !== Q), st2, dp + 1)) { out.ord.unshift(Q); return true; }
     }
     return false;
   };
@@ -7119,7 +7216,7 @@ function ofTiltPlan(P, mb, obs, ownB, Pre, v, clr, MR, lim) {
 function ordFreePlan(P, S, H, tms, nop) {   // 1.21.0: tms - предел поиска поворота (ход вперёд - дольше); nop - без торчащих штырей
   const F = ORD.free, inS = new Set(S), inH = new Set(H), Z = new V3();
   const mine = F.J.filter(j => j.a === P || j.b === P), near = mine.filter(j => inS.has(j.a === P ? j.b : j.a));
-  const air = !P.always && S.length && mine.length && !near.length;
+  const air = !P.always && S.some(z => (F.nb ? F.nb.get(z).size : F.J.some(j => j.a === z || j.b === z))) && mine.length && !near.length;   // 1.22.0: деталь без крепежа - не опора
   const pj = near.filter(j => j.k !== 'conf');
   let best = null;
   for (const j of pj) { const w = ordJv(j, P), n = pj.filter(z => ordJv(z, P).dot(w) > 0.95).length; if (!best || n > best.n) best = { w, n }; }
@@ -7968,7 +8065,7 @@ function ordExit(keepCam) {
   ordInit();
   dirty = true;
 }
-ordBtn.addEventListener('click', e => { e.stopPropagation(); if (ORD.link) ordEnterFree(); else ordPickStart(); });   // 1.18.0: сначала - выбор модуля; 1.19.0: ссылка на модуль - свободная сборка
+ordBtn.addEventListener('click', e => { e.stopPropagation(); if (ORD.link) ordEnterMod(ORD.link); else ordPickStart(); });   // 1.22.0: ссылка на модуль - анимация его сборки (свободная - в корзине)   // 1.18.0: сначала - выбор модуля; 1.19.0: ссылка на модуль - свободная сборка
 ordPv.addEventListener('click', e => { e.stopPropagation(); ordBack(); });
 ordNx.addEventListener('click', e => { e.stopPropagation(); ordFwd(); });
 ordMn.addEventListener('click', e => { e.stopPropagation(); if (ORD.on) ordMinSet(!ORD.mt); });
@@ -7979,7 +8076,7 @@ window.__ord = () => ({ pick: ORD.pick, mod: ORD.mod, pre: ORD.pre, on: ORD.on, 
   lt: ORD.lt ? Object.keys(ORD.lt).length : -1, labs: (ORD.labs || []).length, zf: +ORD.zf.toFixed(2), mf: +ORD.mf.toFixed(2),
   vis: ORD.st.map(e => (e.lab && e.lab.visible ? 'L' : '') + (e.cap && e.cap.visible ? 'C' : '')).join(',') });
 window.__ordZoom = () => { ordZoom(); return ORD.zt; };
-window.__ordDbg = src => (new Function('c', src))({ ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval, ofTouch, ofShrink, ordFreeCanOut, ofHitBody, ofBoxBody, ofSeg, ordJv, ordRng, ofTiltPlan, ordFreeAt, ordFreeTiltAt, ofRotBody, ofHitAt, ofRun, ofShrinkBy, ordFreeLaRun, ordFreeLaRes, ordFreeLaTick, ofLaSearch, ofLaJob, ofLaSt, ordFreeSync });
+window.__ordDbg = src => (new Function('c', src))({ ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval, ofTouch, ofShrink, ordFreeCanOut, ofHitBody, ofBoxBody, ofSeg, ordJv, ordRng, ofTiltPlan, ordFreeAt, ordFreeTiltAt, ofRotBody, ofHitAt, ofRun, ofShrinkBy, ordFreeLaRun, ordFreeLaRes, ordFreeLaTick, ofLaSearch, ofLaJob, ofLaSt, ordFreeSync, ordPhysOrder });
 window.__ordFree = () => (ORD.free ? { n: ORD.free.it.length, seq: ORD.free.seq.map(it => it.lab), it: ORD.free.it.map(it => [it.lab, it.k, ORD.free.seq.includes(it), it.bad, it.lk, !!it.fl, it.cur ? +it.cur.length().toFixed(3) : null, it.futY ? it.futY.map(z => z.lab) : null, it.btn ? it.btn.className : '']) } : null);   // 1.19.0: проба   // 1.18.0: проба
 window.__ordXY = pid => { const P = (byPid.get(pid) || [])[0]; if (!P) return null; const c = new THREE.Box3().setFromObject(P).getCenter(new V3()).project(cam); return [(c.x + 1) / 2 * window.innerWidth, (1 - c.y) / 2 * window.innerHeight]; };   // 1.18.0: проба
 window.__ordMod = () => ORD.on && ORD.mod ? { st: ORD.st.map(e => [e.k, e.s.n || '', +e.t0.toFixed(2), e.os[0] && e.os[0].D ? e.os[0].D.toArray().map(v => +v.toFixed(2)) : null, e.os[0] ? !!e.os[0].flipA : null, e.camIns ? 1 : 0, e.camScr ? 1 : 0, (e.pins || []).length, (e.grp || []).length]),
