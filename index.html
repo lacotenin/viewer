@@ -714,6 +714,14 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.23.0 (04.12): ШТОКИ - СРАЗУ НА ДЕТАЛИ, КРЕПЁЖ - КРУПНО ПО ОДНОМУ. Его 16:37 «Давай штоки от Растекса, мы не
+// будем их показывать отдельно, как они вкручиваются, а они пускай будут сразу уже на детали, потому что ребята перед сборкой сразу
+// закручивают штоки в деталь… вместе со штоками деталь прилетает… покажи мне, допустим, близко 1 конфирмат. А если эта деталь там
+// крутится и на конфирматы, и еще на что-то, то показывай отдельно 1 конфирмат и отдельно 2 крепеж. А то, когда мы смотрим
+// сдалека на этот шов, непонятно, что там закручивается»: в сборке модуля шток растекса стоит на своей детали с начала её шага (у
+// камеры, в полёте, при посадке) - не прилетает и не вкручивается (винты MAORI - как были). Вместо вида на все швы шага (1.18.1) -
+// крупные планы по видам крепежа, по очереди: один растекс (поворот), один MAORI, один конфирмат, один саморез; камера - на одном
+// (без заслона, ближе к переду модуля), сбоку поперёк его оси, от 14 см; крутятся все этого вида разом.
 // KTNium Viewer 1.22.0 (04.12): ОЧЕРЁДНОСТЬ СБОРКИ - ПО ЗАКОНАМ ПОСТАНОВКИ, СВОБОДНАЯ СБОРКА - В КОРЗИНУ. Его 16:16 «…ребятам
 // так будет тяжело играться. Нужно уже готовое решение этого хронологии сборки, поэтому надо наши вот эти правила… доработать
 // наш первый вариант сборки. Свободную сборку мы отправляем в корзину. И показываем ребятам, как собирать надо по очереди»,
@@ -5591,7 +5599,7 @@ function hwBuild(roots, a9) {
       e.fitP.push(cw.clone(), cw.clone().addScaledVector(nw, 0.06));
     };
     for (const h of H) if (h.k === 'cam' && h.g) add(h.s, h.g, h.n, h.nw, false, h.cw);
-    for (const p of pins) add(p.b.s, p.b.g, p.b.n, p.b.nw, true, p.b.cw);
+    for (const p of pins) if (/MAORI/i.test(p.b.nm)) add(p.b.s, p.b.g, p.b.n, p.b.nw, true, p.b.cw);   // 1.23.0 (его 16:37): шток растекса - на детали сразу, винт MAORI - как был
     for (const d of dows) add(d.E.s, d.g, d.E.n, d.E.nw, false, d.J);
   }
   // стык внутри одного шага (ящик собран заранее) - конфирматы уже стоят
@@ -5621,6 +5629,7 @@ function hwBuild(roots, a9) {
   for (let i = 0; i < ORD.st.length; i++) {
     const e = ORD.st[i];
     e.pins = []; e.dows = []; e.grp = []; e.locks = []; e.dir = null; e.camIns = null;
+    e.lks = e.cls = null;   // 1.23.0
     if (e.rep || e.k === 'do' || e.k === 'fo' || e.k === 's' || e.k === 'h') continue;
     e.pins = pins.filter(p => !p.same && p.st === i);
     e.camFit = null;
@@ -5662,7 +5671,7 @@ function hwBuild(roots, a9) {
     // 19:47 «…надо показывать в таком ракурсе, чтобы было видно конфирмат, хоть как сбоку, но не сверху… когда просто диаметр
     // его видишь, и ничего не понятно»: вид - поперёк осей конфирматов (сбоку), с той стороны модуля, где швы, чуть со стороны
     // головок; в кадре - и откуда он заходит (6 см до пласти), и куда (5 см вглубь)
-    if (e.grp.length && ORD.mod) {
+    if (e.grp.length && ORD.mod && !ORD_CLOSE) {   // 1.23.0: выключен - крупные планы по одному крепежу (ниже)
       const pts = [], wS = new V3(), cS = new V3(), us = [];
       for (const g of e.grp) {
         wS.sub(g.u);
@@ -5699,6 +5708,39 @@ function hwBuild(roots, a9) {
         e.scrB = B.clone().expandByScalar(0.05);
         e.camScr = ordFrame(e.scrB, w, true);
       }
+    }
+    // 1.23.0 (его 16:37 «…покажи мне, допустим, близко 1 конфирмат. А если эта деталь там крутится и на конфирматы, и еще на
+    // что-то, то показывай отдельно 1 конфирмат и отдельно 2 крепеж»): модуль - каждый вид крепежа шага своим крупным планом, по
+    // очереди (растексы, MAORI - поворот; конфирматы, саморезы - вкручивание); кандидаты - все этого вида, камера - на том, что
+    // виден лучше (без заслона, ближе к переду модуля) - выбирается в ordSeamCams
+    if (ORD.mod && ORD_CLOSE) {
+      const pb = (e.os[0] && prBoxOf(e.os[0].o)) || ORD.pbb || null, cP = pb ? pb.getCenter(new V3()) : new V3(), sz9 = pb ? pb.getSize(new V3()) : new V3(0.6, 0.6, 0.6);
+      const hd = Math.max(0.05, (Math.abs(sz9.x * a9.x) + Math.abs(sz9.z * a9.z)) / 2), pf = P => 0.3 * Math.max(-1, Math.min(1, P.clone().sub(cP).dot(a9) / hd));
+      const req = (L, cands, pad) => { e.seamReq = (e.seamReq || []).concat([{ cands, pad, to: L }]); };
+      const lk = [];
+      for (const mo of [false, true]) {   // растексы, потом MAORI
+        const ps = e.pins.filter(p => p.c.g && /MAORI/i.test(p.b.nm) === mo);
+        if (!ps.length) continue;
+        const L = { k: mo ? 'mao' : 'ras', g: ps.map(p => p.c.g), cam: null };
+        lk.push(L);
+        req(L, ps.map(p => {   // сверху на крышку под 45°, сбоку от штока и чуть от детали со штоком (она не заслоняет крышку)
+          const n = p.c.nw.clone().normalize(), sd = hwSideW([n, p.b.nw.clone().normalize()], null, p.c.cw.clone().sub(cP).setY(0), a9).addScaledVector(p.b.nw, 0.35).normalize();
+          return { pts: [p.c.cw.clone(), p.c.cw.clone().addScaledVector(n, 0.004), p.b.cw.clone()], w0: n.clone().multiplyScalar(0.72).addScaledVector(sd, 0.7).normalize(), axis: n, pf: pf(p.c.cw) };
+        }), 0.018);
+      }
+      if (lk.length) e.lks = lk;
+      const cl = [];
+      for (const kd of [false, true]) {   // конфирматы, потом саморезы
+        const its = e.grp.flatMap(g => g.it).filter(c => !!c.scr === kd);
+        if (!its.length) continue;
+        const L = { k: kd ? 'scr' : 'conf', its, cam: null };
+        cl.push(L);
+        req(L, its.map(c => {   // сбоку поперёк оси, чуть со стороны головки (19:47); в кадре - от начала захода (5 см до пласти) до пласти
+          const u = c.u.clone().normalize();
+          return { pts: [c.Hd.clone().addScaledVector(u, -0.053), c.Hd.clone().addScaledVector(u, 0.004)], w0: hwSideW([u], null, c.Hd.clone().sub(cP).setY(0), a9).addScaledVector(u, -0.4).normalize(), axis: u, pf: pf(c.Hd) };
+        }), 0.012);
+      }
+      if (cl.length) e.cls = cl;
     }
     const jt = e.pins.map(p => p.b.cw).concat(e.dows.map(d => d.J));
     if (ORD.mod && e.fit && e.fit.length) {   // 1.18.1: крепёж детали прилетает - камера на него (деталь - перед посадкой)
@@ -5752,7 +5794,60 @@ function hwSeamPick(pts, w0, axis, i, mv) {
   return best;
 }
 function ordSeamCams() {
-  ORD.st.forEach((e, i) => { for (const r of e.seamReq || []) e[r.key] = hwSeamPick(r.pts, r.w0, r.axis, i, r.mv); });
+  ORD.st.forEach((e, i) => {
+    for (const r of e.seamReq || []) {
+      if (!r.cands) { e[r.key] = hwSeamPick(r.pts, r.w0, r.axis, i, r.mv); continue; }
+      let best = null, bs = Infinity;   // 1.23.0: крупный план одного крепежа - тот из вида, что виден лучше
+      for (const c of r.cands) { const q = hwClosePick(c.pts, c.w0, c.axis, i, r.pad); if (q && q.sc - c.pf < bs) { bs = q.sc - c.pf; best = q.f; } }
+      r.to.cam = best;
+    }
+  });
+}
+// 1.23.0: модуль - крупные планы по одному крепежу каждого вида (false - вид на все швы шага, как в 1.18.1)
+const ORD_CLOSE = true;
+// 1.23.0: крупный план одного крепежа: его точки с запасом pad - во весь экран, камера от 14 см; направление w0, если между ним и
+// камерой ничего не стоит, иначе - поворот вокруг оси крепежа, потом - тот же вид без наклона к головке; под полом - в последнюю
+// очередь. { f - кадр, sc - заслонов × 10 + поворот }
+function hwClosePick(pts, w0, axis, i, pad) {
+  const B = new THREE.Box3();
+  for (const p of pts) B.expandByPoint(p);
+  if (B.isEmpty()) return null;
+  B.expandByScalar(pad);
+  const T = B.getCenter(new V3()), occ = (ORD.occ || []).filter(z => z.s <= i && !z.b.clone().expandByScalar(0.01).containsPoint(T)).map(z => z.b);
+  const ax = axis && axis.lengthSq() > 1e-6 ? axis.clone().normalize() : new V3(0, 1, 0), hit = new V3(), fy = ORD.flY;
+  const ws = [[w0.clone().normalize(), 0]], fl = w0.clone().addScaledVector(ax, -w0.dot(ax));
+  if (fl.lengthSq() > 0.04) ws.push([fl.normalize(), 0.3]);
+  let best = null, bs = Infinity;
+  for (const [w9, p9] of ws) {
+    for (const a of [0, 30, -30, 60, -60, 90, -90, 135, -135, 180]) {
+      const w = w9.clone().applyAxisAngle(ax, a * Math.PI / 180).normalize(), f = hwFrameNear(B, w);
+      const dir = f.E.clone().sub(f.T), L = dir.length();
+      dir.normalize();
+      const ray = new THREE.Ray(f.T.clone(), dir);
+      let n = 0;
+      for (const b of occ) { const p = ray.intersectBox(b, hit); if (p && p.distanceTo(f.T) < L) n++; }
+      const sc = n * 10 + (fy !== undefined && f.E.y < fy + 0.03 ? 5 : 0) + Math.abs(a) / 180 + p9;
+      if (sc < bs) { bs = sc; best = f; }
+      if (sc < 1) return { f, sc };
+    }
+  }
+  return best ? { f: best, sc: bs } : null;
+}
+// 1.23.0: кадр коробки bb по направлению D9 - во весь экран (как ordFrame), но ближе: от 14 см
+function hwFrameNear(bb, D9) {
+  const C = bb.getCenter(new V3()), F = D9.clone().negate(), up = new V3(0, 1, 0);
+  let R = new V3().crossVectors(F, up);
+  if (R.lengthSq() < 1e-6) R = new V3(1, 0, 0);
+  R.normalize();
+  const U = new V3().crossVectors(R, F).normalize();
+  const ty = Math.tan(17.5 * Math.PI / 180) * 0.8, tx = ty * cam.aspect / 0.8 * 0.92;
+  let d = 0.14;
+  for (const f of ORD_CN) {
+    const v = new V3(f[0] ? bb.max.x : bb.min.x, f[1] ? bb.max.y : bb.min.y, f[2] ? bb.max.z : bb.min.z).sub(C);
+    const z = v.dot(F);
+    d = Math.max(d, Math.abs(v.dot(R)) / tx - z, Math.abs(v.dot(U)) / ty - z);
+  }
+  return { E: C.clone().addScaledVector(D9, d * 1.05), T: C };
 }
 // вид сбоку на крепёж: поперёк его осей (us), с той стороны, где он (side), чуть со стороны, откуда он заходит (out)
 function hwSideW(us, out, side, a9) {
@@ -5796,21 +5891,32 @@ function hwCamFix(T, w, d0, box) {   // 1.16.0: изделие перед ниш
 function hwPlan(e) {
   const P = {};
   let u = 0;
+  const lock = () => {   // 1.23.0: модуль - повороты по видам (растексы, MAORI), у каждого - свой крупный план
+    if (!e.locks.length) return;
+    if (!e.lks) { P.lock = [u, u += 0.7]; return; }
+    const u0 = u;
+    for (const L of e.lks) { L.c = L.cam ? [u, u += 0.6] : null; L.r = [u, u += L.cam ? 1.0 : 0.7]; }
+    P.lock = [u0, u];
+  };
   if (e.k === 'mi') {   // 1.16.0: изделие - вбок, вверх, назад; со штоками - вдоль них; 1.18.0: без сдвига вбок / вверх - сразу назад
     const md = e.md;
     P.lat = md && md.lat.lengthSq() < 1e-8 ? null : [u, u += 0.8];
     P.ver = md && md.ver.lengthSq() < 1e-8 ? null : [u, u += 0.8];
     P.bk = [u, u += 1.1];
-    if (e.dir) { if (e.camIns) P.cz = [u, u += 0.6]; P.ins = [u, u += 0.9]; if (e.locks.length) P.lock = [u, u += 0.7]; }
+    if (e.dir) { if (e.camIns) P.cz = [u, u += 0.6]; P.ins = [u, u += 0.9]; lock(); }
   } else {
     P.go = [u, u += 1.0];
     P.in1 = [u, u += e.dir ? 0.7 : 0.8];
     if (e.fit && e.fit.length) { if (e.camFit) P.fitc = [u, u += 0.6]; P.fit = [u, u += 1.0]; }   // 1.18.1: крепёж детали прилетает
-    if (e.dir) { if (e.camIns) P.cz = [u, u += 0.6]; P.ins = [u, u += 0.9]; if (e.locks.length) P.lock = [u, u += 0.7]; }
+    if (e.dir) { if (e.camIns) P.cz = [u, u += 0.6]; P.ins = [u, u += 0.9]; lock(); }
   }
-  if (ORD.mod && e.grp && e.grp.length) { const cz = [u, u += 0.7], scr = [u, u += 1.5]; for (const g of e.grp) { g.cz = cz; g.scr = scr; } }   // 1.18.1: швы - разом
+  if (ORD.mod && e.cls) {   // 1.23.0: конфирматы, потом саморезы - каждый вид со своим крупным планом; вкручиваются все разом
+    for (const L of e.cls) { L.c = L.cam ? [u, u += 0.7] : null; L.r = [u, u += 1.5]; for (const c of L.its) c.r = L.r; }
+    for (const g of e.grp) { g.cz = e.cls[0].c || e.cls[0].r; g.scr = e.cls[0].r; }
+  }
+  else if (ORD.mod && e.grp && e.grp.length) { const cz = [u, u += 0.7], scr = [u, u += 1.5]; for (const g of e.grp) { g.cz = cz; g.scr = scr; } }   // 1.18.1: швы - разом
   else (e.grp || []).forEach((g, gi) => { g.cz = [u, u += gi && e.camScr ? 0.15 : 0.7]; g.scr = [u, u += 1.5]; });   // 1.17.0: вид один - дальше без перелёта
-  if (e.camIns || e.camFit || (e.grp && e.grp.length)) P.cb = [u, u += 0.7];
+  if (e.camIns || e.camFit || e.lks || (e.grp && e.grp.length)) P.cb = [u, u += 0.7];
   e.P = P;
   return Math.max(u, 0.3);
 }
@@ -5820,15 +5926,19 @@ function hwAt(e, u) {
   const end = u >= e.T[2];   // 1.16.0: шаг прошёл - шканты и штоки внутри стыка, не рисовать
   for (const d of e.dows || []) d.g.visible = !end;
   for (const p of e.pins || []) if (p.b.g) p.b.g.visible = !end;
-  if (e.locks && e.locks.length) {
+  if (e.lks) for (const L of e.lks) {   // 1.23.0: каждый вид - в своё время
+    const a = Math.PI * ordEIO(L.r ? hwK(u, L.r) : (u > 0 ? 1 : 0));
+    for (const g of L.g) g.quaternion.copy(g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), a));
+  }
+  else if (e.locks && e.locks.length) {
     const a = Math.PI * ordEIO(e.P && e.P.lock ? hwK(u, e.P.lock) : (u > 0 ? 1 : 0));
     for (const g of e.locks) g.quaternion.copy(g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), a));
   }
   for (const g of e.grp || []) {
-    const k = ordEIO(hwK(u, g.scr)), vis = u >= (g.scr ? g.scr[0] : 1e9);
     for (const c of g.it) {
       if (!c.g) continue;
-      c.g.visible = vis;
+      const r = c.r || g.scr, k = ordEIO(hwK(u, r));   // 1.23.0: модуль - время своего вида
+      c.g.visible = u >= (r ? r[0] : 1e9);
       c.g.position.copy(c.g.userData.p0).addScaledVector(c.ul, -0.05 * (1 - k));
       c.g.quaternion.copy(c.g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), -k * Math.PI * 2 * 7));
     }
@@ -5841,8 +5951,10 @@ function hwCamAt(e, u, off) {
   const ks = [];
   if (e.camFit && e.P.fitc) ks.push([e.P.fitc, sh(e.camFit)]);   // 1.18.1
   if (e.camIns && e.P.cz) ks.push([e.P.cz, sh(e.camIns)]);
+  for (const L of e.lks || []) if (L.cam && L.c) ks.push([L.c, sh(L.cam)]);   // 1.23.0: крупно - один растекс, один MAORI
   for (const g of e.grp || []) if (g.cam) ks.push([g.cz, sh(g.cam)]);
   if (e.camScr && e.grp && e.grp.length) ks.push([e.grp[0].cz, sh(e.camScr)]);   // 1.17.0: всё изделие - камера и за стеной (стена за камерой прячется сама)
+  for (const L of e.cls || []) if (L.cam && L.c) ks.push([L.c, sh(L.cam)]);   // 1.23.0: крупно - один конфирмат, один саморез
   if (!ks.length || !e.P.cb) return;
   if (u > e.P.cb[1] && e.camS) {   // 1.18.1: перескок стрелкой - камера оттуда, где была до крупного плана
     place(e.camS.E, e.camS.T, win);
