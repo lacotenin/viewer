@@ -721,6 +721,15 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.27.0 (05.12): СКЛЕЙКА - ДЕТАЛЬ, КАМЕРА - К ИСХОДНОЙ ТОЧКЕ, КОНФИРМАТ 70 - ТОЛЬКО СКВОЗЬ СКЛЕЙКУ.
+// Его 05.12 01:14 «Склейка - не связка. Склейка в сборке ведет себя как деталь. И доклейка так же»: обёртка, где все детали -
+// одной склейки («(=N)») или одной доклейки (замена склейки «(/-/N)»), - деталь, не модуль: в выборе модуля её нет
+// (ordPartWrap). Его 01:19 «Когда я нажимаю на стрелки или шкалу, камера должна всегда возвращаться к исходной точке»: стрелки и
+// шкала - камера летит к виду модуля при входе в сборку (ordCamHome), свой вид пользователя забыт. Его 01:20 «Не надо их
+// комментировать. Комментарий выходит только если нажать на крепеж»: название крепежа само не выходит, только по тапу
+// (ORD_NM_AUTO = false). Его 01:17 про конфирмат 70:
+// в мини-модели вне сборки у боковин 138 и 140 Тумбы центр (и 97, 141, 38, 57) конфирмат был 7 × 70 - отверстие соседнего
+// модуля на той же оси считалось вторым слоем склейки; теперь второй слой - только деталь той же склейки (hwSameGlue).
 // KTNium Viewer 1.26.0 (05.12): СБОРКА С ПАМЯТЬЮ ЭТАПА. Его 04.12 22:29: остановился на этапе, нажал «Закрыть», покрутил
 // изделие - при новом нажатии кнопки сборки всё как было при закрытии. «Закрыть» среди сборки модуля помнит модуль, этап
 // (деталь у камеры или модуль целиком), вид камеры, свёрнута ли деталь и её свой экран (поворот, сдвиг, масштаб); кнопка
@@ -5456,7 +5465,7 @@ function hwStaticBuild() {
       const u = f.nw.clone();
       let Hd = f.cw.clone().addScaledVector(u, -f.th), pass = f.th;
       if (f.k === 'conf') for (let i9 = 0; i9 < 3; i9++) {
-        const nx = H.find(h => (h.k === 'conf' || h.k === 'h8') && h.o !== f.o && h.cw.distanceTo(Hd) < 0.0015 && h.nw.dot(u) > 0.9);
+        const nx = H.find(h => (h.k === 'conf' || h.k === 'h8') && h.o !== f.o && h.cw.distanceTo(Hd) < 0.0015 && h.nw.dot(u) > 0.9 && hwSameGlue(h.o, f.o));   // 1.27.0: только той же склейки
         if (!nx) break;
         Hd = nx.cw.clone().addScaledVector(u, -nx.th);
         pass += nx.th;
@@ -6115,7 +6124,7 @@ function hwBuild(roots, a9) {
     const u = f.nw.clone();
     let Hd = f.cw.clone().addScaledVector(u, -f.th), pass = f.th;   // в материал соседа; головка - на наружной пласти
     if (f.k === 'conf') for (let i9 = 0; i9 < 3; i9++) {   // 1.24.0: сквозь склейку (второй слой) - головка на её наружной пласти
-      const nx = H.find(h => (h.k === 'conf' || h.k === 'h8') && h.o !== f.o && h.cw.distanceTo(Hd) < 0.0015 && h.nw.dot(u) > 0.9);
+      const nx = H.find(h => (h.k === 'conf' || h.k === 'h8') && h.o !== f.o && h.cw.distanceTo(Hd) < 0.0015 && h.nw.dot(u) > 0.9 && hwSameGlue(h.o, f.o));   // 1.27.0: только той же склейки
       if (!nx) break;
       Hd = nx.cw.clone().addScaledVector(u, -nx.th);
       pass += nx.th;
@@ -6562,7 +6571,11 @@ function hwAt(e, u) {
   }
 }
 // 1.24.0: плашка с названием крепежа крупного плана (пауза перед посадкой, перед вкручиванием)
+// 1.27.0 (его 05.12 01:20 «Не надо их комментировать. Комментарий выходит только если нажать на крепеж»): название крепежа в
+// сборке само не выходит - только по тапу на крепёж (hwTipTap); прежнее (1.24.0) - ORD_NM_AUTO = true
+const ORD_NM_AUTO = false;
 function hwNmAt(e, u) {
+  if (!ORD_NM_AUTO) return;
   if (!ORD.mod || (e.bat && e.bat.lead !== e) || u < 0 || u >= e.T[2]) return;
   const off = e.mod ? e.mod.off : null, put = (nm, P, g) => { if (nm && P) ORD.nmAt = { txt: nm, P: off ? P.clone().add(off) : P.clone(), g }; };
   const si = e.shIns;
@@ -6577,7 +6590,12 @@ function hwNmAt(e, u) {
 function hwCamMod(e, u, off) {
   if (ORD.scrub || !e.P || !e.P.cb || u < 0) return;
   if (e.bat && e.bat.lead !== e) return;   // одинаковые разом - камерой ведёт первая
-  if (!e.camB) { e.camB = { E: cam.position.clone(), T: pivot.clone() }; e.camEnd = false; e.camJ = hwJointCam(e, e.camB, off); }
+  if (!e.camB) {
+    const hm9 = ORD.cmv && ORD.ck0 && ORD.cmv.ck === ORD.ck0;   // 1.27.0: камера летит к исходной точке - вид шага от неё
+    e.camB = hm9 ? { E: ORD.ck0.E.clone(), T: ORD.ck0.T.clone() } : { E: cam.position.clone(), T: pivot.clone() };
+    e.camEnd = false;
+    e.camJ = hwJointCam(e, e.camB, off);
+  }
   if (e.camU) return;
   const sh = c => off ? { E: c.E.clone().add(off), T: c.T.clone().add(off) } : c;
   const ks = [];
@@ -6721,7 +6739,34 @@ const ORD_CO = RU ? { mag: 'Неодимовый магнит перед уст�
   : { mag: 'Neodymium magnet before installation', hinge: 'Blum CLIP top BLUMOTION 155°' };
 const ORD_MAG = /магнит|magnet/i;
 function ordNm(o) { return String((o.userData && o.userData.nm) || o.name || ''); }
-function ordAll() { return K && Array.isArray(K.asm2) ? K.asm2.filter(a => a && (byPid.get(a.pid) || [])[0]) : []; }
+function ordAll() { return K && Array.isArray(K.asm2) ? K.asm2.filter(a => a && (byPid.get(a.pid) || [])[0] && !ordPartWrap(byPid.get(a.pid)[0])) : []; }   // 1.27.0: склейка - не модуль
+// 1.27.0: метка склейки «(=N)» или доклейки «(/-/N)» в имени узла
+function ordWrapMark(o) {
+  const n = String((o.userData && (o.userData.nm || o.userData.name)) || o.name || '');
+  const g = /\(=\s*(\d*)\s*\)/.exec(n);
+  if (g) return '=' + g[1];
+  const r = /\(\s*\/\s*-\s*\/\s*(\d*)\s*\)/.exec(n);
+  return r ? '/' + r[1] : null;
+}
+function ordIsPart(o) { return !!(o && o.userData && (o.userData.sheet || (o.userData.num !== undefined && o.userData.num !== null && String(o.userData.num) !== ''))); }
+// 1.27.0: обёртка - деталь: в ней только детали (две и больше), у всех одна метка склейки или доклейки
+function ordPartWrap(P) {
+  if (!P || ordIsPart(P)) return false;
+  const ps = P.children.filter(ordIsPart);
+  if (ps.length < 2) return false;
+  let deep = false;
+  for (const c of P.children) if (!ps.includes(c)) c.traverse(z => { if (z !== c && ordIsPart(z)) deep = true; });
+  if (deep) return false;
+  const m0 = ordWrapMark(ps[0]);
+  return !!m0 && ps.every(c => ordWrapMark(c) === m0);
+}
+// 1.27.0: две детали - одна склейка (одна метка «(=N)» или общая обёртка-склейка)
+function hwSameGlue(a, b) {
+  if (!a || !b) return false;
+  const ga = ordGlueNo(a), gb = ordGlueNo(b);
+  if (ga && ga === gb) return true;
+  return !!(a.parent && a.parent === b.parent && ordPartWrap(a.parent));
+}
 // диапазон коробки вдоль направления d: [min, max]
 function ordRng(bb, d) {
   let lo = Infinity, hi = -Infinity;
@@ -7012,7 +7057,7 @@ function ordCamGo(ck) {
 function ordCamTick(now) {
   const m = ORD.cmv;
   if (!m) return;
-  const k = ordEIO((now - m.s) / (900 * ORD_SLOW));   // 1.17.0: перелёт к виду шага - втрое медленнее
+  const k = ordEIO((now - m.s) / (m.ms || 900 * ORD_SLOW));   // 1.17.0: перелёт к виду шага - втрое медленнее; 1.27.0: к исходной точке - своё время
   const T = m.T0.clone().lerp(m.ck.T, k);
   place(m.E0.clone().lerp(m.ck.E, k), T, { cx: 0, cy: 0, h: win.h });
   pivot.copy(T);
@@ -7288,6 +7333,7 @@ function ordEnterMod(D, free) {   // 1.19.0: free - свободная сбор�
   let w = cam.position.clone().sub(cD).normalize();
   if (w.dot(a9) < 0.25 || Math.abs(w.y) > 0.85) w = D9.clone();
   const ck = ordFrame(bD, w, true);
+  ORD.ck0 = ck;   // 1.27.0: исходная точка камеры сборки
   nearFor(ck.E.distanceTo(ck.T));
   nearP = Math.min(nearP, 0.02);
   proj();
@@ -8703,6 +8749,7 @@ ordBar.addEventListener('pointerdown', e => {
   try { ordBar.setPointerCapture(e.pointerId); } catch (_) {}
   ORD.drag = { id: e.pointerId };
   ORD.scrub = true;
+  ordCamHome();   // 1.27.0
   ordBarGo(ordBarT(e.clientX, false));
 });
 ordBar.addEventListener('pointermove', e => { if (ORD.drag && ORD.drag.id === e.pointerId) ordBarGo(ordBarT(e.clientX, false)); });
@@ -8985,8 +9032,20 @@ ordBtn.addEventListener('pointerdown', () => { ordLong = false; clearTimeout(ord
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) ordBtn.addEventListener(ev, () => clearTimeout(ordLp));
 ordBtn.addEventListener('contextmenu', e => e.preventDefault());
 ordBtn.addEventListener('click', e => { e.stopPropagation(); if (ordLong) { ordLong = false; return; } if (ORD.mem && ordResume(ORD.mem)) return; ORD.mem = null; ordGo(); });   // 1.22.0: ссылка на модуль - анимация его сборки (свободная - в корзине)   // 1.18.0: сначала - выбор модуля; 1.19.0: ссылка на модуль - свободная сборка
-ordPv.addEventListener('click', e => { e.stopPropagation(); ordBack(); });
-ordNx.addEventListener('click', e => { e.stopPropagation(); ordFwd(); });
+// 1.27.0 (его 05.12 01:19 «Когда я нажимаю на стрелки или шкалу, камера должна всегда возвращаться к исходной точке»): стрелки и
+// шкала - камера летит к виду модуля при входе в сборку; свой вид пользователя у шагов забыт
+function ordCamHome() {
+  if (!ORD.on || !ORD.mod || !ORD.ck0) return;
+  for (const e of ORD.st) e.camU = false;
+  if (ORD.cmv && ORD.cmv.ck === ORD.ck0) return;   // уже летит туда
+  zoomT = 1;
+  ORD.ckCur = null;
+  ordCamGo(ORD.ck0);
+  if (ORD.cmv) ORD.cmv.ms = 320;   // быстро: до того, как деталь полетит на место
+  dirty = true;
+}
+ordPv.addEventListener('click', e => { e.stopPropagation(); ordCamHome(); ordBack(); });
+ordNx.addEventListener('click', e => { e.stopPropagation(); ordCamHome(); ordFwd(); });
 ordMn.addEventListener('click', e => { e.stopPropagation(); if (ORD.on) ordMinSet(!ORD.mt); });
 $('ordx').addEventListener('click', e => { e.stopPropagation(); if (ORD.pick && !ORD.on) ordPickEnd(); else ordExit(); });
 for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'wheel']) { ordEl.addEventListener(ev, e => e.stopPropagation(), { passive: true }); ordBtn.addEventListener(ev, e => e.stopPropagation(), { passive: true }); }
@@ -8995,7 +9054,7 @@ window.__ord = () => ({ pick: ORD.pick, mod: ORD.mod, pre: ORD.pre, on: ORD.on, 
   lt: ORD.lt ? Object.keys(ORD.lt).length : -1, labs: (ORD.labs || []).length, zf: +ORD.zf.toFixed(2), mf: +ORD.mf.toFixed(2),
   vis: ORD.st.map(e => (e.lab && e.lab.visible ? 'L' : '') + (e.cap && e.cap.visible ? 'C' : '')).join(',') });
 window.__ordZoom = () => { ordZoom(); return ORD.zt; };
-window.__ordDbg = src => (new Function('c', src))({ ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordFwd, ordBack, ordMinSet, ordWs, ordPartNav, ordPartRot, ordPartPan, ordPartZoom, hwTipAt, hwTipTap, hwTipOf, HWT, HWS, hwStaticBuild, hwStaticOn, hwStaticOff, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval, ofTouch, ofShrink, ordFreeCanOut, ofHitBody, ofBoxBody, ofSeg, ordJv, ordRng, ofTiltPlan, ordFreeAt, ordFreeTiltAt, ofRotBody, ofHitAt, ofRun, ofShrinkBy, ordFreeLaRun, ordFreeLaRes, ordFreeLaTick, ofLaSearch, ofLaJob, ofLaSt, ordFreeSync, ordPhysOrder });
+window.__ordDbg = src => (new Function('c', src))({ ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordAll, ordPartWrap, ordCamHome, ordUserCam, ordFwd, ordBack, ordMinSet, ordWs, ordPartNav, ordPartRot, ordPartPan, ordPartZoom, hwTipAt, hwTipTap, hwTipOf, HWT, HWS, hwStaticBuild, hwStaticOn, hwStaticOff, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval, ofTouch, ofShrink, ordFreeCanOut, ofHitBody, ofBoxBody, ofSeg, ordJv, ordRng, ofTiltPlan, ordFreeAt, ordFreeTiltAt, ofRotBody, ofHitAt, ofRun, ofShrinkBy, ordFreeLaRun, ordFreeLaRes, ordFreeLaTick, ofLaSearch, ofLaJob, ofLaSt, ordFreeSync, ordPhysOrder });
 window.__ordFree = () => (ORD.free ? { n: ORD.free.it.length, seq: ORD.free.seq.map(it => it.lab), it: ORD.free.it.map(it => [it.lab, it.k, ORD.free.seq.includes(it), it.bad, it.lk, !!it.fl, it.cur ? +it.cur.length().toFixed(3) : null, it.futY ? it.futY.map(z => z.lab) : null, it.btn ? it.btn.className : '']) } : null);   // 1.19.0: проба   // 1.18.0: проба
 window.__ordXY = pid => { const P = (byPid.get(pid) || [])[0]; if (!P) return null; const c = new THREE.Box3().setFromObject(P).getCenter(new V3()).project(cam); return [(c.x + 1) / 2 * window.innerWidth, (1 - c.y) / 2 * window.innerHeight]; };   // 1.18.0: проба
 window.__ordMod = () => ORD.on && ORD.mod ? { st: ORD.st.map(e => [e.k, e.s.n || '', +e.t0.toFixed(2), e.os[0] && e.os[0].D ? e.os[0].D.toArray().map(v => +v.toFixed(2)) : null, e.os[0] ? !!e.os[0].flipA : null, e.camIns ? 1 : 0, e.camScr ? 1 : 0, (e.pins || []).length, (e.grp || []).length]),
