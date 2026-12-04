@@ -721,6 +721,11 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.26.0 (05.12): СБОРКА С ПАМЯТЬЮ ЭТАПА. Его 04.12 22:29: остановился на этапе, нажал «Закрыть», покрутил
+// изделие - при новом нажатии кнопки сборки всё как было при закрытии. «Закрыть» среди сборки модуля помнит модуль, этап
+// (деталь у камеры или модуль целиком), вид камеры, свёрнута ли деталь и её свой экран (поворот, сдвиг, масштаб); кнопка
+// сборки - сразу туда же, без выбора модуля. Шаги - те же: модуль собирается от того же вида, что в первый раз. Собран до
+// конца - памяти нет, кнопка - как раньше. Удержание кнопки сборки (0,6 с) - выбор модуля заново, память забыта.
 // KTNium Viewer 1.25.0 (04.12): КРЕПЁЖ В МИНИ-МОДЕЛИ. Его 23:10 «…сделай так, чтобы в общей модели, в мини-модели тоже были
 // нарисованы все вот эти фурнитуры, растексы, чтобы было так же, как там»: после открытия модели - крепёж всех изделий, как в
 // собранном: бочонки растекса (замок повёрнут) и гнёзда MAORI в своих отверстиях, штоки и кронштейны MAORI - к ним, шканты - в
@@ -7162,6 +7167,8 @@ function ordEnterMod(D, free) {   // 1.19.0: free - свободная сбор�
   ORD.cam0 = { E: cam.position.clone(), F: fwd(), win: { ...win }, par, zoomZ, zoomT, piv: pivot.clone(), pok: pivotOk, nearP };
   const a9 = fr9 ? fr9.clone() : new V3(cam.position.x - C.x, 0, cam.position.z - C.z).normalize();
   ORD.a9 = a9;
+  ORD.camA = ORD.cam0;   // 1.26.0: вид входа - от него сторона модуля и порядок шагов (память этапа)
+  ORD.mdD = D;
   ordRealOrder(L, a9);   // 1.18.1: очерёдность - как собирают
   if (!free) ordPhysOrder(L, a9, D);   // 1.22.0: и чтобы каждая встала
   par = false;
@@ -8887,6 +8894,7 @@ function ordExitKeep() {
 }
 function ordExit(keepCam) {
   if (!ORD.on) return;
+  ordMemSave(keepCam);   // 1.26.0: память этапа
   ordFreeEnd();   // 1.19.0
   ORD.pu = ORD.curShow = null;   // 1.24.0
   ordMnLab(null);
@@ -8935,7 +8943,48 @@ function ordExit(keepCam) {
   hwStaticOn();   // 1.25.0: крепёж мини-модели - на месте
   dirty = true;
 }
-ordBtn.addEventListener('click', e => { e.stopPropagation(); if (ORD.link) ordEnterMod(ORD.link); else ordPickStart(); });   // 1.22.0: ссылка на модуль - анимация его сборки (свободная - в корзине)   // 1.18.0: сначала - выбор модуля; 1.19.0: ссылка на модуль - свободная сборка
+// 1.26.0 (его 04.12 22:29): память этапа сборки - «Закрыть» среди сборки помнит, где остановился; кнопка сборки - туда же
+function ordCamNow() { return { E: cam.position.clone(), F: fwd(), win: { ...win }, par, zoomZ, zoomT, piv: pivot.clone(), pok: pivotOk, nearP }; }
+function ordCamPut(c) {
+  par = c.par; zoomZ = c.zoomZ; zoomT = c.zoomT; nearP = c.nearP;
+  place(c.E, c.E.clone().add(c.F), c.win);
+  pivot.copy(c.piv); pivotOk = c.pok;
+  proj();
+}
+function ordMemSave(keepCam) {
+  const end = ORD.t >= ORD.dur - 1e-4 && ORD.goal >= ORD.dur - 1e-4;
+  if (keepCam || end || !ORD.mod || ORD.free || !ORD.mdD || !ORD.camA || !ORD.st.length) { ORD.mem = null; return; }   // собран до конца - памяти нет
+  const pu = ORD.pu, i9 = pu && pu.e ? ORD.st.indexOf(pu.e) : -1;
+  ORD.mem = { K, D: ORD.mdD, c0: ORD.camA, cam: ordCamNow(), pre: !!ORD.pre, t: ORD.pre ? 0 : ORD.goal, mt: ORD.mt, zt: ORD.zt,
+    pu: i9 >= 0 ? { i: i9, q: pu.q.clone(), x: pu.x, y: pu.y, k: pu.k } : null };
+}
+function ordResume(M) {
+  if (!M || M.K !== K || ORD.on || ORD.pick || !root || !(byPid.get(M.D.pid) || [])[0]) return false;
+  const c0 = ordCamNow();   // вид до нажатия - к нему вернёт «Закрыть»
+  ordCamPut(M.c0);          // вид первого входа - та же сторона модуля и те же шаги
+  if (!ordEnterMod(M.D)) { ordCamPut(c0); return false; }
+  ORD.cam0 = c0;
+  ORD.cmv = null;
+  if (!M.pre) { ORD.pre = false; ORD.t = ORD.goal = Math.min(M.t, ORD.dur); ordSet(ORD.t); ORD.cmv = null; }
+  ordCamPut(M.cam);         // вид в миг «Закрыть»
+  ORD.zf = ORD.zt = M.zt;
+  ordMinSet(M.mt);
+  ORD.mf = M.mt;
+  if (!M.pre) {
+    const pu = ORD.pu;
+    if (M.pu && pu && ORD.st.indexOf(pu.e) === M.pu.i) { pu.q.copy(M.pu.q); pu.x = M.pu.x; pu.y = M.pu.y; pu.k = M.pu.k; }
+    ordSet(ORD.t);
+  }
+  ordIco();
+  dirty = true;
+  return true;
+}
+function ordGo() { if (ORD.link) ordEnterMod(ORD.link); else ordPickStart(); }
+let ordLp = 0, ordLong = false;   // удержание кнопки сборки - выбор модуля заново
+ordBtn.addEventListener('pointerdown', () => { ordLong = false; clearTimeout(ordLp); ordLp = setTimeout(() => { if (ORD.on || ORD.pick) return; ordLong = true; ORD.mem = null; ordGo(); }, 600); });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) ordBtn.addEventListener(ev, () => clearTimeout(ordLp));
+ordBtn.addEventListener('contextmenu', e => e.preventDefault());
+ordBtn.addEventListener('click', e => { e.stopPropagation(); if (ordLong) { ordLong = false; return; } if (ORD.mem && ordResume(ORD.mem)) return; ORD.mem = null; ordGo(); });   // 1.22.0: ссылка на модуль - анимация его сборки (свободная - в корзине)   // 1.18.0: сначала - выбор модуля; 1.19.0: ссылка на модуль - свободная сборка
 ordPv.addEventListener('click', e => { e.stopPropagation(); ordBack(); });
 ordNx.addEventListener('click', e => { e.stopPropagation(); ordFwd(); });
 ordMn.addEventListener('click', e => { e.stopPropagation(); if (ORD.on) ordMinSet(!ORD.mt); });
