@@ -29,8 +29,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 /* 1.31.32 (его 22:15): лифт сцен - столбиком в правом нижнем углу, под «−» */
 #scenes, body.land #scenes { left: auto; right: calc(10px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom));
   width: calc(50vw - 50px); max-width: 300px; height: 136px; padding: 0; }
-#sw { position: relative; height: 40px; pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none;
-  -webkit-touch-callout: none; }   /* 1.8.2: простая лента — плашки в ряд, листается пальцем */
+#sw { position: relative; height: 40px; pointer-events: none; touch-action: none; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; }   /* 1.8.2: простая лента — плашки в ряд, листается пальцем; 1.31.37: касание - только по плашкам */
+#sw .b { pointer-events: auto; }
 .b { flex: none; border: 0; border-radius: 18px; padding: 9px 14px; background: #e4e6ea; color: #222; font: inherit;
   text-decoration: none; cursor: pointer; }
 .b.on { background: var(--na, #6c98a3); color: #fff; }
@@ -64,6 +65,9 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
 #sw, #scenes.zm2 #sw, body.land #sw, body:not(.land) #sw, body:not(.land) #scenes.zm2 #sw { margin: 0; height: 100%;
   -webkit-clip-path: inset(0 -60px 0 -60px); clip-path: inset(0 -60px 0 -60px); }   /* 1.31.32: режется сверху и снизу */
 #sw .b { top: 0; bottom: auto; left: auto; right: 0; max-width: 100%; transform-origin: 100% 50%; }   /* 1.31.35: сверху вниз */
+/* 1.31.37 (его 06.12 00:05 «Спрячь сцены справа так чтоб они были вровень с кружками. Свайп по ним влево вытаскивает их полностью. Лифт
+   на них работает в обеих видах. Начали работу, сцены прячутся»): спрятаны - уехали вправо, на виду 44 точки - столбиком с кружками «+» и «−» */
+#scenes.hid #sw { -webkit-clip-path: inset(0 0 0 -60px) !important; clip-path: inset(0 0 0 -60px) !important; }
 /* 1.7.0: справа — капсулы деталей сцены, листаются по кругу */
 #pw { position: fixed; right: 8px; top: 120px; z-index: 2; display: none; width: 0; height: 300px; pointer-events: none; }
 #pw .c { position: absolute; right: 0; top: 50%; height: 34px; margin-top: -17px; max-width: min(46vw, 210px); padding: 0 13px;
@@ -180,6 +184,12 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
 #vn .r button { height: 38px; padding: 0 16px; border: 0; border-radius: 19px; font: inherit; font-size: 15px; color: var(--nf); background: var(--lgf); box-shadow: var(--lgs); cursor: pointer; }
 #vn .r button.rec { color: #fff; background: #b94a48; }
 /* 1.31.30: плашка фона и цветов (как стиль SketchUp: фон, небо, земля) и акцент; бегунки H, L, S - как в палитре KTNium */
+/* 1.31.37 (его 06.12 00:06 «Иконку палитры сделай разноцветный градиент становящийся прозрачным к краю круга»): кнопка «Фон и цвета» -
+   круг цветов (по кругу - все оттенки), от середины к краю - в прозрачность */
+#bgb .cw { position: absolute; inset: 1px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 0deg, #ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #007aff, #5856d6, #af52de, #ff2d55, #ff3b30);
+  -webkit-mask: radial-gradient(closest-side, #000 0%, #000 18%, rgba(0,0,0,.78) 48%, rgba(0,0,0,.3) 76%, transparent 100%);
+  mask: radial-gradient(closest-side, #000 0%, #000 18%, rgba(0,0,0,.78) 48%, rgba(0,0,0,.3) 76%, transparent 100%); }
 #bgp { position: fixed; left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom));
   z-index: 12; display: none; flex-direction: column; gap: 7px; padding: 12px 12px 10px; border-radius: 20px; background: var(--np, rgba(40,40,42,.96)); color: var(--nf, #fff);
   box-shadow: inset 0 0 0 1px var(--nl, rgba(255,255,255,.12)), 0 10px 26px rgba(0,0,0,.35); max-width: 520px; margin: 0 auto; max-height: calc(100vh - 90px); overflow-y: auto; }
@@ -658,7 +668,7 @@ body.ordmod.ordpp #orb #opz, body.ordmod.ordps #orb #opy { display: inline; }
 #ord #ordm.pp:not(.ps) svg.pz, #ord #ordm.pp.ps svg.py { display: block; transform: none; }
 #ord #ordm.pp.on { background: var(--lgf); color: var(--nf); }
 #hwtip span { white-space: pre-line; font-size: 23px; line-height: 28px; padding: 9px 16px; border-radius: 16px; max-width: 86vw; }   /* 1.29.0: профиль и лента - строками; его 02:06 «…на 50% крупнее шрифт…» */
-body.ordon.ordmin #orb { display: block !important; bottom: calc(14px + env(safe-area-inset-bottom)) !important; }   /* 1.31.8: как в обычном режиме */   /* 1.14.0: свёрнута - шар над кнопкой (над подписью) и «+ / −» сбоку */
+body.ordon.ordmin #orb { display: block !important; bottom: calc(46px + env(safe-area-inset-bottom)) !important; }   /* 1.31.8: как в обычном режиме */   /* 1.14.0: свёрнута - шар над кнопкой (над подписью) и «+ / −» сбоку */
 body.ordon.ordmin #zm { display: flex !important; }
 #ord #ordn { background: var(--lgo); box-shadow: var(--lgso); color: #fff; }   /* 1.14.0: «вперёд» - главная */
 #ord #ordx { position: fixed; left: calc(10px + env(safe-area-inset-left)); right: auto; top: calc(8px + env(safe-area-inset-top)); width: 44px; height: 44px;
@@ -706,8 +716,8 @@ body.ordpick #ordp, body.ordpick #ordm, body.ordpick #ordn { display: none !impo
    сделай ее вертикальной и поставь ее слева. Снизу вверх пускай идет эта точка. Потом три кнопки… стрелки, их сделай точно такой же
    формы, как у нас идет форма кнопок сцен, такие капсулы»): шар - над лентой (как в обычном), стрелки - капсулы на месте ленты сцен,
    шкала - столбиком слева, точка - снизу вверх */
-body.ordpick #orb { display: block !important; bottom: calc(14px + env(safe-area-inset-bottom)) !important; }
-body.ordmod #orb { display: block !important; bottom: calc(14px + env(safe-area-inset-bottom)) !important; }
+body.ordpick #orb { display: block !important; bottom: calc(46px + env(safe-area-inset-bottom)) !important; }
+body.ordmod #orb { display: block !important; bottom: calc(46px + env(safe-area-inset-bottom)) !important; }   /* 1.31.37: шар - выше на половину своей высоты */
 body.ordmod #zm, body.ordpick #zm { display: flex !important; }
 body.ordmod #ordc { display: none !important; }   /* 1.18.1 (его 19:31): подписи шага (чёрные плашки) нет */
 #ordbar { position: fixed; left: calc(14px + env(safe-area-inset-left)); width: 30px; top: calc(76px + env(safe-area-inset-top));
@@ -858,7 +868,7 @@ body.ordmod #ord button { pointer-events: auto; }
   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="lk-tex"><rect x="4" y="4" width="16" height="16" rx="3"/>
   <path d="M4.5 12.5l8-8M4.8 18.2L18.2 4.8M11.5 19.5l8-8"/></g><g class="lk-col"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".45"/></g>
   <g class="lk-mono"><rect x="4" y="4" width="16" height="16" rx="3"/></g></svg></button>
-<button id="bgb" class="fb" type="button" aria-label="Background"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.3" fill="currentColor"/><circle cx="15.5" cy="12" r="2.3" fill="currentColor"/><circle cx="7" cy="17" r="2.3" fill="currentColor"/></svg></button>
+<button id="bgb" class="fb" type="button" aria-label="Background"><i class="cw"></i></button>
 <button id="vnb" class="fb" type="button" aria-label="Voice note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
 <button id="fcb" class="fb" type="button" aria-label="Hide fronts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="1.6"/><path d="M12 3.5v17M9.6 10.4v3.2M14.4 10.4v3.2"/></svg></button>
@@ -884,6 +894,23 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.37 (06.12): РОДНАЯ КРОМКА ПОСЛЕ СРЕЗА ПП; СЦЕНЫ СПРЯТАНЫ СПРАВА; БЕГУНКИ ФОНА; ШАР ВЫШЕ; КАРНИЗ БЕЗ ОШИБКИ:
+// - его 05.12 23:51 «После отпила припуска, деталь уже имеет родную кромку а не черную метку пп»: метка ПП на торце (тёмная «Edge 45p»)
+//   после среза - материал детали: в примерке - как только кусок припуска отходит, в сборке - у детали с начала модуля до выхода из
+//   сборки (всё изделие - и у поставленных модулей); вне сборки - как в модели (PPE, ppMarks, ppEdOn, ppEdDone, ppEdBack);
+// - его 05.12 23:58 «Пч красная плашка на карнизе? Там на магнитах - поднятие по высоте не требуется»: проверка пути спереди считала, что
+//   концы планок карниза (89, 98, на секциях) за боковыми доборами 66, 99 - нужен подъём 19 мм, до потолка 0 - ошибка; модуль с магнитами
+//   (ordMag) подъёма не ждёт - ошибки нет (порядок во вьюере - как был: карниз раньше боковых доборов);
+// - его 06.12 00:02 «Бегунки в палитре не бегают, а только нажимаются»: палец по странице глушился (touchmove preventDefault - чтобы
+//   страница не ехала) и на бегунках плашки «Фон и цвета» - теперь плашка из этого исключена, бегунки ведутся пальцем;
+// - его 06.12 00:03 «Сд небо и землю которые сейчас по умолчанию»: небо и земля - включены по умолчанию (цвета - те же);
+// - его 06.12 00:05 «Спрячь сцены справа так чтоб они были вровень с кружками. Свайп по ним влево вытаскивает их полностью. Лифт на них
+//   работает в обеих видах. Начали работу, сцены прячутся»: сцены уехали вправо - на виду по 44 точки (начало плашки, номер сцены)
+//   столбиком с кружками «+» и «−»; свайп влево по ним - целиком; вверх-вниз - лифт и так, и так; касание мимо сцен - прячутся; тап по
+//   плашке - её сцена, как было;
+// - его 06.12 00:06 «Иконку палитры сделай разноцветный градиент становящийся прозрачным к краю круга»: кнопка «Фон и цвета» - круг
+//   цветов, к краю - в прозрачность;
+// - его 06.12 00:09 «Подними шар на 50% от своей высоты»: шар - на 32 точки выше (низ 46), везде.
 // KTNium Viewer 1.31.36 (05.12): ЭТАП С НУЛЯ; СВЕРЛЕНИЕ - У СВОЕЙ ДЕТАЛИ; СТЯЖКА СНИЗУ - РЕНТГЕНОМ. Его 23:40 «Если нажать на номер этапа,
 // то шкала должна начинаться с нуля»; 23:43 «Сверление под шаблон должно быть показано непосредственно когда появляется соответствующая
 // деталь»; 23:38 «Пч не показано как прикручивается планка за ручками на свое место?»:
@@ -2628,7 +2655,7 @@ function begin(e) {
 }
 // 1.3.2: движение пальца — модели, а не окну (шторка Safari в приложении закрывалась движением вниз); 1.8.0: и полоса
 // сцен, капсулы, карточка — свои (в 1.7.0 эта строка выпала при переделке жестов — вернул)
-document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #ns, #dm, #hp, #ofl, #ofl2') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
+document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #ns, #dm, #hp, #ofl, #ofl2, #bgp') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
 // 1.9.4: касание модели, ленты сцен, капсул, карточки раскроя и ручки куба — себе целиком (preventDefault на touchstart):
 // системной лупе, выделению и увеличению iOS не достаётся (жесты — на pointer-событиях, им это не мешает)
 for (const el9 of [canvas, $('scenes'), $('pw'), $('sh'), $('hdm')]) if (el9) el9.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
@@ -2813,7 +2840,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
       size9(el, sz9);
     });
     // 1.9.26: шар — у низа (лента сцен есть — над ней), «+» и «−» — справа столбиком выше шара
-    orbEl.style.bottom = 'calc(14px + env(safe-area-inset-bottom))';   // 1.31.32: шар - всегда у низа
+    orbEl.style.bottom = 'calc(46px + env(safe-area-inset-bottom))';   // 1.31.32: шар - всегда у низа; 1.31.37 (его 06.12 00:09 «Подними шар на 50% от своей высоты»): +32
     const zb9 = swPlace(one, true);   // 1.31.32: лифт сцен - справа внизу, «−» - над ним
     zmE.style.left = zmE.style.right = '';
     zmE.style.bottom = 'calc(' + zb9 + 'px + env(safe-area-inset-bottom))';
@@ -2836,7 +2863,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
     el.style.bottom = 'calc(' + (b0 + (n - 1 - i) * (sz + gp)) + 'px + env(safe-area-inset-bottom))';
     size9(el, sz);
   });
-  orbEl.style.bottom = 'calc(14px + env(safe-area-inset-bottom))';   // 1.31.32: шар - всегда у низа
+  orbEl.style.bottom = 'calc(46px + env(safe-area-inset-bottom))';   // 1.31.32: шар - всегда у низа; 1.31.37: +32 (половина высоты)
   const zb9 = swPlace(one, false);   // 1.31.32: лифт сцен - справа внизу, «−» - над ним
   zmE.style.left = zmE.style.right = '';
   zmE.style.bottom = 'calc(' + zb9 + 'px + env(safe-area-inset-bottom))';
@@ -10021,6 +10048,7 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   for (const e of ORD.st) if (e.bat && e.bat.lead !== e) hwPlanSync(e, e.bat.lead);   // 1.24.0: одинаковые - разом, по времени первой
   for (const e of ORD.st) if (e.P && e.P.dimF && !e.fxd) { const F9 = e.os[0].o.userData.fixDim; e.fxCam = fixDimCam(F9, ordModOff(md, 0)); e.fxd = fixDimMake(F9, e.fxCam.e); e.fxTxt = FIX_L.dim(F9.d); }   // 1.31.33
   ORD.pp = free ? null : ppBuild(md, ch, a9);   // 1.31.0: ПП - примерка и срез до стены, сверление по шаблону - перед сборкой
+  if (!free) { if (ORD.pp) for (const f of ORD.pp.fits) ppEdOn(f); if (ch) ppEdDone(ch); }   // 1.31.37: ПП срезан - родная кромка (до ordHolesCut)
   let t = 0.3 + (ORD.pp ? ORD.pp.dur : 0);
   ORD.tpl = free ? null : tplBuild(md, ch, a9, 0);   // 1.31.25 (его 18:43): сверление по шаблону под петли
   ORD.ons = free ? null : onsBuild(md, ch, a9, 0);   // 1.31.33 (его 22:24): планка на саморезах - Ø4 насквозь
@@ -11780,6 +11808,7 @@ function ordEnter() {
 // 1.16.0: не вышло - всё как было
 function ordExitKeep() {
   ppDrop();   // 1.31.0
+  if (!ORD.chain) ppEdBack();   // 1.31.37
   for (const [o, p0] of (ORD.rep || []).reverse()) { p0.add(o); delete o.userData.ordAtt; }
   ORD.rep = [];
   for (const [o, v, p, q, sc] of ORD.keep) { o.visible = v; if (p) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(sc); } }
@@ -11809,6 +11838,7 @@ function ordExit(keepCam, chainGo) {   // 1.30.0: chainGo - всё издели�
   ORD.drag = null;
   ORD.scrub = false;
   ordHolesBack();   // 1.18.0: материалы деталей и опор - свои, стенок отверстий нет
+  if (!chainGo) ppEdBack();   // 1.31.37: метки ПП - как в модели (всё изделие - после последнего модуля)
   for (const e of ORD.st || []) if (e.fxd) { fixDimDrop(e.fxd); e.fxd = null; }   // 1.31.33
   ORD.goal = ORD.t;
   ORD.mf = 0;
@@ -11928,7 +11958,7 @@ function ordChainOrder() {
       }
     };
     walk(P);
-    its.push({ D, P, bb, bx, bo, wrap: ordPartWrap(P), dob: ordDob(P), top: bx.length ? Math.max(...bx.map(b => b.max.y)) : bb.max.y });
+    its.push({ D, P, bb, bx, bo, wrap: ordPartWrap(P), dob: ordDob(P), mag: ordMag(P), top: bx.length ? Math.max(...bx.map(b => b.max.y)) : bb.max.y });
   }
   if (!its.length) return null;
   const all = new THREE.Box3();
@@ -12016,7 +12046,9 @@ function ordChainOrder() {
   { const pl9 = [];
     for (const D of out) {
       const B = its.find(z => z.D === D), pb = [], Lf = lift(B, pl9, pb), cap = ceY !== undefined ? ceY - B.top : Infinity;
-      if (Lf.h > cap + 0.002) {
+      // 1.31.37 (его 05.12 23:58 «Пч красная плашка на карнизе? Там на магнитах - поднятие по высоте не требуется»): на магнитах (карниз,
+      // фальш-планки) - не поднимается, ставится, как есть: ошибки подъёма нет (порядок во вьюере - как был)
+      if (Lf.h > cap + 0.002 && !B.mag) {
         const by = new Map();
         for (const [A, o9, h9] of pb) if (h9 > cap + 0.002) { const k9 = A.D.pid; const r9 = by.get(k9) || { A, h: 0, parts: new Map() }; r9.h = Math.max(r9.h, h9); r9.parts.set(o9, Math.max(r9.parts.get(o9) || 0, h9)); by.set(k9, r9); }
         errs.push({ pid: D.pid, nm: String(D.nm || ''), cap, by: [...by.values()] });
@@ -12073,6 +12105,11 @@ function ordChainOrder() {
 }
 // 1.30.1 (его 03:13 «…Все доборы всегда в конце», «То что на магнитах всегда в конце»): добор и то, что на магнитах, - все детали
 // полосы (меньшая сторона пласти до 150 мм) и есть торец ПП (TF) или магнит; модуль с магнитами под фальш-планки (Секция) - не добор
+function ordMag(P) {   // 1.31.37: в модуле - магниты (держится на них)
+  let mag = false;
+  P.traverse(o => { if (!mag && /магнит|magnet/i.test(String((o.userData && (o.userData.nm || o.userData.name)) || o.name || ''))) mag = true; });
+  return mag;
+}
 function ordDob(P) {
   let np = 0, narrow = true, tf = false, mag = false;
   P.traverse(o => {
@@ -12217,11 +12254,47 @@ function ppFrame(bb, D, dmin) {
   return { E: C.clone().addScaledVector(D, d * 1.05), T: C };
 }
 // заготовка детали f: копия детали (свои материалы), куски припуска, разметка на лицевой пласти
+// 1.31.37 (его 05.12 23:51 «После отпила припуска, деталь уже имеет родную кромку а не черную метку пп»): метка ПП - тёмная «Edge…»
+// (Edge 45p) на торцах ПП - после среза припуска родная кромка, как у прочих торцов: материал детали. Сетки метки - те, у которых все
+// грани на торцах ПП, что у стены, пола, потолка (ppFaces). Примерка - со среза (кусок отходит); в сборке - деталь с родной кромкой с
+// начала модуля до выхода из сборки (всё изделие - и у поставленных модулей); вне сборки - как в модели
+const PPE = new Map();   // сетка метки ПП -> её материал в модели
+function ppMain(ms) {   // материал детали (не кромка)
+  for (const m of ms) for (const mt of [].concat(PPE.get(m) || m.material)) if (mt && !/^edge\b/i.test(mt.name || '')) return mt;
+  return [].concat(PPE.get(ms[0]) || ms[0].material)[0];
+}
+function ppMarks(f) {   // сетки метки ПП детали (f - ppFaces)
+  const inv = f.M.clone().invert(), out = [], v = [new V3(), new V3(), new V3()];
+  const pl = f.fc.map(z => ({ ax: z.ax, at: z.sg > 0 ? f.lb.max.getComponent(z.ax) : f.lb.min.getComponent(z.ax), tol: 0.0015 / Math.max(1e-6, Math.abs(f.sc.getComponent(z.ax))) }));
+  for (const m of f.ms) {
+    const mt0 = PPE.get(m) || m.material;
+    if (!mt0 || Array.isArray(mt0) || !/^edge\b/i.test(mt0.name || '')) continue;
+    const g = m.geometry, P = g.attributes.position, I = g.index, n = I ? I.count : P.count, L = inv.clone().multiply(m.matrixWorld);
+    let ok = n >= 3;
+    for (let i = 0; i + 2 < n && ok; i += 3) {
+      for (let k = 0; k < 3; k++) v[k].fromBufferAttribute(P, I ? I.getX(i + k) : i + k).applyMatrix4(L);
+      ok = pl.some(q => v.every(w => Math.abs(w.getComponent(q.ax) - q.at) < q.tol));
+    }
+    if (ok) out.push(m);
+  }
+  return out;
+}
+function ppEdOn(f) {   // деталь - с родной кромкой (ПП срезан)
+  const main = ppMain(f.ms);
+  if (!main) return;
+  for (const m of ppMarks(f)) { if (!PPE.has(m)) PPE.set(m, m.material); m.material = main; }
+}
+function ppEdDone(ch) {   // всё изделие: у поставленных модулей ПП уже срезаны
+  for (const P of ordChainDone(ch)) P.traverse(o => { const u9 = o.userData; if (u9 && u9.num !== undefined && u9.sheet && Array.isArray(u9.sheet.codes)) { const f = ppFaces(o); if (f) ppEdOn(f); } });
+}
+function ppEdBack() {   // вне сборки - метка ПП, как в модели
+  for (const [m, mt] of PPE) m.material = mt;
+  PPE.clear();
+}
 function ppFitMake(S, f) {
   const { M, lb, sc, ti, fc, ms } = f;
-  let main = null;
-  for (const m of ms) for (const mt of [].concat(m.material)) if (mt && !main && !/^edge\b/i.test(mt.name || '')) main = mt;   // кромка ПП - тёмная метка торца
-  if (!main) main = [].concat(ms[0].material)[0];
+  const main = ppMain(ms), marks = new Set(ppMarks(f));   // кромка ПП - тёмная метка торца; 1.31.37: после среза - родная (main)
+  f.eds = [];
   const inv = M.clone().invert(), g = new THREE.Group();
   g.matrixAutoUpdate = false;
   S.grp.add(g);
@@ -12229,11 +12302,13 @@ function ppFitMake(S, f) {
   f.mA = [];
   const mOf = new Map(), cl = mt => { if (!mt) return mt; if (!mOf.has(mt)) { const c = ppMatClone(mt, S); mOf.set(mt, c); f.mA.push(c); if (c.isLineMaterial) S.lms.push(c); } return mOf.get(mt); };
   for (const m of ms) {
-    const c = new THREE.Mesh(m.geometry, Array.isArray(m.material) ? m.material.map(cl) : cl(m.material));
+    const src = PPE.get(m) || m.material;   // 1.31.37: копия - как в модели (у настоящей детали метка может быть уже снята)
+    const c = new THREE.Mesh(m.geometry, Array.isArray(src) ? src.map(cl) : cl(src));
     c.matrixAutoUpdate = false;
     c.matrix.copy(inv.clone().multiply(m.matrixWorld));
     c.raycast = () => {};
     g.add(c);
+    if (marks.has(m)) f.eds.push({ c, e: c.material, n: cl(main) });   // 1.31.37: метка ПП -> родная кромка после среза
     for (const l of m.children) if (l.isLineSegments2 && !l.userData.ordLab) {
       const lc = new LineSegments2(l.geometry, cl(l.material));
       lc.position.copy(l.position); lc.quaternion.copy(l.quaternion); lc.scale.copy(l.scale);
@@ -12611,6 +12686,7 @@ function ppAt(t) {
     f.g.visible = fu >= 0;
     for (const p of f.pcs) p.g.visible = fu >= 0 && fu < 3.5;
     if (fu < 0) continue;
+    for (const s9 of f.eds || []) s9.c.material = fu >= 2.7 ? s9.n : s9.e;   // 1.31.37: срез (кусок отходит) - родная кромка
     const off = new V3();
     let op = 1;
     if (fu < 1.2) { off.copy(f.offA).add(S.clr).add(S.press).addScaledVector(S.app, 1 - ordEO(fu / 1.2)); op = ordEO(fu / 0.5); }
@@ -13404,7 +13480,7 @@ window.__ordZoom = () => { ordZoom(); return ORD.zt; };
 // Хранится в телефоне (браузер), для всех моделей; «Как в модели» - фон и земля стиля, с которым модель выгружена; «По умолчанию» -
 // капучино (его сцена 7, стиль OLIV10: 150, 139, 127) и бирюзовый акцент 6c98a3
 const BG_KEY = 'ktnViewerBg1';
-const BG_DEF = { mode: 'own', bg: [150, 139, 127], skyOn: false, sky: [189, 209, 208], grOn: false, gr: [221, 221, 221], grT: 50, grU: true, acc: [108, 152, 163] };
+const BG_DEF = { mode: 'own', bg: [150, 139, 127], skyOn: true, sky: [189, 209, 208], grOn: true, gr: [221, 221, 221], grT: 50, grU: true, acc: [108, 152, 163] };   // 1.31.37 (его 06.12 00:03 «Сд небо и землю которые сейчас по умолчанию»): небо и земля - включены
 const BG_L = RU ? { h: 'Фон и цвета', bg: 'Фон', sky: 'Небо', gr: 'Земля', grT: 'Прозрачность', grU: 'Видна снизу', acc: 'Акцент', model: 'Как в модели', def: 'По умолчанию', done: 'Готово' }
   : { h: 'Background & colors', bg: 'Background', sky: 'Sky', gr: 'Ground', grT: 'Transparency', grU: 'Visible from below', acc: 'Accent', model: 'As in model', def: 'Default', done: 'Done' };
 const bgCopy = o => JSON.parse(JSON.stringify(o));
@@ -13505,7 +13581,7 @@ for (const ev9 of ['pointerdown', 'pointerup', 'touchstart', 'wheel']) bgEl.addE
 $('bgb').addEventListener('click', e => { e.stopPropagation(); bgOpen(); });
 accApply();
 bgApply();
-window.__ordDbg = src => (new Function('c', src))({ ordDob, hwPartView, hwCamMod, hwFrameNear, ordChainOrder, ordChainStart, ordChainStep, ordChainDone, ordQShow, pzOf, pzZoom, pzEnd, nsOpen, rpOpen, NS, ISO, isoHold, isoPartAt, isoOff, ordSwipe, ordOverPart, ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordAll, ordPartWrap, ordCamHome, ordUserCam, ordFwd, ordBack, ordMinSet, ordWs, ordPartNav, ordPartRot, ordPartPan, ordPartZoom, hwTipAt, hwTipTap, hwTipOf, HWT, HWS, hwStaticBuild, hwStaticOn, hwStaticOff, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval, ofTouch, ofShrink, ordFreeCanOut, ofHitBody, ofBoxBody, ofSeg, ordJv, ordRng, ofTiltPlan, ordFreeAt, ordFreeTiltAt, ofRotBody, ofHitAt, ofRun, ofShrinkBy, ordFreeLaRun, ordFreeLaRes, ordFreeLaTick, ofLaSearch, ofLaJob, ofLaSt, ordFreeSync, ordPhysOrder, ordStageGo, ordBarPos, ordBarBuild, ordStageOf, ordChainBack, ordChainStart, ordFlick, FIXN: () => FIXN, fixDimCam, hwHoles, ordLocalBox, DIMS });
+window.__ordDbg = src => (new Function('c', src))({ ordDob, hwPartView, hwCamMod, hwFrameNear, ordChainOrder, ordChainStart, ordChainStep, ordChainDone, ordQShow, pzOf, pzZoom, pzEnd, nsOpen, rpOpen, NS, ISO, isoHold, isoPartAt, isoOff, ordSwipe, ordOverPart, ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordAll, ordPartWrap, ordCamHome, ordUserCam, ordFwd, ordBack, ordMinSet, ordWs, ordPartNav, ordPartRot, ordPartPan, ordPartZoom, hwTipAt, hwTipTap, hwTipOf, HWT, HWS, hwStaticBuild, hwStaticOn, hwStaticOff, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval, ofTouch, ofShrink, ordFreeCanOut, ofHitBody, ofBoxBody, ofSeg, ordJv, ordRng, ofTiltPlan, ordFreeAt, ordFreeTiltAt, ofRotBody, ofHitAt, ofRun, ofShrinkBy, ordFreeLaRun, ordFreeLaRes, ordFreeLaTick, ofLaSearch, ofLaJob, ofLaSt, ordFreeSync, ordPhysOrder, ordStageGo, ordBarPos, ordBarBuild, ordStageOf, ordChainBack, ordChainStart, ordFlick, FIXN: () => FIXN, fixDimCam, hwHoles, ordLocalBox, DIMS, ordDob });
 window.__ordFree = () => (ORD.free ? { n: ORD.free.it.length, seq: ORD.free.seq.map(it => it.lab), it: ORD.free.it.map(it => [it.lab, it.k, ORD.free.seq.includes(it), it.bad, it.lk, !!it.fl, it.cur ? +it.cur.length().toFixed(3) : null, it.futY ? it.futY.map(z => z.lab) : null, it.btn ? it.btn.className : '']) } : null);   // 1.19.0: проба   // 1.18.0: проба
 window.__ordXY = pid => { const P = (byPid.get(pid) || [])[0]; if (!P) return null; const c = new THREE.Box3().setFromObject(P).getCenter(new V3()).project(cam); return [(c.x + 1) / 2 * window.innerWidth, (1 - c.y) / 2 * window.innerHeight]; };   // 1.18.0: проба
 window.__ordMod = () => ORD.on && ORD.mod ? { st: ORD.st.map(e => [e.k, e.s.n || '', +e.t0.toFixed(2), e.os[0] && e.os[0].D ? e.os[0].D.toArray().map(v => +v.toFixed(2)) : null, e.os[0] ? !!e.os[0].flipA : null, e.camIns ? 1 : 0, e.camScr ? 1 : 0, (e.pins || []).length, (e.grp || []).length]),
@@ -13626,7 +13702,7 @@ function show(i, instant) {
 // же скоростью и плавно встаёт где придётся (как прокрутка в iOS), без доводки к плашке; у краёв — резинка; по кругу — нет.
 // Было (1.7.0): пачка, как переключатель приложений iPhone; после пальца лента вставала так, чтобы плашка была целиком.
 let actIdx = 0;
-const SW = { s: 0, v: 0, mv: 0, to: null, t: 0, raf: 0, n: 0, A: 0, max: 0, w: [], X: [], p: [], pv: [], pt: [], drag: null };
+const SW = { s: 0, v: 0, mv: 0, to: null, t: 0, raf: 0, n: 0, A: 0, max: 0, w: [], X: [], p: [], pv: [], pt: [], drag: null, hid: true, hk: 1, ht: 1, hv: 0 };   // 1.31.37: hk - доля «спрятаны»
 const SPAD = 10, SGAP = 8;   // поля, зазор
 function swLayout() {   // 1.31.32: столбиком; 1.31.35 (его 23:28 «Порядок сцен сверху вниз»): первая - сверху (X - от верха лифта)
   const Wd = $('sw');
@@ -13634,10 +13710,24 @@ function swLayout() {   // 1.31.32: столбиком; 1.31.35 (его 23:28 «
   const bs = Wd.children, s = SW.s;
   for (let i = 0; i < SW.n && i < bs.length; i++) {
     const y = SW.X[i] - s;
-    const p = SW.p[i];
-    bs[i].style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0)' + (Math.abs(p - 1) > 1e-4 ? ' scale(' + p.toFixed(4) + ')' : '');
+    const p = SW.p[i], x = Math.max(0, (SW.w[i] || 0) - SW_STUB) * SW.hk;   // 1.31.37: спрятаны - вправо, на виду SW_STUB
+    bs[i].style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)' + (Math.abs(p - 1) > 1e-4 ? ' scale(' + p.toFixed(4) + ')' : '');
   }
+  Wd.parentNode.classList.toggle('hid', SW.hk > 0.001);
 }
+const SW_STUB = 44;   // 1.31.37: спрятанная сцена - на виду, как кружок «+» / «−»
+function swHide(on) {   // 1.31.37: сцены - спрятать (вправо) / целиком
+  if (SW.hid === on) return;
+  SW.hid = on;
+  SW.ht = on ? 1 : 0;
+  swKick();
+}
+document.addEventListener('pointerdown', e => {   // 1.31.37: начали работу (касание мимо сцен) - сцены прячутся
+  if (SW.hid) return;
+  const S9 = $('scenes');
+  if (S9 && e.target && S9.contains(e.target)) return;
+  swHide(true);
+}, true);
 // у краёв — резинка (как в iOS)
 const swRb = d => { const A = Math.max(1, SW.A); return (1 - 1 / (d * 0.55 / A + 1)) * A; };
 const swRbInv = y => { const A = Math.max(1, SW.A); y = Math.min(y, A * 0.999); return (A / 0.55) * (1 / (1 - y / A) - 1); };
@@ -13661,6 +13751,12 @@ function swTick() {
     SW.v += (-KS * (SW.s - SW.to) - CS * SW.v) * dt;
     SW.s += SW.v * dt;
     if (Math.abs(SW.s - SW.to) < 0.25 && Math.abs(SW.v) < 6) { SW.s = SW.to; SW.v = 0; SW.to = null; } else go = true;
+  }
+  if (SW.hk !== SW.ht || SW.hv) {   // 1.31.37: спрятать / вытащить - пружиной без раскачки
+    const KH = 260, CH = 2 * Math.sqrt(KH);
+    SW.hv += (-KH * (SW.hk - SW.ht) - CH * SW.hv) * dt;
+    SW.hk += SW.hv * dt;
+    if (Math.abs(SW.hk - SW.ht) < 0.002 && Math.abs(SW.hv) < 0.02) { SW.hk = SW.ht; SW.hv = 0; } else go = true;
   }
   for (let i = 0; i < SW.n; i++) {   // нажатая плашка проседает и пружинит обратно
     if (SW.p[i] === SW.pt[i] && !SW.pv[i]) continue;
@@ -13724,9 +13820,16 @@ function swInit() {
   Wd.addEventListener('pointermove', e => {
     const d = SW.drag;
     if (!d || e.pointerId !== d.id) return;
-    const dy = d.y0 - e.clientY;   // 1.31.35: палец вверх - лента вверх, снизу выходят дальние сцены
+    const dy = d.y0 - e.clientY, dx = d.x0 - e.clientX;   // 1.31.35: палец вверх - лента вверх, снизу выходят дальние сцены
+    if (d.hz) return;
     if (!d.moved) {
-      if (Math.abs(dy) < 6) return;
+      if (Math.abs(dy) < 6 && Math.abs(dx) < 10) return;
+      if (Math.abs(dx) >= 10 && Math.abs(dx) > 1.2 * Math.abs(dy)) {   // 1.31.37: вбок - не лифт; влево - сцены целиком
+        d.moved = d.hz = true;
+        if (d.bi >= 0) { SW.pt[d.bi] = 1; swKick(); }
+        if (dx > 0) swHide(false);
+        return;
+      }
       d.moved = true;
       if (d.bi >= 0) { SW.pt[d.bi] = 1; swKick(); }
     }
@@ -13782,7 +13885,7 @@ function buttons() {
   });
   S.style.display = K.scenes.length > 1 ? 'block' : 'none';
   actIdx = 0;
-  Object.assign(SW, { s: 0, v: 0, mv: 0, to: null, p: [], pv: [], pt: [], drag: null });
+  Object.assign(SW, { s: 0, v: 0, mv: 0, to: null, p: [], pv: [], pt: [], drag: null, hid: true, hk: 1, ht: 1, hv: 0 });   // 1.31.37: спрятаны
   swInit();
   swMeasure();
 }
