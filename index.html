@@ -670,7 +670,11 @@ body.ordon.ordmin #zm { display: flex !important; }
   flex-basis: 44px; border-radius: 22px; }   /* 1.31.23 (его 18:39 «…кнопку закрыть. Перенеси вверх-вправо»): справа сверху (была справа внизу, вровень с капсулами) */
 /* 1.31.25 (его 19:08 «кнопку «Закрыть», режим сборки перемести влево в угол, а кнопку названия проекта подвинь вправо, где она была»):
    крестик - в левом верхнем углу (44, как кружок названия), название - правее него; плашка крестика - под ним слева */
-body.ordon #bar { padding-left: calc(64px + env(safe-area-inset-left)); }
+/* 1.31.42 (его 06.12 01:00 «Закрыть переставь вместо микрофона а микрофон ниже»): крестик - справа сверху (где был микрофон), микрофон -
+   под ним, название - снова в левом углу (место крестика), плашка крестика - под ним справа */
+#ord #ordx { left: auto; right: calc(10px + env(safe-area-inset-right)); }
+#ord #ordv { top: calc(60px + env(safe-area-inset-top)); }
+#ordxq { left: auto; right: calc(10px + env(safe-area-inset-right)); }
 body.ordon #ordtc { max-width: calc(100vw - 240px); }
 #ord button.off { opacity: .4; }
 /* 1.31.16 (его 16:39): деталь у камеры и в полёте на место - сверху посередине капсула с номером, как на детали, под ней имя */
@@ -902,6 +906,13 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.42 (06.12): «ЗАКРЫТЬ» СПРАВА СВЕРХУ; СОСТАВ ДЕТАЛИ - ЗУМ КАК У ФОТО; КАПСУЛЫ СВЕРХУ НЕТ. Его 01:03 «Убираем сверху
+// капсулу и название. Удержание на детали когда она на весь экран вызывает плашку информации»: капсулы с номером и имени сверху нет;
+// удержание на детали у камеры - плашка состава детали (было - тап по капсуле); мимо детали - как было (изолировать).
+// Его 01:00 «Закрыть переставь вместо микрофона а
+// микрофон ниже. Плашка с данными о детали должна увеличиваться как фотография»: в сборке крестик - справа сверху, микрофон - под ним,
+// название - снова в левом углу, плашка крестика - под ним справа; плашка состава детали - щипок двумя пальцами (×1…×4 вокруг пальцев),
+// крупная водится пальцем, двойной тап - ×2 у пальца / обратно, тап - закрыть (через 0,32 с - ждёт второго тапа).
 // KTNium Viewer 1.31.41 (06.12): ВНИЗУ - КРУЖКИ ЭТАПОВ, СЛЕВА - ШКАЛА ШАГОВ; КАПСУЛА СВЕРХУ ПО КРУЖКАМ. Его 00:43 «Ты не понял про нижнюю
 // шкалу. Внизу - этапы. Слева шаги в этапе», 00:45 «Внизу делай не шкалу а кружки с цифрами. Горит текущий»: шкала шагов этапа - снова
 // слева столбиком, как в 1.31.36 (спрятана в линию по краю, свайп от края вправо - выезжает), риски - в 1 точку; внизу под шаром - кружки
@@ -2708,7 +2719,7 @@ function begin(e) {
 }
 // 1.3.2: движение пальца — модели, а не окну (шторка Safari в приложении закрывалась движением вниз); 1.8.0: и полоса
 // сцен, капсулы, карточка — свои (в 1.7.0 эта строка выпала при переделке жестов — вернул)
-document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #ns, #dm, #hp, #ofl, #ofl2, #bgp') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
+document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #ns, #dm, #hp, #ofl, #ofl2, #bgp, #ordpp') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // 1.31.42: и состав детали (листается; крупная - водится сама);   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
 // 1.9.4: касание модели, ленты сцен, капсул, карточки раскроя и ручки куба — себе целиком (preventDefault на touchstart):
 // системной лупе, выделению и увеличению iOS не достаётся (жесты — на pointer-событиях, им это не мешает)
 for (const el9 of [canvas, $('scenes'), $('pw'), $('sh'), $('hdm')]) if (el9) el9.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
@@ -2787,7 +2798,7 @@ function end(e) {
     clearTimeout(isoT);
     if (down0.sw && e.type === 'pointerup' && down0.moved && pts.size === 1 && mode === 'pan') ordSwipe(down0, e, now);   // 1.29.0
     else if (!down0.sw && e.type === 'pointerup' && down0.moved && pts.size === 1 && mode === 'pan' && ORD.on && ORD.mod && !ordPartNav()) ordFlick(down0, e, now);   // 1.31.32
-    if (isHold) { tapCancel(); tap = null; if (ORD.on || ORD.pick) isoHold(e.clientX, e.clientY); else hmOpen(e.clientX, e.clientY); }   // 1.29.0 (его 01:59): удержание на детали - только она; 1.31.15 (его 16:26): вне сборки - плашка «Спрятать / Изолировать»
+    if (isHold) { tapCancel(); tap = null; if (ordPartNav() && ordOverPart(e.clientX, e.clientY)) ordPpTog(true); else if (ORD.on || ORD.pick) isoHold(e.clientX, e.clientY); else hmOpen(e.clientX, e.clientY); }   // 1.31.42 (его 01:03 «…Удержание на детали когда она на весь экран вызывает плашку информации»): деталь у камеры - состав детали   // 1.29.0 (его 01:59): удержание на детали - только она; 1.31.15 (его 16:26): вне сборки - плашка «Спрятать / Изолировать»
     else if (isTap && ORD.on && !ORD.mod && !ORD.mt && (down0.dbl || down0.tpl)) { tapCancel(); tap = null; if (!down0.tpl) ordZoom(); }   // 1.14.0: сборка - бирка / деталь целиком
     else if (isTap && down0.tpl) { tapCancel(); tap = null; tapZoom(e.clientX, e.clientY, 0.5); }   // 1.9.20: тройной тап — дальше в 2 раза
     else if (isTap && down0.dbl) {   // 1.9.20: двойной тап — ближе в 2 раза (было: рентген); ждёт 0,35 с третьего тапа
@@ -6399,12 +6410,14 @@ function ordTopTxt(e) {
   return { n: u.length > 4 ? u.slice(0, 4).join(' ') + ' …' : u.join(' '), nm };
 }
 let ordTopEl = null;
+const ORD_TOP_OFF = true;   // 1.31.42: капсула сверху - убрана (состав детали - удержанием на детали у камеры)
 function ordTopSet(e) {
   const el = ordTopEl || (ordTopEl = $('ordtc'));
   if (!el) return;
   const tx = e && ORD.mod ? ordTopTxt(e) : null;
   { const pp9 = $('ordpp'), p9 = pp9.style.display === 'block' ? ppKey(e) : null; if (pp9.style.display === 'block' && (!p9 || String(p9.id) !== pp9.dataset.p)) ordPpTog(false); }   // 1.31.28: другая деталь - состав прочь
   if (!tx || !tx.n) { el.classList.remove('on'); return; }
+  if (ORD_TOP_OFF) { el.classList.remove('on'); return; }   // 1.31.42 (его 01:03 «Убираем сверху капсулу и название…»): капсулы с номером и имени сверху нет
   if (el.dataset.n !== tx.n) {   // 1.31.17: номер в капсуле - той же картинкой, что на детали (ordTex): одна толщина линий
     el.dataset.n = tx.n;
     const v9 = ordTex(tx.n, '', null), src = v9.t.image, cv = el.firstChild, dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -6557,6 +6570,7 @@ function ppDrwHtml(e) {   // ящик целиком
 function ppKey(e) { return e && e.k === 'd' && e.os && e.os[0] ? e.os[0].o : ppPartOf(e); }   // что описывает плашка: ящик целиком или деталь
 function ordPpTog(on) {   // плашка состава детали у капсулы
   const el = $('ordpp');
+  ppzReset();   // 1.31.42: открыли / закрыли - без увеличения
   if (on === undefined) on = el.style.display !== 'block';
   const p = on ? ppKey(ORD.curShow) : null;
   if (!p) { el.style.display = 'none'; el.dataset.p = ''; return; }
@@ -6565,7 +6579,63 @@ function ordPpTog(on) {   // плашка состава детали у кап�
   el.style.display = 'block';
 }
 $('ordtc').addEventListener('click', e => { e.stopPropagation(); ordPpTog(); });
-$('ordpp').addEventListener('click', e => { e.stopPropagation(); ordPpTog(false); });
+// 1.31.42 (его 06.12 01:00 «Плашка с данными о детали должна увеличиваться как фотография»): плашка состава - щипок двумя пальцами -
+// крупнее / мельче (×1…×4, вокруг пальцев), крупная - водится одним пальцем, двойной тап - ×2 у пальца / обратно; тап - закрыть (как было)
+var PPZ = { s: 1, x: 0, y: 0, g: null, tapT: 0, last: 0, moved: false };
+function ppzA() { const el = $('ordpp'); return { x: el.offsetLeft - el.offsetWidth / 2, y: el.offsetTop }; }   // угол плашки без увеличения
+function ppzSet() {
+  const el = $('ordpp');
+  el.style.transformOrigin = '0 0';
+  el.style.transform = PPZ.s > 1.001 || Math.abs(PPZ.x) > 0.5 || Math.abs(PPZ.y) > 0.5 ? 'translateX(-50%) translate(' + PPZ.x.toFixed(1) + 'px,' + PPZ.y.toFixed(1) + 'px) scale(' + PPZ.s.toFixed(3) + ')' : '';
+}
+function ppzReset() { PPZ.s = 1; PPZ.x = PPZ.y = 0; PPZ.g = null; ppzSet(); }
+{
+  const ppEl = $('ordpp');
+  const two = t => ({ mx: (t[0].clientX + t[1].clientX) / 2, my: (t[0].clientY + t[1].clientY) / 2, d: Math.max(10, Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)) });
+  ppEl.addEventListener('touchstart', e => {
+    const t = e.touches;
+    if (t.length >= 2) { const a = ppzA(), q = two(t); PPZ.g = { k: 2, d0: q.d, s0: PPZ.s, px: (q.mx - a.x - PPZ.x) / PPZ.s, py: (q.my - a.y - PPZ.y) / PPZ.s, a }; PPZ.moved = true; }
+    else if (t.length === 1) { PPZ.moved = false; PPZ.g = PPZ.s > 1.001 ? { k: 1, x0: t[0].clientX, y0: t[0].clientY, X0: PPZ.x, Y0: PPZ.y } : null; }
+  }, { passive: true });
+  ppEl.addEventListener('touchmove', e => {
+    const g = PPZ.g, t = e.touches;
+    if (!g) return;
+    if (g.k === 2 && t.length >= 2) {
+      const q = two(t);
+      PPZ.s = Math.max(1, Math.min(4, g.s0 * q.d / g.d0));
+      PPZ.x = q.mx - g.a.x - PPZ.s * g.px; PPZ.y = q.my - g.a.y - PPZ.s * g.py;
+      ppzSet();
+    } else if (g.k === 1 && t.length === 1) {
+      const dx = t[0].clientX - g.x0, dy = t[0].clientY - g.y0;
+      if (Math.abs(dx) + Math.abs(dy) > 6) PPZ.moved = true;
+      PPZ.x = g.X0 + dx; PPZ.y = g.Y0 + dy;
+      ppzSet();
+    }
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  ppEl.addEventListener('touchend', e => {
+    const t = e.touches;
+    if (!t.length) { PPZ.g = null; if (PPZ.s <= 1.001) ppzReset(); }
+    else if (t.length === 1 && PPZ.s > 1.001) PPZ.g = { k: 1, x0: t[0].clientX, y0: t[0].clientY, X0: PPZ.x, Y0: PPZ.y };
+  }, { passive: true });
+  ppEl.addEventListener('click', e => {
+    e.stopPropagation();
+    if (PPZ.moved) { PPZ.moved = false; return; }   // щипок или сдвиг - не тап
+    const now = performance.now();
+    if (now - PPZ.last < 320) {   // двойной тап
+      clearTimeout(PPZ.tapT);
+      PPZ.last = 0;
+      if (PPZ.s > 1.001) { ppzReset(); return; }
+      const a = ppzA(), px = (e.clientX - a.x - PPZ.x) / PPZ.s, py = (e.clientY - a.y - PPZ.y) / PPZ.s;
+      PPZ.s = 2; PPZ.x = e.clientX - a.x - 2 * px; PPZ.y = e.clientY - a.y - 2 * py;
+      ppzSet();
+      return;
+    }
+    PPZ.last = now;
+    clearTimeout(PPZ.tapT);
+    PPZ.tapT = setTimeout(() => { PPZ.last = 0; ordPpTog(false); }, 320);
+  });
+}
 for (const ev9 of ['pointerdown', 'pointerup', 'touchstart']) { $('ordtc').addEventListener(ev9, e => e.stopPropagation(), { passive: true }); $('ordpp').addEventListener(ev9, e => e.stopPropagation(), { passive: true }); }
 function ordCapOf(e, i) {
   const n = ORD.st.length - (ORD.mod ? 1 : 0), L = ORD_L, h = (i + 1) + ' / ' + n + ' · ', pn = e.pn ? ' · ' + e.pn : '';   // 1.16.0: и изделие
