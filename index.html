@@ -161,6 +161,14 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
   box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.55), 0 8px 20px rgba(0,0,0,.16), 0 1px 3px rgba(0,0,0,.12); }
 #mlab { left: 0; top: 0; transform: translate(-50%, -135%); padding: 6px 12px; font-weight: 600; white-space: nowrap; }
 #pic { left: 10px; top: 60px; max-width: calc(100vw - 84px); padding: 9px 14px; border-radius: 18px; }
+/* 1.31.15: плашка удержания - спрятать / изолировать деталь или модуль */
+#hm { position: fixed; left: 50%; top: 50%; z-index: 9; display: none; flex-direction: column; gap: 8px; padding: 10px 12px;
+  border-radius: 22px; transform: translate(-50%, -50%); pointer-events: auto; }
+#hm.on { display: flex; }
+#hm .r { display: flex; align-items: center; gap: 8px; }
+#hm .r span { min-width: 108px; font-size: 15px; white-space: nowrap; }
+#hm .b { height: 36px; padding: 0 14px; border-radius: 18px; font-size: 15px; cursor: pointer; }
+#hm .b:disabled { opacity: .35; }
 #pic .t { font-weight: 600; overflow-wrap: anywhere; }
 #pic .s { margin-top: 2px; font-variant-numeric: tabular-nums; }
 #pic .m { margin-top: 2px; color: #3a3a3c; font-size: 13px; }
@@ -440,7 +448,7 @@ body.hlp #pn { max-width: calc(100vw - 82px - env(safe-area-inset-right)); }
 *, *::before, *::after { font-family: 'KTNium Stroke', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important; }
 html, body { color: var(--nf); }
 #title, #sw .b, #pw .c, .fb, .gl, #zm .zb, #dm, #pn, #asmb, #asmc span, #fc .m, #pw .c.nb, #sh, .pn, #hp, #hp .hx, #hp .hk i,
-#hp .ht b, #hp .ht span, #pic .t { color: var(--nf); }
+#hp .ht b, #hp .ht span, #pic .t, #hm { color: var(--nf); }
 #sw .b.on, #pw .c.on, .fb.on, .b.on { color: #fff; }
 .fb.has:not(.on) { color: var(--na); }
 .fb svg, #zm .zb svg { filter: none; }
@@ -706,6 +714,7 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 <svg id="mo"></svg>
 <div id="mlab" class="gl"></div>
 <div id="pic" class="gl"></div>
+<div id="hm" class="gl"></div>
 <div id="lpf"><b></b></div>
 <button id="zwb" class="fb" type="button" aria-label="Zoom window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7V4.5h3M10 4.5h3M16.5 4.5h1v2.5M3.5 10.5v3M3.5 17v1.5h3"/>
@@ -747,6 +756,14 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.15 (05.12): УДЕРЖАНИЕ - ПЛАШКА «СПРЯТАТЬ / ИЗОЛИРОВАТЬ». Его 16:26 «Когда я удерживаю тап на связке… на
+// детали… должна выходить плашка по центру экрана, небольшая… «Спрятать»: «Деталь» и «Модуль». Ниже «Изолировать»: «Деталь»,
+// «Модуль»… кнопки… как тумблеры. Ты нажал, и она зажалась. И в следующий раз, когда я также зажму еще раз… я ее отожму и вернусь
+// в вид, который у меня был». Было (1.29.0): удержание - видна только деталь, ещё удержание - всё обратно. Теперь удержание на детали
+// (вне сборки) - плашка посередине экрана: Спрятать / Изолировать × Деталь / Модуль. Нажатая кнопка - одна (тумблер): нажал -
+// спрятано (изолировано), плашка закрылась; удержание ещё раз (где угодно) - эта кнопка нажата, нажал - вид, как был. Нажал другую -
+// прежнее вернулось, сделано новое. Модуль - изделие сборки (тумба, секция…), без отметки сборки - верхняя связка модели. Тап мимо
+// плашки - закрыть. Сцена, сборка - сначала вид, как был. В сборке удержание - как было (только деталь).
 // KTNium Viewer 1.31.14 (05.12): ПОЛКОДЕРЖАТЕЛИ - ВЕСЬ ШОВ; ОДИНАКОВЫЕ ПОЛКИ - РАЗОМ. Его 16:22 «Полкодержателей показывай весь шов,
 // один который. Один шов, покажи его весь. Так же, как конфирматы показываешь. И ты сказал, что у нас одинаковые полки будут разом
 // ставиться. А они ставятся по одной». 1) VB 35 / VB 135: крупно - один шов целиком, как шов конфирматов (hwRowCam): ближний корпус -
@@ -2067,7 +2084,75 @@ function isoApply() {
   for (let o = ISO.o; o && o !== root && o.parent; o = o.parent) for (const sb of o.parent.children) if (sb !== o && sb.visible) { sb.visible = false; ISO.hid.add(sb); }
   dirty = true;
 }
+// 1.31.15 (его 16:26): плашка удержания - Спрятать / Изолировать × Деталь / Модуль; ov - нажатая кнопка (одна) и что она спрятала
+const HM = { el: null, ov: null, p: null, m: null, t: 0 }, HM_K = ['hideP', 'hideM', 'isoP', 'isoM'];
+function hmModOf(p) {   // модуль детали: изделие сборки (тумба, секция…); без отметки сборки - верхняя связка модели
+  if (!p || !root) return null;
+  const M = new Set();
+  for (const D of ordAll()) for (const n of byPid.get(D.pid) || []) M.add(n);
+  for (let z = p.parent; z && z !== root; z = z.parent) if (M.has(z)) return z;
+  const md = root.children.length === 1 ? root.children[0] : root;
+  let z = p;
+  while (z && z.parent && z.parent !== md && z.parent !== root) z = z.parent;
+  return z && z !== p ? z : null;
+}
+function hmApply(k, p, m) {
+  const o = k.endsWith('P') ? p : m;
+  if (!o) return;
+  const hid = new Set();
+  if (k.startsWith('hide')) { if (o.visible) { o.visible = false; hid.add(o); } }
+  else for (let z = o; z && z !== root && z.parent; z = z.parent) for (const sb of z.parent.children) if (sb !== z && sb.visible && !sb.userData.ordLab) { sb.visible = false; hid.add(sb); }
+  HM.ov = { k, o, hid };
+  dirty = true;
+}
+function hmRelease() {
+  if (!HM.ov) return;
+  for (const z of HM.ov.hid) z.visible = true;
+  HM.ov = null;
+  dirty = true;
+}
+function hmClose() { if (HM.el) HM.el.classList.remove('on'); clearTimeout(HM.t); }
+function hmOpen(x, y) {
+  const p = isoPartAt(x, y);
+  if (!p && !HM.ov) return;
+  HM.p = p;
+  HM.m = p ? hmModOf(p) : null;
+  const el = HM.el || (HM.el = $('hm'));
+  const T = RU ? { h: 'Спрятать:', i: 'Изолировать:', p: 'Деталь', m: 'Модуль' } : { h: 'Hide:', i: 'Isolate:', p: 'Part', m: 'Module' };
+  el.innerHTML = '';
+  for (const [lab, kp, km] of [[T.h, 'hideP', 'hideM'], [T.i, 'isoP', 'isoM']]) {
+    const r = document.createElement('div');
+    r.className = 'r';
+    const sp = document.createElement('span');
+    sp.textContent = lab;
+    r.appendChild(sp);
+    for (const [k, t, tg] of [[kp, T.p, HM.p], [km, T.m, HM.m]]) {
+      const b = document.createElement('button'), on = !!HM.ov && HM.ov.k === k;
+      b.type = 'button';
+      b.className = 'b' + (on ? ' on' : '');
+      b.textContent = t;
+      b.dataset.k = k;
+      b.disabled = !on && !tg;
+      b.addEventListener('click', ev => { ev.stopPropagation(); hmTap(k); });
+      r.appendChild(b);
+    }
+    el.appendChild(r);
+  }
+  clearTimeout(HM.t);
+  el.classList.add('on');
+}
+function hmTap(k) {   // тумблер: нажатую - отжать (вид, как был); другую - прежнее вернуть, сделать новое
+  const on = !!HM.ov && HM.ov.k === k;
+  hmRelease();
+  if (!on) hmApply(k, HM.p, HM.m);
+  if (HM.el) for (const b of HM.el.querySelectorAll('.b')) b.classList.toggle('on', !!HM.ov && b.dataset.k === HM.ov.k);
+  clearTimeout(HM.t);
+  HM.t = setTimeout(hmClose, 300);   // нажатие видно - и закрыть
+}
+document.addEventListener('pointerdown', e => { if (HM.el && HM.el.classList.contains('on') && !(e.target && e.target.closest && e.target.closest('#hm'))) hmClose(); }, true);   // тап мимо - закрыть
 function isoOff() {
+  hmClose();   // 1.31.15: сборка - сначала вид, как был
+  hmRelease();
   if (!ISO.o) return;
   for (const sb of ISO.hid) sb.visible = true;
   ISO.hid.clear();
@@ -2207,7 +2292,7 @@ function end(e) {
     const isHold = e.type === 'pointerup' && !down0.moved && pts.size === 1 && now - down0.t >= ISO_MS && mode === 'wait' && !down0.dbl && !tool;   // 1.29.0
     clearTimeout(isoT);
     if (down0.sw && e.type === 'pointerup' && down0.moved && pts.size === 1 && mode === 'pan') ordSwipe(down0, e, now);   // 1.29.0
-    if (isHold) { tapCancel(); tap = null; isoHold(e.clientX, e.clientY); }   // 1.29.0 (его 01:59): удержание на детали - только она
+    if (isHold) { tapCancel(); tap = null; if (ORD.on || ORD.pick) isoHold(e.clientX, e.clientY); else hmOpen(e.clientX, e.clientY); }   // 1.29.0 (его 01:59): удержание на детали - только она; 1.31.15 (его 16:26): вне сборки - плашка «Спрятать / Изолировать»
     else if (isTap && ORD.on && !ORD.mod && !ORD.mt && (down0.dbl || down0.tpl)) { tapCancel(); tap = null; if (!down0.tpl) ordZoom(); }   // 1.14.0: сборка - бирка / деталь целиком
     else if (isTap && down0.tpl) { tapCancel(); tap = null; tapZoom(e.clientX, e.clientY, 0.5); }   // 1.9.20: тройной тап — дальше в 2 раза
     else if (isTap && down0.dbl) {   // 1.9.20: двойной тап — ближе в 2 раза (было: рентген); ждёт 0,35 с третьего тапа
@@ -11522,6 +11607,8 @@ function setClip(s) {
 function show(i, instant) {
   const s = K.scenes[i];
   if (!s) return;
+  hmClose();   // 1.31.15: другая сцена - вид, как был
+  hmRelease();
   finishMotion();
   if (typeof foc !== 'undefined' && foc) focOff();   // 1.7.0: другая сцена — без фокуса (1.9.0: сперва — спрятанное вернётся)
   const v0 = new Map(AN.map(e => [e, shown(e.o)]));
