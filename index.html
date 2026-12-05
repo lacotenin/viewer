@@ -747,6 +747,12 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.9 (05.12): СТЯЖКИ ДЛЯ ПОЛОК VB 35 И VB 135 (Hettich). Его 14:04 «…Присади полку на ВБшке… на ВБ35, ВБ135 и задай им
+// правила. Так же, как на Маори»: отверстия Drill «Cam VB35 / VB135» (корпус Ø20 в нижней пласти полки) и «Resp VB35 / VB135» (дюбель
+// Ø5 в стойке) - пара, как у растекса и MAORI. Корпус - Ø20, сверху крышка (VB 35 - крест под отвёртку, VB 135 - клин), вырез - к
+// стойке; дюбель - фланец у пласти стойки, головка в 6,8 мм от неё. Посадка - как MAORI: полка над дюбелями и вниз (головки входят
+// в корпуса снизу), порядок - полка после стойки. VB 35 - потом поворот эксцентрика (крупно, как растекс), VB 135 - без поворота
+// (клин тянет сам; один крупный план посадки, как MAORI). Техничка - claude/fasteners-tech-0512.md (каталог Hettich 2025).
 // KTNium Viewer 1.31.8 (05.12): ВИД СБОРКИ КАК В ОБЫЧНОМ; ОДИН ШОВ У КЛОНОВ; ЯЩИКИ ЛИЦОМ; НАСТОЯЩАЯ ПАРАЛЛЕЛЬНАЯ.
 // - Его 14:09 «…шар… в режиме сборки находился точно там же, где он находится в обычном режиме. Шкала прогресса сборки, сделай ее
 //   вертикальной и поставь ее слева. Снизу вверх пускай идет эта точка. Потом три кнопки… стрелки, их сделай точно такой же формы, как у
@@ -5858,10 +5864,11 @@ function hwStaticBuild() {
     const rs9 = new Set(roots), rOf = o => { let r = o; while (r && !rs9.has(r)) r = r.parent; return r; };
     for (const h of H) {   // бочонки растекса (замок повёрнут), гнёзда MAORI, чашки петель
       if (h.k === 'cam') {
-        const mo = /MAORI/i.test(h.nm);
+        const mo = /MAORI/i.test(h.nm), vb9 = HW_VB.test(h.nm);   // 1.31.9: и корпус VB
         h.g = mo ? hwPut(h.o, hwMesh([[HW.geo.mao, HW.mpl], [HW.geo.maoTop, HW.mtop], [HW.geo.maoBot, HW.mpl]]), h.c, h.n)
+          : vb9 ? hwPut(h.o, hwMesh([[HW.geo.vb, HW.zinc], [HW.geo.vbTop, HW_NOLK.test(h.nm) ? HW.vb135 : HW.vb35]]), h.c, h.n)
           : hwPut(h.o, hwMesh([[HW.geo.cam, HW.zinc], [HW.geo.camTop, HW.cap]]), h.c, h.n);
-        if (!mo) h.g.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(up, Math.PI));
+        if (!mo && !vb9) h.g.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(up, Math.PI));
         h.g.userData.tip = hwNm(h);
         hid(h);
       } else if (h.k === 'cup') {
@@ -5871,7 +5878,7 @@ function hwStaticBuild() {
     }
     for (const b of H) {   // штоки растекса и кронштейны MAORI - к своим бочонкам и гнёздам
       if (b.k !== 'bolt') continue;
-      const mo = /MAORI/i.test(b.nm);
+      const mo = /MAORI/i.test(b.nm), vb9 = HW_VB.test(b.nm);   // 1.31.9: и дюбель VB
       let best = null, bl = 0.015, bs = 0;
       for (const c of H) {
         if (c.k !== 'cam' || c.o === b.o || rOf(c.o) !== rOf(b.o)) continue;
@@ -5884,6 +5891,16 @@ function hwStaticBuild() {
         const qW = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, new V3().crossVectors(Z, X), Z));
         b.g = hwPutQ(b.o, hwMesh([[MP.tab, HW.blk], [MP.foot, HW.blk], [MP.head, HW.cross]]), b.cw.clone(), qW);
         if (best.g) {   // гнездо - прорезью к стойке
+          const v = b.cw.clone().sub(best.cw);
+          v.addScaledVector(best.nw, -v.dot(best.nw));
+          if (v.lengthSq() > 1e-10) {
+            const vl = v.normalize().transformDirection(best.o.matrixWorld.clone().invert()).applyQuaternion(best.g.userData.q0.clone().invert());
+            best.g.quaternion.copy(best.g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(up, Math.atan2(-vl.z, vl.x)));
+          }
+        }
+      } else if (vb9) {   // 1.31.9: дюбель VB; корпус - вырезом к стойке
+        b.g = hwPut(b.o, hwMesh([[HW.geo.vbd, HW.steel]]), b.c, b.n);
+        if (best.g) {
           const v = b.cw.clone().sub(best.cw);
           v.addScaledVector(best.nw, -v.dot(best.nw));
           if (v.lengthSq() > 1e-10) {
@@ -6411,7 +6428,33 @@ function hwInit() {
   const maoBot = new THREE.CircleGeometry(0.0059, 32);
   maoBot.rotateX(Math.PI / 2);
   maoBot.translate(0, -0.0106, 0);
-  HW.geo = { cam, camTop, bolt, conf, thr, top, disc, dow, scr, sthr, stop, cup, cupR, cupS, mao, maoTop, maoBot };
+  // 1.31.9: VB 35 / VB 135 (Hettich) - корпус Ø20 в нижней пласти полки (цинк), крышка: VB 35 - крест под отвёртку и стрелка,
+  // VB 135 - клин; у обоих - вырез к стойке (+X) под головку дюбеля. Дюбель DU 321: резьба Ø5 в стойке, фланец Ø8.4, шейка, головка
+  // Ø7.4 в 4.6-6.8 мм от пласти. Оси: Y - наружу из пласти (корпус - вниз из полки, дюбель - из стойки)
+  const vbTex = lock => tex(g => {
+    g.fillStyle = '#3a3d40';
+    g.fillRect(186, 92, 70, 72);   // вырез к стойке
+    g.strokeStyle = '#34373a';
+    g.lineCap = 'round';
+    if (lock) {
+      g.lineWidth = 24; g.beginPath(); g.moveTo(80, 128); g.lineTo(176, 128); g.moveTo(128, 80); g.lineTo(128, 176); g.stroke();
+      g.fillStyle = '#4c5054'; g.beginPath(); g.moveTo(128, 18); g.lineTo(146, 46); g.lineTo(110, 46); g.closePath(); g.fill();
+    } else {
+      g.fillStyle = '#4c5054'; g.beginPath(); g.moveTo(70, 100); g.lineTo(150, 128); g.lineTo(70, 156); g.closePath(); g.fill();
+    }
+    g.lineWidth = 8; g.strokeStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(128, 128, 118, 0, Math.PI * 2); g.stroke();
+  });
+  HW.vb35 = vbTex(true);
+  HW.vb135 = vbTex(false);
+  const vb = new THREE.CylinderGeometry(0.0099, 0.0099, 0.0125, 44, 1, true);
+  vb.translate(0, -0.006, 0);
+  const vbTop = new THREE.CircleGeometry(0.0099, 44);
+  vbTop.rotateX(-Math.PI / 2);
+  vbTop.translate(0, 0.0002, 0);
+  const vbd = new THREE.LatheGeometry([new V2(0.0001, -0.011), new V2(0.0024, -0.011), new V2(0.0026, -0.0005), new V2(0.0042, -0.0002),
+    new V2(0.0042, 0.0009), new V2(0.0019, 0.0013), new V2(0.0019, 0.0044), new V2(0.0037, 0.0049), new V2(0.0037, 0.006), new V2(0.0029, 0.0067),
+    new V2(0.0001, 0.0068)], 26);
+  HW.geo = { cam, camTop, bolt, conf, thr, top, disc, dow, scr, sthr, stop, cup, cupR, cupS, mao, maoTop, maoBot, vb, vbTop, vbd };
 }
 function hwMesh(parts) {
   const g = new THREE.Group();
@@ -6430,8 +6473,12 @@ function hwPut(o, g, c, n) {
   ORD.hw.push(g);
   return g;
 }
+// 1.31.9: посадка сверху (MAORI, VB 35, VB 135) и без поворота (MAORI, VB 135)
+const HW_TOP = /MAORI|\bVB\s*1?35\b/i, HW_NOLK = /MAORI|\bVB\s*135\b/i, HW_VB = /\bVB\s*1?35\b/i;
 function hwKind(nm, hk9) {
   nm = String(nm || '');
+  if (/^Cam VB\s*1?35\b/i.test(nm)) return 'cam';   // 1.31.9: корпус VB в пласти полки
+  if (/^Resp VB\s*1?35\b/i.test(nm)) return 'bolt';   // 1.31.9: дюбель VB в стойке
   // 1.30.4 (его 03:58 «…все что собирается на шканты и саморезы. Я про цоколь», 04:08 «Не показано как нижние боковые доборы
   // стягиваются на саморезы из тумб»): метка Ø3 × 3 «Hole»/«Resp» - саморез с этой пласти сквозь деталь в соседа (цоколь); Ø4
   // сквозное «...4...thh...Hole» - саморез (тумба - добор)
@@ -6593,6 +6640,7 @@ function hwBuild(roots, a9) {
   for (const h of H) {
     h.s = hwStepOf(h.o);
     if (h.k === 'cam') h.g = /MAORI/i.test(h.nm) ? hwPut(h.o, hwMesh([[HW.geo.mao, HW.mpl], [HW.geo.maoTop, HW.mtop], [HW.geo.maoBot, HW.mpl]]), h.c, h.n)   // 1.19.1: гнездо MAORI - пластик
+      : HW_VB.test(h.nm) ? hwPut(h.o, hwMesh([[HW.geo.vb, HW.zinc], [HW.geo.vbTop, HW_NOLK.test(h.nm) ? HW.vb135 : HW.vb35]]), h.c, h.n)   // 1.31.9: корпус VB
       : hwPut(h.o, hwMesh([[HW.geo.cam, HW.zinc], [HW.geo.camTop, HW.cap]]), h.c, h.n);
     else if (h.k === 'cup') hwPut(h.o, hwMesh(h.r > 0.008 ? [[HW.geo.cup, HW.dark], [HW.geo.cupR, HW.zinc]] : [[HW.geo.cupS, HW.cross]]), h.c, h.n).userData.tip = hwNm(h);   // 1.16.0: чашка, винты
     if (h.g) h.g.userData.tip = hwNm(h);   // 1.24.0: тап - название
@@ -6616,6 +6664,7 @@ function hwBuild(roots, a9) {
   for (const b of H) {
     if (b.k !== 'bolt') continue;
     const mo = /MAORI/i.test(b.nm);   // 1.19.1: кронштейн MAORI - гнездо полки в 2-6 мм от пласти
+    const vb9 = HW_VB.test(b.nm);   // 1.31.9: дюбель VB - корпус полки в 10 мм от пласти, ось - в 8-9,5 мм над её нижней пластью
     let best = null, bl = 0.015, bs = 0;
     for (const c of H) {
       if (c.k !== 'cam' || c.o === b.o || rOf(c.o) !== rOf(b.o)) continue;
@@ -6636,11 +6685,22 @@ function hwBuild(roots, a9) {
           best.g.userData.q0 = best.g.quaternion.clone();
         }
       }
+    } else if (vb9) {   // 1.31.9: дюбель - осью из стойки; корпус - вырезом к стойке
+      b.g = hwPut(b.o, hwMesh([[HW.geo.vbd, HW.steel]]), b.c, b.n);
+      if (best.g) {
+        const v = b.cw.clone().sub(best.cw);
+        v.addScaledVector(best.nw, -v.dot(best.nw));
+        if (v.lengthSq() > 1e-10) {
+          const vl = v.normalize().transformDirection(best.o.matrixWorld.clone().invert()).applyQuaternion(best.g.userData.q0.clone().invert());
+          best.g.quaternion.copy(best.g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), Math.atan2(-vl.z, vl.x)));
+          best.g.userData.q0 = best.g.quaternion.clone();
+        }
+      }
     } else b.g = hwPut(b.o, hwMesh([[hwBoltGeo(bs + 0.0057), HW.steel]]), b.c, b.n);
     if (b.g) b.g.userData.tip = hwNm(b);   // 1.24.0: тап - название
-    pins.push({ b, c: best, st: stOf(b.s, best.s), same: b.s === best.s, pz: mo ? bs : bs + 0.0057 });
+    pins.push({ b, c: best, st: stOf(b.s, best.s), same: b.s === best.s, pz: mo ? bs : (vb9 ? 0.0068 : bs + 0.0057) });
     if (b.s >= 0 && b.s === best.s) b.g.visible = false;   // 1.16.0: внутри стыка с начала - не рисовать
-    if (mo) continue;
+    if (mo || vb9) continue;   // 1.31.9: у VB отверстия в торце нет - головка входит в корпус
     // отверстие под шток в торце детали с растексом
     const d = hwMesh([[HW.geo.disc, holeD]]);
     hwPut(best.o, d, best.o.worldToLocal(b.cw.clone().addScaledVector(b.nw, -0.0002)), b.nw.clone().negate().transformDirection(best.o.matrixWorld.clone().invert()));
@@ -6785,12 +6845,12 @@ function hwBuild(roots, a9) {
     e.seamReq = null;
     e.dows = dows.filter(d => !d.same && d.st === i);
     const mv = e.k === 'mi' ? e.md : null;   // изделие, что встаёт на место
-    const allM = e.pins.length && e.pins.every(p => /MAORI/i.test(p.b.nm));   // 1.24.0 (его 22:10): MAORI - полка точно над кронштейнами и вниз (стойка - вверх)
+    const allM = e.pins.length && e.pins.every(p => HW_TOP.test(p.b.nm));   // 1.24.0 (его 22:10): MAORI - полка точно над кронштейнами и вниз (стойка - вверх); 1.31.9: и VB
     if (allM) { const p = e.pins[0], cm = mv ? modOf(p.c.s) === mv : p.c.s === i; e.dir = new V3(0, cm ? -1 : 1, 0); }
-    else if (e.pins.length) { const p = e.pins.find(p9 => !/MAORI/i.test(p9.b.nm)) || e.pins[0], cm = mv ? modOf(p.c.s) === mv : p.c.s === i; e.dir = cm ? p.b.nw.clone().negate() : p.b.nw.clone(); }
+    else if (e.pins.length) { const p = e.pins.find(p9 => !HW_TOP.test(p9.b.nm)) || e.pins[0], cm = mv ? modOf(p.c.s) === mv : p.c.s === i; e.dir = cm ? p.b.nw.clone().negate() : p.b.nw.clone(); }
     else if (e.dows.length) e.dir = e.dows[0].L.nw.clone();   // 1.16.0: вдоль шкантов
     e.clr = allM ? 0.022 : (e.pins.length ? Math.max(...e.pins.map(p => p.pz)) + 0.006 : (e.dows.length ? 0.021 : 0.048));   // 1.16.0: зазор до посадки - вылет + 6 мм; 1.24.0: MAORI - пластина целиком под гнездом
-    e.locks = e.pins.filter(p => !/MAORI/i.test(p.b.nm)).map(p => p.c.g).filter(Boolean);   // 1.24.0 (его 22:20 «…Маори не закручивается, она просто садится»)
+    e.locks = e.pins.filter(p => !HW_NOLK.test(p.b.nm)).map(p => p.c.g).filter(Boolean);   // 1.31.9: VB 35 - поворот, VB 135 - нет   // 1.24.0 (его 22:20 «…Маори не закручивается, она просто садится»)
     // конфирматы стыка - когда стоят обе детали; группы - по паре деталей
     const gs = new Map();
     for (const c of confs) {
@@ -6884,15 +6944,16 @@ function hwBuild(roots, a9) {
         return its.slice().sort((x1, x2) => pos(x1).clone().sub(a).dot(dv) - pos(x2).clone().sub(a).dot(dv));
       };
       const mid = ln => ln.length % 2 ? [ln[(ln.length - 1) / 2]] : [ln[ln.length / 2 - 1], ln[ln.length / 2]];   // центральный; два - если середина между ними
-      const ras = e.pins.filter(p => p.c.g && !/MAORI/i.test(p.b.nm)), mao = e.pins.filter(p => /MAORI/i.test(p.b.nm));
+      const ras = e.pins.filter(p => p.c.g && !HW_NOLK.test(p.b.nm)), mao = e.pins.filter(p => HW_NOLK.test(p.b.nm));   // 1.31.9: VB 35 - как растекс (поворот), VB 135 - как MAORI
       const mv0 = e.dir ? e.dir.clone().multiplyScalar(-(e.clr || 0.048)) : new V3();   // начало посадки
       const lkS9 = [];   // 1.28.0: растексы и MAORI по швам
       if (e.dir && (ras.length || mao.length)) {
         const mo = !ras.length, set = mo ? mao : ras;
-        const sh = { k: mo ? 'mao' : 'ras', nm: mo ? String(set[0].c.nm).replace(/^Cam\s+/i, '') : ORD_HWN.ras, cam: null, pt: null };
+        const sh = { k: mo ? 'mao' : 'ras', nm: mo ? (HW_VB.test(set[0].c.nm) ? hwNm(set[0].c) : String(set[0].c.nm).replace(/^Cam\s+/i, '')) : hwNm(set[0].c), cam: null, pt: null };   // 1.31.9: VB - своё имя
         const cands = [];
         for (const sm of seams(set, p => p.b.o.uuid + '|' + p.c.o.uuid)) {
-          const its = mid(line(sm, p => p.c.cw)), pts = [], w0 = new V3(), pt = new V3();
+          // 1.31.9: VB - крупно один корпус (ближний к переду): два центральных у полки - её края, кадр был на всю полку
+          const its = HW_VB.test(sm[0].c.nm) ? [sm.reduce((q1, q2) => (q2.c.cw.dot(a9) > q1.c.cw.dot(a9) ? q2 : q1))] : mid(line(sm, p => p.c.cw)), pts = [], w0 = new V3(), pt = new V3();
           for (const p of its) {
             const n = p.c.nw.clone().normalize(), bn = p.b.nw.clone().normalize();
             if (mo) {   // MAORI: спереди и от стойки, чуть снизу - пластина кронштейна входит в гнездо полки
@@ -7155,13 +7216,14 @@ const ORD_PARK = false;
 // 1.24.0: модуль - весь крепёж на деталях сразу (false - прилетает, как в 1.18.1)
 const ORD_HWPRE = true;
 // 1.24.0: названия крепежа - на плашках
-const ORD_HWN = RU ? { conf: 'Конфирмат 7 ×', scr: 'Саморез 4 × 30', dow: 'Шкант 8 × 30', ras: 'Rastex 15', rasB: 'Шток Rastex', maoC: 'Полкодержатель MAORI 16 мм', maoB: 'Кронштейн MAORI 16 мм' }
-  : { conf: 'Confirmat 7 ×', scr: 'Screw 4 × 30', dow: 'Dowel 8 × 30', ras: 'Rastex 15', rasB: 'Rastex bolt', maoC: 'MAORI shelf support 16 mm', maoB: 'MAORI bracket 16 mm' };
+const ORD_HWN = RU ? { conf: 'Конфирмат 7 ×', scr: 'Саморез 4 × 30', dow: 'Шкант 8 × 30', ras: 'Rastex 15', rasB: 'Шток Rastex', maoC: 'Полкодержатель MAORI 16 мм', maoB: 'Кронштейн MAORI 16 мм', vbC: 'Стяжка для полок Hettich', vbB: 'Дюбель' }
+  : { conf: 'Confirmat 7 ×', scr: 'Screw 4 × 30', dow: 'Dowel 8 × 30', ras: 'Rastex 15', rasB: 'Rastex bolt', maoC: 'MAORI shelf support 16 mm', maoB: 'MAORI bracket 16 mm', vbC: 'Hettich shelf connector', vbB: 'Dowel' };
 // 1.24.0: название крепежа по отверстию (как в модели, без служебного)
 function hwNm(h) {
   const n = String(h && h.nm || '');
   if (/MAORI/i.test(n)) { const a = (n.match(/\b\d{8}[A-Z]{2}\b/g) || []); return (h.k === 'cam' ? ORD_HWN.maoC : ORD_HWN.maoB) + (a.length ? ' (' + a.join(', ') + ')' : ''); }
   if (/Rastex/i.test(n)) return h.k === 'cam' ? ORD_HWN.ras : ORD_HWN.rasB;
+  if (HW_VB.test(n)) { const t9 = /VB\s*135/i.test(n) ? 'VB 135' : 'VB 35'; return h.k === 'cam' ? ORD_HWN.vbC + ' ' + t9 : ORD_HWN.vbB + ' ' + t9; }   // 1.31.9
   if (h.k === 'dow') return ORD_HWN.dow;
   if (h.k === 'scr') return ORD_HWN.scr;
   if (h.k === 'conf') return ORD_HWN.conf + ' ' + Math.round((h.len || 0.05) * 1000);
@@ -8671,7 +8733,7 @@ function ordJoints(us) {
   const J = [];
   for (const b of H) {
     if (b.k !== 'bolt') continue;
-    const mo = /MAORI/i.test(b.nm);   // MAORI: кронштейн стойки, полку опускают на него сверху (посадка вниз, щелчок)
+    const mo = HW_TOP.test(b.nm);   // MAORI: кронштейн стойки, полку опускают на него сверху (посадка вниз, щелчок); 1.31.9: и VB (дюбель стойки)
     let best = null, bl = 0.015, bs = 0;
     for (const c of H) {
       if (c.k !== 'cam' || c.u === b.u) continue;
