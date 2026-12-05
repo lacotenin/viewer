@@ -634,7 +634,7 @@ body.ordon #ordtc { max-width: calc(100vw - 240px); }
   max-width: calc(100vw - 24px); max-height: calc(100vh - 230px); overflow-y: auto; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 20px;
   color: var(--nf, #fff); background: var(--np, rgba(40,40,42,.95)); box-shadow: inset 0 0 0 1px var(--nl, rgba(255,255,255,.12)), 0 10px 26px rgba(0,0,0,.35); }
 #ordpp b { font-weight: 600; }
-#ordpp .i { padding-left: 8px; }
+#ordpp .i { padding-left: 23px; text-indent: -15px; }   /* 1.31.29: перенос - под текстом, не под точкой */
 #ordpp .i i { display: inline-block; width: 7px; height: 7px; margin: 0 8px 2px 0; border-radius: 4px; background: currentColor; vertical-align: middle; }   /* жирная точка */
 #ordtc.on { display: flex; }
 #ordtc .n { display: block; }
@@ -800,6 +800,22 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.29 (05.12): СТИЛЬ SKETCHUP; СОСТАВ ЯЩИКА; РАСТЕКС КОМПЛЕКТАМИ; ОДИН ШОВ У 97; ОПОРЫ - В КОНЦЕ; «НАШЛИ ОШИБКУ?».
+// Его 20:50 «Interior Design. дай ссылку с этим стилем из скетчапа. только без мировых осей»: выгрузка с записью extras.ktn.style (из
+// rendering_options модели) - рёбра цветом линий стиля (все одним цветом), земля стиля (цвет, прозрачность, видна снизу) - плоскость
+// на нуле модели до горизонта, позади стоящего на ней, сечения её не режут; фон - как было (extras.ktn.bg). Осей нет. Без style - как было.
+// Его 21:12 «…168 фасад… ты пишешь, что это ЛДСП, Бургундия… это МДФ… штоки растексов не надо показывать. Шток и бочонок это растекс,
+// это один комплект… фасад такой-то, кромка родная, ящик такой-то, материал, кромка родная, потом фурнитура… Направляющие… это по сути
+// весь ящик мы смотрим»: у шага ящика плашка - весь ящик: «Фасад» (материал), «Кромка», «Ящик: N из M - нижний», «Материал» короба,
+// «Кромка», фурнитура ящика (направляющие - и те, что в сборке уже на боковинах тумбы; «(с/2)» - комплектом; вложенное; погонаж «(см)» -
+// длиной по материалу, как в списке), паз деталей короба. Rastex - комплектами: у детали - её бочонки и штоки, у ящика - пары; строки
+// «Шток Rastex» нет. Его 21:13 про паз 12 × 2,5: так в модели (боковины ящика, длина 640).
+// Его 21:07 «…деталь 97… зачем показывать два шва двух одинаковых деталей… вторым кадром показываешь просто, как крутится растекс… Здесь
+// также покажи, и все»: швы-клоны (1.31.8) слиты в один, но крупный план посадки мог взять второй из них - камера летела к первому
+// крутить растекс; теперь шов посадки - любой из слитых, второго кадра нет. «…опоры будем ставить в конце, когда модуль будет собран и
+// перед тем, как его поставить на пол»: опоры - последний шаг модуля (после ящиков), потом «на место».
+// Его 21:15 «…замечания по проекту не надо писать. Напиши… «нашли ошибку» и знак вопроса… не надо сразу ставить его в такое положение»:
+// плашка микрофона - «Нашли ошибку?», запись - только кнопкой «Запись» (было - сразу, после разрешения микрофона).
 // KTNium Viewer 1.31.28 (05.12): СОСТАВ ДЕТАЛИ - ТАПОМ ПО КАПСУЛЕ. Его 19:21 «…номер детали, который показывается сверху в режиме
 // сборки, чтобы на нее можно было нажать, и выходит такая плашка вниз… список, что присутствует на этой детали… материал… кромка,
 // двоеточие, родная, так и пиши… фурнитура… через точку жирную… Растекс, там конфирмат и все… с меткой (с)… датчик света… профиль LED…
@@ -2005,6 +2021,35 @@ const cutMat = new LineMaterial({ color: 0x1c1c1c, linewidth: 2.4, worldUnits: f
 const EW = QS.get('ew') !== null && isFinite(+QS.get('ew')) ? +QS.get('ew') : 1 / renderer.getPixelRatio();
 const edgeMat = new LineMaterial({ color: 0x1c1c1c, linewidth: EW, worldUnits: false, side: THREE.DoubleSide });
 let edgeN = 0;
+// 1.31.29 (его 05.12 20:50 «Interior Design. дай ссылку с этим стилем из скетчапа. только без мировых осей»): СТИЛЬ SKETCHUP -
+// K.style (rendering_options модели): fg + em 1 - все рёбра цветом линий стиля; gr / gt / ug - земля (цвет, прозрачность %, видна
+// снизу): плоскость на нуле модели до горизонта, позади всего, что на ней стоит (сечения её не режут - как фон в SketchUp); фон - K.bg.
+// Осей модели в мини-модели нет
+let GND = null;
+function styleApply() {
+  const S = K && K.style;
+  if (!S || typeof S !== 'object') return;
+  const rgb = a => new THREE.Color().setRGB(a[0] / 255, a[1] / 255, a[2] / 255, THREE.SRGBColorSpace);
+  if (Array.isArray(S.fg) && S.fg.length >= 3 && S.em === 1) { edgeMat.color.copy(rgb(S.fg)); cutMat.color.copy(rgb(S.fg)); }
+  if (GND) { scene.remove(GND); GND.geometry.dispose(); GND.material.dispose(); GND = null; }
+  if (Array.isArray(S.gr) && S.gr.length >= 3) {
+    const op = Math.max(0.05, Math.min(1, 1 - (+S.gt || 0) / 100));
+    const m = new THREE.ShaderMaterial({ uniforms: { gc: { value: rgb(S.gr) }, ga: { value: op } },
+      vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform vec3 gc;\nuniform float ga;\nvoid main() {\n  gl_FragColor = vec4(gc, ga);\n  #include <colorspace_fragment>\n}',
+      transparent: true, opacity: op, depthWrite: false, side: S.ug === false ? THREE.FrontSide : THREE.DoubleSide,
+      polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8 });   // ShaderMaterial: clipping false - сечения не режут
+    GND = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m);
+    GND.rotation.x = -Math.PI / 2;
+    GND.scale.set(900, 900, 1);
+    GND.position.set(bs.center.x, covGround, bs.center.z);
+    GND.renderOrder = -1;
+    GND.raycast = () => {};   // не деталь: тап сквозь
+    GND.userData.gnd = true;
+    scene.add(GND);
+  }
+  dirty = true;
+}
 const selMat = new LineMaterial({ color: 0x6c98a3, linewidth: 2.2, worldUnits: false, side: THREE.DoubleSide });   // 1.7.0: Part info — рёбра детали
 const DIMS = [];   // 1.9.29: размеры SketchUp (группы: линии + число)
 const dimMats = new Map();   // 1.9.33: цвет размера — свой (как в SketchUp), линия в 1 точку
@@ -2642,8 +2687,8 @@ window.addEventListener('resize', () => { if (ORD.free) setTimeout(ordFreeTop, 6
 window.addEventListener('orientationchange', () => { for (const t of [300, 800]) setTimeout(() => { if (K && root) fbPlace(); }, t); });
 // ===== 1.31.27: ГОЛОСОВОЕ ЗАМЕЧАНИЕ (его 05.12 19:26) - текст и где он был -> скрипт Google «KTNium Inbox» -> Диск -> плашка в SketchUp =====
 const VN_URL = 'https://script.google.com/macros/s/AKfycbwEwwgBzzOirBnH1Rw8aJyyd0MxaAfgQPIqa-7YbfGHf_Kt0ePooaVpzcffdRFQEYPs5Q/exec', VN_K = 'ktn-in-5c81e7';
-const VN_L = RU ? { h: 'Замечание по проекту', ph: 'Скажите или напишите, что не так', rec: '● Запись', stop: '■ Стоп', cancel: 'Отмена', send: 'Отправить', talk: 'Говорите…', noSR: 'Распознавание речи здесь недоступно - нажмите микрофон на клавиатуре', sent: 'Отправлено', fail: 'Не отправлено: нет связи. Текст на месте - отправьте ещё раз', mic: 'Микрофон: ' }
-  : { h: 'Project note', ph: 'Say or type what is wrong', rec: '● Record', stop: '■ Stop', cancel: 'Cancel', send: 'Send', talk: 'Speak…', noSR: 'Speech recognition is not available here - use the keyboard microphone', sent: 'Sent', fail: 'Not sent: no connection. The text is kept - send again', mic: 'Microphone: ' };
+const VN_L = RU ? { h: 'Нашли ошибку?', ph: 'Скажите или напишите, что не так', rec: '● Запись', stop: '■ Стоп', cancel: 'Отмена', send: 'Отправить', talk: 'Говорите…', noSR: 'Распознавание речи здесь недоступно - нажмите микрофон на клавиатуре', sent: 'Отправлено', fail: 'Не отправлено: нет связи. Текст на месте - отправьте ещё раз', mic: 'Микрофон: ' }
+  : { h: 'Found an error?', ph: 'Say or type what is wrong', rec: '● Record', stop: '■ Stop', cancel: 'Cancel', send: 'Send', talk: 'Speak…', noSR: 'Speech recognition is not available here - use the keyboard microphone', sent: 'Sent', fail: 'Not sent: no connection. The text is kept - send again', mic: 'Microphone: ' };
 const VN = { rec: null, on: false, base: '' }, vnEl = $('vn'), vnT = $('vnt'), vnS = $('vns'), vnR = $('vnr');
 vnEl.querySelector('.h').textContent = VN_L.h; vnT.placeholder = VN_L.ph; vnR.textContent = VN_L.rec; $('vnc').textContent = VN_L.cancel; $('vno').textContent = VN_L.send;
 function vnCtx() {   // где он: модель, модуль, деталь у камеры, шаг
@@ -2659,8 +2704,7 @@ function vnCtx() {   // где он: модель, модуль, деталь у
 function vnOpen() {
   if (ORD.on && !ORD.free && ORD.st && ORD.st.length) { ORD.goal = ORD.t; ORD.paused = true; ordIco(); }   // сборка - на паузу
   vnS.textContent = '';
-  vnEl.classList.add('on');
-  vnRec(true);
+  vnEl.classList.add('on');   // 1.31.29 (его 21:15 «…пускай человек ещё подумает, что ему сказать, потом нажимает запись и говорит»): запись - только кнопкой
 }
 function vnClose() { vnRec(false); vnEl.classList.remove('on'); }
 function vnRec(on) {
@@ -6026,7 +6070,7 @@ function ordTopSet(e) {
   const el = ordTopEl || (ordTopEl = $('ordtc'));
   if (!el) return;
   const tx = e && ORD.mod ? ordTopTxt(e) : null;
-  { const pp9 = $('ordpp'), p9 = pp9.style.display === 'block' ? ppPartOf(e) : null; if (pp9.style.display === 'block' && (!p9 || String(p9.id) !== pp9.dataset.p)) ordPpTog(false); }   // 1.31.28: другая деталь - состав прочь
+  { const pp9 = $('ordpp'), p9 = pp9.style.display === 'block' ? ppKey(e) : null; if (pp9.style.display === 'block' && (!p9 || String(p9.id) !== pp9.dataset.p)) ordPpTog(false); }   // 1.31.28: другая деталь - состав прочь
   if (!tx || !tx.n) { el.classList.remove('on'); return; }
   if (el.dataset.n !== tx.n) {   // 1.31.17: номер в капсуле - той же картинкой, что на детали (ordTex): одна толщина линий
     el.dataset.n = tx.n;
@@ -6043,8 +6087,8 @@ function ordTopSet(e) {
   el.classList.add('on');
 }
 // ===== 1.31.28: СОСТАВ ДЕТАЛИ (его 19:21) - материал, кромка, фурнитура, паз =====
-const PP9_L = RU ? { mat: 'Материал', edge: 'Кромка', native: 'родная', hw: 'Фурнитура', groove: 'Паз', none: 'нет', pcs: 'шт.', mm: 'мм', confMark: 'Конфирмат по метке', scrMark: 'Саморез по метке', sup: 'Отверстие Ø10 насквозь', cup: 'Чашка петли' }
-  : { mat: 'Material', edge: 'Edge', native: 'native', hw: 'Fittings', groove: 'Groove', none: 'none', pcs: 'pcs', mm: 'mm', confMark: 'Confirmat by the mark', scrMark: 'Screw by the mark', sup: 'Hole Ø10 through', cup: 'Hinge cup' };
+const PP9_L = RU ? { mat: 'Материал', edge: 'Кромка', native: 'родная', hw: 'Фурнитура', groove: 'Паз', none: 'нет', pcs: 'шт.', set: 'компл.', mm: 'мм', confMark: 'Конфирмат по метке', scrMark: 'Саморез по метке', sup: 'Отверстие Ø10 насквозь', cup: 'Чашка петли', fac: 'Фасад', box: 'Ящик', run: 'Направляющие' }
+  : { mat: 'Material', edge: 'Edge', native: 'native', hw: 'Fittings', groove: 'Groove', none: 'none', pcs: 'pcs', set: 'sets', mm: 'mm', confMark: 'Confirmat by the mark', scrMark: 'Screw by the mark', sup: 'Hole Ø10 through', cup: 'Hinge cup', fac: 'Front', box: 'Drawer', run: 'Runners' };
 function ppPartOf(e) { const x = e && e.os && e.os[0]; let o = x && x.o; while (o && !(o.userData && o.userData.sheet)) { let f = null; o.traverse(z => { if (!f && z !== o && z.userData && z.userData.sheet) f = z; }); o = f; } return o || null; }
 function ppGrooves(p) {   // дно внутри толщины (грань вдоль пласти между пластями) - паз: ширина (меньшая сторона дна) × глубина (от ближней пласти)
   const oms = ownMeshes(p).filter(m => !m.userData.ordLab), inv = p.matrixWorld.clone().invert(), lb = new THREE.Box3();
@@ -6078,48 +6122,112 @@ function ppGrooves(p) {   // дно внутри толщины (грань вд
   }
   return out;
 }
+// 1.31.29 (его 21:12 «…штоки растексов не надо показывать. Шток и бочонок это растекс, это один комплект. Ты просто говоришь, сколько
+// там комплектов… 168 это не просто деталь фасада… это по сути весь ящик мы смотрим… фасад такой-то, кромка родная, ящик такой-то,
+// материал, кромка родная, потом фурнитура… Направляющие»): Rastex - комплектами: у детали - её бочонки и штоки (каждый - свой
+// комплект), у ящика - пары внутри него (больше из двух чисел); конфирмат ящика - тоже по парам (отверстие под головку и метка -
+// один). Ящик: фасад (материал, кромка), короб (какой по счёту, материал, кромка), фурнитура всего ящика - и направляющие (во время
+// сборки они на боковинах тумбы), и вложенная (с меткой и без); паз - у деталей короба
+const ppEsc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const ppMat = sh => String((sh && sh.mat) || '').replace(/^\s*\([^()]{1,6}\)\s*/, '');
+function ppHwNm(nm, pre) {   // название фурнитуры без служебных меток (и без имени модуля впереди); half - метка «(с/2)»: половина комплекта
+  let n = String(nm || '');
+  const half = /\(\s*[сc]\s*\/\s*2\s*\)/i.test(n);
+  n = n.replace(/^\s*(\([^()]{1,8}\)\s*)+/, '').replace(/\s*(\([^()]{1,8}\)\s*)+$/, '').trim();
+  if (pre && n.toLowerCase().startsWith(String(pre).toLowerCase() + ' ')) n = n.slice(String(pre).length).trim();
+  return { n, half };
+}
+function ppHwRows(ps, grp, kids, pre) {   // ps - детали; grp - ящик (пары внутри); kids - вложенная фурнитура (узлы); строки «•»
+  const cnt = new Map(), add = (k, n, u) => { const z = cnt.get(k) || { n: 0, u: u || PP9_L.pcs }; z.n += n || 1; if (u) z.u = u; cnt.set(k, z); };
+  let cams = 0, bolts = 0, confs = 0, marks = 0, cl = 50;
+  for (const p of ps) {
+    const seen = new Set();
+    for (const h of hwHoles(p)) {
+      if (h.o !== p || seen.has(h.hi)) continue;
+      seen.add(h.hi);
+      if (/Rastex/i.test(String(h.nm)) && (h.k === 'cam' || h.k === 'bolt')) { if (h.k === 'cam') cams++; else bolts++; continue; }
+      const len = /Conf\s*(\d+)\s*$/i.exec(h.nm);
+      if (h.k === 'mark') { if (grp) marks++; else add(PP9_L.confMark); }
+      else if (h.k === 'conf') { if (grp) { confs++; if (len) cl = +len[1]; } else add(ORD_HWN.conf + ' ' + (len ? len[1] : 50)); }
+      else if (h.k === 'scrm') add(PP9_L.scrMark);
+      else if (h.k === 'sup') add(PP9_L.sup);
+      else if (h.k === 'cup') add(PP9_L.cup);
+      else if (h.k === 'h8') continue;
+      else add(hwNm(h));
+    }
+  }
+  const ras = grp ? Math.max(cams, bolts) : cams + bolts;
+  if (ras) add(ORD_HWN.ras, ras);
+  if (confs || marks) add(ORD_HWN.conf + ' ' + cl, Math.max(confs, marks));
+  const runs = [], hv = z => grp && z.half ? [0.5, PP9_L.set] : [1, null];   // «(с/2)»: у ящика - пара внутри него (комплект), у детали - своя половина (шт.)
+  for (const c of kids) {
+    const lm = new Map();   // погонаж «(см)» (профиль LED, лента…) - по материалу, длиной (как в списке - по текстуре); коробка - в осях узла (не зависит от позы)
+    c.updateWorldMatrix(true, true);
+    const ic = c.matrixWorld.clone().invert(), sc9 = c.getWorldScale(new V3());
+    c.traverse(m => { if (!m.isMesh || m.isLineSegments2) return; for (const mt of [].concat(m.material)) { const n = String((mt && mt.name) || ''); if (!/\((см|cm)\)/i.test(n)) continue; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const b9 = lm.get(n) || new THREE.Box3(); b9.union(m.geometry.boundingBox.clone().applyMatrix4(ic.clone().multiply(m.matrixWorld))); lm.set(n, b9); } });
+    if (lm.size) { for (const [n, b9] of lm) { const z9 = b9.getSize(new V3()), k = ppHwNm(n, '').n; if (k && !b9.isEmpty()) add(k, Math.round(Math.max(z9.x * sc9.x, z9.y * sc9.y, z9.z * sc9.z) * 1000), PP9_L.mm); } continue; }
+    const z = ppHwNm(c.userData.nm, pre);
+    if (!z.n || (pre && z.n.toLowerCase() === String(pre).toLowerCase())) continue;
+    const [n9, u9] = hv(z);
+    if (RUN_RE9.test(z.n)) { const k = /^(направляющ|runner)/i.test(z.n) ? z.n : PP9_L.run + ' ' + z.n; runs.push(k); add(k, n9, u9); }
+    else add(z.n, n9, u9);
+  }
+  const ks = [...cnt.keys()].sort((a, b) => (runs.includes(b) ? 1 : 0) - (runs.includes(a) ? 1 : 0) || a.localeCompare(b, 'ru'));
+  return ks.map(k => { const z = cnt.get(k); return '<div class="i"><i></i>' + ppEsc(k) + ' — ' + (Math.round(z.n * 10) / 10).toString().replace('.', ',') + ' ' + z.u + '</div>'; });
+}
+const RUN_RE9 = /^(направляющ|runner|movento|tandem|legrabox|quadro|qdr|metabox|antaro|merivobox)/i;   // сами направляющие (не «стабилизатор для MOVENTO»)
+function ppKidsOf(o) {   // вложенная фурнитура узла: не детали (кроме с меткой «(с)»), не крепёж сборки, не капсулы, не отверстия
+  return o.children.filter(c => c.userData && c.userData.nm !== undefined && !c.userData.hws && !c.userData.ordLab && !c.userData.hole && !(c.userData.sheet && !/\(\s*[сc]/i.test(String(c.userData.nm))));
+}
+function ppGrooveRow(ps) {
+  const mm = v => String(Math.round(v * 10000) / 10).replace('.', ','), u9 = new Map();
+  for (const p of ps) for (const g of ppGrooves(p)) { const k = mm(g.w) + ' × ' + mm(g.d); u9.set(k, (u9.get(k) || 0) + 1); }
+  return u9.size ? '<b>' + PP9_L.groove + ':</b> ' + [...u9.entries()].map(([k, n]) => k + ' ' + PP9_L.mm + (n > 1 ? ' (' + n + ')' : '')).join(', ') : '';
+}
 function ppHtml(p) {
-  const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const mm = v => String(Math.round(v * 10000) / 10).replace('.', ',');
-  const sh = p.userData.sheet || {}, rows = [];
-  rows.push('<b>' + PP9_L.mat + ':</b> ' + esc(String(sh.mat || '').replace(/^\s*\([^()]{1,6}\)\s*/, '') || '—'));
+  const rows = [];
+  rows.push('<b>' + PP9_L.mat + ':</b> ' + ppEsc(ppMat(p.userData.sheet) || '—'));
   rows.push('<b>' + PP9_L.edge + ':</b> ' + PP9_L.native);
-  const cnt = new Map(), add = (k, n) => cnt.set(k, (cnt.get(k) || 0) + (n || 1)), seen = new Set();
-  for (const h of hwHoles(p)) {
-    if (h.o !== p) continue;
-    const id = h.hi;
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const len = /Conf\s*(\d+)\s*$/i.exec(h.nm);
-    if (h.k === 'mark') add(PP9_L.confMark);
-    else if (h.k === 'scrm') add(PP9_L.scrMark);
-    else if (h.k === 'sup') add(PP9_L.sup);
-    else if (h.k === 'cup') add(PP9_L.cup);
-    else if (h.k === 'conf') add(ORD_HWN.conf + ' ' + (len ? len[1] : 50));
-    else if (h.k === 'h8') continue;
-    else add(hwNm(h));
-  }
-  for (const c of p.children) {   // вложенная фурнитура (с меткой и без): планки петель, Keku, профили, датчики…
-    if (!c.userData || c.userData.nm === undefined || c.userData.hws || c.userData.ordLab || c.userData.hole || (c.userData.sheet && !/\(\s*[сc]/i.test(String(c.userData.nm)))) continue;
-    const nm = String(c.userData.nm).replace(/^\s*(\([^()]{1,8}\)\s*)+/, '').replace(/\s*(\([^()]{1,8}\)\s*)+$/, '').trim();
-    if (nm) add(nm);
-  }
-  rows.push('<b>' + PP9_L.hw + ':</b>' + (cnt.size ? '' : ' ' + PP9_L.none));
-  for (const [k, n] of [...cnt.entries()].sort((x9, y9) => x9[0].localeCompare(y9[0], 'ru'))) rows.push('<div class="i"><i></i>' + esc(k) + ' — ' + n + ' ' + PP9_L.pcs + '</div>');
-  const gs = ppGrooves(p);
-  if (gs.length) {
-    const u9 = new Map();
-    for (const g of gs) { const k = mm(g.w) + ' × ' + mm(g.d); u9.set(k, (u9.get(k) || 0) + 1); }
-    rows.push('<b>' + PP9_L.groove + ':</b> ' + [...u9.entries()].map(([k, n]) => k + ' ' + PP9_L.mm + (n > 1 ? ' (' + n + ')' : '')).join(', '));
-  }
+  const hw = ppHwRows([p], false, ppKidsOf(p), '');
+  rows.push('<b>' + PP9_L.hw + ':</b>' + (hw.length ? '' : ' ' + PP9_L.none));
+  rows.push(...hw);
+  const g = ppGrooveRow([p]);
+  if (g) rows.push(g);
   return rows.map(r => r.startsWith('<div') ? r : '<div>' + r + '</div>').join('');
 }
+function ppDrwHtml(e) {   // ящик целиком
+  const o = e.os[0].o, sh = [], kids = [];
+  o.traverse(z => { if (z !== o && z.userData && z.userData.sheet) sh.push(z); });
+  const isF = z => /\((ф|f)\)/i.test(String(z.userData.nm || ''));
+  const fac = sh.filter(isF), box = sh.filter(z => !isF(z));
+  const inO = z => { for (let a = z; a; a = a.parent) if (a === o) return true; return false; };
+  for (const [r9, par] of ORD.rep || []) if (par && inO(par) && !inO(r9) && r9.userData && r9.userData.nm !== undefined) kids.push(r9);   // направляющие - на боковинах тумбы
+  kids.push(...ppKidsOf(o));
+  for (const z of sh) kids.push(...ppKidsOf(z));
+  const uniq = a => [...new Set(a.filter(Boolean))];
+  const rows = [];
+  if (fac.length) {
+    rows.push('<b>' + PP9_L.fac + ':</b> ' + ppEsc(uniq(fac.map(z => ppMat(z.userData.sheet))).join(', ') || '—'));
+    rows.push('<b>' + PP9_L.edge + ':</b> ' + PP9_L.native);
+  }
+  const lv = e.s.lv || 1, nl = e.s.nl || 1, L = ORD_L, nm = nl === 3 ? L.lv[lv - 1] : (lv === 1 ? L.lv[0] : (lv === nl ? L.lv[2] : ''));
+  rows.push('<b>' + PP9_L.box + ':</b> ' + lv + ' ' + L.of + ' ' + nl + (nm ? ' — ' + nm : ''));
+  rows.push('<b>' + PP9_L.mat + ':</b> ' + ppEsc(uniq(box.map(z => ppMat(z.userData.sheet))).join(', ') || '—'));
+  rows.push('<b>' + PP9_L.edge + ':</b> ' + PP9_L.native);
+  const hw = ppHwRows(sh, true, kids, e.pr && e.pr.nm ? String(e.pr.nm) : (ORD.mods && ORD.mods[0] ? String(ORD.mods[0].nm || '') : ''));
+  rows.push('<b>' + PP9_L.hw + ':</b>' + (hw.length ? '' : ' ' + PP9_L.none));
+  rows.push(...hw);
+  const g = ppGrooveRow(box);
+  if (g) rows.push(g);
+  return rows.map(r => r.startsWith('<div') ? r : '<div>' + r + '</div>').join('');
+}
+function ppKey(e) { return e && e.k === 'd' && e.os && e.os[0] ? e.os[0].o : ppPartOf(e); }   // что описывает плашка: ящик целиком или деталь
 function ordPpTog(on) {   // плашка состава детали у капсулы
   const el = $('ordpp');
   if (on === undefined) on = el.style.display !== 'block';
-  const p = on ? ppPartOf(ORD.curShow) : null;
+  const p = on ? ppKey(ORD.curShow) : null;
   if (!p) { el.style.display = 'none'; el.dataset.p = ''; return; }
-  el.innerHTML = ppHtml(p);
+  el.innerHTML = ORD.curShow.k === 'd' ? ppDrwHtml(ORD.curShow) : ppHtml(p);
   el.dataset.p = String(p.id);
   el.style.display = 'block';
 }
@@ -7680,7 +7788,7 @@ function hwBuild(roots, a9) {
         req(sh, cands, mo ? 0.008 : 0.016);
       }
       for (let a9i = 0; a9i < lkS9.length; a9i++) for (let b9i = lkS9.length - 1; b9i > a9i; b9i--) {   // 1.31.8: клон - растексы с первым таким швом
-        if (lkS9[a9i].ck && lkS9[a9i].ck === lkS9[b9i].ck) { lkS9[a9i].gs = lkS9[a9i].gs.concat(lkS9[b9i].gs); lkS9.splice(b9i, 1); }
+        if (lkS9[a9i].ck && lkS9[a9i].ck === lkS9[b9i].ck) { lkS9[a9i].gs = lkS9[a9i].gs.concat(lkS9[b9i].gs); lkS9[a9i].mg = (lkS9[a9i].mg || []).concat([lkS9[b9i]], lkS9[b9i].mg || []); lkS9.splice(b9i, 1); }   // 1.31.29: mg - слитые швы (шов посадки может быть любой из них)
       }
       e.lkS = lkS9.length ? lkS9 : null;
       if (!e.shIns && e.dir && e.dows.length) {   // 1.29.0 (его 05.12 01:55 «Шкант тоже крепеж и его надо тоже близко показывать»): посадка на шканты -
@@ -8187,7 +8295,10 @@ function hwPlan(e) {
     let near = !!si;   // 1.29.0 (его 01:39 «…надо отлетать на все изделие и лететь к следующему шву, чтоб было ясно где крутить»)
     if (e.dir) P.ins = [u, u += si ? (si.k === 'mao' ? 1.2 : 1.0) : 0.9];
     if (e.lkS && e.lkS.length) {   // 1.28.0: каждый шов - камера к нему (шов посадки - без перелёта), поворот его растексов
-      const here = S => !!(si && S.pt && si.pt && S.pt.distanceTo(si.pt) < 1e-6);
+      // 1.31.29 (его 21:07 «…деталь 97… зачем показывать два шва двух одинаковых деталей… вторым кадром показываешь просто, как крутится
+      // растекс… Ты с той стороны показал только один шов и один растекс. Здесь также покажи»): швы-клоны слиты в один (1.31.8), но
+      // крупный план посадки мог выбрать второй из них - камера летела к первому крутить растекс. Теперь шов посадки - любой из слитых
+      const here = S => !!(si && si.pt && [S].concat(S.mg || []).some(S9 => S9.pt && S9.pt.distanceTo(si.pt) < 1e-6));
       e.lkS.sort((a, b) => (here(b) ? 1 : 0) - (here(a) ? 1 : 0));
       const u0 = u;
       for (const S of e.lkS) {
@@ -9454,6 +9565,9 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   if (!wrapEl) ordRealOrder(L, a9);   // 1.18.1: очерёдность - как собирают
   if (!free && !wrapEl) ordPhysOrder(L, a9, D);   // 1.22.0: и чтобы каждая встала
   if (!wrapEl) ordHwSplit(L);   // 1.29.0: фурнитура в конце - своим шагом
+  // 1.31.29 (его 21:07 «…опоры будем ставить в конце, когда модуль будет собран и перед тем, как его поставить на пол»): опоры - последним
+  // шагом модуля (после ящиков), потом - «на место»; было (1.15.0) - сразу за дном
+  { const li9 = L.findIndex(e9 => e9.k === 's'); if (li9 >= 0 && li9 < L.length - 1) L.push(L.splice(li9, 1)[0]); }
   par = false;
   zoomZ = zoomT = 1;
   place(cam.position.clone(), cam.position.clone().add(fwd()), { cx: 0, cy: 0, h: Math.tan(17.5 * Math.PI / 180) });
@@ -13087,6 +13201,7 @@ async function open(id) {
     size = Math.max(0.5, bs.radius * 2);
     addDims(root);   // 1.9.29: размеры SketchUp (после габарита модели — на него не влияют)
     covInit();   // 1.11.13: пол и потолок
+    styleApply();   // 1.31.29: стиль SketchUp - рёбра, земля
     animIndex();
     asmInit();   // 1.10.0: сборка — до первой сцены (спрятанное)
     if (!K.camera) {
