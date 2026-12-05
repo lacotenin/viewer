@@ -741,6 +741,13 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.2 (05.12): ШОВ - ЦЕЛИКОМ В ПЕРСПЕКТИВЕ. Его 11:44 «…весь шов входил в кадр, но таким образом, чтобы
+// конфирмат, который передний, он был как сейчас размером, хорошо, чтобы его было видно, а остальные как бы уходили вдаль, в
+// перспективу, но тоже, чтобы они были видны»: вид вдоль шва (1.30.3) почти не срабатывал - камера только в двух плоскостях, ряд на
+// узком экране ложился поперёк, головки закрывали свои же детали шва (толстое дно). Теперь камера - вокруг линии шва со стороны
+// головок, крайний - размером как крупный план одного (при нужде дальше до 1,6 раза), весь шов в кадре, ряд - вдоль экрана,
+// закрытые - рентгеном. К ШКАФ СПАЛЬНЯ: целиком 57 швов из 68 (было 36, и не целиком); прочие - два крепежа в 3-4 см друг от друга
+// и три шва под дном тумб у задних опор - крупный план одного.
 // KTNium Viewer 1.31.1 (05.12): СТЯЖКА МОДУЛЕЙ - ТОЛЬКО НАСТОЯЩАЯ; ЯЩИКИ - В СТОРОНУ НА УСТАНОВКУ. Его 11:15 «Когда тумба центр
 // становится возле тумбы левой, ты что показываешь потом? … камера заезжает в изделие, и ничего не видно. Сделай так, чтобы в
 // сборке модуля ящики присутствовали, но когда мы ставим модуль в помещение, надо ящики убрать в сторону и поставить их в конце
@@ -6896,9 +6903,13 @@ function ordSeamCams() {
 }
 // 1.30.3 (его 03:52 «Попробуй показывать шов так, что на переднем плане был конфирмат размером как сейчас, а на заднем все
 // остальные»): шов конфирматов (саморезов) - вдоль него: крайний - впереди, на том же расстоянии, что крупный план одного (размер
-// тот же), остальные - за ним в глубину. Камера - с той же стороны, что крупный план одного (головки, без заслона), повёрнута к линии
-// на 20-28°, лучше чуть сверху (если не вдоль оси крепежа); кадр - выше шкалы и кнопок. Крайний не влезает или закрыт, за ним не
-// видно ни одного - крупный план одного, как был
+// тот же), остальные - за ним в глубину.
+// 1.31.2 (его 11:44 «…весь шов входил в кадр, но таким образом, чтобы конфирмат, который передний, он был как сейчас размером…
+// а остальные как бы уходили вдаль, в перспективу, но тоже, чтобы они были видны»): было - камера только в двух плоскостях
+// (как у крупного плана одного и чуть выше), на 14-28° к линии, хватало одного видимого за крайним; на узком экране ряд ложился
+// поперёк и почти никогда не влезал - шёл крупный план одного. Теперь камера - вокруг линии шва со стороны головок (16 сторон,
+// 12-40° к линии, расстояние как у крупного плана одного, при нужде до 1,6 раза), в кадре (выше шкалы и кнопок) - весь шов:
+// крайний целиком (и до вкручивания), остальные - головками; ряд - лучше вдоль длинной стороны экрана; закрытые - рентгеном
 function hwRowCam(L, c0, f, i) {
   const its = L.its;
   if (!f || !c0 || !its || its.length < 2) return null;
@@ -6909,33 +6920,41 @@ function hwRowCam(L, c0, f, i) {
   const mid = c => c.Hd.clone().addScaledVector(c.u.clone().normalize(), Math.min(0.02, (c.len || 0.05) * 0.3));
   const head = c => c.Hd.clone().addScaledVector(c.u.clone().normalize(), -0.006);
   const outer = c => c.Hd.clone().addScaledVector(c.u.clone().normalize(), -((c.len || 0.05) + 0.004));   // конец до вкручивания
-  const perp = v => v.addScaledVector(dv, -v.dot(dv));
-  const w = perp(f.E.clone().sub(f.T).normalize());
-  if (w.lengthSq() < 0.04) return null;
-  w.normalize();
-  const ps = [], wv = perp(w.clone().addScaledVector(Y, 0.6));
-  if (wv.lengthSq() > 0.04 && Math.abs(wv.clone().normalize().dot(u)) < 0.55) ps.push(wv.normalize());
-  ps.push(w);
+  const b1 = Math.abs(dv.y) < 0.9 ? Y.clone() : new V3(1, 0, 0);
+  b1.addScaledVector(dv, -b1.dot(dv)).normalize();
+  const b2 = new V3().crossVectors(dv, b1).normalize();
   const t0 = win.h / zoomZ, tx = t0 * cam.aspect * 0.94, tyU = t0 * 0.76, tyD = t0 * 0.52;   // кадр - как у крупного плана одного (hwFrameNear)
-  const occ = (ORD.occ || []).filter(z => z.s <= i && !z.pin && !z.dow).map(z => z.b), hit = new V3(), M0 = mid(c0);
-  for (const p of ps) for (const th of [20, 28, 14]) for (const dk of [1.0, 1.12]) {
-    const a = th * Math.PI / 180, E = M0.clone().addScaledVector(dv, -Math.cos(a) * d0 * dk).addScaledVector(p, Math.sin(a) * d0 * dk);
-    const blocked = q => { const v = q.clone().sub(E), Lq = v.length(), r9 = new THREE.Ray(E, v.multiplyScalar(1 / Lq)); return occ.some(b => { const h9 = r9.intersectBox(b, hit); return h9 && h9.distanceTo(E) < Lq - 0.003; }); };
-    if (occ.some(b => b.containsPoint(E)) || blocked(head(c0))) continue;
-    const v0 = M0.clone().sub(E).normalize(), v1 = mid(far).sub(E).normalize();
-    for (const k of [0.5, 0.35, 0.2, 0.08]) {
-      const F = v0.clone().lerp(v1, k).normalize(), R = new V3().crossVectors(F, Y);
-      if (R.lengthSq() < 1e-6) continue;
-      R.normalize();
-      const Fs = F.clone().addScaledVector(new V3().crossVectors(R, F), -0.12 * t0).normalize();   // кадр - выше середины
-      const R2 = new V3().crossVectors(Fs, Y).normalize(), U2 = new V3().crossVectors(R2, Fs);
-      const inF = q => { const v = q.clone().sub(E), z = v.dot(Fs); if (z < 0.02) return false; const x = v.dot(R2) / z, y = v.dot(U2) / z; return Math.abs(x) <= tx && y <= tyU && y >= -tyD; };
-      if (!inF(M0) || !inF(head(c0)) || !inF(outer(c0))) continue;   // крайний - целиком, и до вкручивания
-      if (!its.some(c => c !== c0 && inF(mid(c)) && !blocked(head(c)))) continue;
-      return { E, T: E.clone().addScaledVector(Fs, d0) };
+  const oc9 = (ORD.occ || []).filter(z => z.s <= i && !z.pin && !z.dow), occ = oc9.map(z => z.b), hit = new V3(), M0 = mid(c0), Mf = mid(far);
+  const own = new Set(its.flatMap(c => [c.f.s, c.m.s])), occV = oc9.filter(z => !own.has(z.s)).map(z => z.b);   // свои детали шва головки не закрывают (как у крупного плана одного)
+  const blocked = (E, q) => { const v = q.clone().sub(E), Lq = v.length(), r9 = new THREE.Ray(E, v.multiplyScalar(1 / Lq)); return occV.some(b => { const h9 = r9.intersectBox(b, hit); return h9 && h9.distanceTo(E) < Lq - 0.003; }); };
+  const ps = [];   // стороны вокруг линии: со стороны головок, сначала - где ряд ляжет вдоль экрана (смещение - вверх / вниз)
+  for (let j = 0; j < 16; j++) { const ph = j * Math.PI / 8, p = b1.clone().multiplyScalar(Math.cos(ph)).addScaledVector(b2, Math.sin(ph)); if (p.dot(u) < -0.15) ps.push(p); }
+  ps.sort((p, q) => Math.abs(q.y) - Math.abs(p.y));
+  let best = null, bs = Infinity;
+  for (const dk of [1.0, 1.15, 1.3, 1.6]) {
+    for (const th of [24, 32, 18, 12, 40]) for (const p of ps) {
+      const a = th * Math.PI / 180, E = M0.clone().addScaledVector(dv, -Math.cos(a) * d0 * dk).addScaledVector(p, Math.sin(a) * d0 * dk);
+      if (occ.some(b => b.containsPoint(E)) || blocked(E, head(c0))) continue;
+      for (const k of [0.45, 0.3, 0.6, 0.15]) {
+        const F = M0.clone().lerp(Mf, k).sub(E).normalize();
+        if (Math.abs(F.y) > 0.99) continue;   // стоячий шов - снизу вдоль (почти вверх)
+        const R = new V3().crossVectors(F, Y).normalize(), Fs = F.clone().addScaledVector(new V3().crossVectors(R, F), -0.12 * t0).normalize();   // кадр - выше середины
+        const R2 = new V3().crossVectors(Fs, Y).normalize(), U2 = new V3().crossVectors(R2, Fs);
+        const pr = q => { const v = q.clone().sub(E), z = v.dot(Fs); return z < 0.02 ? null : [v.dot(R2) / z, v.dot(U2) / z]; };
+        const inF = q => { const s9 = pr(q); return !!s9 && Math.abs(s9[0]) <= tx && s9[1] <= tyU && s9[1] >= -tyD; };
+        if (!inF(M0) || !inF(head(c0)) || !inF(outer(c0))) continue;   // крайний - целиком, и до вкручивания
+        if (its.some(c => c !== c0 && !(inF(mid(c)) && inF(head(c))))) continue;   // весь шов - в кадре
+        const nHid = its.filter(c => c !== c0 && blocked(E, head(c))).length;
+        const s0 = pr(M0), s1 = pr(Mf), an = Math.atan2(Math.abs(s1[0] - s0[0]), Math.abs(s1[1] - s0[1]));   // 0 - ряд вдоль экрана
+        const sc = nHid * 3 + (dk - 1) * 4 + an * 1.5 + Math.abs(th - 26) / 60;
+        if (sc < bs) { bs = sc; best = { E, T: E.clone().addScaledVector(Fs, d0 * dk), xr: nHid > 0 }; }
+      }
+      if (best && bs < 0.35) break;
     }
+    if (best) break;   // ближе - лучше (размер крайнего как у крупного плана одного)
   }
-  return null;
+  if (!best) return null;
+  return best.xr ? best : { E: best.E, T: best.T };
 }
 // 1.30.4: точки крепежа vis ({ p, n, s }) из E закрыты деталями шага i и раньше (своя деталь не закрывает) или смотрят прочь
 function hwVisHid(vis, E, i) {
