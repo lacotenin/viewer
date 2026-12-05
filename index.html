@@ -26,6 +26,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
   box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.55), 0 8px 20px rgba(0,0,0,.16), 0 1px 3px rgba(0,0,0,.12); }
 #scenes { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; display: none; pointer-events: none;
   padding: 10px 0 calc(12px + env(safe-area-inset-bottom)); background: none; }   /* 1.7.0: у полосы сцен фона нет */
+/* 1.31.32 (его 22:15): лифт сцен - столбиком в правом нижнем углу, под «−» */
+#scenes, body.land #scenes { left: auto; right: calc(10px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom));
+  width: calc(50vw - 50px); max-width: 300px; height: 136px; padding: 0; }
 #sw { position: relative; height: 40px; pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none; }   /* 1.8.2: простая лента — плашки в ряд, листается пальцем */
 .b { flex: none; border: 0; border-radius: 18px; padding: 9px 14px; background: #e4e6ea; color: #222; font: inherit;
@@ -58,6 +61,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 #scenes.zm2 #sw { margin-left: 106px; }
 /* 1.9.12: альбомный — лента во всю ширину низа (за безопасными полями выреза); «+» и «−» — в сетке кнопок слева */
 body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: слева — как в книжном: за «+» и «−» */
+#sw, #scenes.zm2 #sw, body.land #sw, body:not(.land) #sw, body:not(.land) #scenes.zm2 #sw { margin: 0; height: 100%;
+  -webkit-clip-path: inset(0 -60px 0 -60px); clip-path: inset(0 -60px 0 -60px); }   /* 1.31.32: режется сверху и снизу */
+#sw .b { top: auto; bottom: 0; left: auto; right: 0; max-width: 100%; transform-origin: 100% 50%; }
 /* 1.7.0: справа — капсулы деталей сцены, листаются по кругу */
 #pw { position: fixed; right: 8px; top: 120px; z-index: 2; display: none; width: 0; height: 300px; pointer-events: none; }
 #pw .c { position: absolute; right: 0; top: 50%; height: 34px; margin-top: -17px; max-width: min(46vw, 210px); padding: 0 13px;
@@ -641,7 +647,7 @@ html, body { color: var(--nf); }
 #ord #ordm.pp:not(.ps) svg.pz, #ord #ordm.pp.ps svg.py { display: block; transform: none; }
 #ord #ordm.pp.on { background: var(--lgf); color: var(--nf); }
 #hwtip span { white-space: pre-line; font-size: 23px; line-height: 28px; padding: 9px 16px; border-radius: 16px; max-width: 86vw; }   /* 1.29.0: профиль и лента - строками; его 02:06 «…на 50% крупнее шрифт…» */
-body.ordon.ordmin #orb { display: block !important; bottom: calc(72px + env(safe-area-inset-bottom)) !important; }   /* 1.31.8: как в обычном режиме */   /* 1.14.0: свёрнута - шар над кнопкой (над подписью) и «+ / −» сбоку */
+body.ordon.ordmin #orb { display: block !important; bottom: calc(14px + env(safe-area-inset-bottom)) !important; }   /* 1.31.8: как в обычном режиме */   /* 1.14.0: свёрнута - шар над кнопкой (над подписью) и «+ / −» сбоку */
 body.ordon.ordmin #zm { display: flex !important; }
 #ord #ordn { background: var(--lgo); box-shadow: var(--lgso); color: #fff; }   /* 1.14.0: «вперёд» - главная */
 #ord #ordx { position: fixed; left: calc(10px + env(safe-area-inset-left)); right: auto; top: calc(8px + env(safe-area-inset-top)); width: 44px; height: 44px;
@@ -689,8 +695,8 @@ body.ordpick #ordp, body.ordpick #ordm, body.ordpick #ordn { display: none !impo
    сделай ее вертикальной и поставь ее слева. Снизу вверх пускай идет эта точка. Потом три кнопки… стрелки, их сделай точно такой же
    формы, как у нас идет форма кнопок сцен, такие капсулы»): шар - над лентой (как в обычном), стрелки - капсулы на месте ленты сцен,
    шкала - столбиком слева, точка - снизу вверх */
-body.ordpick #orb { display: block !important; bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
-body.ordmod #orb { display: block !important; bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
+body.ordpick #orb { display: block !important; bottom: calc(14px + env(safe-area-inset-bottom)) !important; }
+body.ordmod #orb { display: block !important; bottom: calc(14px + env(safe-area-inset-bottom)) !important; }
 body.ordmod #zm, body.ordpick #zm { display: flex !important; }
 body.ordmod #ordc { display: none !important; }   /* 1.18.1 (его 19:31): подписи шага (чёрные плашки) нет */
 #ordbar { position: fixed; left: calc(14px + env(safe-area-inset-left)); width: 30px; top: calc(76px + env(safe-area-inset-top));
@@ -731,6 +737,33 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 #ordbar .tk { position: absolute; left: 8px; height: 2px; width: 14px; margin-bottom: -1px; border-radius: 1px; background: var(--nf); opacity: .8; }
 #ordbar .th { position: absolute; left: 5px; bottom: 0; width: 20px; height: 20px; margin-bottom: -10px; border-radius: 10px;
   background: var(--na, #6c98a3); box-shadow: 0 0 0 2px #fff, 0 3px 10px rgba(0,0,0,.35); }
+/* 1.31.32 (его 22:13): ШКАЛА - КАПСУЛА ШАГОВ. Вертикальная капсула, как плашки сцен; внутри - шаги маленькими капсулами с номером
+   (снизу вверх), заливка - акцент полупрозрачный по ходу ролика; под ней в углу - номер этапа; свёрнутая деталь - кружок с номером
+   между шаром и правым нижним углом; стрелок и «↓» нет */
+#ordbar { left: calc(10px + env(safe-area-inset-left)); width: 40px; top: calc(76px + env(safe-area-inset-top)); bottom: calc(64px + env(safe-area-inset-bottom));
+  border-radius: 20px; background: var(--lgf); box-shadow: var(--lgs); transition: transform .2s ease, opacity .2s ease; }
+#ordbar .sg { position: absolute; left: 3px; right: 3px; top: 3px; bottom: 3px; }
+#ordbar .sg i { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; font-style: normal;
+  color: var(--nf); background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+#ordbar .sg i u { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--na, #6c98a3); opacity: .55; text-decoration: none; }
+#ordbar .sg i span { position: relative; line-height: 1; }
+#ordbar .sg i.cu { box-shadow: inset 0 0 0 1.5px var(--na, #6c98a3); }
+#ordst { position: fixed; left: calc(10px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; display: none;
+  width: 40px; height: 40px; border-radius: 20px; align-items: center; justify-content: center; font-size: 19px; color: var(--nf);
+  background: var(--lgf); box-shadow: var(--lgs); transition: transform .2s ease, opacity .2s ease; pointer-events: none; }
+body.ordmod #ordst { display: flex; }
+#ordbar.sl-l, #ordst.sl-l { transform: translateX(-70px); opacity: 0; }
+#ordbar.sl-r, #ordst.sl-r { transform: translateX(70px); opacity: 0; }
+#ordbar.nt, #ordst.nt { transition: none; }
+#ordmb { position: fixed; left: calc(75% - 22px); bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 6; display: none; width: 44px; height: 44px;
+  border-radius: 22px; align-items: center; justify-content: center; color: #fff; background: var(--lgo); box-shadow: var(--lgso);
+  visibility: hidden; pointer-events: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#ordmb b { font: inherit; font-size: 19px; line-height: 1; font-weight: 400; white-space: nowrap; }
+body.ordmod #ordmb { display: flex; }
+body.ordmod.ordmin #ordmb { visibility: visible; pointer-events: auto; }
+body.ordmod #ordp, body.ordmod #ordn, body.ordmod #ordm { display: none !important; }
+body.ordmod #ord { pointer-events: none; }   /* полоса стрелок пуста - касания модели и кружку */
+body.ordmod #ord button { pointer-events: auto; }
 /* 1.20.3: столбик кнопок слева - колесо (fbWheel): палец ведёт его сам */
 .fb { touch-action: none; }
 </style>
@@ -753,7 +786,7 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 <div id="ordtc"><canvas class="n"></canvas><span class="m"></span></div><div id="ordpp"></div>
 <div id="ordco"><span></span><i></i></div>
 <div id="hwtip"><span></span><i></i></div>
-<div id="ordbar"><div class="tr"></div><div class="fl"></div><div class="th"></div></div>
+<div id="ordbar"><div class="sg"></div></div><div id="ordst"></div><div id="ordmb"><b></b></div>
 <div id="ofl"></div>
 <div id="ord"><button id="ordp" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5.6M11.2 6.2L5.4 12l5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordm" type="button" aria-label="Minimize"><svg viewBox="0 0 24 24"><path d="M12 5v13.4M6.2 12.8l5.8 5.8 5.8-5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><svg class="pz" viewBox="0 0 24 24"><path d="M8.6 6.2v11.6M15.4 6.2v11.6" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" fill="none"/></svg><svg class="py" viewBox="0 0 24 24"><path d="M8.6 6.4v11.2L17.8 12z" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><b></b></button><button id="ordn" type="button" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M5 12h13.4M12.8 6.2l5.8 5.8-5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button><button id="ordv" type="button" aria-label="Voice note"><svg style="fill:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div>
 <div id="bgp"></div>
@@ -829,6 +862,23 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.32 (05.12): ШКАЛА СБОРКИ - КАПСУЛА ШАГОВ, ЭТАПЫ СВАЙПОМ, ШАР ВНИЗУ, ЛИФТ СЦЕН СТОЛБИКОМ. Его 22:13 «Дизайн шкалы
+// прогресса. Это должна быть наша капсула, которая, как в названии сцен, только вертикальная… Внутри заполнения наш акцентный цвет
+// полупрозрачный… вытянута доверху, и поделенная на равные кусочки в зависимости от количества шагов. Под капсулой… в углу слева… цифра…
+// это будет называться у нас этап… каждая капсула имеет форму капсулы маленькой. И заполняется акцентным цветом по мере проигрывания
+// ролика. И в центре этой капсулы написан номер шага… снизу вверх… Убираем стрелочки влево-вправо. И стрелочку вниз тоже убираем.
+// Опускаем шар вниз. Свайп вверх, как было… Свайп вниз тоже, как было. Деталь сворачивается… Окружностью. Между шаром и между правым
+// нижним углом. Свайпы влево-вправо меняют этапы… у каждого этапа своя шкала, и она тоже должна уезжать влево-вправо»; 22:15 «В
+// основной мини-модели шар также опусти вниз… А лифт с ценами из горизонтального замени на вертикальный. И поставь его в нижний правый
+// угол. 3 капсулы пускай будут одна над другой столбиком»; 22:16 «…все кружочки, кроме названия проекта и рефреша, стали меньше на 50%»:
+// - сборка модуля: слева капсула-стекло во всю высоту, в ней шаги (остановки) равными маленькими капсулами с номером, снизу вверх;
+//   шаг заливается акцентом (полупрозрачным) по ходу ролика, текущий - в акцентной обводке; палец по капсуле - к шагу (отпустил - на
+//   остановку шага под пальцем); под капсулой - кружок с номером этапа (порядок «Всё изделие»: модули, связки, детали отдельно);
+// - стрелок «← / →» и «↓» нет; мах вверх (по детали у камеры или по экрану, когда её нет) - вперёд; вниз по детали до низа экрана -
+//   свёрнута в кружок с номером между шаром и правым нижним углом (тап - обратно); мах влево - следующий этап, вправо - прежний: шкала
+//   и номер уезжают в сторону маха, новые выезжают с другой; модуль собран во «Всё изделие» - к следующему так же;
+// - шар - внизу посередине и в мини-модели, и в сборке; сцены - лифтом столбиком в правом нижнем углу (3 плашки, в альбомной 2),
+//   листается вверх-вниз; кнопки - всегда 44 (с 1.31.31 лифт кнопок ниже Refresh, и старое правило сжимало их до 30).
 // KTNium Viewer 1.31.31 (05.12): REFRESH - ПОД НАЗВАНИЕМ, СБОРКА - НАД X-RAY, НОВЫЕ ЗНАЧКИ. Его 22:04 «Кнопку «Refresh» поставь под
 // кнопкой названия проекта. И пусть она там будет всегда. Она не в лифте, а она стационарная будет. Потом кнопку «Режим сборки». Надо
 // поставить над кнопкой X-Ray. Иконку кнопки сборки надо поменять. Она сейчас похожа на тележку какую-то… нарисовать этот шуруповерт.
@@ -2478,11 +2528,18 @@ function ordOverPart(x, y) {
 }
 function ordSwipe(d0, e, now) {
   if (!ORD.on || !ORD.mod) return;
-  const dx = e.clientX - d0.x, dy = e.clientY - d0.y, rb = ordEl.getBoundingClientRect();
-  if (dy > 40 && e.clientY >= rb.top - 16 && dy > Math.abs(dx)) {   // вниз до стрелок - «↓» (свёрнута; развернул - где была до свайпа)
+  const dx = e.clientX - d0.x, dy = e.clientY - d0.y;
+  if (dy > 40 && e.clientY >= window.innerHeight - 170 && dy > Math.abs(dx)) {   // вниз до низа экрана - свёрнута (развернул - где была до свайпа)
     if (!ORD.mt) ordMinSet(1);
-    ORD.puBack = d0.sw.pu;
-  } else if (dy < -50 && now - d0.t < 500 && -dy > 1.4 * Math.abs(dx)) ordFwd();   // махнул вверх - «вперёд»
+    ORD.puBack = d0.sw ? d0.sw.pu : null;
+  } else if (dy < -50 && now - d0.t < 500 && -dy > 1.4 * Math.abs(dx)) { ordCamHome(); ordFwd(); }   // махнул вверх - «вперёд»
+  else if (Math.abs(dx) > 70 && now - d0.t < 500 && Math.abs(dx) > 1.6 * Math.abs(dy)) ordStageGo(dx < 0 ? 1 : -1);   // 1.31.32: влево - следующий этап, вправо - прежний
+}
+function ordFlick(d0, e, now) {   // 1.31.32: детали у камеры нет (модуль целиком, «собрано») - быстрый мах: вверх - вперёд, вбок - этап
+  if (!ORD.on || !ORD.mod || now - d0.t > 380) return;
+  const dx = e.clientX - d0.x, dy = e.clientY - d0.y;
+  if (dy < -70 && -dy > 1.6 * Math.abs(dx) && !ORD.mt) { ordCamHome(); ordFwd(); }
+  else if (Math.abs(dx) > 90 && Math.abs(dx) > 1.6 * Math.abs(dy)) ordStageGo(dx < 0 ? 1 : -1);
 }
 function begin(e) {
   anim = null;
@@ -2586,6 +2643,7 @@ function end(e) {
     const isHold = e.type === 'pointerup' && !down0.moved && pts.size === 1 && now - down0.t >= ISO_MS && mode === 'wait' && !down0.dbl && !tool;   // 1.29.0
     clearTimeout(isoT);
     if (down0.sw && e.type === 'pointerup' && down0.moved && pts.size === 1 && mode === 'pan') ordSwipe(down0, e, now);   // 1.29.0
+    else if (!down0.sw && e.type === 'pointerup' && down0.moved && pts.size === 1 && mode === 'pan' && ORD.on && ORD.mod && !ordPartNav()) ordFlick(down0, e, now);   // 1.31.32
     if (isHold) { tapCancel(); tap = null; if (ORD.on || ORD.pick) isoHold(e.clientX, e.clientY); else hmOpen(e.clientX, e.clientY); }   // 1.29.0 (его 01:59): удержание на детали - только она; 1.31.15 (его 16:26): вне сборки - плашка «Спрятать / Изолировать»
     else if (isTap && ORD.on && !ORD.mod && !ORD.mt && (down0.dbl || down0.tpl)) { tapCancel(); tap = null; if (!down0.tpl) ordZoom(); }   // 1.14.0: сборка - бирка / деталь целиком
     else if (isTap && down0.tpl) { tapCancel(); tap = null; tapZoom(e.clientX, e.clientY, 0.5); }   // 1.9.20: тройной тап — дальше в 2 раза
@@ -2681,12 +2739,9 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
     // 1.9.13: кнопки 44, как в книжном; слева в 10 — вровень с названием (Safari в альбомном уже отодвинул страницу от выреза —
     // поле выреза второй раз не прибавлять); столбиков 2, если ряды входят между названием и лентой, иначе 3–4
     // 1.9.14: всегда два столбика; кнопки 44, не входят по высоте — сперва зазор между рядами до 4, потом мельче
-    const bot = K && K.scenes && K.scenes.length > 1 ? 58 : 60;
-    const top = fbTop(true), avH = window.innerHeight - top - bot;   // 1.31.31: ниже Refresh
+    const bot = 14;   // 1.31.32: сцен внизу нет (лифт - справа) - кнопки до низа
     const cols = 2, rows = Math.max(1, Math.ceil(n / cols));
-    let gp9 = 8, sz9 = 44;
-    if (rows > 1 && rows * sz9 + (rows - 1) * gp9 > avH) gp9 = Math.max(4, Math.floor((avH - rows * sz9) / (rows - 1)));
-    if (rows * sz9 + (rows - 1) * gp9 > avH) sz9 = Math.max(30, Math.floor((avH - (rows - 1) * gp9) / rows));
+    const gp9 = 8, sz9 = 44;   // 1.31.32 (его 22:16): всегда 44 - не входят, листаются (было: мельче, до 30)
     const st9 = sz9 + gp9, hs9 = sz9 + 8;   // шаг по высоте и по ширине
     for (const [el, on] of all) el.style.display = on ? 'flex' : 'none';
     vis.forEach((el, i) => {
@@ -2695,13 +2750,13 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
       size9(el, sz9);
     });
     // 1.9.26: шар — у низа (лента сцен есть — над ней), «+» и «−» — справа столбиком выше шара
-    const ob9 = one ? 14 : bot;
-    orbEl.style.bottom = 'calc(' + ob9 + 'px + env(safe-area-inset-bottom))';
+    orbEl.style.bottom = 'calc(14px + env(safe-area-inset-bottom))';   // 1.31.32: шар - всегда у низа
+    const zb9 = swPlace(one, true);   // 1.31.32: лифт сцен - справа внизу, «−» - над ним
     zmE.style.left = zmE.style.right = '';
-    zmE.style.bottom = 'calc(' + (ob9 + 76) + 'px + env(safe-area-inset-bottom))';
+    zmE.style.bottom = 'calc(' + zb9 + 'px + env(safe-area-inset-bottom))';
     zbs.forEach(el => { size9(el, sz9); el.style.fontSize = ''; });   // 1.11.15: как кнопки столбика (было 40)
-    $('zxr').style.marginBottom = (sz9 + 8) + 'px';   // 1.31.25 (его 19:06): X-Ray - на ячейку выше
-    ordBtnPlace(ob9 + 76, sz9, size9);   // 1.31.31: сборка - над X-Ray
+    $('zxr').style.marginBottom = '0px';   // 1.31.32: в альбомном ячейки над «+» нет - не входит по высоте
+    ordBtnPlace(zb9, sz9, size9, true);   // 1.31.31: сборка - над X-Ray
     pwTop(size9);
     FBH.vis = vis;   // 1.18.0
     fbWheel();
@@ -2710,23 +2765,21 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
   // 1.9.26 (его «Кнопки поставь столбиком слева, минус поставь под плюс и подними их немного вверх. Минус всегда на виду.
   // Шар опусти ниже.»): кнопки — столбиком слева у низа (по порядку сверху вниз), шар — по центру у низа, «+» и «−» —
   // справа столбиком («−» под «+»), выше шара; не входят по высоте — сперва зазор до 4, потом мельче (не меньше 30)
-  const b0 = one ? 14 : 72;
-  const top9 = fbTop(false), avH = window.innerHeight - top9 - b0;   // 1.31.31: ниже Refresh
-  let gp = 8, sz = 44;
-  if (n > 1 && n * sz + (n - 1) * gp > avH) gp = Math.max(4, Math.floor((avH - n * sz) / (n - 1)));
-  if (n * sz + (n - 1) * gp > avH) sz = Math.max(30, Math.floor((avH - (n - 1) * gp) / n));
+  const b0 = 14;   // 1.31.32 (его 22:15): сцены - лифтом справа внизу, кнопки слева и шар - до низа
+  const gp = 8, sz = 44;   // 1.31.32 (его 22:16 «…все кружочки… стали меньше на 50%»): всегда 44 - не входят, листаются лифтом
   for (const [el, on] of all) el.style.display = on ? 'flex' : 'none';
   vis.forEach((el, i) => {
     el.style.left = '10px';
     el.style.bottom = 'calc(' + (b0 + (n - 1 - i) * (sz + gp)) + 'px + env(safe-area-inset-bottom))';
     size9(el, sz);
   });
-  orbEl.style.bottom = 'calc(' + b0 + 'px + env(safe-area-inset-bottom))';
+  orbEl.style.bottom = 'calc(14px + env(safe-area-inset-bottom))';   // 1.31.32: шар - всегда у низа
+  const zb9 = swPlace(one, false);   // 1.31.32: лифт сцен - справа внизу, «−» - над ним
   zmE.style.left = zmE.style.right = '';
-  zmE.style.bottom = 'calc(' + (b0 + 76) + 'px + env(safe-area-inset-bottom))';
+  zmE.style.bottom = 'calc(' + zb9 + 'px + env(safe-area-inset-bottom))';
   zbs.forEach(el => { size9(el, sz); el.style.fontSize = ''; });   // 1.11.15: как кнопки столбика (было 40)
   $('zxr').style.marginBottom = (sz + 8) + 'px';   // 1.31.25 (его 19:06 «кнопку X-Ray подними на одну ячейку выше»)
-  ordBtnPlace(b0 + 76, sz, size9);   // 1.31.31: сборка - над X-Ray
+  ordBtnPlace(zb9, sz, size9);   // 1.31.31: сборка - над X-Ray
   pwTop(size9);
   FBH.vis = vis;   // 1.18.0
   fbWheel();
@@ -2751,12 +2804,25 @@ function fbTop(land) {   // верх лифта слева - под Refresh
   const b = $('bar').getBoundingClientRect().bottom, r = rfBtn.getBoundingClientRect();
   return Math.max(b, r.height ? r.bottom : 0) + (land ? 4 : 10);
 }
-function ordBtnPlace(zb, sz9, size9) {   // над X-Ray: «−», «+», ячейка, X-Ray - снизу вверх (zb - низ «−»)
+function ordBtnPlace(zb, sz9, size9, noGap) {   // над X-Ray: «−», «+», ячейка (в альбомном нет), X-Ray - снизу вверх (zb - низ «−»)
   ordBtn.style.left = 'auto';
   ordBtn.style.top = 'auto';
   ordBtn.style.right = 'calc(10px + env(safe-area-inset-right))';
-  ordBtn.style.bottom = 'calc(' + (zb + 4 * sz9 + 32) + 'px + env(safe-area-inset-bottom))';
+  ordBtn.style.bottom = 'calc(' + (zb + (noGap ? 3 : 4) * sz9 + (noGap ? 24 : 32)) + 'px + env(safe-area-inset-bottom))';
   size9(ordBtn, sz9);
+}
+// 1.31.32 (его 22:15 «…лифт с [сценами] из горизонтального замени на вертикальный. И поставь его в нижний правый угол. 3 капсулы
+// пускай будут одна над другой столбиком. И вот это все пространство между минусом и нижним краем с правой стороны в углу, это все
+// будет лифт для сцен»): сцены - столбиком в правом нижнем углу (по правому краю, первая - внизу), видно 3 (в альбомном - 2),
+// листаются пальцем вверх-вниз; «−» - над лифтом. Ответ - низ «−» от низа экрана
+const SW_H = 40, SW_G = 8;
+function swPlace(one, land) {
+  const S = $('scenes');
+  if (one || !S) return 14;
+  const k = land ? 2 : 3, h = k * SW_H + (k - 1) * SW_G;
+  S.style.height = h + 'px';
+  swMeasure();
+  return 14 + h + 12;
 }
 function pwTop(size9) {
   pwBtn.style.left = 'auto';
@@ -6093,7 +6159,7 @@ function ordShow(x, kind, fix, e) {
   let Cc = X.clone().add(x.cL.clone().sub(an).multiply(x.sf).multiplyScalar(kU).applyQuaternion(q)), k = kU;
   if (ORD.mf > 0) {   // 1.14.0 (его 00:53 «Нажал, деталь свернулась в эту кнопку»): к кнопке «свернуть» на экране, мельче - до неё
     // 1.29.0 (его 01:52 «…деталь не должна улетать от камеры, а сразу уходить вниз»): к кнопке - на той же глубине, сразу (было - на 40 см)
-    const m9 = ordEO(ORD.mf), r9 = ordMn.getBoundingClientRect(), cE = cam.position.clone(), F9 = fwd();   // 1.18.0: к кнопке - от камеры, где она сейчас
+    const mb9 = $('ordmb').getBoundingClientRect(), m9 = ordEO(ORD.mf), r9 = mb9.width ? mb9 : ordMn.getBoundingClientRect(), cE = cam.position.clone(), F9 = fwd();   // 1.18.0: к кнопке - от камеры, где она сейчас; 1.31.32: к кружку между шаром и углом
     const v9 = new V3((r9.left + r9.width / 2) / window.innerWidth * 2 - 1, 1 - (r9.top + r9.height / 2) / window.innerHeight * 2, 0.5).unproject(cam).sub(cE).normalize();
     const dm = Math.max(0.05, Cc.clone().sub(cE).dot(F9)), s9 = Math.min(1, 40 / (x.dims[0] * window.innerHeight / (2 * dm * (win.h / zoomZ))));
     Cc = Cc.lerp(cE.addScaledVector(v9, dm / Math.max(0.2, v9.dot(F9))), m9);
@@ -6561,7 +6627,7 @@ function ordTick() {
   if (mv && t === ORD.goal) ordIco();
   if (ORD.mod && t >= ORD.dur - 1e-4 && ORD.goal >= ORD.dur - 1e-4) {   // 1.18.0: модуль на месте - режим сборки выключается
     if (!ORD.endT) ORD.endT = now;
-    else if (now - ORD.endT > 600) { if (ORD.chain) ordChainStep(); else ordExit(true); }   // 1.30.0: всё изделие - следующий модуль
+    else if (now - ORD.endT > 600) { if (ORD.chain) { if (!ORD.stgBusy && !ordStageGo(1)) ordChainStep(); } else ordExit(true); }   // 1.30.0: всё изделие - следующий модуль; 1.31.32: шкала уезжает влево
   } else ORD.endT = 0;
 }
 // 1.14.0 (его 00:53 «Между стрелками кнопка с прямоугольником. Нажал, деталь свернулась в эту кнопку. Нажал еще раз -
@@ -6897,7 +6963,8 @@ function ordMnTxt(e) {
   return String((e.s && e.s.n) || '');
 }
 function ordMnLab(e) {   // свёрнута - в кружке номер детали (склейка - «=N»)
-  const s = ordMnTxt(e), b = ordMn.lastChild;
+  const s = ordMnTxt(e), b = ordMn.lastChild, mb = $('ordmb').firstChild;
+  if (mb && mb.textContent !== s) { mb.textContent = s; mb.style.fontSize = (s.length <= 3 ? 19 : s.length === 4 ? 16 : 13) + 'px'; }   // 1.31.32
   if (!b || b.tagName !== 'B') return;
   if (b.textContent !== s) { b.textContent = s; b.style.fontSize = (s.length <= 3 ? 19 : s.length === 4 ? 16 : 13) + 'px'; }
   ordMn.classList.toggle('nb', !!s);
@@ -11274,23 +11341,86 @@ function ordHolesBack() {
 // 1.18.0 (его 18:33 «…полоса прогресса… ступенчатая… вперёд или назад, или выбрать, с какого места начать… примагничиваться
 // к тем кадрам, когда появляется новая деталь»): шкала времени модуля над стрелками, отметки - детали у камеры и «собрано»;
 // ведёшь пальцем - сборка идёт за ним, у отметки (14 точек) - липнет к ней; отпустил - к ближней отметке
-const ordBar = $('ordbar'), ordBarTh = ordBar.querySelector('.th'), ordBarFl = ordBar.querySelector('.fl');
+const ordBar = $('ordbar'), ordBarSg = ordBar.querySelector('.sg');
+// 1.31.32: шаги - остановки (деталь у камеры, «собрано»): шаг k заливается от остановки k-1 до своей; номера - снизу вверх
+function ordBarWs() { return ordWs().slice().sort((a, b) => a - b); }
 function ordBarBuild() {
-  for (const k of [...ordBar.querySelectorAll('.tk')]) k.remove();
+  ordBarSg.innerHTML = '';
+  ordStageUi();
   if (!ORD.on || !(ORD.dur > 0)) return;
-  for (const w of ordWs()) { const d = document.createElement('div'); d.className = 'tk'; d.style.bottom = (w / ORD.dur * 100) + '%'; ordBar.insertBefore(d, ordBarTh); }   // 1.31.8: снизу вверх
+  const ws = ordBarWs(), N = ws.length;
+  ORD.bws = ws;
+  if (!N) return;
+  const H = Math.max(40, ordBarSg.getBoundingClientRect().height || (window.innerHeight - 146)), sh = H / N, g = Math.min(3, sh * 0.12);
+  const fs = Math.max(9, Math.min(16, Math.round(sh * 0.42))), rr = Math.max(3, Math.min(17, (sh - g) / 2));
+  for (let k = 0; k < N; k++) {
+    const d = document.createElement('i');
+    d.style.bottom = 'calc(' + (k / N * 100) + '% + ' + (g / 2).toFixed(1) + 'px)';
+    d.style.height = 'calc(' + (100 / N) + '% - ' + g.toFixed(1) + 'px)';
+    d.style.borderRadius = rr.toFixed(1) + 'px';
+    d.style.fontSize = fs + 'px';
+    d.innerHTML = '<u></u>' + (sh >= 13 ? '<span>' + (k + 1) + '</span>' : '');
+    ordBarSg.appendChild(d);
+  }
+  ordBarSet();
+}
+function ordBarPos(t) {   // время -> место на шкале (0..N): шаг k (с нуля) - от остановки k-1 (или начала) до остановки k
+  const ws = ORD.bws || [], N = ws.length;
+  if (!N || ORD.pre) return 0;
+  let k = 0;
+  while (k < N && ws[k] <= t + 1e-3) k++;
+  if (k >= N) return N;
+  const p0 = k ? ws[k - 1] : 0, p1 = ws[k];
+  return k + Math.max(0, Math.min(1, (t - p0) / Math.max(1e-3, p1 - p0)));
 }
 function ordBarSet() {
   if (!ORD.on || !(ORD.dur > 0)) return;
-  const p = (ORD.pre ? 0 : Math.max(0, Math.min(1, ORD.t / ORD.dur))) * 100;
-  ordBarTh.style.bottom = p + '%';   // 1.31.8: шкала столбиком - снизу вверх
-  ordBarFl.style.height = p + '%';
+  const ps = ordBarPos(ORD.t), cs = ordBarSg.children, cu = Math.min(cs.length - 1, Math.max(0, Math.ceil(ps - 1e-3) - 1));
+  for (let k = 0; k < cs.length; k++) {
+    const f = Math.max(0, Math.min(1, ps - k)), u = cs[k].firstChild;
+    if (u) u.style.height = (f * 100).toFixed(1) + '%';
+    cs[k].classList.toggle('cu', k === cu && ps > 0);
+  }
 }
-function ordBarT(y, snap) {   // 1.31.8: по высоте - снизу вверх
-  const r = ordBar.getBoundingClientRect(), f = Math.max(0, Math.min(1, (r.bottom - y) / Math.max(1, r.height))), ws = ordWs(), t = f * ORD.dur;
-  let best = null, bd = snap ? Infinity : 14 / Math.max(1, r.height) * ORD.dur;
-  for (const w of ws) if (Math.abs(w - t) < bd) { bd = Math.abs(w - t); best = w; }
-  return best !== null ? best : t;
+function ordBarT(y, snap) {   // место пальца -> время; отпустил - остановка шага под пальцем
+  const ws = ORD.bws || ordBarWs(), N = ws.length;
+  if (!N) return 0;
+  const r = ordBarSg.getBoundingClientRect(), f = Math.max(0, Math.min(1, (r.bottom - y) / Math.max(1, r.height))), ps = f * N;
+  const k = Math.min(N - 1, Math.floor(ps)), p0 = k ? ws[k - 1] : 0;
+  if (snap) return ws[k];
+  return p0 + (ps - k) * (ws[k] - p0);
+}
+function ordStageUi() {   // номер этапа: модуль, связка, деталь отдельно - по порядку «Всё изделие»
+  const el = $('ordst'), L9 = ORD.chain || ORD.stg;
+  el.textContent = L9 && L9.L ? String(L9.i + 1) : '';
+  el.style.visibility = el.textContent ? 'visible' : 'hidden';
+}
+// 1.31.32 (его 22:13 «Свайпы влево-вправо меняют этапы… у каждого этапа своя шкала, и она тоже должна уезжать влево-вправо»): этап -
+// следующий / прежний; шкала и номер уезжают в сторону свайпа, новые - выезжают с другой
+function ordStageGo(dir) {
+  if (!ORD.on || !ORD.mod || ORD.stgBusy) return false;
+  const ch = ORD.chain, L9 = ch || ORD.stg;
+  if (!L9 || !L9.L) return false;
+  const j = L9.i + dir;
+  if (j < 0 || j >= L9.L.length) return false;
+  ORD.stgBusy = true;
+  const els = [ordBar, $('ordst')], out = dir > 0 ? 'sl-l' : 'sl-r', inn = dir > 0 ? 'sl-r' : 'sl-l';
+  for (const el of els) el.classList.add(out);
+  setTimeout(() => {
+    try {
+      if (ch) { if (dir > 0) ordChainStep(); else ordChainBack(); }
+      else {   // один модуль: этап без шагов - следующий в ту же сторону; ни один не вошёл - прежний
+        const i0 = L9.i;
+        ordExit(true, true);
+        let ok = false;
+        for (let j9 = j; j9 >= 0 && j9 < L9.L.length && !ok; j9 += dir) ok = ordEnterMod(L9.L[j9]);
+        if (!ok) ordEnterMod(L9.L[i0]);
+      }
+    } catch (e) { /* этап не вошёл - как было */ }
+    for (const el of els) { el.classList.add('nt'); el.classList.remove(out); el.classList.add(inn); }
+    requestAnimationFrame(() => requestAnimationFrame(() => { for (const el of els) el.classList.remove('nt', inn); ORD.stgBusy = false; }));
+  }, 200);
+  return true;
 }
 function ordBarGo(t) {
   if (!ORD.on) return;
@@ -12786,7 +12916,9 @@ function ordCamHome() {
 ordPv.addEventListener('click', e => { e.stopPropagation(); ordCamHome(); ordBack(); });
 ordNx.addEventListener('click', e => { e.stopPropagation(); ordCamHome(); ordFwd(); });
 ordMn.addEventListener('click', e => { e.stopPropagation(); if (!ORD.on) return; if (ordMn.classList.contains('pp')) { ORD.paused = !ORD.paused; ORD.last = performance.now(); ordPpUi(); return; } ordMinSet(!ORD.mt); });   // 1.29.0: идёт - пауза / плей
-$('ordx').addEventListener('click', e => { e.stopPropagation(); if (ORD.pick && !ORD.on) ordPickEnd(); else ordXQShow($('ordxq').style.display !== 'flex'); });   // 1.30.0: плашка «Свернуть / Закрыть»
+$('ordx').addEventListener('click', e => { e.stopPropagation(); if (ORD.pick && !ORD.on) ordPickEnd(); else ordXQShow($('ordxq').style.display !== 'flex'); });
+$('ordmb').addEventListener('click', e => { e.stopPropagation(); if (ORD.on) ordMinSet(0); });   // 1.31.32: кружок - деталь обратно к камере
+for (const ev9 of ['pointerdown', 'pointerup', 'touchstart']) $('ordmb').addEventListener(ev9, e => e.stopPropagation(), { passive: true });   // 1.30.0: плашка «Свернуть / Закрыть»
 // 1.30.0 (его 02:47 «При нажатии на крестик должна выходить плашка Свернуть? И Закрыть?»): свернуть - выход с памятью этапа (кнопка
 // сборки - туда же, как было у крестика с 1.26.0), закрыть - выход без памяти (кнопка сборки - снова «Всё изделие / Выбрать модуль/элемент»)
 const ORD_XL = RU ? ['Свернуть', 'Закрыть'] : ['Minimize', 'Close'];
@@ -12911,7 +13043,7 @@ for (const ev9 of ['pointerdown', 'pointerup', 'touchstart', 'wheel']) bgEl.addE
 $('bgb').addEventListener('click', e => { e.stopPropagation(); bgOpen(); });
 accApply();
 bgApply();
-window.__ordDbg = src => (new Function('c', src))({ ordDob, hwPartView, hwCamMod, hwFrameNear, ordChainOrder, ordChainStart, ordChainStep, ordChainDone, ordQShow, pzOf, pzZoom, pzEnd, nsOpen, rpOpen, NS, ISO, isoHold, isoPartAt, isoOff, ordSwipe, ordOverPart, ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordAll, ordPartWrap, ordCamHome, ordUserCam, ordFwd, ordBack, ordMinSet, ordWs, ordPartNav, ordPartRot, ordPartPan, ordPartZoom, hwTipAt, hwTipTap, hwTipOf, HWT, HWS, hwStaticBuild, hwStaticOn, hwStaticOff, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval, ofTouch, ofShrink, ordFreeCanOut, ofHitBody, ofBoxBody, ofSeg, ordJv, ordRng, ofTiltPlan, ordFreeAt, ordFreeTiltAt, ofRotBody, ofHitAt, ofRun, ofShrinkBy, ordFreeLaRun, ordFreeLaRes, ordFreeLaTick, ofLaSearch, ofLaJob, ofLaSt, ordFreeSync, ordPhysOrder });
+window.__ordDbg = src => (new Function('c', src))({ ordDob, hwPartView, hwCamMod, hwFrameNear, ordChainOrder, ordChainStart, ordChainStep, ordChainDone, ordQShow, pzOf, pzZoom, pzEnd, nsOpen, rpOpen, NS, ISO, isoHold, isoPartAt, isoOff, ordSwipe, ordOverPart, ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordAll, ordPartWrap, ordCamHome, ordUserCam, ordFwd, ordBack, ordMinSet, ordWs, ordPartNav, ordPartRot, ordPartPan, ordPartZoom, hwTipAt, hwTipTap, hwTipOf, HWT, HWS, hwStaticBuild, hwStaticOn, hwStaticOff, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval, ofTouch, ofShrink, ordFreeCanOut, ofHitBody, ofBoxBody, ofSeg, ordJv, ordRng, ofTiltPlan, ordFreeAt, ordFreeTiltAt, ofRotBody, ofHitAt, ofRun, ofShrinkBy, ordFreeLaRun, ordFreeLaRes, ordFreeLaTick, ofLaSearch, ofLaJob, ofLaSt, ordFreeSync, ordPhysOrder, ordStageGo, ordBarPos, ordBarBuild, ordStageOf, ordChainBack, ordChainStart, ordFlick });
 window.__ordFree = () => (ORD.free ? { n: ORD.free.it.length, seq: ORD.free.seq.map(it => it.lab), it: ORD.free.it.map(it => [it.lab, it.k, ORD.free.seq.includes(it), it.bad, it.lk, !!it.fl, it.cur ? +it.cur.length().toFixed(3) : null, it.futY ? it.futY.map(z => z.lab) : null, it.btn ? it.btn.className : '']) } : null);   // 1.19.0: проба   // 1.18.0: проба
 window.__ordXY = pid => { const P = (byPid.get(pid) || [])[0]; if (!P) return null; const c = new THREE.Box3().setFromObject(P).getCenter(new V3()).project(cam); return [(c.x + 1) / 2 * window.innerWidth, (1 - c.y) / 2 * window.innerHeight]; };   // 1.18.0: проба
 window.__ordMod = () => ORD.on && ORD.mod ? { st: ORD.st.map(e => [e.k, e.s.n || '', +e.t0.toFixed(2), e.os[0] && e.os[0].D ? e.os[0].D.toArray().map(v => +v.toFixed(2)) : null, e.os[0] ? !!e.os[0].flipA : null, e.camIns ? 1 : 0, e.camScr ? 1 : 0, (e.pins || []).length, (e.grp || []).length]),
@@ -13034,14 +13166,14 @@ function show(i, instant) {
 let actIdx = 0;
 const SW = { s: 0, v: 0, mv: 0, to: null, t: 0, raf: 0, n: 0, A: 0, max: 0, w: [], X: [], p: [], pv: [], pt: [], drag: null };
 const SPAD = 10, SGAP = 8;   // поля, зазор
-function swLayout() {
+function swLayout() {   // 1.31.32: столбиком - снизу вверх (X - высота над низом лифта)
   const Wd = $('sw');
   if (!Wd || !SW.n) return;
   const bs = Wd.children, s = SW.s;
   for (let i = 0; i < SW.n && i < bs.length; i++) {
-    const x = SW.X[i] - s;
+    const y = SW.X[i] - s;
     const p = SW.p[i];
-    bs[i].style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)' + (Math.abs(p - 1) > 1e-4 ? ' scale(' + p.toFixed(4) + ')' : '');
+    bs[i].style.transform = 'translate3d(0,' + (-y).toFixed(2) + 'px,0)' + (Math.abs(p - 1) > 1e-4 ? ' scale(' + p.toFixed(4) + ')' : '');
   }
 }
 // у краёв — резинка (как в iOS)
@@ -13085,20 +13217,12 @@ function swMeasure() {
   document.body.classList.toggle('land', window.innerWidth > window.innerHeight);   // 1.9.12: поля ленты — до замера ширины
   const bs = [...Wd.children];
   SW.n = bs.length;
-  SW.A = Wd.clientWidth || window.innerWidth;
+  SW.A = Wd.clientHeight || (3 * SW_H + 2 * SW_G);   // 1.31.32: лифт - столбиком
   SW.w = bs.map(b => b.offsetWidth);
   SW.X = [];
-  let x = SPAD;
-  for (let i = 0; i < SW.n; i++) { SW.X.push(x); x += SW.w[i] + SGAP; }
-  SW.max = Math.max(0, x - SGAP + SPAD - SW.A);
-  // 1.9.12: альбомный — первая плашка у правого края, за ней кусочек второй, прочие — за краем; тянешь — едут влево
-  // паровозиком; дальше всего — последняя плашка на месте первой (под большим пальцем)
-  if (window.innerWidth > window.innerHeight && SW.n > 1) {
-    const peek = Math.min(56, Math.max(24, SW.w[1] * 0.4));
-    const sh = SW.A - SPAD - SW.w[0] - SGAP - peek - SW.X[0];
-    if (sh > 0) for (let i = 0; i < SW.n; i++) SW.X[i] += sh;
-    SW.max = SW.X[SW.n - 1] - SW.X[0];
-  }
+  let x = 0;
+  for (let i = 0; i < SW.n; i++) { SW.X.push(x); x += SW_H + SW_G; }
+  SW.max = Math.max(0, x - SW_G - SW.A);
   for (let i = 0; i < SW.n; i++) if (SW.p[i] === undefined) { SW.p[i] = 1; SW.pv[i] = 0; SW.pt[i] = 1; }
   if (!SW.drag && (SW.s > SW.max || SW.s < 0)) { SW.mv = 0; SW.to = Math.max(0, Math.min(SW.max, SW.s)); swKick(); }
   swLayout();
@@ -13129,7 +13253,7 @@ function swInit() {
     const bi = b ? [...Wd.children].indexOf(b) : -1;
     const t = e.timeStamp || performance.now();
     const stop = Math.abs(SW.mv) > 40 || (SW.to !== null && Math.abs(SW.s - SW.to) > 2);   // 1.8.2: катилась — касание её останавливает
-    SW.drag = { id: e.pointerId, x0: e.clientX, r0: swUnrub(SW.s), moved: false, h: [[t, SW.s]], bi, stop };
+    SW.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, r0: swUnrub(SW.s), moved: false, h: [[t, SW.s]], bi, stop };
     SW.to = null;
     SW.v = 0;
     SW.mv = 0;
@@ -13138,14 +13262,14 @@ function swInit() {
   Wd.addEventListener('pointermove', e => {
     const d = SW.drag;
     if (!d || e.pointerId !== d.id) return;
-    const dx = e.clientX - d.x0;
+    const dy = e.clientY - d.y0;   // 1.31.32: вверх-вниз (палец вниз - лента вниз, сверху выходят дальние сцены)
     if (!d.moved) {
-      if (Math.abs(dx) < 6) return;
+      if (Math.abs(dy) < 6) return;
       d.moved = true;
       if (d.bi >= 0) { SW.pt[d.bi] = 1; swKick(); }
     }
     const t = e.timeStamp || performance.now();
-    SW.s = swRub(d.r0 - dx);
+    SW.s = swRub(d.r0 + dy);
     d.h.push([t, SW.s]);
     while (d.h.length > 2 && t - d.h[0][0] > 90) d.h.shift();
     swLayout();
@@ -13167,7 +13291,7 @@ function swInit() {
     SW.to = null;
     SW.v = 0;
     SW.mv = 0;
-    SW.s = Math.max(0, Math.min(SW.max, SW.s + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY)));   // 1.8.2: без доводки
+    SW.s = Math.max(0, Math.min(SW.max, SW.s - (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY)));   // 1.8.2: без доводки
     swLayout();
   }, { passive: false });
 }
