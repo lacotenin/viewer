@@ -741,6 +741,11 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.5 (05.12): НОМЕР СКЛЕЙКИ - КАК В КАРТЕ РАСКРОЯ. Его 13:19 «…чтобы каждая из этих полок носила на себе номер своей
+// склейки, как в карте раскроя. На большой детали это можно писать… Это чтобы ребята не запутались при сборке», 13:20 «Да, делай»: у копий
+// одной склейки в имени общий «(=7)» (метка в общем компоненте) - на всех восьми полках «Связка-102» было «=7». Теперь номер склейки - из
+// выгрузки: у детали extras 'gln' (Phone 1.18.0: номер склейки её места в карте раскроя, =7 … =14); нет - из имени, как было. «=N» - на
+// большей детали склейки (обе пласти); детали одного размера (полка из двух) - на каждой. Ставятся по-прежнему разом.
 // KTNium Viewer 1.31.4 (05.12): ВСЁ ИЗДЕЛИЕ - ЯЩИКИ ПРОЧЬ, ФАСАДЫ В КОНЦЕ; СТЯЖКА СЕКЦИЙ ЧЕРЕЗ СНЯТУЮ ПОЛКУ; KEKU КРУПНО; РУЛЕТКА - СБРОС.
 // Его 12:02 «Ты ставишь тумбу сначала, потом ящики вытаскиваешь и оставляешь их в стороне, на 3 метра в сторону… И тумба остается пустая.
 // Потом центральная, потом правая, все то же самое. Потом, когда ты ставишь планку за ручкой, ты показываешь, как ты ее прикручиваешь
@@ -6026,7 +6031,9 @@ function ordUserCam() {
 }
 // номер склейки «(=N)» - из имён её деталей
 function ordGlueNo(o) {
-  let n = null;
+  let n = null, g = null;
+  o.traverse(z => { if (g) return; const v = z.userData && z.userData.gln; if (v !== undefined && v !== null && String(v) !== '' && +v > 0) g = String(v); });   // 1.31.5: номер склейки места - как в карте раскроя
+  if (g) return g;
   o.traverse(z => { if (n) return; const m = /\(=(\d+)\)/.exec(String((z.userData && z.userData.nm) || z.name || '')); if (m) n = m[1]; });
   return n;
 }
@@ -8359,9 +8366,14 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
     if (e.glue) {   // 1.24.0 (его 22:20 «…равно и какой-то номер, просто без капсулы, тем же шрифтом, тем же размером»): склейка -
       // «=N» на обеих пластях каждой её детали
       const gn = ordGlueNo(x.o);
+      // 1.31.5 (его 13:19 «На большой детали это можно писать»): «=N» - на большей детали склейки (одного размера - на каждой)
+      const ar9 = new Map();
+      x.o.traverse(z => { const n9 = z.userData && z.userData.num; if (z === x.o || n9 === undefined || n9 === null || String(n9) === '') return; const lb = ordLocalBox(z); if (lb.isEmpty()) return; const d9 = lb.getSize(new V3()).toArray().sort((a9, b9) => b9 - a9); ar9.set(z, d9[0] * d9[1]); });
+      const arM = Math.max(0, ...ar9.values());
       if (gn) x.o.traverse(z => {
         const n9 = z.userData && z.userData.num;
         if (z === x.o || n9 === undefined || n9 === null || String(n9) === '') return;
+        if ((ar9.get(z) || 0) < arM * 0.98) return;
         const lb = ordLocalBox(z);
         if (lb.isEmpty()) return;
         const s9 = lb.getSize(new V3()), k9 = s9.x <= s9.y && s9.x <= s9.z ? 0 : (s9.y <= s9.z ? 1 : 2), bB = [0, 0, 0];
