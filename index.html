@@ -741,6 +741,14 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.30.5 (05.12): ПЛАНКИ - С ПОВОРОТОМ; СЕЧЕНИЕ - СПЛОШНОЕ. Сечение (его 04:15 «Стч сечения при квадрате сечения
+// не искажались и были твердотельными. А то текстура плывет и иногда просвечивает насквозь»): текстура заливки - от начала модели (не от
+// угла: ведёшь угол - рисунок стоит), размер плитки - как у материала на деталях; пока ведут угол - заливка не реже раза в 110 мс
+// (было: только когда палец замер - в движении детали полые).
+// KTNium Viewer 1.30.5 (05.12): ПЛАНКИ - С ПОВОРОТОМ. Его 04:03 «Пч планки на 30 мм перестали проворачиваться как было в свободной
+// сборке ? Сделай»: путь в анимации считался коробками (ordOcc) - планка шла прямо (зазор 1 мм, зуб полки); поворот при заводе был
+// только в свободной сборке (1.20.2). Теперь деталь, которая прямо не заходит, идёт путём свободной сборки (ordFreePlan): к началу
+// захода уже наклонённой, подход, поворот на месте, сдвиг к началу посадки, посадка.
 // KTNium Viewer 1.30.4 (05.12): ДЕТАЛЬ - СРАЗУ НА МЕСТО, САМОРЕЗЫ ЦОКОЛЯ И ДОБОРОВ. Его 03:58 «…все что собирается на шканты и
 // саморезы. Я про цоколь», 04:08 «Не показано как нижние боковые доборы стягиваются на саморезы из тумб»: метки Ø3 × 3 «Hole»/«Resp»
 // (цоколь: на задней пласти ЛДСП) - саморез с этой пласти сквозь деталь в соседа (МДФ спереди); Ø4 сквозные «...4...thh...Hole» -
@@ -2446,6 +2454,34 @@ function capSrc(ms) {   // 1.9.2: ms — сетки детали
   }
   return main;
 }
+// 1.30.5: размер плитки текстуры материала на деталях (метров на единицу UV) - по треугольникам сеток с этим материалом
+const capTS = new Map();
+function capTexSize(src) {
+  if (!src || !src.map) return 0.3;
+  const k = src.name || src.uuid;
+  if (capTS.has(k)) return capTS.get(k);
+  const r = [], a = new V3(), b = new V3(), c9 = new V3(), A = new THREE.Vector2(), Bv = new THREE.Vector2();
+  if (root) root.traverse(m => {
+    if (r.length > 40 || !m.isMesh || m.isLineSegments2) return;
+    const ms = [].concat(m.material);
+    if (!ms.some(x => x && (x === src || (x.name && x.name === src.name)))) return;
+    const g = m.geometry, P = g.attributes.position, U = g.attributes.uv, I = g.index;
+    if (!P || !U) return;
+    const s9 = new V3().setFromMatrixScale(m.matrixWorld), sc9 = (Math.abs(s9.x) + Math.abs(s9.y) + Math.abs(s9.z)) / 3;
+    const n = Math.min(I ? I.count : P.count, 300);
+    for (let i = 0; i + 1 < n && r.length <= 40; i += 3) {
+      const i0 = I ? I.getX(i) : i, i1 = I ? I.getX(i + 1) : i + 1;
+      a.fromBufferAttribute(P, i0); b.fromBufferAttribute(P, i1);
+      A.fromBufferAttribute(U, i0); Bv.fromBufferAttribute(U, i1);
+      const du = A.distanceTo(Bv), dw = a.distanceTo(b) * sc9;
+      if (du > 1e-6 && dw > 1e-4) r.push(dw / du);
+    }
+  });
+  r.sort((x, y) => x - y);
+  const v = r.length ? r[Math.floor(r.length / 2)] : 0.3;
+  capTS.set(k, v > 1e-4 && v < 100 ? v : 0.3);
+  return capTS.get(k);
+}
 function capMat(src) {   // свой материал заливки: двусторонний, чуть глубже линий разреза; текстура — по осям плоскости
   if (!src) return new THREE.MeshStandardMaterial({ color: 0xb5a98f, side: THREE.DoubleSide });
   const ud = src.userData;
@@ -2588,13 +2624,16 @@ function capsFor(pl, e1, e2, o, clip2, only) {
   const nrm = pl.normal.clone();
   for (const { src, pos } of byMat.values()) {
     if (!pos.length) continue;
-    const n = pos.length / 2, P3 = new Float32Array(n * 3), N3 = new Float32Array(n * 3), UV = new Float32Array(n * 2), q = new V3();
+    // 1.30.5 (его 04:15 «Стч сечения при квадрате сечения не искажались и были твердотельными. А то текстура плывет…»): текстура
+    // заливки - от начала модели (мировые координаты по осям плоскости), не от угла сечения (угол ведёшь - рисунок стоит), и её
+    // размер - как у этого материала на деталях (capTexSize), не 0,3 м
+    const n = pos.length / 2, P3 = new Float32Array(n * 3), N3 = new Float32Array(n * 3), UV = new Float32Array(n * 2), q = new V3(), ts9 = capTexSize(src);
     for (let i = 0; i < n; i++) {
       const u = pos[2 * i], v = pos[2 * i + 1];
       q.copy(o).addScaledVector(e1, u).addScaledVector(e2, v);
       P3.set([q.x, q.y, q.z], 3 * i);
       N3.set([-nrm.x, -nrm.y, -nrm.z], 3 * i);   // к стороне, где срезано (к глазу)
-      UV.set([u / 0.3, v / 0.3], 2 * i);
+      UV.set([q.dot(e1) / ts9, q.dot(e2) / ts9], 2 * i);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(P3, 3));
@@ -2610,7 +2649,10 @@ function capsFor(pl, e1, e2, o, clip2, only) {
 function capDrop(o) { if (o) { scene.remove(o); o.traverse(x => { if (x.isMesh) { x.geometry.dispose(); x.material.dispose(); } }); } }
 function secCut(now) {
   if (secCutT) { clearTimeout(secCutT); secCutT = 0; }
-  if (!now) { secCutT = setTimeout(() => { secCutT = 0; secCut(true); }, 140); return; }
+  // 1.30.5 (его 04:15 «…иногда просвечивает насквозь»): пока ведут угол - заливка не реже чем раз в 110 мс (было: только когда палец
+  // замер на 140 мс - в движении детали полые, старая заливка висела не там)
+  if (!now) { if (!secCutT) secCutT = setTimeout(() => { secCutT = 0; secCut(true); }, Math.max(0, 110 - (performance.now() - (secCut.last || 0)))); return; }
+  secCut.last = performance.now();
   if (secCutObj) { scene.remove(secCutObj); secCutObj.geometry.dispose(); secCutObj = null; }
   capDrop(capObj);
   capObj = null;
@@ -6994,7 +7036,7 @@ function hwPlan(e) {
     // пауза - камера к центральному растексу (MAORI), плашка с названием; посадка и поворот растекса - крупно; крайний конфирмат -
     // крупно, плашка, вкручивание (все разом); камера - назад, туда, где её оставили
     P.go = [u, u += 1.4];
-    P.in1 = [u, u += 0.8];
+    P.in1 = [u, u += e.fpl ? 2.0 : 0.8];   // 1.30.5: с поворотом - подход, поворот, сдвиг - 2 с
     const i9 = ORD.st.indexOf(e), k9 = ordClnKey(e);   // 1.30.3: клон - крепёж без крупных планов (показан у первой такой)
     const rep9 = !!k9 && ORD.st.some((z, j) => j < i9 && ordClnKey(z) === k9 && !(e.bat && e.bat.list.includes(z)));
     e.cloneRep = rep9;
@@ -7306,6 +7348,17 @@ function hwPathAround(C0, Q, A1) {
 // путь детали шага на время u: { c - середина, q, k - масштаб, w - доля «не сквозь комнату» }
 function hwPath(e, x, S, u) {
   const P = e.P, A2 = e.dir ? x.C.clone().addScaledVector(e.dir, -(e.clr || 0.048)) : x.C, A1 = x.A ? A2.clone().add(x.A).sub(x.C) : A2;
+  const fp = e.fpl && x === e.os[0] ? e.fpl : null;
+  if (fp) {   // 1.30.5 (его 04:03): прямо не заходит - путь свободной сборки: к началу захода (уже наклонённой), подход, поворот, посадка
+    const r = fp.rot, r0 = new THREE.Quaternion().setFromAxisAngle(r.ax, r.th);
+    const rc = (q, o) => x.C.clone().sub(r.c0).applyQuaternion(q).add(r.c0).add(o);
+    if (u < P.go[1]) { const k = ordEIO(hwK(u, P.go)); return { c: S.Cc.clone().lerp(rc(r0, fp.A), k), q: S.q.clone().slerp(r0.clone().multiply(x.qf), k), k: S.k + (1 - S.k) * k, w: 1 }; }
+    // подход, поворот, сдвиг - за in1; у начала посадки ждёт (крупный план); посадка - за ins
+    const r9 = fp.rot, dPre = fp.L1 + r9.Ls + r9.Lo, d = !P.ins ? fp.go * ordEIO(hwK(u, P.in1))
+      : (u < P.in1[1] ? dPre * ordEIO(hwK(u, P.in1)) : (u < P.ins[0] ? dPre : dPre + (fp.go - dPre) * ordEIO(hwK(u, P.ins))));
+    const off = ordFreeAt(fp, d), q9 = ordFreeTiltAt(fp, d);
+    return { c: q9 ? rc(q9, off) : x.C.clone().add(off), q: q9 ? q9.clone().multiply(x.qf) : x.qf, k: 1, w: 0 };
+  }
   if (u < P.go[1]) {
     const k = ordEIO(hwK(u, P.go));
     let c = S.Cc.clone().lerp(A1, k);
@@ -8377,15 +8430,26 @@ function ordPhysOrder(L, a9, D) {
     if (!order) order = P0;   // не нашлось - кандидаты по очереди (каркас, склейки снизу вверх, планки)
     memo.set(mk, { ids, ord: order.map(it => it.id) });
   }
+  // 1.30.5 (его 04:03 «Пч планки на 30 мм перестали проворачиваться как было в свободной сборке ? Сделай»): прямо не заходит - путь
+  // из свободной сборки (ordFreePlan: подход наклонённой, поворот на месте, сдвиг к началу посадки, посадка) - и в анимации (hwPath)
+  try {
+    if (!F.J) { F.J = ordJoints(F.it); ordFreeOverlaps(F); ofLaPrep(F); }
+    const prev9 = ORD.free;
+    ORD.free = F;
+    try {
+      const S9 = [], H9 = [];
+      for (const it of order) { const pl = ordFreePlan(it, S9, H9, OF_LA_TILT); it.fpl = pl && pl.rot && !pl.bad ? pl : null; S9.push(it); H9.push(it); }
+    } finally { ORD.free = prev9; }
+  } catch (er) { ORD.physLog = Object.assign(ORD.physLog || {}, { tiltErr: String(er && er.message || er) }); }
   // шаги: склейка - своим шагом, как деталь (к камере пластью, на место по штокам; подпись - её номера)
   const ps = [];
   for (const it of order) {
-    if (it.k === 'p') { it.e.fam = it.fam || ''; ps.push(it.e); continue; }   // 1.30.0: семья одинаковых
+    if (it.k === 'p') { it.e.fam = it.fam || ''; it.e.fpl = it.fpl || null; ps.push(it.e); continue; }   // 1.30.0: семья одинаковых; 1.30.5: путь с поворотом
     const x = it.x, lb = ordLocalBox(x.o), z = lb.getSize(new V3()), k = z.x <= z.y && z.x <= z.z ? 0 : (z.y <= z.z ? 1 : 2), bL = [0, 0, 0];
     bL[k] = 1;
     ordPart(x, bL);
     it.e.os = it.e.os.filter(w => w !== x);
-    ps.push({ s: { k: 'p', p: [x.o.userData.pid], n: it.lab }, k: 'p', T: ORD_T.p, os: [x], fol: [], pr: it.e.pr, glue: true, fam: it.fam });
+    ps.push({ s: { k: 'p', p: [x.o.userData.pid], n: it.lab }, k: 'p', T: ORD_T.p, os: [x], fol: [], pr: it.e.pr, glue: true, fam: it.fam, fpl: it.fpl || null });
   }
   for (let i = 0; i < ps.length;) {   // 1.24.0: одинаковые склейки подряд - разом (камера, крупные планы, плашки - у первой)
     const e = ps[i];
