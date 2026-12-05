@@ -747,6 +747,12 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.14 (05.12): ПОЛКОДЕРЖАТЕЛИ - ВЕСЬ ШОВ; ОДИНАКОВЫЕ ПОЛКИ - РАЗОМ. Его 16:22 «Полкодержателей показывай весь шов,
+// один который. Один шов, покажи его весь. Так же, как конфирматы показываешь. И ты сказал, что у нас одинаковые полки будут разом
+// ставиться. А они ставятся по одной». 1) VB 35 / VB 135: крупно - один шов целиком, как шов конфирматов (hwRowCam): ближний корпус -
+// впереди размером как крупный план одного, остальные - в глубину; у VB 35 поворот эксцентриков - один крупный план на все швы (было:
+// один корпус, у VB 35 - каждый шов отдельно). 2) Семья одинаковых склеек считалась по номеру склейки места (1.31.5: у каждой копии
+// свой, =7 / =8 / =9) - одинаковые полки разошлись по одной. Теперь семья - по номеру склейки в имени «(=N)» (общий у копий) и габариту.
 // KTNium Viewer 1.31.13 (05.12): КНОПКА «i» - НОМЕРА И ИМЕНА НА ДЕТАЛЯХ. Его 16:18 «Когда я нажимаю на кнопку I в кружочке на
 // шкафу, на изделии должны показываться номера и названия, так же, как они показываются у нас при сборке с двух сторон детали»:
 // Part info нажата - на обеих пластях каждой детали капсула с номером и под ней имя (как в сборке; деталь склейки - с «(=N)»).
@@ -6196,6 +6202,13 @@ function ordUserCam() {
   for (const e of ORD.st) if (e.camB && !e.camEnd) e.camU = true;
 }
 // номер склейки «(=N)» - из имён её деталей
+// 1.31.14 (его 16:22 «…одинаковые полки будут разом ставиться. А они ставятся по одной»): семья одинаковых склеек - номер склейки
+// в имени «(=N)» (общий у копий одной склейки); номер места (gln, 1.31.5) у каждой копии свой - для семьи не годится
+function ordGlueKind(o) {
+  let n = null;
+  o.traverse(z => { if (n) return; const m = /\(=(\d+)\)/.exec(String((z.userData && z.userData.nm) || z.name || '')); if (m) n = m[1]; });
+  return n || ordGlueNo(o);
+}
 function ordGlueNo(o) {
   let n = null, g = null;
   o.traverse(z => { if (g) return; const v = z.userData && z.userData.gln; if (v !== undefined && v !== null && String(v) !== '' && +v > 0) g = String(v); });   // 1.31.5: номер склейки места - как в карте раскроя
@@ -7105,7 +7118,9 @@ function hwBuild(roots, a9) {
         const cands = [];
         for (const sm of seams(set, p => p.b.o.uuid + '|' + p.c.o.uuid)) {
           // 1.31.9: VB - крупно один корпус (ближний к переду): два центральных у полки - её края, кадр был на всю полку
-          const its = HW_VB.test(sm[0].c.nm) ? [sm.reduce((q1, q2) => (q2.c.cw.dot(a9) > q1.c.cw.dot(a9) ? q2 : q1))] : mid(line(sm, p => p.c.cw)), pts = [], w0 = new V3(), pt = new V3();
+          // 1.31.14 (его 16:22): от него - шов целиком вдоль (ниже, cd9.its)
+          const vb9 = HW_VB.test(sm[0].c.nm);
+          const its = vb9 ? [sm.reduce((q1, q2) => (q2.c.cw.dot(a9) > q1.c.cw.dot(a9) ? q2 : q1))] : mid(line(sm, p => p.c.cw)), pts = [], w0 = new V3(), pt = new V3();
           for (const p of its) {
             const n = p.c.nw.clone().normalize(), bn = p.b.nw.clone().normalize();
             if (mo) {   // MAORI: спереди и от стойки, чуть снизу - пластина кронштейна входит в гнездо полки
@@ -7125,9 +7140,16 @@ function hwBuild(roots, a9) {
           pt.multiplyScalar(1 / its.length);
           const cd9 = { pts, w0: w0.normalize(), axis: mo ? up.clone() : its[0].c.nw.clone().normalize(), pf: pf(pt), pt, g: its[0].c.g || null, own: [...new Set(its.flatMap(p => [p.c.s, p.b.s]))],
             vis: mo ? null : its.map(p => ({ p: p.c.cw.clone().addScaledVector(p.c.nw.clone().normalize(), 0.003), n: p.c.nw.clone().normalize(), s: p.c.s })) };   // 1.30.3: крышки растексов (s - шаг детали с растексом: своя деталь крышку не закрывает)
+          if (vb9) {   // 1.31.14 (его 16:22 «Полкодержателей показывай весь шов, один который… Так же, как конфирматы»): шов VB - вдоль (hwRowCam)
+            cd9.its = sm.map(p => ({ Hd: p.c.cw.clone(), u: p.c.nw.clone().normalize().negate(), len: 0.012, f: { s: p.c.s, o: p.c.o }, m: { s: p.b.s, o: p.b.o } }));
+            cd9.cf = cd9.its[sm.indexOf(its[0])];
+          }
           cands.push(cd9);
           if (!mo) {   // 1.30.0 (его 02:36 «Полкодержатели показывай один только. Не три»): MAORI - один крупный план (посадки), швы не обходить
-            const S9 = { k: 'ras', gs: sm.map(p => (p.c.g && p.c.g.userData.cam) || p.c.g).filter(Boolean), cam: null, pt: null };   // 1.31.11: VB 35 - эксцентрик   // 1.28.0: шов - свой крупный план (gs - его растексы; g ставит ordSeamCams)
+            const gs9 = sm.map(p => (p.c.g && p.c.g.userData.cam) || p.c.g).filter(Boolean);
+            const vS = vb9 ? lkS9.find(S => S.vb) : null;
+            if (vS) { vS.gs = vS.gs.concat(gs9); continue; }   // 1.31.14: VB 35 - один шов крупно, эксцентрики остальных швов крутятся с ним
+            const S9 = { k: 'ras', gs: gs9, cam: null, pt: null, vb: vb9 };   // 1.31.11: VB 35 - эксцентрик   // 1.28.0: шов - свой крупный план (gs - его растексы; g ставит ordSeamCams)
             S9.ck = ckOf(sm.flatMap(p => [p.c.s, p.b.s]), 'ras|' + sm.length);   // 1.31.8
             lkS9.push(S9);
             req(S9, [cd9], 0.016);
@@ -7260,6 +7282,7 @@ function ordSeamCams() {
       let best = null, bs = Infinity, bc = null;   // 1.23.0: крупный план одного крепежа - тот из вида, что виден лучше
       for (const c of r.cands) { const q = hwClosePick(c.pts, c.w0, c.axis, i, r.pad, c.vis, c.own); if (q && q.sc - c.pf < bs) { bs = q.sc - c.pf; best = q.f; bc = c; } }
       r.to.cam = best;
+      if (bc && bc.its) r.to.its = bc.its;   // 1.31.14: шов VB - тот, чей крупный план выбран
       if (bc && bc.cf && r.to.its && r.to.its.length > 1) { const rw = hwRowCam(r.to, bc.cf, best, i); if (rw) { r.to.cam = rw; r.to.row = true; } }   // 1.30.3: шов - вдоль
       if (r.to.cam && bc) {   // 1.31.7: точки крепежа и участники - для заслонов
         const pts9 = r.to.its && r.to.its.length ? r.to.its.map(c9 => c9.Hd.clone().addScaledVector(c9.u.clone().normalize(), -0.003)) : (bc.pt ? [bc.pt.clone()] : (bc.pts || []).map(v9 => v9.clone()));
@@ -9149,7 +9172,7 @@ function ordPhysOrder(L, a9, D) {
   // по нижней), чтобы встали разом
   const G = F.it.filter(it => it.k === 'g'), fy = new Map();
   for (const it of G) {
-    const n = ordGlueNo(it.x.o), z = it.bx.reduce((a, b) => a.union(b), new THREE.Box3()).getSize(new V3()).toArray().map(v => Math.round(v * 500)).sort((p, q) => p - q);
+    const n = ordGlueKind(it.x.o), z = it.bx.reduce((a, b) => a.union(b), new THREE.Box3()).getSize(new V3()).toArray().map(v => Math.round(v * 500)).sort((p, q) => p - q);   // 1.31.14: номер из имени
     it.fam = n ? '=' + n + ':' + z.join('x') : '';
     if (it.fam) fy.set(it.fam, Math.min(fy.has(it.fam) ? fy.get(it.fam) : Infinity, it.y0));
   }
