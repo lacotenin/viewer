@@ -747,6 +747,11 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.13 (05.12): КНОПКА «i» - НОМЕРА И ИМЕНА НА ДЕТАЛЯХ. Его 16:18 «Когда я нажимаю на кнопку I в кружочке на
+// шкафу, на изделии должны показываться номера и названия, так же, как они показываются у нас при сборке с двух сторон детали»:
+// Part info нажата - на обеих пластях каждой детали капсула с номером и под ней имя (как в сборке; деталь склейки - с «(=N)»).
+// На стоячей пласти надпись читается ровно, на лежачей - вдоль длинной стороны. Тап по детали - размер и имя наверху, как было.
+// Отжата - капсул нет.
 // KTNium Viewer 1.31.12 (05.12): ДЕТАЛЬ БЕЗ ПРИСАДКИ ЛЕЖИТ; ДЕТАЛЬ У КАМЕРЫ - КАК В КНИЖНОМ. 1) Его 16:08 «деталь 112, она не
 // крепится, она просто лежит. А ты показываешь, как она на саморез затягивается… это крышка, которая потом закроет… зазор наверху
 // модуля»: сквозное Ø8 «...8...thh...Conf» в детали 73 (Тумба центр) - проход конфирмата планки за ручкой; щуп за пластью находил
@@ -2497,11 +2502,13 @@ document.addEventListener('click', e => {   // провёл или остано�
 }, true);
 // кнопки — по одной: tool — нажатая (meas — рулетка, info — Part info, sec — сечение-куб)
 let tool = null, meas = null, pinfo = null;
+const PIL = { ms: null, root: null };   // 1.31.13: капсулы номеров кнопки «i»
 function setTool(t) {
   tapCancel();
   if (lp) lpEnd(false);
   if (tool === 'info') infoSel(null);
   tool = t;
+  piLabs(t === 'info');   // 1.31.13 (его 16:18): «i» - номера и имена на деталях
   meas = t === 'meas' ? { a: null, b: null } : null;
   pinfo = t === 'info' ? { o: null, keep: [] } : null;
   msEl.classList.toggle('on', t === 'meas');
@@ -3098,6 +3105,48 @@ function lpRender() {
   renderer.render(scene, lcam);
   renderer.setScissorTest(false);
   renderer.setViewport(0, 0, W, H);
+}
+// 1.31.13 (его 16:18 «…на изделии должны показываться номера и названия, так же, как… при сборке с двух сторон детали»): капсулы
+// на обеих пластях каждой детали с номером (номер места, как в карте раскроя) и именем (склейка - «(=N)»); надпись: на стоячей
+// пласти - ровно для того, кто смотрит на неё снаружи, на лежачей - вдоль длинной стороны. Строятся при первом нажатии (шрифт
+// капсул - после загрузки), дальше прячутся и показываются; модель новая - заново
+function piLabs(on) {
+  if (!on) { if (PIL.ms) for (const m of PIL.ms) m.visible = false; dirty = true; return; }
+  if (!root) return;
+  if (PIL.ms && PIL.root === root) { for (const m of PIL.ms) m.visible = true; dirty = true; return; }
+  const go = () => {
+    if (tool !== 'info' || !root) return;
+    if (!PIL.ms || PIL.root !== root) {
+      PIL.ms = []; PIL.root = root;
+      root.updateMatrixWorld(true);
+      const up = new V3(0, 1, 0);
+      root.traverse(z => {
+        const n9 = z.userData && z.userData.num;
+        if (n9 === undefined || n9 === null || String(n9) === '' || z.userData.ordLab) return;
+        const lb = ordLocalBox(z);
+        if (lb.isEmpty()) return;
+        const s9 = lb.getSize(new V3()), k9 = s9.x <= s9.y && s9.x <= s9.z ? 0 : (s9.y <= s9.z ? 1 : 2);
+        const la = [0, 1, 2].filter(i => i !== k9).reduce((a, i) => (s9.getComponent(i) > s9.getComponent(a) ? i : a));
+        const gl = +(z.userData.gln || 0), nm = ordCapNm(z) + (gl > 0 ? ' (=' + gl + ')' : '');
+        for (const sg of [1, -1]) {
+          const bB = [0, 0, 0];
+          bB[k9] = sg;
+          const nW = new V3().fromArray(bB).transformDirection(z.matrixWorld);
+          let dW;
+          if (Math.abs(nW.y) < 0.7) dW = new V3().crossVectors(up, nW).normalize();   // стоячая пласть: вправо для того, кто смотрит снаружи
+          else { dW = new V3().setComponent(la, 1).transformDirection(z.matrixWorld); if (dW.x + 0.01 * dW.z < 0) dW.negate(); }   // лежачая - вдоль длинной стороны
+          const m = ordLabel(z, String(n9), bB, dW, nm);
+          if (m) PIL.ms.push(m);
+        }
+      });
+    }
+    for (const m of PIL.ms) m.visible = true;
+    dirty = true;
+  };
+  try {
+    if (document.fonts && document.fonts.check && !document.fonts.check('180px "KTNium Stroke"')) { document.fonts.load('180px "KTNium Stroke"').then(go, go); return; }
+  } catch (e) {}
+  go();
 }
 // Part info: тап по детали — имя, размеры по осям детали, материал; деталь — синими рёбрами
 const piBtn = $('pib'), piCard = $('pic');
@@ -12093,7 +12142,7 @@ const HPX = RU ? {
   mW: ['Колесо / Разведение, сведение двух пальцев', 'Приближение / Отдаление'], mD: ['Двойной щелчок', 'Приближение ×2; тройной щелчок — отдаление ×2'],
   mB: ['Двойной щелчок по шару', 'Ближайший стандартный вид в параллельной проекции, как на чертеже'],
   b: { zwb: ['Область зума', 'Обведи пальцем прямоугольник — он на весь экран'], ms: ['Рулетка', 'Тап по двум точкам — расстояние'],
-    pib: ['О детали', 'Тап по детали — размер и имя наверху'], scb: ['Сечение', 'Тап по модели — вырез углом, точку можно вести; ещё нажатие — без выреза'],
+    pib: ['О детали', 'Номера и имена на деталях; тап по детали — размер и имя наверху'], scb: ['Сечение', 'Тап по модели — вырез углом, точку можно вести; ещё нажатие — без выреза'],
     lkb: ['Вид', 'Текстуры → цвет → монохром'], cmb: ['Комментарий', 'Заметка к модели'], rpb: ['Отчёт', 'Список деталей и фурнитуры'],
     nsb: ['Раскрой', 'Листы раскроя: свайп влево — другой материал, вниз — закрыть'], rfb: ['Refresh', 'Перезагрузить — модель заново, как «Перезагрузить» в браузере'],
     zm: ['+ / −', 'Картинка крупнее / мельче на всех сценах'], title: ['Кружок с буквой', 'Тап — название проекта'] }
@@ -12117,7 +12166,7 @@ const HPX = RU ? {
   mW: ['Wheel / Spread, pinch of two fingers', 'Zoom in / Zoom out'], mD: ['Double click', 'Zoom in ×2; triple click — zoom out ×2'],
   mB: ['Double click the ball', 'Nearest standard view in parallel projection, like a drawing'],
   b: { zwb: ['Zoom window', 'Draw a rectangle — it fills the screen'], ms: ['Tape measure', 'Tap two points — distance'],
-    pib: ['Part info', 'Tap a part — size and name at the top'], scb: ['Section', 'Tap the model — corner cut; drag the dot; press again — no cut'],
+    pib: ['Part info', 'Numbers and names on parts; tap a part — size and name at the top'], scb: ['Section', 'Tap the model — corner cut; drag the dot; press again — no cut'],
     lkb: ['Look', 'Textures → colors → monochrome'], cmb: ['Comment', 'Note to the model'], rpb: ['Report', 'Parts and hardware list'],
     nsb: ['Nesting', 'Sheets: swipe left — next material, down — close'], rfb: ['Refresh', 'Reload — the model anew, like the browser Reload'],
     zm: ['+ / −', 'Bigger / smaller picture in all scenes'], title: ['Letter circle', 'Tap — project name'] }
