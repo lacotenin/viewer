@@ -768,6 +768,9 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.22 (05.12): ШКАНТЫ ОТЛОЖЕННЫХ ПЛАНОК. В 1.31.21 планка в зоне стяжки вставала без шкантов (шканты между деталями
+// поставленного модуля не строятся): теперь шканты отложенной планки - в большей детали её шва (боковина), на виду вместе с планкой,
+// когда та появляется сбоку и встаёт на место.
 // KTNium Viewer 1.31.21 (05.12): ТО, ЧТО НА ШКАНТАХ И МЕШАЕТ СТЯЖКЕ МОДУЛЕЙ, - ПОСЛЕ СТЯЖКИ. Его 17:04 «…неправильно вводить в заблуждение
 // ребят и показывать им, что вот эти планочки на 30 ставятся после полок, а потом, когда два шкафа поставятся рядом, надо будет их
 // стянуть между собой. И надо будет снимать опять эти реечки… если мы крепим на шканты что-то… это лучше не снимать потом… если…
@@ -7072,6 +7075,7 @@ function hwBuild(roots, a9) {
   ORD.dowsAll = null;
   // 1.16.0: шканты 8 × 30 - пары отверстий: устья совпадают (до 4 мм), нормали навстречу; шкант - у детали, что приходит позже
   const dows = [], DW = H.filter(h => h.k === 'dow'), ar9 = new Map();
+  ORD.defDows = [];   // 1.31.22
   const hwArea = o => { if (!ar9.has(o)) { const b = ordLocalBox(o), z = b.isEmpty() ? [0, 0, 0] : b.getSize(new V3()).toArray().sort((p, q) => q - p); ar9.set(o, z[0] * z[1]); } return ar9.get(o); };
   for (const a of DW) {
     if (a.used) continue;
@@ -7084,6 +7088,17 @@ function hwBuild(roots, a9) {
     if (!best) continue;
     a.used = best.used = true;
     const L = best.s > a.s ? best : a, E = L === a ? best : a, J = a.cw.clone().add(best.cw).multiplyScalar(0.5);
+    if (ORD.defIn && ORD.defIn.size) {   // 1.31.22: шканты отложенной планки (её ставят здесь, в зоне стяжки) - в большей детали, на виду с планкой
+      const pk = [a.o, best.o].map(o9 => { for (let z = o9; z; z = z.parent) if (ORD.defIn.has(z)) return z; return null; }).find(z => z);
+      if (pk) {
+        const Hb = hwArea(a.o) >= hwArea(best.o) ? a : best;
+        const g = hwPut(Hb.o, hwMesh([[HW.geo.dow, HW.wood]]), Hb.o.worldToLocal(J.clone()), Hb.nw.clone().transformDirection(Hb.o.matrixWorld.clone().invert()));
+        g.userData.tip = ORD_HWN.dow;
+        g.visible = false;
+        ORD.defDows.push({ pk, g });
+        continue;
+      }
+    }
     if (L.s < 0 || L.s === E.s) continue;   // в одном шаге - внутри стыка с начала
     if (E.s === -2) continue;   // 1.31.1: шкантов между модулями нет
     if (ORD.defA && ORD.defA.size && [a.o, best.o].some(o9 => { for (let z = o9; z; z = z.parent) if (ORD.defA.has(z)) return true; return false; })) continue;   // 1.31.21: отложенная деталь - её шканты с ней
@@ -8115,6 +8130,7 @@ function ordZones(mi, a9) {
   const lastZ = new Map();
   mi.zones.forEach((L, i) => { for (const x of L.zone.pl) if (x.def) lastZ.set(x.o, i); });
   mi.zones.forEach((L, i) => { L.zone.pl = L.zone.pl.filter(x => !x.def || lastZ.get(x.o) === i); });
+  for (const L of mi.zones) for (const x of L.zone.pl) if (x.def) x.dws = (ORD.defDows || []).filter(d => d.pk === x.o).map(d => d.g);   // 1.31.22: её шканты
   if (mi.zones.length) {   // первая стяжка подтягивает модуль к соседу (зазор 6 мм до неё)
     mi.md.gap = mi.zones[0].its[0].u.clone().normalize().multiplyScalar(0.006);
   } else mi.zones = null;
@@ -8152,7 +8168,7 @@ function ordZoneAt(e, t) {
     const f1 = ordEIO(hwK(u, L.po)) - ordEIO(hwK(u, L.pi)), f2 = ordEIO(hwK(u, L.pa)) - ordEIO(hwK(u, L.pb)), f3 = ordEIO(hwK(u, L.so)) - ordEIO(hwK(u, L.si));
     const f4 = ordEIO(hwK(u, L.su)) - ordEIO(hwK(u, L.sd));   // 1.31.19 (его 17:29): полка - сначала вверх (с полкодержателей), потом вперёд; обратно - внутрь, потом вниз
     for (const x of z.pl) {
-      if (x.def) x.o.visible = u >= L.pb[0];   // 1.31.21: отложенная - появляется сбоку и встаёт на место, когда полка уже на месте
+      if (x.def) { const on9 = u >= L.pb[0]; x.o.visible = on9; for (const g of x.dws || []) g.visible = on9; }   // 1.31.21: отложенная - появляется сбоку и встаёт на место, когда полка уже на месте; 1.31.22: её шканты - в боковине с ней
       ordPose(x, x.pf.clone().addScaledVector(a9, x.dF * f1).addScaledVector(x.side, f2), x.qf);
     }
     ordPose(z.sh, z.sh.pf.clone().addScaledVector(a9, z.dS * f3).add(new V3(0, ORD_SH_UP * f4, 0)), z.sh.qf);
