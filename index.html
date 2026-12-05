@@ -741,6 +741,10 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.6 (05.12): ДЕТАЛЬ СКЛЕЙКИ - НОМЕР ДЕТАЛИ И ИМЯ С НОМЕРОМ СКЛЕЙКИ. Его 13:31 «У нас же есть номер детали, и если она
+// входит в склейку… в ее названии в скобках написано там равно 1… Просто написано номер детали и название склейки, и все. Как везде
+// написано»: каждая деталь склейки - капсула с её номером, под ней имя с номером склейки места «(=N)» (как OD и карта раскроя: =7 … =14
+// у полок «Связка-102», =2 … =5 у склеек «(=2)»). Было (1.24.0, 1.31.5): «=N» без капсулы, без номера детали.
 // KTNium Viewer 1.31.5 (05.12): НОМЕР СКЛЕЙКИ - КАК В КАРТЕ РАСКРОЯ. Его 13:19 «…чтобы каждая из этих полок носила на себе номер своей
 // склейки, как в карте раскроя. На большой детали это можно писать… Это чтобы ребята не запутались при сборке», 13:20 «Да, делай»: у копий
 // одной склейки в имени общий «(=7)» (метка в общем компоненте) - на всех восьми полках «Связка-102» было «=7». Теперь номер склейки - из
@@ -8366,19 +8370,17 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
     if (e.glue) {   // 1.24.0 (его 22:20 «…равно и какой-то номер, просто без капсулы, тем же шрифтом, тем же размером»): склейка -
       // «=N» на обеих пластях каждой её детали
       const gn = ordGlueNo(x.o);
-      // 1.31.5 (его 13:19 «На большой детали это можно писать»): «=N» - на большей детали склейки (одного размера - на каждой)
-      const ar9 = new Map();
-      x.o.traverse(z => { const n9 = z.userData && z.userData.num; if (z === x.o || n9 === undefined || n9 === null || String(n9) === '') return; const lb = ordLocalBox(z); if (lb.isEmpty()) return; const d9 = lb.getSize(new V3()).toArray().sort((a9, b9) => b9 - a9); ar9.set(z, d9[0] * d9[1]); });
-      const arM = Math.max(0, ...ar9.values());
-      if (gn) x.o.traverse(z => {
+      // 1.31.6 (его 13:31 «…Просто написано номер детали и название склейки, и все. Как везде написано»): каждая деталь склейки - капсула
+      // с номером детали, под ней имя с номером склейки места «(=N)»
+      x.o.traverse(z => {
         const n9 = z.userData && z.userData.num;
         if (z === x.o || n9 === undefined || n9 === null || String(n9) === '') return;
-        if ((ar9.get(z) || 0) < arM * 0.98) return;
         const lb = ordLocalBox(z);
         if (lb.isEmpty()) return;
         const s9 = lb.getSize(new V3()), k9 = s9.x <= s9.y && s9.x <= s9.z ? 0 : (s9.y <= s9.z ? 1 : 2), bB = [0, 0, 0];
         bB[k9] = 1;
-        for (const [bb, dd] of [[bB, dW], [bB.map(c => -c), dWA]]) { const m = ordLabel(z, '=' + gn, bb, dd, ordCapNm(z), true); if (m) ORD.labs.push(m); }
+        const nm9 = ordCapNm(z) + (gn ? ' (=' + gn + ')' : '');
+        for (const [bb, dd] of [[bB, dW], [bB.map(c => -c), dWA]]) { const m = ordLabel(z, String(n9), bb, dd, nm9); if (m) ORD.labs.push(m); }
       });
       continue;
     }
