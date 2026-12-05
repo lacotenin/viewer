@@ -602,12 +602,15 @@ body.ordon.ordmin #zm { display: flex !important; }
 #ord #ordx { position: absolute; right: 0; top: 0; width: 40px; height: 40px; flex-basis: 40px; border-radius: 20px; }   /* 1.31.8: вровень с капсулами */
 #ord button.off { opacity: .4; }
 /* 1.31.16 (его 16:39): деталь у камеры и в полёте на место - сверху посередине капсула с номером, как на детали, под ней имя */
+/* 1.31.17 (его 16:49 «…не нужна никакая подложка белая… капсулу в 2 раза толще линию, чем она на детали, а числа наоборот… тоньше…
+   сделай их такой же толщины… Название… чуть толще… и… крупнее, на 30%»): без подложки; капсула и цифры - той же картинкой, что на
+   детали (одна толщина линий); имя - 18 px (было 14), чуть толще */
 #ordtc { position: fixed; left: 50%; top: calc(8px + env(safe-area-inset-top)); z-index: 4; display: none; transform: translateX(-50%);
-  flex-direction: column; align-items: center; gap: 2px; max-width: calc(100vw - 120px); padding: 5px 12px 6px; border-radius: 16px;
-  pointer-events: none; color: #111; background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  flex-direction: column; align-items: center; gap: 1px; max-width: calc(100vw - 120px); pointer-events: none; color: #111; }
 #ordtc.on { display: flex; }
-#ordtc .n { padding: 0 12px; border: 2px solid #111; border-radius: 15px; font-size: 22px; line-height: 26px; font-weight: 400; white-space: nowrap; }
-#ordtc .m { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 17px; }
+#ordtc .n { display: block; }
+#ordtc .m { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; line-height: 22px;
+  -webkit-text-stroke: .45px #111; }
 body:not(.ordon) #ordtc, body.ordfree #ordtc { display: none !important; }
 #ordc { position: fixed; left: 0; right: 0; bottom: calc(68px + env(safe-area-inset-bottom)); z-index: 5; display: none; text-align: center;
   pointer-events: none; }
@@ -691,7 +694,7 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 <div id="asm"><button id="asmb" type="button" aria-label="Play"></button><input id="asmr" type="range" min="0" max="1000" value="0" step="1" aria-label="Time"></div>
 <div id="ordc"><span></span></div>
 <div id="ordk"><b></b></div>
-<div id="ordtc"><b class="n"></b><span class="m"></span></div>
+<div id="ordtc"><canvas class="n"></canvas><span class="m"></span></div>
 <div id="ordco"><span></span><i></i></div>
 <div id="hwtip"><span></span><i></i></div>
 <div id="ordbar"><div class="tr"></div><div class="fl"></div><div class="th"></div></div>
@@ -765,6 +768,21 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.18 (05.12): ДЛИННЫЕ ПЛАНКИ - РАЗОМ; КОЛОДЕЦ ПОД КАЖДОЙ МЕТКОЙ КОНФИРМАТА. Его 16:57 «А почему длинные планки
+// на 30 миллиметров, две которые, они по отдельности заходят в нишу?… Они же одинаковые, почему их две сразу не поставить?»: было
+// (1.30.0) - высокие детали (выше половины модуля: боковины, стойки) по одной, планка 1140 при модуле ~1950 попадала туда же;
+// теперь планки и рейки (ширина до 100 мм) - семьёй, как прочие одинаковые, и высокие. Его 16:59 «На детали 115… не вижу под
+// меткой 6,2, внутри… сам колодец D5 на 35… Мы же договорились, что мы везде делаем эти колодцы, чтобы было как в реальности»:
+// было (1.29.0) - колодец ответки строился только от конфирмата соседа, в сборке одного модуля «Планка» тумб нет - у 115 и 114 по
+// 3 колодца из 5 пропадали (у 64 - все 3); теперь под каждой меткой Conf-Mark - колодец Ø5 от ближнего торца по середине
+// толщины, глубина 50 минус толщина детали (конфирмат соседа есть - его колодец, как было). Его 17:10 «А почему у меня нету шага
+// назад к предыдущему модулю в режиме сборки всего изделия?»: было - «назад» искал остановку только внутри модуля, в начале модуля
+// (и пока модуль целиком перед первой деталью) кнопка гасла; теперь во всём изделии там - к предыдущему модулю цепочки, на его конец
+// (собран и стоит; «назад» дальше - по его шагам, «вперёд» - снова к следующему модулю).
+// KTNium Viewer 1.31.17 (05.12): НОМЕР СВЕРХУ - КАК НА ДЕТАЛИ. Его 16:49 «…не нужна никакая подложка белая. Во-вторых, ты сделал капсулу
+// в 2 раза толще линию, чем она на детали, а числа наоборот сделал тоньше. На детали они все одинаковые линии… Название сделай чуть
+// толще… и чуть-чуть крупнее, на 30%»: подложки нет; капсула с номером - та же картинка, что на детали (ordTex: линия капсулы и
+// цифры одной толщины); имя - на 30% крупнее и чуть толще.
 // KTNium Viewer 1.31.16 (05.12): НАЗВАНИЕ - В УГОЛ, «?» - В СТОЛБИК; НОМЕР ДЕТАЛИ СВЕРХУ. Его 16:39 «…кнопку там, где мы нажимаем и
 // увидим название проекта, смести ее влево в угол. А кнопку со знаком вопроса поставь ее в столбик следующий с левой стороны. Пускай
 // ездит вместе со всеми. А в режиме сборки, когда деталь появляется на экране, и до тех пор, пока она не поставится, сверху посередине
@@ -5792,7 +5810,16 @@ function ordTopSet(e) {
   if (!el) return;
   const tx = e && ORD.mod ? ordTopTxt(e) : null;
   if (!tx || !tx.n) { el.classList.remove('on'); return; }
-  if (el.firstChild.textContent !== tx.n) el.firstChild.textContent = tx.n;
+  if (el.dataset.n !== tx.n) {   // 1.31.17: номер в капсуле - той же картинкой, что на детали (ordTex): одна толщина линий
+    el.dataset.n = tx.n;
+    const v9 = ordTex(tx.n, '', null), src = v9.t.image, cv = el.firstChild, dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const hC = 34, wC = Math.round(hC * src.width / src.height);
+    cv.width = Math.round(wC * dpr); cv.height = Math.round(hC * dpr);
+    cv.style.width = wC + 'px'; cv.style.height = hC + 'px';
+    const g9 = cv.getContext('2d');
+    g9.clearRect(0, 0, cv.width, cv.height);
+    g9.drawImage(src, 0, 0, cv.width, cv.height);
+  }
   if (el.lastChild.textContent !== tx.nm) el.lastChild.textContent = tx.nm;
   el.lastChild.style.display = tx.nm ? '' : 'none';
   el.classList.add('on');
@@ -5996,11 +6023,12 @@ function ordFwd() {
   dirty = true;
 }
 function ordBack() {
-  if (!ORD.on || ORD.pre) return;
+  if (!ORD.on) return;
+  if (ORD.pre) { if (ORD.chain && ORD.chain.i > 0) ordChainBack(); return; }   // 1.31.18 (его 17:10): всё изделие - к предыдущему модулю
   ORD.paused = false;   // 1.29.0
   if (ORD.mod && ORD.goal < ORD.t - 0.01) { ORD.t = ORD.goal; ordSet(ORD.t); ORD.last = performance.now(); ordIco(); return; }   // 1.18.1: идёт назад - сразу
   const b = Math.min(ORD.t, ORD.goal), ws = ordWs().filter(v => v < b - 0.01);
-  if (!ws.length) return;
+  if (!ws.length) { if (ORD.chain && ORD.chain.i > 0) ordChainBack(); return; }   // 1.31.18
   ORD.goal = ws[ws.length - 1];
   ORD.zt = ORD.mod ? 1 : 0;
   ordMinSet(0);
@@ -6051,7 +6079,7 @@ function ordZoom() {   // двойной тап: бирка на весь экр
 }
 function ordIco() {   // «назад» - есть куда, «вперёд» - не в конце
   const b = Math.min(ORD.t, ORD.goal), f = Math.max(ORD.t, ORD.goal);
-  ordPv.classList.toggle('off', ORD.pre || !ordWs().some(v => v < b - 0.01));
+  ordPv.classList.toggle('off', !(ORD.chain && ORD.chain.i > 0) && (ORD.pre || !ordWs().some(v => v < b - 0.01)));   // 1.31.18: всё изделие - и к предыдущему модулю
   ordNx.classList.toggle('off', f >= ORD.dur - 1e-3);
   ordPpUi();
 }
@@ -7098,6 +7126,33 @@ function hwBuild(roots, a9) {
       (qo.userData.ordX || (qo.userData.ordX = [])).push([cL.x, cL.y, cL.z, nL.x, nL.y, nL.z, 0.0025 * sc9, -1, Math.max(0.01, len - pass + 0.001) * sc9]);
       (ORD.xh || (ORD.xh = new Set())).add(qo);
     }
+  }
+  // 1.31.18 (его 16:59 «…не вижу под меткой 6,2, внутри… сам колодец D5 на 35… везде делаем эти колодцы»): колодец ответки - под
+  // каждой меткой Conf-Mark детали модуля, и когда конфирмата в сцене нет (соседний модуль не показан): от ближнего торца (до 5 см),
+  // по середине толщины, глубина - 50 минус толщина детали; есть колодец от конфирмата соседа (до 8 мм) - он
+  if (ORD.mod) for (const h of H) {
+    if (h.k !== 'mark' || h.s < 0) continue;
+    const qo = h.o, lb = ordLocalBox(qo);
+    if (lb.isEmpty()) continue;
+    const sc9 = new V3().setFromMatrixScale(qo.matrixWorld.clone().invert()).x, c = h.c.clone(), n = h.n.clone().normalize();
+    const ka = [1, 2].reduce((a, b) => (Math.abs(n.getComponent(b)) > Math.abs(n.getComponent(a)) ? b : a), 0);   // ось толщины
+    let bj = -1, bs = 0, bd = Infinity;
+    for (const j of [0, 1, 2]) {
+      if (j === ka) continue;
+      for (const s9 of [-1, 1]) {
+        const d9 = s9 < 0 ? c.getComponent(j) - lb.min.getComponent(j) : lb.max.getComponent(j) - c.getComponent(j);
+        if (d9 > -0.001 * sc9 && d9 < bd) { bd = d9; bj = j; bs = s9; }
+      }
+    }
+    if (bj < 0 || bd > 0.05 * sc9) continue;   // далеко от торца - не ответка
+    const w = c.clone();
+    w.setComponent(bj, bs < 0 ? lb.min.getComponent(bj) : lb.max.getComponent(bj));
+    w.setComponent(ka, (lb.min.getComponent(ka) + lb.max.getComponent(ka)) / 2);
+    const X = qo.userData.ordX || (qo.userData.ordX = []);
+    if (X.some(x9 => Math.hypot(x9[0] - w.x, x9[1] - w.y, x9[2] - w.z) < 0.008 * sc9)) continue;
+    const nn = new V3(); nn.setComponent(bj, bs);
+    X.push([w.x, w.y, w.z, nn.x, nn.y, nn.z, 0.0025 * sc9, -1, Math.max(0.01, 0.05 - (h.th || 0.016) + 0.001) * sc9]);
+    (ORD.xh || (ORD.xh = new Set())).add(qo);
   }
   // 1.18.1 (его 19:32 «Ты показываешь на детали сразу конфирматы вкрученные. Не надо… Показывай деталь без стяжек. А стяжки
   // прилетают отдельно, когда уже поставили»): модуль - растексы, штоки и шканты детали не видны, пока она не встала (со штоками
@@ -9325,7 +9380,7 @@ function ordPhysOrder(L, a9, D) {
   for (const it of F.it) {
     if (it.k !== 'p' || !it.e || !it.e.os[0]) continue;
     const U = it.bx.reduce((a, b) => a.union(b), new THREE.Box3());
-    if (U.getSize(new V3()).y > 0.5 * MH) continue;
+    if (!it.strip && U.getSize(new V3()).y > 0.5 * MH) continue;   // 1.31.18 (его 16:57): планки и рейки (до 100 мм) - и высокие разом
     it.fam = 'p:' + ordCapNm(it.e.os[0].o) + ':' + it.e.os[0].dims.map(v => Math.round(v * 2000)).join('x');
   }
   const famGroup = L9 => { const out = [], seen = new Set(); for (const it of L9) { if (!it.fam) { out.push(it); continue; } if (seen.has(it.fam)) continue; seen.add(it.fam); out.push(...L9.filter(z => z.fam === it.fam)); } return out; };
@@ -11527,6 +11582,32 @@ function ordChainNext() {
   while (ch && ch.i < ch.L.length) { if (ordEnterMod(ch.L[ch.i], false, ch)) return true; ch.i++; }
   ORD.chain = null;
   ordInit();
+  return false;
+}
+// 1.31.18 (его 17:10 «…нету шага назад к предыдущему модулю в режиме сборки всего изделия?»): к предыдущему модулю цепочки - на его
+// конец (собран, стоит); отложенные ящики модулей с ним и после него - забыты (он их отложит заново)
+function ordChainBack() {
+  const ch = ORD.chain;
+  if (!ch || ch.i <= 0) return false;
+  const i0 = ch.i;
+  ordExit(true, true);
+  ORD.chain = ch;
+  for (let j = i0 - 1; j >= 0; j--) {
+    ch.i = j;
+    ch.park = (ch.park || []).filter(r => ch.L.slice(0, j).some(m => m.pid === r.pid));
+    if (!ordEnterMod(ch.L[j], false, ch)) continue;
+    ORD.pre = false;
+    ORD.preT = 0;
+    ORD.t = ORD.goal = Math.max(0, ORD.dur - 0.02);
+    ordSet(ORD.t);
+    ORD.cmv = null;
+    ORD.last = performance.now();
+    ordIco();
+    dirty = true;
+    return true;
+  }
+  ch.i = i0;
+  ordChainNext();
   return false;
 }
 function ordChainStep() {   // модуль встал - следующий (камера - где была)
