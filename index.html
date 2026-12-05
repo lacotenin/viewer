@@ -567,13 +567,13 @@ html, body { color: var(--nf); }
   box-shadow: inset 0 0 0 1px var(--nl, rgba(255,255,255,.12)), 0 10px 26px rgba(0,0,0,.35); }
 #ordxq #ordxm { background: var(--lgo); box-shadow: var(--lgso); color: #fff; }
 #ord { position: fixed; left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right));
-  bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; display: none; height: 52px; align-items: center; justify-content: center;
-  gap: 18px; }   /* 1.14.0: стрелки - по центру, выход - справа */
+  bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 5; display: none; height: 40px; align-items: center; justify-content: center;
+  gap: 12px; }   /* 1.31.8: на месте ленты сцен (её низ 12, высота 40) */   /* 1.14.0: стрелки - по центру, выход - справа */
 #ord button { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; display: flex; align-items: center;
   justify-content: center; color: var(--nf); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   background: var(--lgf); box-shadow: var(--lgs); }
 #ord button svg { width: 20px; height: 20px; fill: currentColor; }
-#ord #ordp, #ord #ordn, #ord #ordm { flex-basis: 52px; width: 52px; height: 52px; border-radius: 26px; }
+#ord #ordp, #ord #ordn, #ord #ordm { flex-basis: 72px; width: 72px; height: 40px; border-radius: 20px; }   /* 1.31.8: капсулы, как плашки сцен */
 #ord #ordp svg, #ord #ordn svg, #ord #ordm svg { width: 24px; height: 24px; }
 #ord #ordm.on { background: var(--na, #6c98a3); color: #fff; }   /* 1.14.0: свёрнута */
 /* 1.24.0 (его 22:23 «…стрелку вниз… деталь уходит туда, и в этом кружочке написан номер этой детали»): свёрнута - номер (нет номера -
@@ -588,10 +588,10 @@ html, body { color: var(--nf); }
 #ord #ordm.pp:not(.ps) svg.pz, #ord #ordm.pp.ps svg.py { display: block; transform: none; }
 #ord #ordm.pp.on { background: var(--lgf); color: var(--nf); }
 #hwtip span { white-space: pre-line; font-size: 23px; line-height: 28px; padding: 9px 16px; border-radius: 16px; max-width: 86vw; }   /* 1.29.0: профиль и лента - строками; его 02:06 «…на 50% крупнее шрифт…» */
-body.ordon.ordmin #orb { display: block !important; bottom: calc(112px + env(safe-area-inset-bottom)) !important; }   /* 1.14.0: свёрнута - шар над кнопкой (над подписью) и «+ / −» сбоку */
+body.ordon.ordmin #orb { display: block !important; bottom: calc(72px + env(safe-area-inset-bottom)) !important; }   /* 1.31.8: как в обычном режиме */   /* 1.14.0: свёрнута - шар над кнопкой (над подписью) и «+ / −» сбоку */
 body.ordon.ordmin #zm { display: flex !important; }
 #ord #ordn { background: var(--lgo); box-shadow: var(--lgso); color: #fff; }   /* 1.14.0: «вперёд» - главная */
-#ord #ordx { position: absolute; right: 0; top: 4px; }
+#ord #ordx { position: absolute; right: 0; top: 0; width: 40px; height: 40px; flex-basis: 40px; border-radius: 20px; }   /* 1.31.8: вровень с капсулами */
 #ord button.off { opacity: .4; }
 #ordc { position: fixed; left: 0; right: 0; bottom: calc(68px + env(safe-area-inset-bottom)); z-index: 5; display: none; text-align: center;
   pointer-events: none; }
@@ -610,12 +610,16 @@ body.ordon.ordmin #zm { display: flex !important; }
 body.ordon .fb, body.ordon #scenes, body.ordon #pw, body.ordon #zm, body.ordon #asm, body.ordon #asmc, body.ordon #vl, body.ordon #orb { display: none !important; }
 /* 1.18.0: сборка модуля - выбор модуля (подпись и выход), шкала шагов над стрелками; шар и «+ / −» - на виду */
 body.ordpick #ordp, body.ordpick #ordm, body.ordpick #ordn { display: none !important; }
-body.ordpick #orb { display: block !important; bottom: calc(110px + env(safe-area-inset-bottom)) !important; }
-body.ordmod #orb { display: block !important; bottom: calc(112px + env(safe-area-inset-bottom)) !important; }
+/* 1.31.8 (его 14:09 «…шар, орбита, в режиме сборки находился точно там же, где он находится в обычном режиме. Шкала прогресса сборки,
+   сделай ее вертикальной и поставь ее слева. Снизу вверх пускай идет эта точка. Потом три кнопки… стрелки, их сделай точно такой же
+   формы, как у нас идет форма кнопок сцен, такие капсулы»): шар - над лентой (как в обычном), стрелки - капсулы на месте ленты сцен,
+   шкала - столбиком слева, точка - снизу вверх */
+body.ordpick #orb { display: block !important; bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
+body.ordmod #orb { display: block !important; bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
 body.ordmod #zm, body.ordpick #zm { display: flex !important; }
 body.ordmod #ordc { display: none !important; }   /* 1.18.1 (его 19:31): подписи шага (чёрные плашки) нет */
-#ordbar { position: fixed; left: calc(26px + env(safe-area-inset-left)); right: calc(26px + env(safe-area-inset-right));
-  bottom: calc(72px + env(safe-area-inset-bottom)); height: 30px; z-index: 5; display: none; touch-action: none; cursor: pointer;
+#ordbar { position: fixed; left: calc(14px + env(safe-area-inset-left)); width: 30px; top: calc(76px + env(safe-area-inset-top));
+  bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 5; display: none; touch-action: none; cursor: pointer;   /* 1.31.8: столбиком слева */
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 body.ordmod #ordbar { display: block; }
 /* 1.19.0: СВОБОДНАЯ СБОРКА (его 03.12 20:00): лифт номеров деталей (прокрутка); стрелок, шкалы и подписи нет - шар, «+ / −»,
@@ -646,11 +650,11 @@ body.ordfree #ofl2 { display: flex; }
 #ofl button.futy:not(.on):not(.bad), #ofl2 button.futy:not(.on):not(.bad), .ofhop.futy:not(.on):not(.bad) { color: #d64b45; }
 body.ordfree #ordp, body.ordfree #ordn, body.ordfree #ordm, body.ordfree #ordbar, body.ordfree #ordc, body.ordfree #ordk { display: none !important; }
 body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !important; }
-#ordbar .tr { position: absolute; left: 0; right: 0; top: 13px; height: 4px; border-radius: 2px; background: rgba(128,128,128,.5);
+#ordbar .tr { position: absolute; top: 0; bottom: 0; left: 13px; width: 4px; border-radius: 2px; background: rgba(128,128,128,.5);
   box-shadow: 0 1px 4px rgba(0,0,0,.25); }
-#ordbar .fl { position: absolute; left: 0; top: 13px; width: 0; height: 4px; border-radius: 2px; background: var(--na, #6c98a3); }
-#ordbar .tk { position: absolute; top: 8px; width: 2px; height: 14px; margin-left: -1px; border-radius: 1px; background: var(--nf); opacity: .8; }
-#ordbar .th { position: absolute; top: 5px; left: 0; width: 20px; height: 20px; margin-left: -10px; border-radius: 10px;
+#ordbar .fl { position: absolute; bottom: 0; left: 13px; height: 0; width: 4px; border-radius: 2px; background: var(--na, #6c98a3); }
+#ordbar .tk { position: absolute; left: 8px; height: 2px; width: 14px; margin-bottom: -1px; border-radius: 1px; background: var(--nf); opacity: .8; }
+#ordbar .th { position: absolute; left: 5px; bottom: 0; width: 20px; height: 20px; margin-bottom: -10px; border-radius: 10px;
   background: var(--na, #6c98a3); box-shadow: 0 0 0 2px #fff, 0 3px 10px rgba(0,0,0,.35); }
 /* 1.20.3: столбик кнопок слева - колесо (fbWheel): палец ведёт его сам */
 .fb { touch-action: none; }
@@ -743,6 +747,19 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.8 (05.12): ВИД СБОРКИ КАК В ОБЫЧНОМ; ОДИН ШОВ У КЛОНОВ; ЯЩИКИ ЛИЦОМ; НАСТОЯЩАЯ ПАРАЛЛЕЛЬНАЯ.
+// - Его 14:09 «…шар… в режиме сборки находился точно там же, где он находится в обычном режиме. Шкала прогресса сборки, сделай ее
+//   вертикальной и поставь ее слева. Снизу вверх пускай идет эта точка. Потом три кнопки… стрелки, их сделай точно такой же формы, как у
+//   нас идет форма кнопок сцен, такие капсулы»: шар - над лентой, как в обычном режиме; стрелки - капсулы 72×40 на месте ленты сцен,
+//   выход - кружок 40 вровень; шкала - столбиком слева, точка и отметки - снизу вверх, ведёшь пальцем вверх-вниз.
+// - Его 14:14 «…когда прилетает вторая боковина к этим двум деталям, ты показываешь сначала 124, а потом 120… Там надо тоже один
+//   оставить»: шов с деталью-клоном (тот же габарит) того же шага - без своего крупного плана, его растексы (конфирматы, саморезы)
+//   крутятся вместе с первым таким швом.
+// - Его 14:16 «…ящики уже не надо поворачивать задом к камере… пускай они передом прилетают к экрану»: ящик у камеры - лицом фасада
+//   (капсула номера - и на лицевой стороне).
+// - Его 14:10 «…двойной тап по сфере… не до конца параллельная. Я вижу тени, вижу вертикальные грани чуть-чуть»: была узким углом 1,2°
+//   издалека; теперь ровный вид шаром и параллельные сцены - настоящая параллельная проекция (кадр - тот же на глубине точки середины
+//   экрана), касания - лучами параллельно взгляду, без затенения углов.
 // KTNium Viewer 1.31.7 (05.12): ИЗДЕЛИЕ НЕ СРЕЗАЕТСЯ ДАЛЬНЕЙ ГРАНИЦЕЙ КАДРА. Его 14:12 «…когда она переезжает с первого комплекта
 // конфирматов… на второй комплект… изделие срезается, кусок изделия не видно, как будто бы там что-то мешает, так невидимое что-то»: модуль
 // собирается на 3 м впереди изделия, а дальняя граница кадра считалась по шару изделия на месте - камера из комнаты (вид на всю деталь
@@ -1712,6 +1729,11 @@ let zoomZ = 1, zoomT = 1;   // 1.9.11: масштаб картинки кноп�
 
 // проекция по окну кадра (сдвиг кадра — двухточечная перспектива); ближняя и дальняя — по модели
 let projFree = false;   // 1.14.0: сборка по порядку - деталь у камеры ближе модели: ближняя граница кадра - по nearP
+// 1.31.8 (его 14:10 «…двойной тап по сфере… как будто бы параллельную проекцию, но на самом деле она не до конца параллельная. Я вижу
+// тени, вижу вертикальные грани чуть-чуть»): параллельная была узким углом (1,2°) издалека - у краёв кадра торцы видны на 1-2 точки,
+// затенение углов (GTAO) - объём. Теперь ровный вид шаром и параллельные сцены (par, угол 1,2°) - настоящая параллельная проекция:
+// кадр - тот же на глубине опоры (точка середины экрана), лучи касаний - параллельно взгляду, без затенения углов
+let camOrtho = false;
 function proj() {
   const a = cam.aspect;
   const d = cam.position.distanceTo(bs.center), R = bs.radius * 1.05;
@@ -1720,7 +1742,11 @@ function proj() {
   const f = Math.max(d + R, n * 4) + (projFree ? 8 : 0);   // 1.31.7: сборка - модуль впереди изделия (3 м), камера и из комнаты - не срезать
   cam.near = n; cam.far = f;
   const h = win.h / zoomZ;   // 1.9.11: масштаб кнопками — окно кадра уже вокруг его середины (картинка крупнее по центру)
-  cam.projectionMatrix.makePerspective(n * (win.cx - h * a), n * (win.cx + h * a), n * (win.cy + h), n * (win.cy - h), n, f);
+  camOrtho = !!par && win.h <= 0.0107;   // 1.31.8: параллельная (угол 1,2°: tan 0,6° = 0,01047) - настоящая
+  if (camOrtho) {
+    const dR = Math.max(0.01, (pivotOk ? pivot : bs.center).clone().sub(cam.position).dot(new V3(0, 0, -1).applyQuaternion(cam.quaternion)));   // глубина опоры (середина экрана): там кадр - как был
+    cam.projectionMatrix.makeOrthographic(dR * (win.cx - h * a), dR * (win.cx + h * a), dR * (win.cy + h), dR * (win.cy - h), n, f);
+  } else cam.projectionMatrix.makePerspective(n * (win.cx - h * a), n * (win.cx + h * a), n * (win.cy + h), n * (win.cy - h), n, f);
   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   dirty = true;
 }
@@ -1832,7 +1858,7 @@ renderer.setAnimationLoop(() => {
     if (COV.length) covTick();   // 1.11.13: пол и потолок — по камере
     if (secP) secTick();   // 1.7.0: грани угла — к камере
     if (DIMS.length) dimTick();   // 1.9.29: цифры размеров — одного роста на экране
-    if (composer && !xray && !ORD.free && !ppNoAO) {   // 1.7.0: в рентгене — без затенения; 1.19.0: и в свободной сборке (фантом); 1.31.0: и в сечении сверла
+    if (composer && !xray && !ORD.free && !ppNoAO && !camOrtho) {   // 1.7.0: в рентгене — без затенения; 1.19.0: и в свободной сборке (фантом); 1.31.0: и в сече; 1.31.8: и в параллельнойнии сверла
       try { composer.render(); if (!aoChecked && root) aoCheck(); } catch (e) { aoOff(e && e.message); }
       if (!composer) renderer.render(scene, cam);
     } else renderer.render(scene, cam);
@@ -1844,6 +1870,17 @@ renderer.setAnimationLoop(() => {
 
 // управление как в SketchUp: вращение вокруг точки под пальцем, приближение к точке под пальцами
 const ray = new THREE.Raycaster();
+// 1.31.8: параллельная (camOrtho) - лучи касаний параллельны взгляду, от плоскости камеры (расстояния - как у перспективы)
+const RC_SFC = THREE.Raycaster.prototype.setFromCamera;
+THREE.Raycaster.prototype.setFromCamera = function (co, camera) {
+  if (camera === cam && camOrtho) {
+    this.ray.direction.set(0, 0, -1).transformDirection(camera.matrixWorld);
+    this.ray.origin.set(co.x, co.y, -1).unproject(camera).addScaledVector(this.ray.direction, -camera.near);
+    this.camera = camera;
+    return;
+  }
+  return RC_SFC.call(this, co, camera);
+};
 const UP = new V3(0, 1, 0);
 const pivot = new V3();
 let pivotOk = false;
@@ -5492,7 +5529,10 @@ function ordShow(x, kind, fix, e) {
     return new THREE.Quaternion().setFromRotationMatrix(mT.multiply(mS));
   };
   // 1.18.0 (его 18:27 «…растексы… чтобы сразу было видно на детали»): деталь с растексами на A-пласти - целиком A-пластью к камере
-  const BA = kind !== 'd' && x.flipA ? { u: x.B.u, w: x.B.w.clone().negate(), b: x.B.b.clone().negate() } : x.B;
+  // 1.31.8 (его 14:16 «…ящики уже не надо поворачивать задом к камере. Если спереди на фасаде будет написано, какой номер фасада, то
+  // этого будет достаточно… пускай они передом прилетают к экрану»): ящик - лицом фасада к камере (капсула - и на лицевой стороне);
+  // с биркой на внутренней стороне фасада (ORD.lt, x.aL) - как было
+  const BA = (kind !== 'd' && x.flipA) || (kind === 'd' && !x.aL) ? { u: x.B.u, w: x.B.w.clone().negate(), b: x.B.b.clone().negate() } : x.B;
   let q = qOf(Bt, Ut, BA);
   if (x.aL && z < 1) q = qOf(cb.F.clone().negate(), (kind === 'd' || port ? cb.U : cb.R).clone(), x.B).slerp(q, z);   // бирка - прямо
   if (pu) {   // 1.24.0: поворот пальцем - в осях экрана
@@ -6831,6 +6871,11 @@ function hwBuild(roots, a9) {
       const hd = Math.max(0.05, (Math.abs(sz9.x * a9.x) + Math.abs(sz9.z * a9.z)) / 2), pf = P => 0.3 * Math.max(-1, Math.min(1, P.clone().sub(cP).dot(a9) / hd));
       const req = (L, cands, pad) => { e.seamReq = (e.seamReq || []).concat([{ cands, pad, to: L }]); };
       const seams = (its, key) => { const m = new Map(); for (const it of its) { const k = key(it); if (!m.has(k)) m.set(k, []); m.get(k).push(it); } return [...m.values()]; };
+      // 1.31.8 (его 14:14 «…когда прилетает вторая боковина к этим двум деталям, ты показываешь сначала 124, а потом 120… Там надо
+      // тоже один оставить»): шов с деталью-клоном (тот же габарит), что уже есть в этом шаге, - без своего крупного плана: его крепёж
+      // крутится вместе с первым таким швом. Ключ - вид и число крепежа и ключ клона второй детали шва
+      const cur9 = new Set([ORD.st.indexOf(e)].concat(e.bat ? e.bat.list.map(z => ORD.st.indexOf(z)) : []));
+      const ckOf = (ss, tag) => { const ps = [...new Set(ss)].filter(s9 => !cur9.has(s9)); const k9 = ps.length === 1 && ps[0] >= 0 ? ordClnKey(ORD.st[ps[0]]) : ''; return k9 ? tag + '|' + k9 : ''; };
       const line = (its, pos) => {   // по шву - от края до края
         if (its.length < 2) return its.slice();
         let a = pos(its[0]), b = a, d0 = -1;
@@ -6870,12 +6915,16 @@ function hwBuild(roots, a9) {
           cands.push(cd9);
           if (!mo) {   // 1.30.0 (его 02:36 «Полкодержатели показывай один только. Не три»): MAORI - один крупный план (посадки), швы не обходить
             const S9 = { k: 'ras', gs: sm.map(p => p.c.g).filter(Boolean), cam: null, pt: null };   // 1.28.0: шов - свой крупный план (gs - его растексы; g ставит ordSeamCams)
+            S9.ck = ckOf(sm.flatMap(p => [p.c.s, p.b.s]), 'ras|' + sm.length);   // 1.31.8
             lkS9.push(S9);
             req(S9, [cd9], 0.016);
           }
         }
         e.shIns = sh;
         req(sh, cands, mo ? 0.008 : 0.016);
+      }
+      for (let a9i = 0; a9i < lkS9.length; a9i++) for (let b9i = lkS9.length - 1; b9i > a9i; b9i--) {   // 1.31.8: клон - растексы с первым таким швом
+        if (lkS9[a9i].ck && lkS9[a9i].ck === lkS9[b9i].ck) { lkS9[a9i].gs = lkS9[a9i].gs.concat(lkS9[b9i].gs); lkS9.splice(b9i, 1); }
       }
       e.lkS = lkS9.length ? lkS9 : null;
       if (!e.shIns && e.dir && e.dows.length) {   // 1.29.0 (его 05.12 01:55 «Шкант тоже крепеж и его надо тоже близко показывать»): посадка на шканты -
@@ -6902,6 +6951,7 @@ function hwBuild(roots, a9) {
         if (!its0.length) continue;
         for (const sm of seams(its0, c => c.f.o.uuid + '|' + c.m.o.uuid)) {
           const L = { k: kd ? 'scr' : 'conf', its: sm, cam: null, pt: null, nm: kd ? ORD_HWN.scr : ORD_HWN.conf + ' ' + Math.round((sm[0].len || 0.05) * 1000) };
+          L.ck = ckOf(sm.flatMap(c => [c.f.s, c.m.s]), (kd ? 'scr|' : 'conf|') + sm.length + '|' + Math.round((sm[0].len || 0) * 1000));   // 1.31.8
           cl.push(L);
           const cands = [];
           const ln = line(sm, c => c.Hd);
@@ -6914,6 +6964,9 @@ function hwBuild(roots, a9) {
           }
           req(L, cands, 0.012);
         }
+      }
+      for (let a9i = 0; a9i < cl.length; a9i++) for (let b9i = cl.length - 1; b9i > a9i; b9i--) {   // 1.31.8: клон - крепёж с первым таким швом (its2)
+        if (cl[a9i].ck && cl[a9i].ck === cl[b9i].ck) { cl[a9i].its2 = (cl[a9i].its2 || []).concat(cl[b9i].its, cl[b9i].its2 || []); cl.splice(b9i, 1); }
       }
       if (cl.length) e.cls = cl;
     }
@@ -7270,7 +7323,7 @@ function hwPlan(e) {
       if (L.c) near = true;
       L.n = L.cam && !rep9 ? [u, u += ORD_NM_AUTO ? 1.1 : 0.3] : null;
       L.r = [u, u += 1.5];
-      for (const c of L.its) { c.r = L.r; c.v0 = L.n ? L.n[0] : L.r[0]; }
+      for (const c of L.its.concat(L.its2 || [])) { c.r = L.r; c.v0 = L.n ? L.n[0] : L.r[0]; }   // 1.31.8: и крепёж швов-клонов
     }
     for (const g of e.grp || []) { const L0 = (e.cls || [])[0]; g.cz = L0 ? (L0.c || L0.r) : [u, u]; g.scr = L0 ? L0.r : [u, u]; }
     P.cb = [u, u += 1.4];   // 1.30.0: 1,0 -> 1,4 с
@@ -7300,7 +7353,7 @@ function hwPlan(e) {
         for (const c of L.its) { c.r = L.r; c.v0 = L.r[0]; }
         continue;
       }
-      L.c = L.cam ? [u, u += 0.7] : null; L.r = [u, u += 1.5]; for (const c of L.its) c.r = L.r;
+      L.c = L.cam ? [u, u += 0.7] : null; L.r = [u, u += 1.5]; for (const c of L.its.concat(L.its2 || [])) c.r = L.r;   // 1.31.8: и швов-клонов
     }
     const z0 = e.cls.find(L => L.zone);
     if (z0 && e.md && e.md.gap) P.gapR = z0.r;   // первая стяжка - секции сходятся
@@ -10013,17 +10066,17 @@ const ordBar = $('ordbar'), ordBarTh = ordBar.querySelector('.th'), ordBarFl = o
 function ordBarBuild() {
   for (const k of [...ordBar.querySelectorAll('.tk')]) k.remove();
   if (!ORD.on || !(ORD.dur > 0)) return;
-  for (const w of ordWs()) { const d = document.createElement('div'); d.className = 'tk'; d.style.left = (w / ORD.dur * 100) + '%'; ordBar.insertBefore(d, ordBarTh); }
+  for (const w of ordWs()) { const d = document.createElement('div'); d.className = 'tk'; d.style.bottom = (w / ORD.dur * 100) + '%'; ordBar.insertBefore(d, ordBarTh); }   // 1.31.8: снизу вверх
 }
 function ordBarSet() {
   if (!ORD.on || !(ORD.dur > 0)) return;
   const p = (ORD.pre ? 0 : Math.max(0, Math.min(1, ORD.t / ORD.dur))) * 100;
-  ordBarTh.style.left = p + '%';
-  ordBarFl.style.width = p + '%';
+  ordBarTh.style.bottom = p + '%';   // 1.31.8: шкала столбиком - снизу вверх
+  ordBarFl.style.height = p + '%';
 }
-function ordBarT(x, snap) {
-  const r = ordBar.getBoundingClientRect(), f = Math.max(0, Math.min(1, (x - r.left) / Math.max(1, r.width))), ws = ordWs(), t = f * ORD.dur;
-  let best = null, bd = snap ? Infinity : 14 / Math.max(1, r.width) * ORD.dur;
+function ordBarT(y, snap) {   // 1.31.8: по высоте - снизу вверх
+  const r = ordBar.getBoundingClientRect(), f = Math.max(0, Math.min(1, (r.bottom - y) / Math.max(1, r.height))), ws = ordWs(), t = f * ORD.dur;
+  let best = null, bd = snap ? Infinity : 14 / Math.max(1, r.height) * ORD.dur;
   for (const w of ws) if (Math.abs(w - t) < bd) { bd = Math.abs(w - t); best = w; }
   return best !== null ? best : t;
 }
@@ -10046,14 +10099,14 @@ ordBar.addEventListener('pointerdown', e => {
   ORD.drag = { id: e.pointerId };
   ORD.scrub = true;
   ordCamHome();   // 1.27.0
-  ordBarGo(ordBarT(e.clientX, false));
+  ordBarGo(ordBarT(e.clientY, false));
 });
-ordBar.addEventListener('pointermove', e => { if (ORD.drag && ORD.drag.id === e.pointerId) ordBarGo(ordBarT(e.clientX, false)); });
+ordBar.addEventListener('pointermove', e => { if (ORD.drag && ORD.drag.id === e.pointerId) ordBarGo(ordBarT(e.clientY, false)); });
 const ordBarUp = e => {
   if (!ORD.drag || ORD.drag.id !== e.pointerId) return;
   ORD.drag = null;
   ORD.scrub = false;
-  ordBarGo(ordBarT(e.clientX, true));
+  ordBarGo(ordBarT(e.clientY, true));
 };
 ordBar.addEventListener('pointerup', ordBarUp);
 ordBar.addEventListener('pointercancel', ordBarUp);
