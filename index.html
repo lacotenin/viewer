@@ -689,6 +689,8 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
   stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="2.6"/><path d="M8.2 8.3h7.6M8.2 12h7.6M8.2 15.7h4.6"/></svg></button>
 <button id="pwb" class="fb" type="button" aria-label="Part numbers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3.6" width="12" height="4.6" rx="2.3"/><rect x="6" y="9.7" width="12" height="4.6" rx="2.3"/><rect x="6" y="15.8" width="12" height="4.6" rx="2.3"/></svg></button>
+<button id="rfb" class="fb" type="button" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+  stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 12.2a7.6 7.6 0 1 1-2.25-5.6l2.25 2.2"/><path d="M19.6 4.3v4.5h-4.5"/></svg></button>
 <div id="ordq"><button id="ordqa" type="button"></button><button id="ordqm" type="button"></button></div>
 <div id="ordxq"><button id="ordxm" type="button"></button><button id="ordxc" type="button"></button></div>
 <button id="ordb" class="fb" type="button" aria-label="Assembly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -741,6 +743,21 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.7 (05.12): ИЗДЕЛИЕ НЕ СРЕЗАЕТСЯ ДАЛЬНЕЙ ГРАНИЦЕЙ КАДРА. Его 14:12 «…когда она переезжает с первого комплекта
+// конфирматов… на второй комплект… изделие срезается, кусок изделия не видно, как будто бы там что-то мешает, так невидимое что-то»: модуль
+// собирается на 3 м впереди изделия, а дальняя граница кадра считалась по шару изделия на месте - камера из комнаты (вид на всю деталь
+// между швами) - дальняя часть модуля за границей, срезана косой линией. Сборка: дальняя граница - на 8 м дальше.
+// KTNium Viewer 1.31.7 (05.12): КНОПКА REFRESH ВМЕСТО СПИСКА НОМЕРОВ. Его 14:06 «Сверху справа во вьюере там кнопка «Список деталей». Она нам
+// уже не нужна. Сделай вместо нее кнопку «Refresh», которая будет делать то же самое, что если я в Chrome нажму «Перезагрузить», обновить
+// модель»: справа сверху - Refresh (перезагрузка страницы, модель - заново с сервера); кнопка и список номеров справа не показываются.
+// KTNium Viewer 1.31.7 (05.12): ЯЩИКИ НА МЕСТЕ; ЧТО МЕШАЕТ КРУПНОМУ ПЛАНУ - ПРОЧЬ НА ВРЕМЯ ПОКАЗА. Его 14:01 «…давай не будем ящики
+// вытаскивать… Просто когда ты будешь показывать, что изнутри тумбы закручивается в зоне направляющих, саморезы для скрепления доборов, вот
+// тогда ящики вытаскивай, потом ставь обратно. Вообще… если какая-то деталь мешает просмотру, и она не участвует в данном процессе, ее можно
+// прятать для демонстрации того, что нужно, а потом отображать обратно»: ящики во «Всё изделие» больше не откладываются (1.31.4 снято), фасады
+// - по-прежнему в конце. Крупный план крепежа: лучи от камеры к крепежу; что их заслоняет и не участвует (не детали этого шага и не детали
+// крепежа) - ящик выдвигается вперёд, прочее прячется на время крупного плана, потом всё обратно; заслоняют только участники (шкант в стыке,
+// Keku за цоколем) - рентген. Было: рентген при любом заслоне. Стяжка через снятый ящик (саморезы доборов изнутри тумбы, в зоне
+// направляющих): ящик вынимается целиком - задняя стенка дальше камеры (было: выдвинут на глубину - стенка перед камерой, нужен рентген).
 // KTNium Viewer 1.31.6 (05.12): ДЕТАЛЬ СКЛЕЙКИ - НОМЕР ДЕТАЛИ И ИМЯ С НОМЕРОМ СКЛЕЙКИ. Его 13:31 «У нас же есть номер детали, и если она
 // входит в склейку… в ее названии в скобках написано там равно 1… Просто написано номер детали и название склейки, и все. Как везде
 // написано»: каждая деталь склейки - капсула с её номером, под ней имя с номером склейки места «(=N)» (как OD и карта раскроя: =7 … =14
@@ -1700,7 +1717,7 @@ function proj() {
   const d = cam.position.distanceTo(bs.center), R = bs.radius * 1.05;
   let n = nearP;
   if (d > R && !projFree) n = Math.max(n, d - R);
-  const f = Math.max(d + R, n * 4);
+  const f = Math.max(d + R, n * 4) + (projFree ? 8 : 0);   // 1.31.7: сборка - модуль впереди изделия (3 м), камера и из комнаты - не срезать
   cam.near = n; cam.far = f;
   const h = win.h / zoomZ;   // 1.9.11: масштаб кнопками — окно кадра уже вокруг его середины (картинка крупнее по центру)
   cam.projectionMatrix.makePerspective(n * (win.cx - h * a), n * (win.cx + h * a), n * (win.cy + h), n * (win.cy - h), n, f);
@@ -1908,6 +1925,9 @@ const ringEl = $('ring');
 // весь видимый экран: камера едет (0,45 с) без поворота — середина прямоугольника встаёт в середину; после зума кнопка гаснет;
 // крошечный прямоугольник (тап) — ничего; второй палец — щипок, как всегда
 const zwBtn = $('zwb'), zrEl = $('zr'), rpBtn = $('rpb'), nsBtn = $('nsb'), pwBtn = $('pwb');   // 1.9.7: pwb — список номеров
+const rfBtn = $('rfb');   // 1.31.7: Refresh - как «Перезагрузить» в браузере
+const PW_BTN = false;   // 1.31.7: кнопка и список номеров справа не показываются (его 14:06 «Она нам уже не нужна»)
+rfBtn.addEventListener('click', () => { rfBtn.classList.add('on'); setTimeout(() => location.reload(), 60); });
 let zr = null;
 function zrShow() {
   if (!zr) return;
@@ -2252,6 +2272,12 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
 }
 // 1.9.26: кнопка номеров деталей — справа сверху, вместо «?» (его «Кнопку деталей вместо знака вопроса»)
 function pwTop(size9) {
+  rfBtn.style.left = 'auto';   // 1.31.7: Refresh - на месте кнопки номеров
+  rfBtn.style.right = 'calc(10px + env(safe-area-inset-right))';
+  rfBtn.style.bottom = 'auto';
+  rfBtn.style.top = 'calc(8px + env(safe-area-inset-top))';
+  rfBtn.style.display = 'flex';
+  size9(rfBtn, 44);
   pwBtn.style.left = 'auto';
   pwBtn.style.right = 'calc(10px + env(safe-area-inset-right))';
   pwBtn.style.bottom = 'auto';
@@ -3134,8 +3160,8 @@ function pwBuild() {
   PW.w = 0; PW.v = 0; PW.to = null;
   if (!PW.pool.length) for (let j = 0; j < 2 * PK + 1; j++) { const c = document.createElement('div'); c.className = 'c'; pwEl.appendChild(c); PW.pool.push(c); }
   PW.pool.forEach(c => { c.__i = undefined; c.__w = undefined; });
-  pwEl.style.display = PW.n ? 'block' : 'none';
-  pwBtn.style.display = PW.n ? 'flex' : 'none';   // 1.9.7
+  pwEl.style.display = PW_BTN && PW.n ? 'block' : 'none';
+  pwBtn.style.display = PW_BTN && PW.n ? 'flex' : 'none';   // 1.9.7; 1.31.7: не показывается
   pwBtn.classList.toggle('on', PW.open);
   pwPlace();
 }
@@ -5629,6 +5655,7 @@ function ordSet(t) {
     }
   }
   { const mi9 = ORD.mod && ORD.mods[0] && ORD.mods[0].e; if (mi9 && mi9.P && (mi9.P.dpo || mi9.P.fin)) ordDrwAt(mi9, t); if (mi9 && mi9.zones) ordZoneAt(mi9, t); }   // 1.31.4: ящики - прочь / обратно; стяжка - полка прочь
+  if (ORD.mod) ordBlkApply();   // 1.31.7: заслоны крупного плана
   if (act && act.ck && ORD.ckCur !== act.ck) ordCamGo(act.ck);   // 1.16.0: шаг сменился - камера к его виду
   if (ORD.nmAt) {   // 1.24.0: название крепежа крупного плана - плашкой с линией к нему (где он сейчас)
     const a = ORD.nmAt;
@@ -6955,7 +6982,7 @@ function hwCrossCams(e, a9) {
     // тумб»): крепёж снизу вверх - камера снизу спереди (ящики отложены - тумба пустая)
     const D = Math.abs(c.u.y) > 0.8 ? c.u.clone().negate().multiplyScalar(0.75).addScaledVector(a9, 0.65).normalize()
       : c.u.clone().negate().multiplyScalar(0.55).addScaledVector(a9, 0.8).addScaledVector(up, 0.22).normalize();
-    L.cam = { E: T.clone().addScaledVector(D, 0.34), T, xr: true };
+    L.cam = { E: T.clone().addScaledVector(D, 0.34), T, xr: true, pts: L.its.map(c9 => c9.Hd.clone().addScaledVector(c9.u.clone().normalize(), -0.003)), invMod: true, invO: new Set(L.its.flatMap(c9 => [c9.f.o, c9.m.o])) };   // 1.31.7
     L.pt = c.Hd.clone();
     L.row = false;
   }
@@ -6968,10 +6995,14 @@ function ordSeamCams() {
       for (const c of r.cands) { const q = hwClosePick(c.pts, c.w0, c.axis, i, r.pad, c.vis, c.own); if (q && q.sc - c.pf < bs) { bs = q.sc - c.pf; best = q.f; bc = c; } }
       r.to.cam = best;
       if (bc && bc.cf && r.to.its && r.to.its.length > 1) { const rw = hwRowCam(r.to, bc.cf, best, i); if (rw) { r.to.cam = rw; r.to.row = true; } }   // 1.30.3: шов - вдоль
+      if (r.to.cam && bc) {   // 1.31.7: точки крепежа и участники - для заслонов
+        const pts9 = r.to.its && r.to.its.length ? r.to.its.map(c9 => c9.Hd.clone().addScaledVector(c9.u.clone().normalize(), -0.003)) : (bc.pt ? [bc.pt.clone()] : (bc.pts || []).map(v9 => v9.clone()));
+        r.to.cam = { ...r.to.cam, pts: pts9, invS: [...new Set((bc.own || []).concat([i]))], invO: new Set(r.to.its ? r.to.its.flatMap(c9 => [c9.f.o, c9.m.o]) : []) };
+      }
       // 1.30.4 (его 03:58 «Шканты в планке за ручкой плохо показаны. Если нет возможности, делай xray», 04:02 «Зчм показывать планки
       // 30 мм сзади если задняя стенка мешает камере? Хотя бы xray сделай»): шканты при посадке - рентгеном; крепёж, который из камеры
       // закрыт деталями, - тоже
-      if (r.to.cam && (r.to.k === 'dow' || (bc && bc.vis && hwVisHid(bc.vis, r.to.cam.E, i)))) r.to.cam = { ...r.to.cam, xr: true };
+      if (r.to.cam && (r.to.k === 'dow' || (bc && bc.vis && hwVisHid(bc.vis, r.to.cam.E, i)))) r.to.cam = { ...r.to.cam, xr: true };   // 1.31.7: при точках крепежа рентген решают заслоны (ordBlkOf)
       if (bc) { r.to.pt = bc.pt || null; r.to.g = bc.g || null; if (bc.nm) r.to.nm = bc.nm; }   // 1.24.0: куда показывает плашка (сам крепёж), её название
     }
   });
@@ -7066,6 +7097,8 @@ function ordXrAuto(on) {
 const ORD_CLOSE = true;
 // 1.31.3: клон (тот же габарит) - без крупных планов (1.30.3); снято - его 12:08, 12:10
 const ORD_CLN_SKIP = false;
+// 1.31.4: всё изделие - ящики тумб прочь на 3 м после постановки; 1.31.7 (его 14:01 «…давай не будем ящики вытаскивать») - выключено
+const ORD_PARK = false;
 // 1.24.0: модуль - весь крепёж на деталях сразу (false - прилетает, как в 1.18.1)
 const ORD_HWPRE = true;
 // 1.24.0: названия крепежа - на плашках
@@ -7287,6 +7320,90 @@ function hwPlan(e) {
 // по зонам: отверстие под головкой закрыто деталью соседа (полка) - зона; в ней - планки 30 мм, что касаются полки (сечение ~18 × 30).
 // Зона: вид на неё, планки - вперёд из секции и вбок, полка - вперёд, крупно - саморезы зоны (первая зона - секция подтягивается на 6 мм),
 // полка и планки - обратно. Фасады - в конце всего изделия
+// 1.31.7: заслоны крупного плана cm (точки крепежа cm.pts): лучи от камеры; что заслоняет и не участвует - ящик (выдвинуть) или деталь
+// (спрятать); заслоняют участники (детали шагов cm.invS, cm.invMod - весь модуль, cm.invO) - рентген (xr2)
+function ordBlkOf(cm, off) {
+  const o9 = off || new V3();
+  if (cm.blk && cm.blkO && cm.blkO.distanceToSquared(o9) < 1e-6) return cm.blk;
+  // лучи - по изделию без заслонов: выдвинутые ящики - на место, спрятанные - на виду (ordBlkApply в том же кадре поставит как надо)
+  if (ORD.blkD) for (const [d, x] of ORD.blkD) if (x.f0 > 0) { ordPose(x, x.pf, x.qf); x.f0 = 0; }
+  const hid0 = ORD.blkH ? [...ORD.blkH] : [];
+  for (const o of hid0) o.visible = true;
+  root.updateMatrixWorld(true);   // позы этого кадра (шаги, зоны) - в матрицы, иначе лучи - по прошлому кадру
+  const E0 = cm.E.clone().add(o9);
+  const pts = (cm.pts && cm.pts.length ? cm.pts : [cm.T]).map(v => v.clone().add(o9));
+  const inv = o => {
+    for (let z = o; z; z = z.parent) if (cm.invO && cm.invO.has(z)) return true;
+    const s9 = hwStepOf(o);
+    return (cm.invMod && s9 >= 0) || (cm.invS ? cm.invS.includes(s9) : false);
+  };
+  const rc = new THREE.Raycaster(), drw = new Set(), hide = new Set();
+  let xr2 = false;
+  for (const p of pts) {
+    const v = p.clone().sub(E0), L9 = v.length();
+    if (L9 < 1e-4) continue;
+    rc.set(E0, v.multiplyScalar(1 / L9));
+    rc.near = 0; rc.far = Math.max(0, L9 - 0.004);
+    for (const h of rc.intersectObject(root, true)) {
+      const ob = h.object;
+      if (!ob.isMesh || ob.isLineSegments2 || !shown(ob)) continue;
+      let skip = false;
+      for (let z = ob; z; z = z.parent) if ((z.userData && (z.userData.hw || z.userData.ordLab || z.userData.cover)) || (cm.skipO && cm.skipO.has(z))) { skip = true; break; }
+      if (skip) continue;
+      let dr = null, pt = null;
+      for (let z = ob; z; z = z.parent) { if (ORD.drwSet && ORD.drwSet.has(z)) { dr = z; break; } if (!pt && ordIsPart(z)) pt = z; }
+      if (!dr && !pt) continue;
+      if (inv(pt || dr) || (dr && inv(dr))) { xr2 = true; continue; }   // участник - сама деталь (склейка - по детали, не по обёртке)
+      let q = dr || pt;
+      if (!dr && pt.parent && ordPartWrap(pt.parent)) {   // склейка - целиком, если в ней нет участника
+        if (pt.parent.children.some(z => ordIsPart(z) && inv(z))) { xr2 = true; continue; }
+        q = pt.parent;
+      }
+      (dr ? drw : hide).add(q);
+    }
+  }
+  for (const o of hid0) o.visible = false;
+  cm.blk = { drw: [...drw], hide: [...hide], xr2 };
+  cm.blkO = o9.clone();
+  return cm.blk;
+}
+// крупный план со сдвигом модуля (sh) - метаданные у src, сдвиг o9
+function ordBlkXr(cm) { const s9 = cm && (cm.src || cm); return s9 && s9.pts ? !!ordBlkOf(s9, cm.o9).xr2 : !!(cm && cm.xr); }
+function ordBlkRec(o) {
+  for (const e of ORD.st) if (e.k === 'd' && !e.rep) for (const x of e.os) if (x.o === o) { x.mod9 = true; x.dOut = Math.abs(x.S.dot(ORD.a9)) + 0.06; return x; }
+  const x = ordPrep(o);   // ящик соседа: на месте - запомнить (на выходе - обратно)
+  x.mod9 = false;
+  x.dOut = Math.abs(x.S.dot(ORD.a9)) + 0.06;
+  return x;
+}
+function ordBlkApply() {
+  const W = ORD.blkW;
+  ORD.blkW = null;
+  if (!ORD.blkD) return;
+  const want = new Map(), hid = new Set();
+  if (W) {
+    const ke = ordEIO(Math.max(0, Math.min(1, W.k)));
+    const add = (cm, w) => { const s9 = cm && (cm.src || cm); if (!s9 || !s9.E || !s9.pts || w <= 0) return; for (const d of ordBlkOf(s9, cm.o9).drw) want.set(d, Math.max(want.get(d) || 0, w)); };
+    add(W.from, 1 - ke);
+    add(W.to, ke);
+    const act = W.k < 0.35 ? W.from : W.to;
+    const as9 = act && (act.src || act);
+    if (as9 && as9.pts) for (const o of ordBlkOf(as9, act.o9).hide) hid.add(o);
+  }
+  for (const d of want.keys()) if (!ORD.blkD.has(d)) ORD.blkD.set(d, ordBlkRec(d));
+  for (const [d, x] of ORD.blkD) {
+    const f = want.get(d) || 0;
+    if (f <= 0 && !(x.f0 > 0)) continue;
+    ordPose(x, x.pf.clone().addScaledVector(ORD.a9, x.dOut * f), x.qf);   // в осях подготовки: сдвиг модуля добавит его корень
+    x.f0 = f;
+  }
+  for (const o of [...ORD.blkH]) if (!hid.has(o)) { o.visible = true; ORD.blkH.delete(o); }
+  for (const o of hid) {
+    if (!ORD.blkK.has(o)) { ORD.keep.push([o, o.visible, null]); ORD.blkK.add(o); }
+    o.visible = false;
+    ORD.blkH.add(o);
+  }
+}
 function ordZones(mi, a9) {
   const up = new V3(0, 1, 0), out = [];
   const rootOf = o => { for (let z = o; z; z = z.parent) if ((ORD.nbR || []).includes(z)) return z; return null; };
@@ -7317,20 +7434,27 @@ function ordZones(mi, a9) {
           const b9 = new THREE.Box3().setFromObject(z), d9 = b9.getSize(new V3()).toArray().sort((p9, q9) => q9 - p9);
           if (d9[1] > 0.024 && d9[1] < 0.036 && d9[2] < 0.023 && b9.intersectsBox(sbE)) pl.push(z);   // планка 30
         }
-        const dS = Math.abs(sb.getSize(new V3()).dot(a9)) + 0.08, xs = ordPrep(g.sh), xp = pl.map(z => ordPrep(z));
+        let dS = Math.abs(sb.getSize(new V3()).dot(a9)) + 0.08;
+        const xs = ordPrep(g.sh), xp = pl.map(z => ordPrep(z));
         const sc9 = sb.getCenter(new V3()), tg9 = new V3().crossVectors(up, a9).normalize();
         for (const x of xp) {
           const pb = new THREE.Box3().setFromCenterAndSize(x.C, x.S);
           x.dF = Math.max(0.05, sb.max.clone().sub(pb.min).dot(a9) + 0.12 + Math.abs(x.S.dot(a9)));   // вперёд - из секции
           x.side = tg9.clone().multiplyScalar((x.C.clone().sub(sc9).dot(tg9) < 0 ? -1 : 1) * (0.25 + Math.abs(x.S.dot(tg9))));
         }
+        const occ9 = [];   // заслоны - детали соседа на виду (кроме полки и планок зоны и детали с отверстиями)
+        for (const z of R9.children) if (z !== g.sh && z.visible && !pl.includes(z) && !g.its.some(c => c.f.o === z)) occ9.push(new THREE.Box3().setFromObject(z).expandByScalar(-0.002));
+        L2.cam = ordZoneCam(g.its, occ9, a9);
+        // 1.31.7: ящик вместо полки (ящики больше не откладываются) - вынуть целиком: камера стоит перед проёмом, выдвинутый на глубину
+        // ящик был вокруг неё (его задняя стенка закрывала саморезы); задняя стенка - на 12 см дальше камеры
+        if (ORD.drwSet && ORD.drwSet.has(g.sh)) dS = Math.max(dS, L2.cam.E.dot(a9) + 0.12 - sb.min.dot(a9));
         const bz = sb.clone().union(sb.clone().translate(a9.clone().multiplyScalar(dS)));
         for (const x of xp) bz.union(new THREE.Box3().setFromCenterAndSize(x.C, x.S).translate(a9.clone().multiplyScalar(x.dF).add(x.side)));
         const u9 = g.its[0].u.clone().normalize();
         const camM = ordFrame(bz, a9.clone().addScaledVector(up, 0.3).addScaledVector(u9, -0.35).normalize(), true);
-        const occ9 = [];   // заслоны - детали соседа на виду (кроме полки и планок зоны и детали с отверстиями)
-        for (const z of R9.children) if (z !== g.sh && z.visible && !pl.includes(z) && !g.its.some(c => c.f.o === z)) occ9.push(new THREE.Box3().setFromObject(z).expandByScalar(-0.002));
-        L2.cam = ordZoneCam(g.its, occ9, a9);
+        L2.cam.pts = g.its.map(c9 => c9.Hd.clone().addScaledVector(c9.u.clone().normalize(), -0.003));   // 1.31.7
+        L2.cam.invMod = true; L2.cam.invO = new Set(g.its.flatMap(c9 => [c9.f.o, c9.m.o]));
+        L2.cam.skipO = new Set([g.sh.o || g.sh, ...pl.map(x => x.o || x)]);   // полку (ящик) и планки зона уводит сама - не заслон
         L2.zone = { sh: xs, pl: xp, dS, camM };
         L2.nm = (RU ? 'Стяжка секций · ' : 'Section tie · ') + ORD_HWN.scr;
         L2.row = false;
@@ -7457,7 +7581,7 @@ function hwCamMod(e, u, off) {
     e.camJ = hwJointCam(e, e.camB, off);
   }
   if (e.camU) { ordXrAuto(false); return; }
-  const sh = c => off ? { E: c.E.clone().add(off), T: c.T.clone().add(off), xr: c.xr } : c;
+  const sh = c => off ? { E: c.E.clone().add(off), T: c.T.clone().add(off), xr: c.xr, src: c, o9: off.clone() } : c;   // 1.31.7: src, o9 - заслоны
   const ks = [];
   if (e.camJ) ks.push([e.P.go, e.camJ]);
   if (e.shIns && e.shIns.cam && e.shIns.c) ks.push([e.shIns.c, sh(e.shIns.cam)]);
@@ -7490,7 +7614,8 @@ function hwCamMod(e, u, off) {
     k = hwK(u, r);   // 1.30.0: плавность - по частям (hwCamArc)
   }
   const c9 = hwCamArc(from, to, k);
-  ordXrAuto(!!((k < 0.35 ? from : to) || {}).xr);   // 1.30.4: рентген - у крупного плана, где крепёж закрыт
+  ORD.blkW = { from, to, k };   // 1.31.7: заслоны крупного плана - прочь (ordBlkApply после шагов)
+  ordXrAuto(ordBlkXr((k < 0.35 ? from : to) || {}));   // 1.30.4: рентген - у крупного плана, где крепёж закрыт; 1.31.7: только участниками
   place(c9.E, c9.T, win);
   pivot.copy(c9.T);
   pivotOk = true;
@@ -7604,7 +7729,7 @@ function hwJointCam(e, B, off) {
 function hwCamAt(e, u, off) {
   if (ORD.mod && ORD_CLOSE && (e.k === 'p' || e.k === 'd')) { hwCamMod(e, u, off); return; }   // 1.24.0
   if (ORD.scrub) return;   // 1.18.0: шкалу ведут пальцем - камера стоит
-  const sh = c => off ? { E: c.E.clone().add(off), T: c.T.clone().add(off) } : c;   // 1.16.0: изделие перед нишей
+  const sh = c => off ? { E: c.E.clone().add(off), T: c.T.clone().add(off), xr: c.xr, src: c, o9: off.clone() } : c;   // 1.16.0: изделие перед нишей; 1.31.7: src, o9 - заслоны
   const ks = [];
   if (e.camFit && e.P.fitc) ks.push([e.P.fitc, sh(e.camFit)]);   // 1.18.1
   if (e.camIns && e.P.cz) ks.push([e.P.cz, sh(e.camIns)]);
@@ -7637,7 +7762,8 @@ function hwCamAt(e, u, off) {
     k = ordEIO(hwK(u, r));
   }
   const E = from.E.clone().lerp(to.E, k), T = from.T.clone().lerp(to.T, k);
-  if (e.k === 'mi') ordXrAuto(!!((k < 0.35 ? from : to) || {}).xr);   // 1.31.1: стяжка модулей - рентгеном
+  ORD.blkW = { from, to, k };   // 1.31.7: заслоны крупного плана - прочь (ordBlkApply после шагов)
+  if (e.k === 'mi') ordXrAuto(ordBlkXr((k < 0.35 ? from : to) || {}));   // 1.31.1: стяжка модулей - рентгеном; 1.31.7: только участниками
   place(E, T, win);
   pivot.copy(T);
   proj();
@@ -8308,7 +8434,7 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   // корпуса, фасады всех модулей - тогда же. Один модуль - ящики в нём, как до 1.31.1. Было (1.31.1): вперёд и вбок до постановки, обратно -
   // в конце этого же модуля
   const fin9 = !!ch && !free && !wrapEl && ch.i === ch.L.length - 1;
-  const dr9 = ch && !free && !wrapEl && !fin9 ? L.filter(e => e.k === 'd' && !e.rep).flatMap(e => e.os) : [];
+  const dr9 = ORD_PARK && ch && !free && !wrapEl && !fin9 ? L.filter(e => e.k === 'd' && !e.rep).flatMap(e => e.os) : [];   // 1.31.7: ящики не откладываются
   if (dr9.length) {
     const fy = ORD.flY !== undefined ? ORD.flY : bb.min.y, ord9 = dr9.slice().sort((p9, q9) => p9.C.y - q9.C.y);
     let yb = fy;
@@ -8402,6 +8528,9 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
     ORD.nbR = ordChainDone(ch).filter(o => o !== P && !ordModFacs(P).includes(o) && new THREE.Box3().setFromObject(o).intersectsBox(bE));
   }
   hwBuild([P].concat(ORD.nbR || []), a9);   // крепёж - этого модуля (и стыки с соседями)
+  // 1.31.7: ящики изделия (шаги «d» всех модулей) - заслон крупного плана выдвигается, а не прячется
+  ORD.drwSet = new Set(); ORD.blkD = new Map(); ORD.blkH = new Set(); ORD.blkK = new Set(); ORD.blkW = null;
+  for (const D2 of ordAll()) for (const s2 of D2.steps || []) if (s2.k === 'd') for (const pd of s2.p || []) { const o2 = (byPid.get(pd) || [])[0]; if (o2) ORD.drwSet.add(o2); }
   // деталь с растексами (чашками, штоками) на A-пласти - у камеры A-пластью (их видно сразу)
   for (const e of ORD.st) {
     if (e.k !== 'p') continue;
@@ -8421,7 +8550,8 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
     mi.dir = a9.clone().negate();
     mi.clr = 0.035;
     md.pre = a9.clone().multiplyScalar(0.035);
-    mi.camIns = { E: kp.J.clone().addScaledVector(Dk, 0.2), T: kp.J.clone(), xr: true };
+    const kpo = new Set(); for (const q9 of ORD.kekuP) for (let z9 = q9.b.o; z9; z9 = z9.parent) if (ordIsPart(z9)) { kpo.add(z9); break; }   // 1.31.7: детали с половинками Keku соседа - участники
+    mi.camIns = { E: kp.J.clone().addScaledVector(Dk, 0.2), T: kp.J.clone(), xr: true, pts: [kp.J.clone()], invMod: true, invO: kpo };
     mi.keku = ORD.kekuP;
   }
   for (const e of ORD.st) {
@@ -11747,7 +11877,7 @@ const HPX = RU ? {
   b: { zwb: ['Область зума', 'Обведи пальцем прямоугольник — он на весь экран'], ms: ['Рулетка', 'Тап по двум точкам — расстояние'],
     pib: ['О детали', 'Тап по детали — размер и имя наверху'], scb: ['Сечение', 'Тап по модели — вырез углом, точку можно вести; ещё нажатие — без выреза'],
     lkb: ['Вид', 'Текстуры → цвет → монохром'], cmb: ['Комментарий', 'Заметка к модели'], rpb: ['Отчёт', 'Список деталей и фурнитуры'],
-    nsb: ['Раскрой', 'Листы раскроя: свайп влево — другой материал, вниз — закрыть'], pwb: ['Номера деталей', 'Список номеров справа'],
+    nsb: ['Раскрой', 'Листы раскроя: свайп влево — другой материал, вниз — закрыть'], rfb: ['Refresh', 'Перезагрузить — модель заново, как «Перезагрузить» в браузере'],
     zm: ['+ / −', 'Картинка крупнее / мельче на всех сценах'], title: ['Кружок с буквой', 'Тап — название проекта'] }
 } : {
   title: 'Navigation', touch1: 'One hand', touch2: 'Two hands', mouse: 'Mouse / touchpad', btns: 'Buttons',
@@ -11771,7 +11901,7 @@ const HPX = RU ? {
   b: { zwb: ['Zoom window', 'Draw a rectangle — it fills the screen'], ms: ['Tape measure', 'Tap two points — distance'],
     pib: ['Part info', 'Tap a part — size and name at the top'], scb: ['Section', 'Tap the model — corner cut; drag the dot; press again — no cut'],
     lkb: ['Look', 'Textures → colors → monochrome'], cmb: ['Comment', 'Note to the model'], rpb: ['Report', 'Parts and hardware list'],
-    nsb: ['Nesting', 'Sheets: swipe left — next material, down — close'], pwb: ['Part numbers', 'Number list on the right'],
+    nsb: ['Nesting', 'Sheets: swipe left — next material, down — close'], rfb: ['Refresh', 'Reload — the model anew, like the browser Reload'],
     zm: ['+ / −', 'Bigger / smaller picture in all scenes'], title: ['Letter circle', 'Tap — project name'] }
 };
 const hpS = x => '<svg viewBox="0 0 64 64" aria-hidden="true">' + x + '</svg>';
