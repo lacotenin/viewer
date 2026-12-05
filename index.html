@@ -747,6 +747,13 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.11 (05.12): ПОЛКОДЕРЖАТЕЛИ VB - ВНЕШНИЙ ВИД ПО МОДЕЛЯМ HETTICH. Его 15:18 «вбшки не такие», 15:31 ссылка на
+// модель VB 135 Hettich «скачай тут / и найди тут VB35», 15:54 «мне нужен только внешний вид». Было (1.31.9): корпус - гладкий
+// цилиндр с крышкой-картинкой, дюбель - самодельный. Теперь по моделям Hettich (VB 35/16 65511, VB 135 1016560, дюбель DU 261 65540):
+// корпус с рёбрами ёлочкой, срез к стойке, фланец 1,2 мм над пластью (к стойке - прямоугольный, от неё - круглый) с прорезью под
+// шток; VB 35 - цинк, в нём эксцентрик с крестом и стрелкой (при затяжке крутится только он, корпус стоит); VB 135 - белый
+// пластик, прорезь уступом. Шток DU 261: резьба в стойке, бурт Ø7, шейка, головка Ø6 с крестом. Длина корпуса - по глубине
+// отверстия. Внутренности не рисуются.
 // KTNium Viewer 1.31.10 (05.12): ДЕТАЛИ НЕ СРЕЗАЮТСЯ БЛИЖНЕЙ ГРАНИЦЕЙ КАДРА. Его 15:17 (снимки ТЕСТ VB: верхняя полка срезана ровной
 // линией, у среза тёмная рябь) «это на компе. на телефоне тоже так бывает»: ближняя граница кадра стояла на расстоянии до шара модели;
 // камера смотрит мимо середины модели - ближний угол модели оказывался ближе этой плоскости и срезался (проба: 24 вида из 400, до 7 см).
@@ -5874,9 +5881,10 @@ function hwStaticBuild() {
       if (h.k === 'cam') {
         const mo = /MAORI/i.test(h.nm), vb9 = HW_VB.test(h.nm);   // 1.31.9: и корпус VB
         h.g = mo ? hwPut(h.o, hwMesh([[HW.geo.mao, HW.mpl], [HW.geo.maoTop, HW.mtop], [HW.geo.maoBot, HW.mpl]]), h.c, h.n)
-          : vb9 ? hwPut(h.o, hwMesh([[HW.geo.vb, HW.zinc], [HW.geo.vbTop, HW_NOLK.test(h.nm) ? HW.vb135 : HW.vb35]]), h.c, h.n)
+          : vb9 ? hwPut(h.o, HW.vbHouse(h.nm, h.dep), h.c, h.n)   // 1.31.11: корпус по Hettich
           : hwPut(h.o, hwMesh([[HW.geo.cam, HW.zinc], [HW.geo.camTop, HW.cap]]), h.c, h.n);
         if (!mo && !vb9) h.g.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(up, Math.PI));
+        if (vb9 && h.g.userData.cam) h.g.userData.cam.quaternion.setFromAxisAngle(up, Math.PI);   // 1.31.11: эксцентрик VB 35 затянут
         h.g.userData.tip = hwNm(h);
         hid(h);
       } else if (h.k === 'cup') {
@@ -5907,7 +5915,7 @@ function hwStaticBuild() {
           }
         }
       } else if (vb9) {   // 1.31.9: дюбель VB; корпус - вырезом к стойке
-        b.g = hwPut(b.o, hwMesh([[HW.geo.vbd, HW.steel]]), b.c, b.n);
+        b.g = hwPut(b.o, HW.vbDow(), b.c, b.n);   // 1.31.11: шток DU 261
         if (best.g) {
           const v = b.cw.clone().sub(best.cw);
           v.addScaledVector(best.nw, -v.dot(best.nw));
@@ -6012,15 +6020,19 @@ function hwStaticMerge(gs) {
     g.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(g);
     if (g.userData.tip && !b.isEmpty()) HWS.tips.push({ o, p: o.worldToLocal(b.getCenter(new V3())), r: b.getSize(new V3()).length() / 2, tip: g.userData.tip });
-    for (const m of g.children) {
-      if (!m.isMesh) continue;
-      m.updateMatrix();
-      let pm = by.get(o);
-      if (!pm) by.set(o, pm = new Map());
-      let L = pm.get(m.material);
-      if (!L) pm.set(m.material, L = []);
-      L.push([m.geometry, g.matrix.clone().multiply(m.matrix)]);
-    }
+    const walk = (z, M) => {   // 1.31.11: и вложенные группы (эксцентрик VB 35)
+      for (const m of z.children) {
+        m.updateMatrix();
+        const M2 = M.clone().multiply(m.matrix);
+        if (!m.isMesh) { walk(m, M2); continue; }
+        let pm = by.get(o);
+        if (!pm) by.set(o, pm = new Map());
+        let L = pm.get(m.material);
+        if (!L) pm.set(m.material, L = []);
+        L.push([m.geometry, M2]);
+      }
+    };
+    walk(g, g.matrix.clone());
     o.remove(g);
   }
   for (const [o, pm] of by) for (const [mat, L] of pm) {
@@ -6436,33 +6448,99 @@ function hwInit() {
   const maoBot = new THREE.CircleGeometry(0.0059, 32);
   maoBot.rotateX(Math.PI / 2);
   maoBot.translate(0, -0.0106, 0);
-  // 1.31.9: VB 35 / VB 135 (Hettich) - корпус Ø20 в нижней пласти полки (цинк), крышка: VB 35 - крест под отвёртку и стрелка,
-  // VB 135 - клин; у обоих - вырез к стойке (+X) под головку дюбеля. Дюбель DU 321: резьба Ø5 в стойке, фланец Ø8.4, шейка, головка
-  // Ø7.4 в 4.6-6.8 мм от пласти. Оси: Y - наружу из пласти (корпус - вниз из полки, дюбель - из стойки)
-  const vbTex = lock => tex(g => {
-    g.fillStyle = '#3a3d40';
-    g.fillRect(186, 92, 70, 72);   // вырез к стойке
+  // 1.31.11 (его 15:18 «вбшки не такие», 15:31 модели Hettich, 15:54 «мне нужен только внешний вид»): VB 35 / VB 135 - внешний вид
+  // по моделям Hettich (VB 35/16 65511, VB 135 1016560, дюбель DU 261 65540). Оси: Y - наружу из пласти (корпус - в полку, шток - из
+  // стойки), +X корпуса - к стойке. Корпус: рёбра ёлочкой (Ø20,5, острый край к пласти), срез к стойке (VB 35 - 9 мм от оси,
+  // VB 135 - 8,3); фланец 1,2 мм над пластью: к стойке - прямоугольный, от неё - круглый, в срезе - прорезь под шток (VB 35 - до
+  // эксцентрика, VB 135 - уступом 7,6 / 4,2). VB 35 - цинк, эксцентрик Ø8 (крест, стрелка) в 1 мм от оси от стойки - крутится только
+  // он; VB 135 - белый пластик. Шток DU 261: резьба в стойке до 11 мм, бурт Ø7 × 2, шейка Ø3,3, головка Ø6 с крестом - 9,1 мм над
+  // стойкой. Внутренности корпуса не рисуются
+  HW.vbW = new THREE.MeshStandardMaterial({ color: 0xebebe6, metalness: 0, roughness: 0.52 });
+  HW.vbZ = new THREE.MeshStandardMaterial({ color: 0xc4c8cc, metalness: 0.45, roughness: 0.42, envMap: HW.env, envMapIntensity: 1.15 });   // VB 35 - цинк (как крышка растекса)
+  HW.vbIn = new THREE.MeshStandardMaterial({ color: 0x2b2c2d, metalness: 0, roughness: 0.9 });
+  HW.vbCam = tex(g => {   // эксцентрик VB 35: крест под отвёртку, стрелка
     g.strokeStyle = '#34373a';
     g.lineCap = 'round';
-    if (lock) {
-      g.lineWidth = 24; g.beginPath(); g.moveTo(80, 128); g.lineTo(176, 128); g.moveTo(128, 80); g.lineTo(128, 176); g.stroke();
-      g.fillStyle = '#4c5054'; g.beginPath(); g.moveTo(128, 18); g.lineTo(146, 46); g.lineTo(110, 46); g.closePath(); g.fill();
-    } else {
-      g.fillStyle = '#4c5054'; g.beginPath(); g.moveTo(70, 100); g.lineTo(150, 128); g.lineTo(70, 156); g.closePath(); g.fill();
-    }
-    g.lineWidth = 8; g.strokeStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(128, 128, 118, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 34; g.beginPath(); g.moveTo(70, 128); g.lineTo(186, 128); g.moveTo(128, 70); g.lineTo(128, 186); g.stroke();
+    g.fillStyle = '#34373a'; g.beginPath(); g.moveTo(238, 128); g.lineTo(206, 104); g.lineTo(206, 152); g.closePath(); g.fill();
+    g.lineWidth = 8; g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(128, 128, 118, 0, Math.PI * 2); g.stroke();
   });
-  HW.vb35 = vbTex(true);
-  HW.vb135 = vbTex(false);
-  const vb = new THREE.CylinderGeometry(0.0099, 0.0099, 0.0125, 44, 1, true);
-  vb.translate(0, -0.006, 0);
-  const vbTop = new THREE.CircleGeometry(0.0099, 44);
-  vbTop.rotateX(-Math.PI / 2);
-  vbTop.translate(0, 0.0002, 0);
-  const vbd = new THREE.LatheGeometry([new V2(0.0001, -0.011), new V2(0.0024, -0.011), new V2(0.0026, -0.0005), new V2(0.0042, -0.0002),
-    new V2(0.0042, 0.0009), new V2(0.0019, 0.0013), new V2(0.0019, 0.0044), new V2(0.0037, 0.0049), new V2(0.0037, 0.006), new V2(0.0029, 0.0067),
-    new V2(0.0001, 0.0068)], 26);
-  HW.geo = { cam, camTop, bolt, conf, thr, top, disc, dow, scr, sthr, stop, cup, cupR, cupS, mao, maoTop, maoBot, vb, vbTop, vbd };
+  const mm = v => v / 1000;
+  // контур фланца (мм): срез x = F, прямые бока ±H, углы rc, круг R с центром cx (от стойки), срез xf; nU - верхняя половина прорези
+  // от среза внутрь (последняя точка - на оси)
+  const vbOut = (F, H, rc, R, cx, xf, nU) => {
+    const P = [], arc = (x0, y0, r, a0, a1, n) => { for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; P.push([x0 + r * Math.cos(a), y0 + r * Math.sin(a)]); } };
+    P.push([F, nU[0][1]], [F, H - rc]);
+    arc(F - rc, H - rc, rc, 0, Math.PI / 2, 6);
+    const aF = Math.acos(Math.max(-1, Math.min(1, (xf - cx) / R)));
+    arc(cx, 0, R, Math.PI / 2, aF, 14);
+    arc(cx, 0, R, 2 * Math.PI - aF, 1.5 * Math.PI, 14);
+    arc(F - rc, -H + rc, rc, 1.5 * Math.PI, 2 * Math.PI, 6);
+    P.push([F, -nU[0][1]]);
+    for (const [x, y] of nU.slice(1)) P.push([x, -y]);
+    for (const [x, y] of nU.slice(1, -1).reverse()) P.push([x, y]);
+    return P;
+  };
+  const vbFlat = (P, y) => {   // плоская фигура на высоте y (мм)
+    const g = new THREE.ShapeGeometry(new THREE.Shape(P.map(([x, z]) => new V2(mm(x), mm(z)))));
+    g.rotateX(-Math.PI / 2);
+    g.translate(0, mm(y), 0);
+    return g;
+  };
+  const vbFlange = P => {
+    const g = new THREE.ExtrudeGeometry(new THREE.Shape(P.map(([x, z]) => new V2(mm(x), mm(z)))), { depth: mm(1.2), bevelEnabled: false, curveSegments: 4 });
+    g.rotateX(-Math.PI / 2);
+    g.computeVertexNormals();
+    return g;
+  };
+  const vbBody = (k5, L) => {   // корпус ниже пласти: L - длина (мм), ёлочка рёбер, срез к стойке
+    const lo = k5 === 'vb35' ? 9.384 : 9.336, F = k5 === 'vb35' ? 9.0 : 8.3;
+    const pr = [[0.1, -L], [k5 === 'vb35' ? 9.448 : 9.582, -L], [9.85, -Math.max(9.6, L - (k5 === 'vb35' ? 1.5 : 1.0))], [9.85, -9.5]];
+    for (const t of [9.5, 8.0, 6.5, 5.0, 3.5]) pr.push([lo, -t], [10.25, -(t - 1.5)]);
+    pr.push([9.85, -2.0], [9.85, -0.3], [9.89, -0.15], [10.0, -0.04], [10.0, 0]);
+    const g = new THREE.LatheGeometry(pr.map(([r, y]) => new V2(mm(r), mm(y))), 64);
+    const pa = g.attributes.position;
+    for (let i = 0; i < pa.count; i++) if (pa.getX(i) > mm(F)) pa.setX(i, mm(F));
+    g.computeVertexNormals();
+    const na = g.attributes.normal;
+    for (let i = 0; i < pa.count; i++) if (pa.getX(i) > mm(F) - 1e-7) na.setXYZ(i, 1, 0, 0);
+    return g;
+  };
+  const a5 = Math.atan2(3.6, 1.855), n35 = [[9.0, 3.6], [0.855, 3.6]];
+  for (let i = 1; i <= 12; i++) { const a = a5 + (Math.PI - a5) * i / 12; n35.push([-1 + 4.05 * Math.cos(a), i === 12 ? 0 : 4.05 * Math.sin(a)]); }
+  const n135 = [[9.0, 3.8], [6.3, 3.8], [6.3, 2.1], [4.0, 2.1], [4.0, 0]];
+  const o35 = vbOut(9.0, 11.25, 1.8, 11.25, -1.0, -11.4, n35), o135 = vbOut(9.0, 11.4, 1.6, 11.4, 0, -12, n135);
+  const plate = nU => [[9.0, nU[0][1]], ...nU.slice(1), ...nU.slice(1, -1).reverse().map(([x, y]) => [x, -y]), [9.0, -nU[0][1]]];
+  const VB9 = {
+    vb35: { mat: HW.vbZ, fl: vbFlange(o35), pl: vbFlat(plate(n35), 0.05), cam: (() => { const c = new THREE.CircleGeometry(mm(4.0), 32); c.rotateX(-Math.PI / 2); c.translate(0, mm(0.7), 0); return c; })() },
+    vb135: { mat: HW.vbW, fl: vbFlange(o135), pl: vbFlat(plate(n135), 0.05), cam: null }
+  };
+  const vbB = new Map();
+  HW.vbHouse = (nm, dep) => {   // корпус VB - группа; у VB 35 эксцентрик - userData.cam (крутится он)
+    const k5 = HW_NOLK.test(nm) ? 'vb135' : 'vb35', L = Math.max(11, Math.min(15, dep > 0 ? dep : 12.5)), key = k5 + L.toFixed(1);
+    let gb = vbB.get(key);
+    if (!gb) vbB.set(key, gb = vbBody(k5, L));
+    const P9 = VB9[k5], g = hwMesh([[gb, P9.mat], [P9.fl, P9.mat], [P9.pl, HW.vbIn]]);
+    if (P9.cam) {
+      const c9 = hwMesh([[P9.cam, HW.vbCam]]);
+      c9.position.set(mm(-1.0), 0, 0);
+      c9.userData.q0 = c9.quaternion.clone();
+      g.add(c9);
+      g.userData.cam = c9;
+    }
+    return g;
+  };
+  const vbd = new THREE.LatheGeometry([[0.1, -11.0], [0.45, -11.0], [1.65, -9.2], [1.65, 0], [3.2, 0], [3.5, 0.3], [3.5, 2.0], [1.65, 2.0], [1.65, 6.7],
+    [2.25, 7.05], [2.8, 7.6], [2.9, 7.9], [3.0, 8.35], [3.0, 8.85], [2.96, 8.97], [2.88, 9.07], [2.75, 9.1], [0.1, 9.1]].map(([r, y]) => new V2(mm(r), mm(y))), 28);
+  class Hd extends THREE.Curve {   // резьба штока - винтом
+    getPoint(t, v = new THREE.Vector3()) { const a = t * 4.6 * Math.PI * 2; return v.set(Math.cos(a) * 0.0019, -0.0023 - t * 0.0071, Math.sin(a) * 0.0019); }
+  }
+  const vbdT = new THREE.TubeGeometry(new Hd(), 120, 0.0005, 5, false);
+  const vbdTop = new THREE.CircleGeometry(mm(2.7), 24);
+  vbdTop.rotateX(-Math.PI / 2);
+  vbdTop.translate(0, mm(9.12), 0);
+  HW.vbDow = () => hwMesh([[vbd, HW.steel], [vbdT, HW.steel], [vbdTop, HW.cross]]);
+  HW.geo = { cam, camTop, bolt, conf, thr, top, disc, dow, scr, sthr, stop, cup, cupR, cupS, mao, maoTop, maoBot };
 }
 function hwMesh(parts) {
   const g = new THREE.Group();
@@ -6601,7 +6679,7 @@ function hwHoles(P) {
       const c = new V3(h[0], h[1], h[2]), n = new V3(h[3], h[4], h[5]).normalize();
       if (c.clone().sub(ctr).dot(n) < 0) n.negate();
       if (k !== 'sup' && c.clone().sub(ctr).dot(n) < Math.min(sz.x, sz.y, sz.z) / 2 - 0.0015) continue;   // дно глухого - не пласть
-      out.push({ o, k, c, n, th, nm: hn, r: h[6], hi, cw: o.localToWorld(c.clone()), nw: n.clone().transformDirection(o.matrixWorld) });
+      out.push({ o, k, c, n, th, nm: hn, r: h[6], hi, dep: +(hk[h[7]] && hk[h[7]][2]) || 0, cw: o.localToWorld(c.clone()), nw: n.clone().transformDirection(o.matrixWorld) });   // 1.31.11: dep - глубина, мм
       if ((k === 'bolt' || k === 'conf' || k === 'dow' || k === 'scr' || k === 'h8') && /thh/i.test(hn)) {   // сквозное: в выгрузке - круг одной пласти, вторая - напротив
         const c2 = c.clone().addScaledVector(n, -th), n2 = n.clone().negate();
         out.push({ o, k, c: c2, n: n2, th, nm: hn, hi, cw: o.localToWorld(c2.clone()), nw: n2.clone().transformDirection(o.matrixWorld) });
@@ -6648,7 +6726,7 @@ function hwBuild(roots, a9) {
   for (const h of H) {
     h.s = hwStepOf(h.o);
     if (h.k === 'cam') h.g = /MAORI/i.test(h.nm) ? hwPut(h.o, hwMesh([[HW.geo.mao, HW.mpl], [HW.geo.maoTop, HW.mtop], [HW.geo.maoBot, HW.mpl]]), h.c, h.n)   // 1.19.1: гнездо MAORI - пластик
-      : HW_VB.test(h.nm) ? hwPut(h.o, hwMesh([[HW.geo.vb, HW.zinc], [HW.geo.vbTop, HW_NOLK.test(h.nm) ? HW.vb135 : HW.vb35]]), h.c, h.n)   // 1.31.9: корпус VB
+      : HW_VB.test(h.nm) ? hwPut(h.o, HW.vbHouse(h.nm, h.dep), h.c, h.n)   // 1.31.9: корпус VB; 1.31.11: по Hettich
       : hwPut(h.o, hwMesh([[HW.geo.cam, HW.zinc], [HW.geo.camTop, HW.cap]]), h.c, h.n);
     else if (h.k === 'cup') hwPut(h.o, hwMesh(h.r > 0.008 ? [[HW.geo.cup, HW.dark], [HW.geo.cupR, HW.zinc]] : [[HW.geo.cupS, HW.cross]]), h.c, h.n).userData.tip = hwNm(h);   // 1.16.0: чашка, винты
     if (h.g) h.g.userData.tip = hwNm(h);   // 1.24.0: тап - название
@@ -6694,7 +6772,7 @@ function hwBuild(roots, a9) {
         }
       }
     } else if (vb9) {   // 1.31.9: дюбель - осью из стойки; корпус - вырезом к стойке
-      b.g = hwPut(b.o, hwMesh([[HW.geo.vbd, HW.steel]]), b.c, b.n);
+      b.g = hwPut(b.o, HW.vbDow(), b.c, b.n);   // 1.31.11: шток DU 261
       if (best.g) {
         const v = b.cw.clone().sub(best.cw);
         v.addScaledVector(best.nw, -v.dot(best.nw));
@@ -6706,7 +6784,7 @@ function hwBuild(roots, a9) {
       }
     } else b.g = hwPut(b.o, hwMesh([[hwBoltGeo(bs + 0.0057), HW.steel]]), b.c, b.n);
     if (b.g) b.g.userData.tip = hwNm(b);   // 1.24.0: тап - название
-    pins.push({ b, c: best, st: stOf(b.s, best.s), same: b.s === best.s, pz: mo ? bs : (vb9 ? 0.0068 : bs + 0.0057) });
+    pins.push({ b, c: best, st: stOf(b.s, best.s), same: b.s === best.s, pz: mo ? bs : (vb9 ? 0.0091 : bs + 0.0057) });   // 1.31.11: шток DU 261 - 9,1 мм над стойкой
     if (b.s >= 0 && b.s === best.s) b.g.visible = false;   // 1.16.0: внутри стыка с начала - не рисовать
     if (mo || vb9) continue;   // 1.31.9: у VB отверстия в торце нет - головка входит в корпус
     // отверстие под шток в торце детали с растексом
@@ -6858,7 +6936,7 @@ function hwBuild(roots, a9) {
     else if (e.pins.length) { const p = e.pins.find(p9 => !HW_TOP.test(p9.b.nm)) || e.pins[0], cm = mv ? modOf(p.c.s) === mv : p.c.s === i; e.dir = cm ? p.b.nw.clone().negate() : p.b.nw.clone(); }
     else if (e.dows.length) e.dir = e.dows[0].L.nw.clone();   // 1.16.0: вдоль шкантов
     e.clr = allM ? 0.022 : (e.pins.length ? Math.max(...e.pins.map(p => p.pz)) + 0.006 : (e.dows.length ? 0.021 : 0.048));   // 1.16.0: зазор до посадки - вылет + 6 мм; 1.24.0: MAORI - пластина целиком под гнездом
-    e.locks = e.pins.filter(p => !HW_NOLK.test(p.b.nm)).map(p => p.c.g).filter(Boolean);   // 1.31.9: VB 35 - поворот, VB 135 - нет   // 1.24.0 (его 22:20 «…Маори не закручивается, она просто садится»)
+    e.locks = e.pins.filter(p => !HW_NOLK.test(p.b.nm)).map(p => (p.c.g && p.c.g.userData.cam) || p.c.g).filter(Boolean);   // 1.31.11: у VB 35 крутится эксцентрик   // 1.31.9: VB 35 - поворот, VB 135 - нет   // 1.24.0 (его 22:20 «…Маори не закручивается, она просто садится»)
     // конфирматы стыка - когда стоят обе детали; группы - по паре деталей
     const gs = new Map();
     for (const c of confs) {
@@ -6983,7 +7061,7 @@ function hwBuild(roots, a9) {
             vis: mo ? null : its.map(p => ({ p: p.c.cw.clone().addScaledVector(p.c.nw.clone().normalize(), 0.003), n: p.c.nw.clone().normalize(), s: p.c.s })) };   // 1.30.3: крышки растексов (s - шаг детали с растексом: своя деталь крышку не закрывает)
           cands.push(cd9);
           if (!mo) {   // 1.30.0 (его 02:36 «Полкодержатели показывай один только. Не три»): MAORI - один крупный план (посадки), швы не обходить
-            const S9 = { k: 'ras', gs: sm.map(p => p.c.g).filter(Boolean), cam: null, pt: null };   // 1.28.0: шов - свой крупный план (gs - его растексы; g ставит ordSeamCams)
+            const S9 = { k: 'ras', gs: sm.map(p => (p.c.g && p.c.g.userData.cam) || p.c.g).filter(Boolean), cam: null, pt: null };   // 1.31.11: VB 35 - эксцентрик   // 1.28.0: шов - свой крупный план (gs - его растексы; g ставит ordSeamCams)
             S9.ck = ckOf(sm.flatMap(p => [p.c.s, p.b.s]), 'ras|' + sm.length);   // 1.31.8
             lkS9.push(S9);
             req(S9, [cd9], 0.016);
