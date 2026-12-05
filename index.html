@@ -629,7 +629,13 @@ body.ordon #ordtc { max-width: calc(100vw - 240px); }
    сделай их такой же толщины… Название… чуть толще… и… крупнее, на 30%»): без подложки; капсула и цифры - той же картинкой, что на
    детали (одна толщина линий); имя - 18 px (было 14), чуть толще */
 #ordtc { position: fixed; left: 50%; top: calc(8px + env(safe-area-inset-top)); z-index: 4; display: none; transform: translateX(-50%);
-  flex-direction: column; align-items: center; gap: 1px; max-width: calc(100vw - 120px); pointer-events: none; color: #111; }
+  flex-direction: column; align-items: center; gap: 1px; max-width: calc(100vw - 120px); pointer-events: auto; cursor: pointer; color: #111; }   /* 1.31.28: нажимается - состав детали */
+#ordpp { position: fixed; left: 50%; top: calc(66px + env(safe-area-inset-top)); z-index: 7; display: none; transform: translateX(-50%); width: max-content;
+  max-width: calc(100vw - 24px); max-height: calc(100vh - 230px); overflow-y: auto; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 20px;
+  color: var(--nf, #fff); background: var(--np, rgba(40,40,42,.95)); box-shadow: inset 0 0 0 1px var(--nl, rgba(255,255,255,.12)), 0 10px 26px rgba(0,0,0,.35); }
+#ordpp b { font-weight: 600; }
+#ordpp .i { padding-left: 8px; }
+#ordpp .i i { display: inline-block; width: 7px; height: 7px; margin: 0 8px 2px 0; border-radius: 4px; background: currentColor; vertical-align: middle; }   /* жирная точка */
 #ordtc.on { display: flex; }
 #ordtc .n { display: block; }
 #ordtc .m { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; line-height: 22px;
@@ -717,7 +723,7 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 <div id="asm"><button id="asmb" type="button" aria-label="Play"></button><input id="asmr" type="range" min="0" max="1000" value="0" step="1" aria-label="Time"></div>
 <div id="ordc"><span></span></div>
 <div id="ordk"><b></b></div>
-<div id="ordtc"><canvas class="n"></canvas><span class="m"></span></div>
+<div id="ordtc"><canvas class="n"></canvas><span class="m"></span></div><div id="ordpp"></div>
 <div id="ordco"><span></span><i></i></div>
 <div id="hwtip"><span></span><i></i></div>
 <div id="ordbar"><div class="tr"></div><div class="fl"></div><div class="th"></div></div>
@@ -794,6 +800,13 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.28 (05.12): СОСТАВ ДЕТАЛИ - ТАПОМ ПО КАПСУЛЕ. Его 19:21 «…номер детали, который показывается сверху в режиме
+// сборки, чтобы на нее можно было нажать, и выходит такая плашка вниз… список, что присутствует на этой детали… материал… кромка,
+// двоеточие, родная, так и пиши… фурнитура… через точку жирную… Растекс, там конфирмат и все… с меткой (с)… датчик света… профиль LED…
+// Шканты тоже… И паз… ширина и глубина… фрезеровка не надо»: капсула сверху - нажимается; плашка под ней: «Материал: …», «Кромка:
+// родная», «Фурнитура:» - «•» строкой на вид (по отверстиям детали: Rastex, шток Rastex, конфирматы, по меткам, шканты, саморезы,
+// полкодержатели, петли… и вложенное с меткой (с) - планки петель, Keku, профиль, датчик…), «Паз: ширина × глубина» (по геометрии:
+// дно внутри толщины); ещё нажатие или другая деталь - прочь.
 // KTNium Viewer 1.31.27 (05.12): ГОЛОСОВОЕ ЗАМЕЧАНИЕ - В SKETCHUP; ОШИБКИ СБОРКИ. Его 19:26 «…кнопка записи голоса… если монтажник
 // или сборщик увидели какую-то ошибку в проекте… Он должен поставить на паузу и записать… голосовое сообщение, которое переведется в
 // текст и выйдет мне комментарием, плашкой в SketchUp, независимо от того, какая модель… открыта», 19:57 «…Сам создавай»: кнопка
@@ -6013,6 +6026,7 @@ function ordTopSet(e) {
   const el = ordTopEl || (ordTopEl = $('ordtc'));
   if (!el) return;
   const tx = e && ORD.mod ? ordTopTxt(e) : null;
+  { const pp9 = $('ordpp'), p9 = pp9.style.display === 'block' ? ppPartOf(e) : null; if (pp9.style.display === 'block' && (!p9 || String(p9.id) !== pp9.dataset.p)) ordPpTog(false); }   // 1.31.28: другая деталь - состав прочь
   if (!tx || !tx.n) { el.classList.remove('on'); return; }
   if (el.dataset.n !== tx.n) {   // 1.31.17: номер в капсуле - той же картинкой, что на детали (ordTex): одна толщина линий
     el.dataset.n = tx.n;
@@ -6028,6 +6042,90 @@ function ordTopSet(e) {
   el.lastChild.style.display = tx.nm ? '' : 'none';
   el.classList.add('on');
 }
+// ===== 1.31.28: СОСТАВ ДЕТАЛИ (его 19:21) - материал, кромка, фурнитура, паз =====
+const PP9_L = RU ? { mat: 'Материал', edge: 'Кромка', native: 'родная', hw: 'Фурнитура', groove: 'Паз', none: 'нет', pcs: 'шт.', mm: 'мм', confMark: 'Конфирмат по метке', scrMark: 'Саморез по метке', sup: 'Отверстие Ø10 насквозь', cup: 'Чашка петли' }
+  : { mat: 'Material', edge: 'Edge', native: 'native', hw: 'Fittings', groove: 'Groove', none: 'none', pcs: 'pcs', mm: 'mm', confMark: 'Confirmat by the mark', scrMark: 'Screw by the mark', sup: 'Hole Ø10 through', cup: 'Hinge cup' };
+function ppPartOf(e) { const x = e && e.os && e.os[0]; let o = x && x.o; while (o && !(o.userData && o.userData.sheet)) { let f = null; o.traverse(z => { if (!f && z !== o && z.userData && z.userData.sheet) f = z; }); o = f; } return o || null; }
+function ppGrooves(p) {   // дно внутри толщины (грань вдоль пласти между пластями) - паз: ширина (меньшая сторона дна) × глубина (от ближней пласти)
+  const oms = ownMeshes(p).filter(m => !m.userData.ordLab), inv = p.matrixWorld.clone().invert(), lb = new THREE.Box3();
+  for (const m of oms) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); lb.union(m.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(m.matrixWorld))); }
+  if (lb.isEmpty()) return [];
+  const sz = lb.getSize(new V3()), t = (p.userData.sheet && +p.userData.sheet.t > 0) ? +p.userData.sheet.t / 1000 : Math.min(sz.x, sz.y, sz.z);
+  const ax = [0, 1, 2].sort((i, j) => Math.abs(sz.getComponent(i) - t) - Math.abs(sz.getComponent(j) - t))[0], z0 = lb.min.getComponent(ax), z1 = lb.max.getComponent(ax);
+  const lv = new Map(), a = new V3(), b = new V3(), c = new V3(), n9 = new V3();
+  for (const m of oms) {
+    const M = inv.clone().multiply(m.matrixWorld), pa = m.geometry.attributes.position, ix = m.geometry.index, nT = ix ? ix.count / 3 : pa.count / 3;
+    for (let k = 0; k < nT; k++) {
+      const i0 = ix ? ix.getX(3 * k) : 3 * k, i1 = ix ? ix.getX(3 * k + 1) : 3 * k + 1, i2 = ix ? ix.getX(3 * k + 2) : 3 * k + 2;
+      a.fromBufferAttribute(pa, i0).applyMatrix4(M); b.fromBufferAttribute(pa, i1).applyMatrix4(M); c.fromBufferAttribute(pa, i2).applyMatrix4(M);
+      n9.subVectors(b, a).cross(c.clone().sub(a));
+      const L9 = n9.length();
+      if (L9 < 1e-12 || Math.abs(n9.getComponent(ax)) / L9 < 0.999) continue;
+      const z = a.getComponent(ax);
+      if (z < z0 + 0.0005 || z > z1 - 0.0005) continue;
+      const key = Math.round(z * 10000);
+      let r9 = lv.get(key);
+      if (!r9) lv.set(key, r9 = { z, bb: new THREE.Box3() });
+      r9.bb.expandByPoint(a); r9.bb.expandByPoint(b); r9.bb.expandByPoint(c);
+    }
+  }
+  const out = [];
+  for (const r9 of lv.values()) {
+    const s9 = r9.bb.getSize(new V3()), dims = [0, 1, 2].filter(i => i !== ax).map(i => s9.getComponent(i)).sort((p9, q9) => p9 - q9);
+    const dep = Math.min(r9.z - z0, z1 - r9.z);
+    if (dims[0] < 0.0015 || dep < 0.0005 || dims[0] > 0.025 || dims[1] < 4 * dims[0]) continue;   // паз - узкий и длинный (выборка, вырез - не паз)
+    out.push({ w: dims[0], d: dep, l: dims[1] });
+  }
+  return out;
+}
+function ppHtml(p) {
+  const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const mm = v => String(Math.round(v * 10000) / 10).replace('.', ',');
+  const sh = p.userData.sheet || {}, rows = [];
+  rows.push('<b>' + PP9_L.mat + ':</b> ' + esc(String(sh.mat || '').replace(/^\s*\([^()]{1,6}\)\s*/, '') || '—'));
+  rows.push('<b>' + PP9_L.edge + ':</b> ' + PP9_L.native);
+  const cnt = new Map(), add = (k, n) => cnt.set(k, (cnt.get(k) || 0) + (n || 1)), seen = new Set();
+  for (const h of hwHoles(p)) {
+    if (h.o !== p) continue;
+    const id = h.hi;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const len = /Conf\s*(\d+)\s*$/i.exec(h.nm);
+    if (h.k === 'mark') add(PP9_L.confMark);
+    else if (h.k === 'scrm') add(PP9_L.scrMark);
+    else if (h.k === 'sup') add(PP9_L.sup);
+    else if (h.k === 'cup') add(PP9_L.cup);
+    else if (h.k === 'conf') add(ORD_HWN.conf + ' ' + (len ? len[1] : 50));
+    else if (h.k === 'h8') continue;
+    else add(hwNm(h));
+  }
+  for (const c of p.children) {   // вложенная фурнитура (с меткой и без): планки петель, Keku, профили, датчики…
+    if (!c.userData || c.userData.nm === undefined || c.userData.hws || c.userData.ordLab || c.userData.hole || (c.userData.sheet && !/\(\s*[сc]/i.test(String(c.userData.nm)))) continue;
+    const nm = String(c.userData.nm).replace(/^\s*(\([^()]{1,8}\)\s*)+/, '').replace(/\s*(\([^()]{1,8}\)\s*)+$/, '').trim();
+    if (nm) add(nm);
+  }
+  rows.push('<b>' + PP9_L.hw + ':</b>' + (cnt.size ? '' : ' ' + PP9_L.none));
+  for (const [k, n] of [...cnt.entries()].sort((x9, y9) => x9[0].localeCompare(y9[0], 'ru'))) rows.push('<div class="i"><i></i>' + esc(k) + ' — ' + n + ' ' + PP9_L.pcs + '</div>');
+  const gs = ppGrooves(p);
+  if (gs.length) {
+    const u9 = new Map();
+    for (const g of gs) { const k = mm(g.w) + ' × ' + mm(g.d); u9.set(k, (u9.get(k) || 0) + 1); }
+    rows.push('<b>' + PP9_L.groove + ':</b> ' + [...u9.entries()].map(([k, n]) => k + ' ' + PP9_L.mm + (n > 1 ? ' (' + n + ')' : '')).join(', '));
+  }
+  return rows.map(r => r.startsWith('<div') ? r : '<div>' + r + '</div>').join('');
+}
+function ordPpTog(on) {   // плашка состава детали у капсулы
+  const el = $('ordpp');
+  if (on === undefined) on = el.style.display !== 'block';
+  const p = on ? ppPartOf(ORD.curShow) : null;
+  if (!p) { el.style.display = 'none'; el.dataset.p = ''; return; }
+  el.innerHTML = ppHtml(p);
+  el.dataset.p = String(p.id);
+  el.style.display = 'block';
+}
+$('ordtc').addEventListener('click', e => { e.stopPropagation(); ordPpTog(); });
+$('ordpp').addEventListener('click', e => { e.stopPropagation(); ordPpTog(false); });
+for (const ev9 of ['pointerdown', 'pointerup', 'touchstart']) { $('ordtc').addEventListener(ev9, e => e.stopPropagation(), { passive: true }); $('ordpp').addEventListener(ev9, e => e.stopPropagation(), { passive: true }); }
 function ordCapOf(e, i) {
   const n = ORD.st.length - (ORD.mod ? 1 : 0), L = ORD_L, h = (i + 1) + ' / ' + n + ' · ', pn = e.pn ? ' · ' + e.pn : '';   // 1.16.0: и изделие
   if (e.k === 'mi') return (ORD.mod ? '' : h) + e.pn + ' — ' + L.ins;
