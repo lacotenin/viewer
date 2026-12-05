@@ -218,7 +218,8 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
 #hm { position: fixed; left: 50%; top: 50%; z-index: 9; display: none; flex-direction: column; gap: 8px; padding: 10px 12px;
   border-radius: 22px; transform: translate(-50%, -50%); pointer-events: auto; }
 #hm.on { display: flex; }
-#hm .r { display: flex; align-items: center; gap: 8px; }
+#hm .r { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
+#hm { width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; }   /* 1.31.40: в ряд, не шире экрана - перенос */
 #hm .r span { min-width: 108px; font-size: 15px; white-space: nowrap; }
 #hm .b { height: 36px; padding: 0 14px; border-radius: 18px; font-size: 15px; cursor: pointer; white-space: nowrap; }
 #hm .b:disabled { opacity: .35; }
@@ -676,7 +677,8 @@ body.ordon #ordtc { max-width: calc(100vw - 240px); }
 /* 1.31.17 (его 16:49 «…не нужна никакая подложка белая… капсулу в 2 раза толще линию, чем она на детали, а числа наоборот… тоньше…
    сделай их такой же толщины… Название… чуть толще… и… крупнее, на 30%»): без подложки; капсула и цифры - той же картинкой, что на
    детали (одна толщина линий); имя - 18 px (было 14), чуть толще */
-#ordtc { position: fixed; left: 50%; top: calc(8px + env(safe-area-inset-top)); z-index: 4; display: none; transform: translateX(-50%);
+#ordtc { position: fixed; left: 50%; top: calc(13px + env(safe-area-inset-top));   /* 1.31.40 (его 00:44 «Капсулу сверху отцентруй по кружкам»): середина капсулы (34) - на середине кружков (8 + 22) */
+  z-index: 4; display: none; transform: translateX(-50%);
   flex-direction: column; align-items: center; gap: 1px; max-width: calc(100vw - 120px); pointer-events: auto; cursor: pointer; color: #111; }   /* 1.31.28: нажимается - состав детали */
 #ordpp { position: fixed; left: 50%; top: calc(66px + env(safe-area-inset-top)); z-index: 7; display: none; transform: translateX(-50%); width: max-content;
   max-width: calc(100vw - 24px); max-height: calc(100vh - 230px); overflow-y: auto; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 20px;
@@ -757,18 +759,25 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
    между шаром и правым нижним углом; стрелок и «↓» нет */
 #ordbar { left: calc(10px + env(safe-area-inset-left)); width: 40px; top: calc(76px + env(safe-area-inset-top)); bottom: calc(64px + env(safe-area-inset-bottom));
   border-radius: 20px; background: var(--lgf); box-shadow: var(--lgs); overflow: hidden; transition: transform .2s ease, opacity .2s ease; }
-/* 1.31.39 (его 06.12 00:30 «Сд под шаром шкалу с этапами. Слева направо. Рисочки тоньше», 00:31 «А шар от шкалы подними так чтоб был
-   зазор как везде»): шкала - капсулой вдоль низа (40 высотой, в ряд с номером этапа), заливка - слева направо, риски - тоньше (1 точка);
-   шар - над ней с зазором 8 (низ шара 62); линии по краю и свайпа от края нет */
-#ordbar { left: calc(58px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); width: auto; top: auto;
-  bottom: calc(14px + env(safe-area-inset-bottom)); height: 40px; }
+/* 1.31.41 (его 06.12 00:43 «Ты не понял про нижнюю шкалу. Внизу - этапы. Слева шаги в этапе», 00:45 «Внизу делай не шкалу а кружки с
+   цифрами. Горит текущий»): шкала шагов - слева столбиком, как в 1.31.36 (спрятана в линию по краю, свайп от края - выезжает), риски - 1 точка;
+   внизу под шаром - кружки этапов с номерами слева направо, текущий горит; не влезают - лифт влево-вправо с упорами; тап - этап (текущий - с нуля) */
+#ordsg { position: fixed; left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom));
+  height: 40px; z-index: 5; display: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  -webkit-clip-path: inset(-16px 0 -16px 0); clip-path: inset(-16px 0 -16px 0); }
+body.ordmod.ordsgon #ordsg { display: block; }
+body.ordmod.ordsgon #ordst, body.ordfree #ordsg { display: none !important; }   /* номер этапа - в ряду кружков */
+#ordsg .sg { position: absolute; left: 0; top: 0; height: 40px; will-change: transform; }
+#ordsg .c { position: absolute; top: 0; width: 40px; height: 40px; border-radius: 20px; display: flex; align-items: center; justify-content: center;
+  font-size: 17px; line-height: 1; color: var(--nf); background: var(--lgf); box-shadow: var(--lgs); cursor: pointer; }
+#ordsg .c.on { color: #fff; background: var(--lgo); box-shadow: var(--lgso); }
 /* 1.31.35 (его 23:35 «Оставь шкалу, просто внутри вместо капсул сплошная заливка с белыми рисочками не доходящими до краев шкалы»):
    внутри капсулы - сплошная заливка акцентом (полупрозрачно) снизу до места ролика, на границах шагов - белые риски (до краёв не
    доходят), номера шагов - посередине своих отрезков */
 #ordbar .sg { position: absolute; inset: 0; }
-#ordbar .sg .f { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--na, #6c98a3); opacity: .55; }
-#ordbar .sg .k { position: absolute; top: 9px; bottom: 9px; width: 1px; margin-left: -.5px; border-radius: .5px; background: rgba(255,255,255,.92); }
-#ordbar .sg .n { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; color: var(--nf); line-height: 1; }
+#ordbar .sg .f { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--na, #6c98a3); opacity: .55; }
+#ordbar .sg .k { position: absolute; left: 9px; right: 9px; height: 1px; margin-bottom: -.5px; border-radius: .5px; background: rgba(255,255,255,.92); }   /* 1.31.41: риски - 1 точка */
+#ordbar .sg .n { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; color: var(--nf); line-height: 1; }
 #ordst { position: fixed; left: calc(10px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; display: none;
   width: 40px; height: 40px; border-radius: 20px; align-items: center; justify-content: center; font-size: 19px; color: var(--nf);
   background: var(--lgf); box-shadow: var(--lgs); transition: transform .2s ease, opacity .2s ease; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* 1.31.36: тап - этап с нуля */
@@ -776,6 +785,13 @@ body.ordmod #ordst { display: flex; }
 /* 1.31.36 (его 23:46 «Пусть шкала будет показана толстой линией прямо по ребру экрана слева. А свайп с этого ребра вправо, открывается
    наша шкала. Тап или начало работы на экране, шкала прячется»): шкала - спрятана, по левому краю экрана - толстая линия с заливкой
    акцентом; свайп от края вправо - шкала выезжает; тап или палец по экрану - прячется */
+#ordedge { position: fixed; left: env(safe-area-inset-left); top: calc(76px + env(safe-area-inset-top)); bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 5;
+  display: none; width: 7px; border-radius: 0 4px 4px 0; background: rgba(150,150,150,.55); box-shadow: 0 1px 4px rgba(0,0,0,.25); overflow: hidden; pointer-events: none; }
+#ordedge u { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--na, #6c98a3); text-decoration: none; }
+body.ordmod:not(.ordbaron) #ordedge { display: block; }
+body.ordmod:not(.ordbaron) #ordbar { transform: translateX(-70px); opacity: 0; pointer-events: none; }
+body.ordmod.ordbaron #ordbar.sl-l { transform: translateX(-70px); opacity: 0; }
+body.ordmod.ordbaron #ordbar.sl-r { transform: translateX(70px); opacity: 0; }
 #ordbar.sl-l, #ordst.sl-l { transform: translateX(-70px); opacity: 0; }
 #ordbar.sl-r, #ordst.sl-r { transform: translateX(70px); opacity: 0; }
 #ordbar.nt, #ordst.nt { transition: none; }
@@ -810,7 +826,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="ordtc"><canvas class="n"></canvas><span class="m"></span></div><div id="ordpp"></div>
 <div id="ordco"><span></span><i></i></div>
 <div id="hwtip"><span></span><i></i></div>
-<div id="ordbar"><div class="sg"></div></div><div id="ordst"></div><div id="ordmb"><b></b></div>
+<div id="ordbar"><div class="sg"></div></div><div id="ordedge"><u></u></div><div id="ordsg"><div class="sg"></div></div><div id="ordst"></div><div id="ordmb"><b></b></div>
 <div id="ofl"></div>
 <div id="ord"><button id="ordp" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5.6M11.2 6.2L5.4 12l5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordm" type="button" aria-label="Minimize"><svg viewBox="0 0 24 24"><path d="M12 5v13.4M6.2 12.8l5.8 5.8 5.8-5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><svg class="pz" viewBox="0 0 24 24"><path d="M8.6 6.2v11.6M15.4 6.2v11.6" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" fill="none"/></svg><svg class="py" viewBox="0 0 24 24"><path d="M8.6 6.4v11.2L17.8 12z" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><b></b></button><button id="ordn" type="button" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M5 12h13.4M12.8 6.2l5.8 5.8-5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button><button id="ordv" type="button" aria-label="Voice note"><svg style="fill:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div>
 <div id="bgp"></div>
@@ -860,7 +876,7 @@ body.ordmod #ord button { pointer-events: auto; }
   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="lk-tex"><rect x="4" y="4" width="16" height="16" rx="3"/>
   <path d="M4.5 12.5l8-8M4.8 18.2L18.2 4.8M11.5 19.5l8-8"/></g><g class="lk-col"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".45"/></g>
   <g class="lk-mono"><rect x="4" y="4" width="16" height="16" rx="3"/></g></svg></button>
-<button id="bgb" class="fb" type="button" aria-label="Background"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 3.6 14.2 9.8"/><path d="M15.3 10.9 13.1 8.7" stroke-width="1.6"/><path d="M14.6 10.2 12.6 12.2"/><path d="M13.1 8.7 11.2 10.6"/><path d="M11 10.9c-2.6.5-3.6 2.7-4.1 4.6-.4 1.6-1 2.8-2.6 3.9 2.9 1 6.3.4 8.1-1.6 1.2-1.3 1.6-2.9 1.1-4.3" fill="currentColor" stroke-width="1.4"/></svg></button>
+<button id="bgb" class="fb" type="button" aria-label="Background"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 3.6 14.4 9.6"/><path d="M15.4 10.8 13.2 8.6l-2.1 2.1 2.2 2.2z"/><path d="M11.1 10.7c-2.5.6-3.4 2.6-3.9 4.5-.4 1.6-1.1 2.8-2.7 3.9 2.9 1 6.2.4 8-1.6 1.2-1.3 1.6-2.8 1-4.6"/><path d="M10.2 13.5c-.9 1-1.4 2.3-1.8 3.4M11.9 14.7c-.6 1.3-1.6 2.3-2.9 2.9" stroke-width="1"/></svg></button>
 <button id="vnb" class="fb" type="button" aria-label="Voice note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
 <button id="fcb" class="fb" type="button" aria-label="Hide fronts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="1.6"/><path d="M12 3.5v17M9.6 10.4v3.2M14.4 10.4v3.2"/></svg></button>
@@ -868,7 +884,7 @@ body.ordmod #ord button { pointer-events: auto; }
   stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></div>
 <button id="hlb" class="fb" type="button" aria-label="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
   stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.6c-.95.55-1.5 1.25-1.5 2.35v.45"/><circle cx="12" cy="17.7" r="1.1" fill="currentColor" stroke="none"/></svg></button>
-<div id="orb" aria-label="Orbit"><svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="ocw" gradientUnits="userSpaceOnUse" x1="7" y1="5" x2="29" y2="31"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".82"/></linearGradient><linearGradient id="oca" gradientUnits="userSpaceOnUse" x1="7" y1="5" x2="29" y2="31"><stop offset="0" stop-color="#b4d6de" stop-opacity="1"/><stop offset=".5" stop-color="#6c98a3" stop-opacity=".92"/><stop offset="1" stop-color="#86b5c1" stop-opacity="1"/></linearGradient></defs><g id="ocg"></g><g id="opz" class="op"><rect x="12.2" y="10.6" width="4.1" height="14.8" rx="1.3"/><rect x="19.7" y="10.6" width="4.1" height="14.8" rx="1.3"/></g><g id="opy" class="op"><path d="M14.6 12.2L24.4 18L14.6 23.8Z"/></g></svg></div>
+<div id="orb" aria-label="Orbit"><svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="ocw" gradientUnits="userSpaceOnUse" x1="7" y1="5" x2="29" y2="31"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".82"/></linearGradient><linearGradient id="oca" gradientUnits="userSpaceOnUse" x1="7" y1="5" x2="29" y2="31"><stop offset="0" stop-color="#b4d6de" stop-opacity="1"/><stop offset=".5" stop-color="#6c98a3" stop-opacity=".92"/><stop offset="1" stop-color="#86b5c1" stop-opacity="1"/></linearGradient></defs><g id="ocg"></g><g id="opz" class="op"><rect x="10.4" y="7" width="5.8" height="22" rx="1.8"/><rect x="19.8" y="7" width="5.8" height="22" rx="1.8"/></g><g id="opy" class="op"><path d="M12.2 7.4L29.4 18L12.2 28.6Z"/></g></svg></div>
 <div id="hps"></div>
 <div id="hp" role="dialog" aria-modal="true"><div class="hh"><b></b><button class="hx" type="button" aria-label="Close"><svg viewBox="0 0 16 16" fill="none"
   stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div><div class="hb"></div></div>
@@ -886,6 +902,23 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.41 (06.12): ВНИЗУ - КРУЖКИ ЭТАПОВ, СЛЕВА - ШКАЛА ШАГОВ; КАПСУЛА СВЕРХУ ПО КРУЖКАМ. Его 00:43 «Ты не понял про нижнюю
+// шкалу. Внизу - этапы. Слева шаги в этапе», 00:45 «Внизу делай не шкалу а кружки с цифрами. Горит текущий»: шкала шагов этапа - снова
+// слева столбиком, как в 1.31.36 (спрятана в линию по краю, свайп от края вправо - выезжает), риски - в 1 точку; внизу под шаром - кружки
+// этапов 1…N слева направо (вместо номера этапа в углу), текущий горит; не влезают - лифт пальцем влево-вправо с упорами, текущий - к
+// середине; тап по кружку - этот этап с начала, по текущему - с нуля. Шар - над кружками с зазором 8. Его 00:44 «Капсулу сверху отцентруй
+// по кружкам»: капсула номера детали сверху - серединой на высоте середины кружков ✕ и микрофона. Его 00:47 «Свайп влево вправо
+// аннулируй. Буду жать кружки с этапами»: мах влево-вправо этапы больше не меняет (ordSwipe, ordFlick). Его 00:50 «Значок плей мал.
+// Сделай таким же как пауза и сд их больше. Свайп от свернутой в кружок детали вверх должен вытаскивать деталь»: пауза и play на шаре -
+// одной высоты (22 из 36, были 14,8 и 11,6); палец от кружка свёрнутой детали вверх - деталь обратно к камере.
+// KTNium Viewer 1.31.40 (06.12): СКЛЕЙКИ - ОДНОЙ ДЕТАЛЬЮ, «ВОЙТИ»; «ВЫЙТИ» НА ДЕТАЛЯХ; КИСТОЧКА КОНТУРОМ; ЛИФТ «+ / −». Его 00:41 «Стч плюс
+// и минус были лифтом от сцен до хрэй. Но не зацикленный а с нижним и верхним упором»: «+» и «−» едут вместе пальцем вверх-вниз между
+// сценами и X-Ray, у обоих концов - упор (за ним резинка), по кругу - нет; тап - масштаб, как был (срабатывает, когда отпустил). Его 00:38 «Склейки должны прятаться
+// и изолироваться как одна деталь, а так же у них должно быть Войти. Выйти должно появляться не только на пустоте но и на всех деталях»:
+// удержание на детали склейки (обёртка из деталей с одной меткой склейки) - плашка «Изолировать / Спрятать / Войти» для склейки
+// целиком; вошли - по одной детали; вошли в модуль или склейку - «Выйти» есть и на деталях, выход - на уровень выше (модуль -> склейка
+// стопкой, HM.es); в сборке удержание изолирует склейку целиком. Его 00:39 «У кисточки яркое белое. Сд только контур и несколько
+// волосиков»: кисточка - контуром, два волоска, без заливки.
 // KTNium Viewer 1.31.39 (06.12): ШКАЛА ПОД ШАРОМ, СЛЕВА НАПРАВО. Его 00:30 «Сд под шаром шкалу с этапами. Слева направо. Рисочки тоньше»,
 // 00:31 «А шар от шкалы подними так чтоб был зазор как везде»: шкала сборки - капсула вдоль низа (40 высотой, в ряд с номером этапа, от
 // него до правого края), заливка - слева направо, номера шагов - посередине отрезков, риски - в 1 точку (были 2); палец по шкале - влево-
@@ -2499,7 +2532,11 @@ function isoApply() {
 }
 // 1.31.15 (его 16:26): плашка удержания; 1.31.26 (его 19:01): модуль - Спрятать / Изолировать / Войти, деталь - Изолировать / Спрятать
 // ops - сделанное по очереди ({ k, o, hid }), ent - вошли в модуль ({ m, hid, n0 }: спрятанное вне него и его фасады, ops до входа)
-const HM = { el: null, ops: [], ent: null, tg: null, t: 0 };
+const HM = { el: null, ops: [], ent: null, es: [], tg: null, t: 0 };   // 1.31.40: es - вошли стопкой (модуль, склейка в нём), ent - верхний
+// 1.31.40 (его 06.12 00:38 «Склейки должны прятаться и изолироваться как одна деталь, а так же у них должно быть Войти. Выйти должно
+// появляться не только на пустоте но и на всех деталях»): склейка - обёртка из деталей с одной меткой склейки (ordPartWrap) - прячется
+// и изолируется целиком, «Войти» - внутрь неё (дальше - по одной детали); внутри модуля или склейки «Выйти» - и на деталях (на уровень выше)
+function hmGlue(p) { return p && p.parent && ordPartWrap(p.parent) ? p.parent : null; }
 function hmModOf(p) {   // модуль детали: изделие сборки (тумба, секция…); без отметки сборки - верхняя связка модели
   if (!p || !root) return null;
   const M = new Set();
@@ -2513,9 +2550,17 @@ function hmModOf(p) {   // модуль детали: изделие сборк�
 function hmTarget(x, y) {   // что под пальцем: вне модуля - модуль детали (нет - деталь); вошли - деталь этого модуля
   const p = isoPartAt(x, y);
   if (!p) return null;
-  if (HM.ent) { for (let z = p; z; z = z.parent) if (z === HM.ent.m) return { kind: 'p', o: p }; return null; }
+  if (HM.ent) {
+    let inE = false;
+    for (let z = p; z; z = z.parent) if (z === HM.ent.m) { inE = true; break; }
+    if (!inE) return null;
+    const g = hmGlue(p);
+    return g && g !== HM.ent.m ? { kind: 'g', o: g } : { kind: 'p', o: p };   // 1.31.40: склейка - целиком
+  }
   const m = hmModOf(p);
-  return m ? { kind: 'm', o: m } : { kind: 'p', o: p };
+  if (m) return { kind: 'm', o: m };
+  const g = hmGlue(p);
+  return g ? { kind: 'g', o: g } : { kind: 'p', o: p };
 }
 function hmHideOut(o, hid) {   // спрятать всё, что рядом с o (до корня)
   for (let z = o; z && z !== root && z.parent; z = z.parent) for (const sb of z.parent.children) if (sb !== z && sb.visible && !sb.userData.ordLab) { sb.visible = false; hid.add(sb); }
@@ -2526,17 +2571,20 @@ function hmEnter(m) {
   const hid = new Set();
   hmHideOut(m, hid);
   m.traverse(o => { if (o !== m && o.visible && o.userData && o.userData.sheet && /\((ф|f)\)/i.test(String(o.userData.nm || o.name || ''))) { o.visible = false; hid.add(o); } });   // фасады - не модуль
-  HM.ent = { m, hid, n0: HM.ops.length };
+  HM.es.push({ m, hid, n0: HM.ops.length });   // 1.31.40: стопкой - модуль, в нём склейка
+  HM.ent = HM.es[HM.es.length - 1];
 }
-function hmExit() {   // выйти: спрятанное в модуле - обратно, потом всё вне него
-  if (!HM.ent) return;
-  while (HM.ops.length > HM.ent.n0) hmUndo(HM.ops.pop());
-  hmUndo(HM.ent);
-  HM.ent = null;
+function hmExit() {   // выйти на уровень выше: спрятанное внутри - обратно, потом всё вне него
+  const E = HM.ent;
+  if (!E) return;
+  while (HM.ops.length > E.n0) hmUndo(HM.ops.pop());
+  hmUndo(E);
+  HM.es.pop();
+  HM.ent = HM.es.length ? HM.es[HM.es.length - 1] : null;
 }
 function hmRelease() {   // всё, как было
   const had = !!HM.ent || HM.ops.length > 0;
-  hmExit();
+  while (HM.ent) hmExit();
   while (HM.ops.length) hmUndo(HM.ops.pop());
   dirty = true;
   if (had) hmFacBtn();
@@ -2547,10 +2595,12 @@ function hmOpen(x, y) {
   const T = RU ? { h: 'Спрятать', i: 'Изолировать', e: 'Войти', x: 'Выйти', a: 'Показать всё' } : { h: 'Hide', i: 'Isolate', e: 'Enter', x: 'Exit', a: 'Show all' };
   let bs = null;
   if (tg && tg.kind === 'm') bs = [['hide', T.h], ['iso', T.i], ['ent', T.e]];
+  else if (tg && tg.kind === 'g') bs = [['iso', T.i], ['hide', T.h], ['ent', T.e]];   // 1.31.40: склейка - как деталь, и «Войти»
   else if (tg) bs = [['iso', T.i], ['hide', T.h]];
   else if (HM.ent) bs = [['exit', T.x]];
   else if (HM.ops.length) bs = [['all', T.a]];
   if (!bs) return;
+  if (tg && HM.ent) bs.push(['exit', T.x]);   // 1.31.40: внутри - «Выйти» и на деталях
   HM.tg = tg;
   const el = HM.el || (HM.el = $('hm'));
   el.innerHTML = '';
@@ -2602,7 +2652,7 @@ function isoHold(x, y) {
   if (ISO.o) { isoOff(); return; }
   const o = isoPartAt(x, y);
   if (!o) return;
-  ISO.o = o;
+  ISO.o = hmGlue(o) || o;   // 1.31.40: склейка - целиком
   isoApply();
 }
 // 1.29.0 (его 01:52 «…свайп вниз по детали до уровня стрелок равно стрелка вниз. Свайп вверх - стрелка вправо»): деталь у камеры
@@ -2627,13 +2677,12 @@ function ordSwipe(d0, e, now) {
     if (!ORD.mt) ordMinSet(1);
     ORD.puBack = d0.sw ? d0.sw.pu : null;
   } else if (dy < -50 && now - d0.t < 500 && -dy > 1.4 * Math.abs(dx)) { ordCamHome(); ordFwd(); }   // махнул вверх - «вперёд»
-  else if (Math.abs(dx) > 70 && now - d0.t < 500 && Math.abs(dx) > 1.6 * Math.abs(dy)) ordStageGo(dx < 0 ? 1 : -1);   // 1.31.32: влево - следующий этап, вправо - прежний
+  // 1.31.41 (его 00:47 «Свайп влево вправо аннулируй. Буду жать кружки с этапами»): этапы махом влево-вправо (1.31.32) - нет, только кружки
 }
 function ordFlick(d0, e, now) {   // 1.31.32: детали у камеры нет (модуль целиком, «собрано») - быстрый мах: вверх - вперёд, вбок - этап
   if (!ORD.on || !ORD.mod || now - d0.t > 380) return;
   const dx = e.clientX - d0.x, dy = e.clientY - d0.y;
-  if (dy < -70 && -dy > 1.6 * Math.abs(dx) && !ORD.mt) { ordCamHome(); ordFwd(); }
-  else if (Math.abs(dx) > 90 && Math.abs(dx) > 1.6 * Math.abs(dy)) ordStageGo(dx < 0 ? 1 : -1);
+  if (dy < -70 && -dy > 1.6 * Math.abs(dx) && !ORD.mt) { ordCamHome(); ordFwd(); }   // 1.31.41: вбок - ничего (этапы - кружками)
 }
 function begin(e) {
   anim = null;
@@ -2854,6 +2903,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
     pwTop(size9);
     FBH.vis = vis;   // 1.18.0
     fbWheel();
+    zlMeasure();   // 1.31.40: лифт «+ / −»
     return;
   }
   // 1.9.26 (его «Кнопки поставь столбиком слева, минус поставь под плюс и подними их немного вверх. Минус всегда на виду.
@@ -2877,6 +2927,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
   pwTop(size9);
   FBH.vis = vis;   // 1.18.0
   fbWheel();
+  zlMeasure();   // 1.31.40: лифт «+ / −»
 }
 // 1.9.26: кнопка номеров деталей — справа сверху, вместо «?» (его «Кнопку деталей вместо знака вопроса»)
 // 1.31.31 (его 22:04 «Кнопку «Refresh» поставь под кнопкой названия проекта. И пусть она там будет всегда. Она не в лифте, а она
@@ -10081,6 +10132,7 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   ordMinSet(0);
   holeMat.polygonOffsetFactor = 0;
   document.body.classList.add('ordon', 'ordmod');
+  document.body.classList.remove('ordbaron');   // 1.31.36: шкала шагов - по свайпу от края
   ordEl.style.display = 'flex';
   ordBtn.style.display = 'none';
   ordSet(mi.t0 - 0.1);   // 1.18.1: модуль целиком - как собран (крепёж на местах, конфирматы вкручены)
@@ -11517,15 +11569,16 @@ function ordBarWs() { return ordWs().slice().sort((a, b) => a - b); }
 function ordBarBuild() {
   ordBarSg.innerHTML = '';
   ordStageUi();
+  ordSgBuild();   // 1.31.41: кружки этапов
   if (!ORD.on || !(ORD.dur > 0)) return;
   const ws = ordBarWs(), N = ws.length;
   ORD.bws = ws;
   if (!N) return;
-  const W = Math.max(40, ordBarSg.getBoundingClientRect().width || (window.innerWidth - 68)), sw = W / N;   // 1.31.39: вдоль низа, слева направо
-  const fs = Math.max(9, Math.min(16, Math.round(sw * 0.42)));
+  const H = Math.max(40, ordBarSg.getBoundingClientRect().height || (window.innerHeight - 140)), sh = H / N;
+  const fs = Math.max(9, Math.min(16, Math.round(sh * 0.42)));
   let h9 = '<div class="f"></div>';
-  for (let k = 1; k < N; k++) h9 += '<div class="k" style="left:' + (k / N * 100).toFixed(3) + '%"></div>';
-  if (sw >= 13) for (let k = 0; k < N; k++) h9 += '<div class="n" style="left:' + (k / N * 100).toFixed(3) + '%;width:' + (100 / N).toFixed(3) + '%;font-size:' + fs + 'px">' + (k + 1) + '</div>';
+  for (let k = 1; k < N; k++) h9 += '<div class="k" style="bottom:' + (k / N * 100).toFixed(3) + '%"></div>';
+  if (sh >= 13) for (let k = 0; k < N; k++) h9 += '<div class="n" style="bottom:' + (k / N * 100).toFixed(3) + '%;height:' + (100 / N).toFixed(3) + '%;font-size:' + fs + 'px">' + (k + 1) + '</div>';
   ordBarSg.innerHTML = h9;
   ordBarSet();
 }
@@ -11542,17 +11595,123 @@ function ordBarSet() {
   if (!ORD.on || !(ORD.dur > 0)) return;
   const N = (ORD.bws || []).length, f = ordBarSg.firstChild;
   if (!N || !f) return;
-  f.style.width = (ordBarPos(ORD.t) / N * 100).toFixed(2) + '%';   // 1.31.39: слева направо
+  const h9 = (ordBarPos(ORD.t) / N * 100).toFixed(2) + '%';
+  f.style.height = h9;
+  ordEdgeU.style.height = h9;   // 1.31.36: линия по краю - так же
 }
-function ordBarT(x, snap) {   // место пальца -> время; отпустил - остановка шага под пальцем; 1.31.39: по горизонтали
+// 1.31.36 (его 23:46): шкала - по свайпу от левого края экрана вправо; тап или палец по экрану (не по шкале) - прячется
+const ordEdgeU = $('ordedge').firstChild, EDG = { d: null };
+function ordBarOpen(on) { document.body.classList.toggle('ordbaron', !!on); if (on) ordBarSet(); }
+document.addEventListener('pointerdown', e => {
+  if (!ORD.on || !ORD.mod || ORD.free) return;
+  const open = document.body.classList.contains('ordbaron');
+  if (open) { if (!ordBar.contains(e.target)) ordBarOpen(false); return; }
+  const r = ordBar.getBoundingClientRect();
+  if (e.target !== canvas || e.clientX > 26 || e.clientY < r.top - 10 || e.clientY > r.bottom + 10) return;
+  e.stopPropagation();   // край экрана у шкалы - свайп шкалы, модель не двигается
+  e.preventDefault();
+  EDG.d = { id: e.pointerId, x0: e.clientX, y0: e.clientY };
+}, true);
+document.addEventListener('pointermove', e => {
+  const d = EDG.d;
+  if (!d || d.id !== e.pointerId) return;
+  e.stopPropagation();
+  const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+  if (dx > 24 && dx > 1.2 * Math.abs(dy)) { EDG.d = null; ordBarOpen(true); }
+}, true);
+for (const ev9 of ['pointerup', 'pointercancel']) document.addEventListener(ev9, e => { const d = EDG.d; if (d && d.id === e.pointerId) { EDG.d = null; e.stopPropagation(); } }, true);
+function ordBarT(y, snap) {   // место пальца -> время; отпустил - остановка шага под пальцем
   const ws = ORD.bws || ordBarWs(), N = ws.length;
   if (!N) return 0;
-  const r = ordBarSg.getBoundingClientRect(), f = Math.max(0, Math.min(1, (x - r.left) / Math.max(1, r.width))), ps = f * N;
+  const r = ordBarSg.getBoundingClientRect(), f = Math.max(0, Math.min(1, (r.bottom - y) / Math.max(1, r.height))), ps = f * N;
   const k = Math.min(N - 1, Math.floor(ps)), p0 = k ? ws[k - 1] : 0;
   if (snap) return ws[k];
   return p0 + (ps - k) * (ws[k] - p0);
 }
 window.addEventListener('resize', () => { if (ORD.on && ORD.mod) ordBarBuild(); });
+// 1.31.41 (его 00:43, 00:45): внизу - кружки этапов (модуль, связка, деталь отдельно - по порядку «Всё изделие»), текущий горит; не
+// влезают - лифт пальцем влево-вправо, у концов - упор (резинка); тап - этот этап с начала (текущий - с нуля, как номер этапа)
+const ordSgEl = $('ordsg'), ordSgSg = ordSgEl.querySelector('.sg'), SG = { s: 0, max: 0, off: 0, n: 0, d: null, raf: 0 }, SG_P = 48;
+function ordSgList() { const L9 = ORD.chain || ORD.stg; return L9 && L9.L && L9.L.length > 1 ? L9 : null; }
+function ordSgLay() { ordSgSg.style.transform = 'translate3d(' + (SG.off - SG.s).toFixed(1) + 'px,0,0)'; }
+function ordSgBuild() {
+  const L9 = ORD.on && ORD.mod && !ORD.free ? ordSgList() : null;
+  document.body.classList.toggle('ordsgon', !!L9);
+  if (!L9) { ordSgSg.innerHTML = ''; SG.n = 0; return; }
+  const N = L9.L.length;
+  if (SG.n !== N) {
+    let h9 = '';
+    for (let k = 0; k < N; k++) h9 += '<b class="c" data-k="' + k + '" style="left:' + k * SG_P + 'px">' + (k + 1) + '</b>';
+    ordSgSg.innerHTML = h9;
+    SG.n = N;
+  }
+  for (const c of ordSgSg.children) c.classList.toggle('on', +c.dataset.k === L9.i);
+  const W = ordSgEl.getBoundingClientRect().width || (window.innerWidth - 20), Wt = N * SG_P - 8;
+  SG.max = Math.max(0, Wt - W);
+  SG.off = SG.max > 0 ? 0 : (W - Wt) / 2;   // влезают - посередине
+  SG.s = Math.max(0, Math.min(SG.max, L9.i * SG_P + 20 - W / 2));   // текущий - к середине
+  ordSgLay();
+}
+function ordStageJump(j) {   // этап j - с начала; тот же - с нуля
+  if (!ORD.on || !ORD.mod || ORD.stgBusy) return false;
+  const ch = ORD.chain, L9 = ch || ORD.stg;
+  if (!L9 || !L9.L || j < 0 || j >= L9.L.length) return false;
+  if (j === L9.i) { ordStageRestart(); return true; }
+  const dir = j > L9.i ? 1 : -1, i0 = L9.i;
+  ORD.stgBusy = true;
+  const out = dir > 0 ? 'sl-l' : 'sl-r', inn = dir > 0 ? 'sl-r' : 'sl-l';
+  ordBar.classList.add(out);
+  setTimeout(() => {
+    try {
+      ordExit(true, true);
+      let ok = false;
+      if (ch) {
+        ORD.chain = ch;
+        for (let j9 = j; j9 >= 0 && j9 < ch.L.length && !ok; j9 += dir) { ch.i = j9; ch.park = (ch.park || []).filter(r => ch.L.slice(0, j9).some(m => m.pid === (r.by || r.pid))); ok = ordEnterMod(ch.L[j9], false, ch); }
+        if (!ok) { ch.i = i0; ordEnterMod(ch.L[i0], false, ch); }
+      } else {
+        for (let j9 = j; j9 >= 0 && j9 < L9.L.length && !ok; j9 += dir) ok = ordEnterMod(L9.L[j9]);
+        if (!ok) ordEnterMod(L9.L[i0]);
+      }
+    } catch (e) { /* этап не вошёл - как было */ }
+    ordBar.classList.add('nt'); ordBar.classList.remove(out); ordBar.classList.add(inn);
+    requestAnimationFrame(() => requestAnimationFrame(() => { ordBar.classList.remove('nt', inn); ORD.stgBusy = false; }));
+  }, 200);
+  return true;
+}
+const sgRb = d => 30 * (1 - 1 / (d * 0.55 / 30 + 1));
+ordSgEl.addEventListener('pointerdown', e => {
+  e.stopPropagation(); e.preventDefault();
+  try { ordSgEl.setPointerCapture(e.pointerId); } catch (_) {}
+  const c = e.target && e.target.closest ? e.target.closest('.c') : null;
+  SG.d = { id: e.pointerId, x0: e.clientX, s0: SG.s, moved: false, k: c ? +c.dataset.k : -1 };
+});
+ordSgEl.addEventListener('pointermove', e => {
+  const d = SG.d;
+  if (!d || d.id !== e.pointerId) return;
+  const dx = d.x0 - e.clientX;
+  if (!d.moved) { if (Math.abs(dx) < 7) return; d.moved = true; }
+  const r = d.s0 + dx;
+  SG.s = r < 0 ? -sgRb(-r) : r > SG.max ? SG.max + sgRb(r - SG.max) : r;
+  ordSgLay();
+});
+const ordSgUp = e => {
+  const d = SG.d;
+  if (!d || d.id !== e.pointerId) return;
+  SG.d = null;
+  if (!d.moved) { if (e.type === 'pointerup' && d.k >= 0) ordStageJump(d.k); return; }
+  const go = () => {   // за упором - к нему
+    const to = Math.max(0, Math.min(SG.max, SG.s));
+    SG.s += (to - SG.s) * 0.28;
+    if (Math.abs(to - SG.s) < 0.3) { SG.s = to; SG.raf = 0; ordSgLay(); return; }
+    ordSgLay();
+    SG.raf = requestAnimationFrame(go);
+  };
+  if (!SG.raf) SG.raf = requestAnimationFrame(go);
+};
+ordSgEl.addEventListener('pointerup', ordSgUp);
+ordSgEl.addEventListener('pointercancel', ordSgUp);
+for (const ev of ['touchstart', 'mousedown', 'wheel']) ordSgEl.addEventListener(ev, e => e.stopPropagation(), { passive: true });
 function ordStageUi() {   // номер этапа: модуль, связка, деталь отдельно - по порядку «Всё изделие»
   const el = $('ordst'), L9 = ORD.chain || ORD.stg;
   el.textContent = L9 && L9.L ? String(L9.i + 1) : '';
@@ -11604,14 +11763,14 @@ ordBar.addEventListener('pointerdown', e => {
   ORD.drag = { id: e.pointerId };
   ORD.scrub = true;
   ordCamHome();   // 1.27.0
-  ordBarGo(ordBarT(e.clientX, false));
+  ordBarGo(ordBarT(e.clientY, false));
 });
-ordBar.addEventListener('pointermove', e => { if (ORD.drag && ORD.drag.id === e.pointerId) ordBarGo(ordBarT(e.clientX, false)); });
+ordBar.addEventListener('pointermove', e => { if (ORD.drag && ORD.drag.id === e.pointerId) ordBarGo(ordBarT(e.clientY, false)); });
 const ordBarUp = e => {
   if (!ORD.drag || ORD.drag.id !== e.pointerId) return;
   ORD.drag = null;
   ORD.scrub = false;
-  ordBarGo(ordBarT(e.clientX, true));
+  ordBarGo(ordBarT(e.clientY, true));
 };
 ordBar.addEventListener('pointerup', ordBarUp);
 ordBar.addEventListener('pointercancel', ordBarUp);
@@ -11851,7 +12010,7 @@ function ordExit(keepCam, chainGo) {   // 1.30.0: chainGo - всё издели�
   ORD.facFin = [];   // 1.31.4
   ORD.pick = false;
   for (const k of [...ordBar.querySelectorAll('.tk')]) k.remove();
-  document.body.classList.remove('ordon', 'ordmod', 'ordpick');
+  document.body.classList.remove('ordon', 'ordmod', 'ordpick', 'ordbaron', 'ordsgon');
   ordEl.style.display = 'none';
   ordCap.style.display = 'none';
   ordNum.style.display = 'none';
@@ -13426,6 +13585,13 @@ ordNx.addEventListener('click', e => { e.stopPropagation(); ordCamHome(); ordFwd
 ordMn.addEventListener('click', e => { e.stopPropagation(); if (!ORD.on) return; if (ordMn.classList.contains('pp')) { ORD.paused = !ORD.paused; ORD.last = performance.now(); ordPpUi(); return; } ordMinSet(!ORD.mt); });   // 1.29.0: идёт - пауза / плей
 $('ordx').addEventListener('click', e => { e.stopPropagation(); if (ORD.pick && !ORD.on) ordPickEnd(); else ordXQShow($('ordxq').style.display !== 'flex'); });
 $('ordmb').addEventListener('click', e => { e.stopPropagation(); if (ORD.on) ordMinSet(0); });   // 1.31.32: кружок - деталь обратно к камере
+{ // 1.31.41 (его 00:50 «Свайп от свернутой в кружок детали вверх должен вытаскивать деталь»): палец от кружка вверх - деталь обратно к камере
+  const mb9 = $('ordmb');
+  let d9 = null;
+  mb9.addEventListener('pointerdown', e => { d9 = { id: e.pointerId, x0: e.clientX, y0: e.clientY }; try { mb9.setPointerCapture(e.pointerId); } catch (_) {} });
+  mb9.addEventListener('pointermove', e => { if (!d9 || d9.id !== e.pointerId) return; const dy = e.clientY - d9.y0; if (dy < -24 && -dy > Math.abs(e.clientX - d9.x0)) { d9 = null; if (ORD.on) ordMinSet(0); } });
+  for (const ev9 of ['pointerup', 'pointercancel']) mb9.addEventListener(ev9, () => { d9 = null; });
+}
 // 1.31.36 (его 23:40 «Если нажать на номер этапа, то шкала должна начинаться с нуля»): этап - сначала: модуль целиком, шкала пустая, ждёт
 // маха вверх (как при входе); камера - к виду модуля
 function ordStageRestart() {
@@ -14139,21 +14305,60 @@ function zoomTo(z1) {
   };
   requestAnimationFrame(step);
 }
+// 1.31.40 (его 06.12 00:41 «Стч плюс и минус были лифтом от сцен до хрэй. Но не зацикленный а с нижним и верхним упором»): «+» и «−» -
+// лифт между сценами и X-Ray: палец вверх-вниз по ним - едут вместе, у X-Ray и у сцен - упор (за ним - резинкой, отпустил - к упору),
+// по кругу - нет; тап - масштаб, как был (теперь - когда отпустил, без сдвига)
+var ZL = { s: 0, max: 0, drag: null, raf: 0 };   // var: fbPlace - и до этой строки
+function zlLay() { const t = Math.abs(ZL.s) > 0.01 ? 'translate3d(0,' + (-ZL.s).toFixed(1) + 'px,0)' : ''; $('zpl').style.transform = t; $('zmn').style.transform = t; }
+function zlMeasure() {   // ход лифта: от «−» над сценами до «+» под X-Ray (зазор 8)
+  const s0 = ZL.s;
+  ZL.s = 0; zlLay();
+  const a = $('zxr').getBoundingClientRect(), b = $('zpl').getBoundingClientRect();
+  ZL.max = a.height && b.height ? Math.max(0, Math.round(b.top - a.bottom - 8)) : 0;
+  ZL.s = Math.max(0, Math.min(ZL.max, s0));
+  zlLay();
+}
+const zlRb = d => 26 * (1 - 1 / (d * 0.55 / 26 + 1));   // резинка за упором
+function zlSettle() {   // за упором - к нему
+  if (ZL.raf) return;
+  const go = () => {
+    const to = Math.max(0, Math.min(ZL.max, ZL.s));
+    ZL.s += (to - ZL.s) * 0.28;
+    if (Math.abs(to - ZL.s) < 0.3) { ZL.s = to; ZL.raf = 0; zlLay(); return; }
+    zlLay();
+    ZL.raf = requestAnimationFrame(go);
+  };
+  ZL.raf = requestAnimationFrame(go);
+}
 for (const [b9, f9] of [[zpBtn, 1.25], [zmBtn, 1 / 1.25]]) {
   b9.addEventListener('pointerdown', e => {
     e.preventDefault(); e.stopPropagation(); b9.classList.add('dn');
+    try { b9.setPointerCapture(e.pointerId); } catch (_) {}
+    ZL.drag = { id: e.pointerId, y0: e.clientY, s0: ZL.s, moved: false, b: b9 };
+  });
+  b9.addEventListener('pointermove', e => {
+    const d = ZL.drag;
+    if (!d || d.id !== e.pointerId) return;
+    const dy = d.y0 - e.clientY;
+    if (!d.moved) { if (Math.abs(dy) < 7) return; d.moved = true; b9.classList.remove('dn'); }
+    const r = d.s0 + dy;
+    ZL.s = r < 0 ? -zlRb(-r) : r > ZL.max ? ZL.max + zlRb(r - ZL.max) : r;
+    zlLay();
+  });
+  const up9 = e => {
+    const d = ZL.drag;
+    b9.classList.remove('dn');
+    if (!d || d.id !== e.pointerId) return;
+    ZL.drag = null;
+    if (d.moved) { zlSettle(); return; }
+    if (e.type !== 'pointerup') return;
     // 1.9.35: «+» и «−» — КАК В SKETCHUP: камера сама подходит к точке под серединой экрана и отходит от неё (×1,25); картинка
     // не растягивается. Было: «+» растягивал картинку, камера оставалась далеко — вращение шло по большой дуге, и в кадр
     // попадало то, что при таком приближении должно быть за спиной
     if (root) tapZoom(window.innerWidth / 2, window.innerHeight / 2, f9);
-    return;
-    // 1.9.26: «−» при масштабе 1 — камера отходит от точки середины экрана (×1,25); угол перспективы — прежний
-    if (f9 < 1 && zoomT <= 1.0001) { if (root) tapZoom(window.innerWidth / 2, window.innerHeight / 2, f9); return; }
-    // 1.9.34: «+» у предела масштаба (×8) — камера подходит к точке середины экрана (×1,25), как «−» отходит
-    if (f9 > 1 && zoomT >= 7.999) { if (root) tapZoom(window.innerWidth / 2, window.innerHeight / 2, f9); return; }
-    zoomTo(zoomT * f9);
-  });
-  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b9.addEventListener(ev, () => b9.classList.remove('dn'));
+  };
+  b9.addEventListener('pointerup', up9);
+  b9.addEventListener('pointercancel', up9);
   b9.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });   // без лупы и двойного тапа iOS
 }
 // =====================================================================================================================
