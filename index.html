@@ -768,6 +768,16 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.21 (05.12): ТО, ЧТО НА ШКАНТАХ И МЕШАЕТ СТЯЖКЕ МОДУЛЕЙ, - ПОСЛЕ СТЯЖКИ. Его 17:04 «…неправильно вводить в заблуждение
+// ребят и показывать им, что вот эти планочки на 30 ставятся после полок, а потом, когда два шкафа поставятся рядом, надо будет их
+// стянуть между собой. И надо будет снимать опять эти реечки… если мы крепим на шканты что-то… это лучше не снимать потом… если…
+// модуль, и плагин знает, что потом два модуля должны будут между собой скрепиться, то он смотрит, что на данный момент можно не
+// поставить из того, что потом тяжело будет снять… шканты… склейка… саморезы… эти детали оставляет на потом. Можно потом полку будет
+// снять, стянуть шкафы, потом поставить полку и уже после этого поставить планки на шканты»: стяжка модулей саморезами Ø4 (головка - в
+// модуле, что ставится раньше; над ней - полка на полкодержателях): планки 30 у этой полки, что держатся на шкантах (склейке,
+// саморезах, конфирматах), в своём модуле не ставятся (их шканты - тоже); во «Всё изделие» и в сборке модуля, что ставится к нему, -
+// в зоне стяжки: полка вверх и вперёд, саморезы, полка обратно и вниз, потом планки - на место (было - планки ставились с полками,
+// в зоне стяжки снимались и ставились обратно).
 // KTNium Viewer 1.31.20 (05.12): ПОСАДКА НА СТОЯЧИЕ ШКАНТЫ - СБОКУ. Его 17:04 «Деталь 94. Ты ее показываешь сверху, как она садится
 // на шканты. Но там не видно, что она садится на шканты. Надо показывать так, чтобы шканты были видны. Как ты это делаешь с планками на
 // 30»: крупный план посадки на шканты выбирался со стороны детали вдоль шканта - деталь, что садится сверху на стоячие шканты, снималась
@@ -7076,6 +7086,7 @@ function hwBuild(roots, a9) {
     const L = best.s > a.s ? best : a, E = L === a ? best : a, J = a.cw.clone().add(best.cw).multiplyScalar(0.5);
     if (L.s < 0 || L.s === E.s) continue;   // в одном шаге - внутри стыка с начала
     if (E.s === -2) continue;   // 1.31.1: шкантов между модулями нет
+    if (ORD.defA && ORD.defA.size && [a.o, best.o].some(o9 => { for (let z = o9; z; z = z.parent) if (ORD.defA.has(z)) return true; return false; })) continue;   // 1.31.21: отложенная деталь - её шканты с ней
     // 1.24.0 (его 22:20 «…шканты пускай будут всегда по умолчанию на той детали, которая больше»): модуль - шкант в большей детали
     // (по пласти), стоит в ней с начала её шага
     const Hb = ORD.mod ? (hwArea(a.o) >= hwArea(best.o) ? a : best) : L;
@@ -7927,9 +7938,10 @@ function hwPlan(e) {
     let nOv9 = 0;
     for (const L of e.cls) {
       if (L.zone) {   // 1.31.4: стяжка через снятую полку - вид на зону, планки 30 прочь, полка прочь, крупно - саморезы, полка и планки обратно
-        L.zm = [u, u += 0.9]; L.po = [u, u += 0.9]; L.pa = [u, u += 0.5]; L.su = [u, u += 0.5]; L.so = [u, u += 1.0];   // 1.31.19 (его 17:29): полка - вверх, потом вперёд
+        const nd9 = L.zone.pl.some(x => !x.def);   // 1.31.21: снимать нечего (все планки отложены) - сразу к полке
+        L.zm = [u, u += 0.9]; L.po = [u, u += nd9 ? 0.9 : 0.05]; L.pa = [u, u += nd9 ? 0.5 : 0.05]; L.su = [u, u += 0.5]; L.so = [u, u += 1.0];   // 1.31.19 (его 17:29): полка - вверх, потом вперёд
         L.c = [u, u += 0.8]; L.r = [u, u += 1.6]; L.zb = [u, u += 0.8];
-        L.si = [u, u += 1.0]; L.sd = [u, u += 0.5]; L.pb = [u, u += 0.5]; L.pi = [u, u += 0.9];   // обратно - внутрь, потом вниз
+        L.si = [u, u += 1.0]; L.sd = [u, u += 0.5]; L.pb = [u, u += 0.6]; L.pi = [u, u += 1.0];   // обратно - внутрь, потом вниз; планки - на место (отложенные - впервые)
         for (const c of L.its) { c.r = L.r; c.v0 = L.r[0]; }
         continue;
       }
@@ -8064,12 +8076,12 @@ function ordZones(mi, a9) {
       if (g.sh) {
         const sb = new THREE.Box3().setFromObject(g.sh), sbE = sb.clone().expandByScalar(0.003), pl = [];
         for (const z of R9.children) {
-          if (z === g.sh || !z.visible || g.its.some(c => c.f.o === z)) continue;
+          if (z === g.sh || (!z.visible && !(ORD.defIn && ORD.defIn.has(z))) || g.its.some(c => c.f.o === z)) continue;   // 1.31.21: и отложенные - их ставят здесь
           const b9 = new THREE.Box3().setFromObject(z), d9 = b9.getSize(new V3()).toArray().sort((p9, q9) => q9 - p9);
           if (d9[1] > 0.024 && d9[1] < 0.036 && d9[2] < 0.023 && b9.intersectsBox(sbE)) pl.push(z);   // планка 30
         }
         let dS = Math.abs(sb.getSize(new V3()).dot(a9)) + 0.08;
-        const xs = ordPrep(g.sh), xp = pl.map(z => ordPrep(z));
+        const xs = ordPrep(g.sh), xp = pl.map(z => { const x9 = ordPrep(z); x9.def = !!(ORD.defIn && ORD.defIn.has(z)); if (x9.def) { x9.vis = true; ORD.keep[ORD.keep.length - 1][1] = true; } return x9; });   // 1.31.21: на выходе - на виду (поставлена)
         const sc9 = sb.getCenter(new V3()), tg9 = new V3().crossVectors(up, a9).normalize();
         for (const x of xp) {
           const pb = new THREE.Box3().setFromCenterAndSize(x.C, x.S);
@@ -8098,6 +8110,11 @@ function ordZones(mi, a9) {
   }
   mi.cls = out;
   mi.zones = out.filter(L => L.zone);
+  // 1.31.21 (его 17:04): отложенная планка у двух полок - ставится в последней своей зоне (иначе её снимали бы для следующей полки);
+  // в прежних зонах её нет (не на виду)
+  const lastZ = new Map();
+  mi.zones.forEach((L, i) => { for (const x of L.zone.pl) if (x.def) lastZ.set(x.o, i); });
+  mi.zones.forEach((L, i) => { L.zone.pl = L.zone.pl.filter(x => !x.def || lastZ.get(x.o) === i); });
   if (mi.zones.length) {   // первая стяжка подтягивает модуль к соседу (зазор 6 мм до неё)
     mi.md.gap = mi.zones[0].its[0].u.clone().normalize().multiplyScalar(0.006);
   } else mi.zones = null;
@@ -8134,7 +8151,10 @@ function ordZoneAt(e, t) {
     if (!L.zm) continue;
     const f1 = ordEIO(hwK(u, L.po)) - ordEIO(hwK(u, L.pi)), f2 = ordEIO(hwK(u, L.pa)) - ordEIO(hwK(u, L.pb)), f3 = ordEIO(hwK(u, L.so)) - ordEIO(hwK(u, L.si));
     const f4 = ordEIO(hwK(u, L.su)) - ordEIO(hwK(u, L.sd));   // 1.31.19 (его 17:29): полка - сначала вверх (с полкодержателей), потом вперёд; обратно - внутрь, потом вниз
-    for (const x of z.pl) ordPose(x, x.pf.clone().addScaledVector(a9, x.dF * f1).addScaledVector(x.side, f2), x.qf);
+    for (const x of z.pl) {
+      if (x.def) x.o.visible = u >= L.pb[0];   // 1.31.21: отложенная - появляется сбоку и встаёт на место, когда полка уже на месте
+      ordPose(x, x.pf.clone().addScaledVector(a9, x.dF * f1).addScaledVector(x.side, f2), x.qf);
+    }
     ordPose(z.sh, z.sh.pf.clone().addScaledVector(a9, z.dS * f3).add(new V3(0, ORD_SH_UP * f4, 0)), z.sh.qf);
   }
 }
@@ -8999,6 +9019,13 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   // больше деталей - по деталям, как модуль (шканты, саморезы, конфирматы между ними)
   const wrapEl = ordPartWrap(P) && !(P.children.filter(ordIsPart).length > 2 && (D.steps || []).filter(s9 => s9.k === 'p').length > 2);
   const L = wrapEl ? ordWrapSteps(P, D) : ordProdSteps(P, D);
+  // 1.31.21 (его 17:04): детали, что ставятся после стяжки с модулем, который ставится позже, - в этом модуле без шагов
+  ORD.defA = new Set();
+  ORD.defIn = new Set();
+  const dm9 = !free && !wrapEl ? ordDeferMap() : null;
+  if (dm9) for (const [o9, r9] of dm9) { if (r9.a === D.pid) ORD.defA.add(o9); else if (r9.b === D.pid) ORD.defIn.add(o9); }
+  const inDef = o => { for (let z = o; z; z = z.parent) if (ORD.defA.has(z)) return true; return false; };
+  if (ORD.defA.size) for (let i9 = L.length - 1; i9 >= 0; i9--) { const e9 = L[i9]; if (e9.k === 'p' && e9.os.length && e9.os.every(x => inDef(x.o))) L.splice(i9, 1); }
   if (!L.length) { ordExitKeep(); ORD.mod = false; hwStaticOn(); return false; }
 
   const pr = { a: D, P, nm: String(D.nm || ordNm(P)), L };
@@ -9030,6 +9057,11 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   // ящики поставленных тумб - отложены (прочь), в модуле их нет; последний модуль - вернёт
   if (ch && ch.park) ch.park = ch.park.filter(r => (r.by || r.pid) !== D.pid);   // 1.31.19: вынутые этим модулем - он вынет заново
   if (ch && ch.park) for (const r of ch.park) if (r.pid !== D.pid) { ORD.keep.push([r.o, r.o.visible, null]); r.o.visible = false; }
+  // 1.31.21 (его 17:04): отложенные детали поставленных модулей, которые ставятся в зоне стяжки этого модуля или позже, - не на виду
+  if (dm9 && (ch || stg)) {
+    const L9 = (ch || stg).L, ix = p9 => L9.findIndex(m9 => m9.pid === p9), me = ix(D.pid);
+    for (const [o9, r9] of dm9) { const ia = ix(r9.a), ib = ix(r9.b); if (ia >= 0 && ia < me && ib >= me && o9.visible) { ORD.keep.push([o9, true, null]); o9.visible = false; } }
+  }
   // 1.31.19 (его 16:46): один модуль - на шаге «на место» на виду только модули раньше него и комната; прочее (модули позже, фасады -
   // они в конце, всё, что не модуль) - нет
   ORD.stgOff = null;
@@ -9201,6 +9233,10 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   hwCrossCams(mi, a9);   // 1.31.1: стяжка модулей - крупно спереди, рентгеном
   if ((ch || stg) && mi.cls) ordZones(mi, a9);   // 1.31.4 (его 12:14): стяжка секций - через снятую полку; 1.31.19: и один модуль
   ordDrsSet(mi, D, ch, a9, bb, up, tg);   // 1.31.19 (его 16:54): стяжка снизу сквозь верх тумб - ящики тумб прочь, шов за швом
+  if (ORD.defIn && ORD.defIn.size) {   // 1.31.21: отложенные, что ставятся здесь, но не в зоне стяжки, - на виду (не пропасть)
+    const inZ = new Set((mi.zones || []).flatMap(L9 => L9.zone.pl.map(x => x.o)));
+    for (const o9 of ORD.defIn) if (!inZ.has(o9)) o9.visible = true;
+  }
   if ((ch || stg) && ORD.kekuP && ORD.kekuP.length) {   // 1.31.4 (его 12:05): на Keku - последние 3,5 см назад, на защёлки; крупно - средний Keku, сбоку
     // спереди, рентгеном (Keku за цоколем, под дном)
     const cx9 = bb.getCenter(new V3()), kp = ORD.kekuP.slice().sort((p9, q9) => Math.abs(p9.J.clone().sub(cx9).dot(tg)) - Math.abs(q9.J.clone().sub(cx9).dot(tg)))[0];
@@ -11730,6 +11766,51 @@ function ordModFacs(P) {
     if (v0 > 0 && !i9.isEmpty()) { const s9 = i9.getSize(new V3()); if (s9.x * s9.y * s9.z > 0.5 * v0) out.push(c); }
   }
   return out;
+}
+// 1.31.21 (его 17:04): отложенные детали - Map(узел детали -> { a: модуль, где деталь; b: модуль, в зоне стяжки которого её ставят }).
+// Стяжка - сквозное Ø4 «...4...thh...Hole» модуля A, пласть которого прилегает к детали модуля B (B ставится позже); головка - на
+// другой пласти; полка над головкой - узел верхнего уровня A, в коробке которого точка перед головкой; планки 30 у полки (сечение ~30 ×
+// 18, касаются её коробки) на шкантах, склейке, саморезах или конфирматах - откладываются
+function ordDeferMap() {
+  if (ORD.defMap && ORD.defMapK === K) return ORD.defMap;
+  const m = new Map();
+  ORD.defMap = m;
+  ORD.defMapK = K;
+  const r = ordChainOrder();
+  if (!r || !r.L) return m;
+  const nodes = r.L.map(D2 => (byPid.get(D2.pid) || [])[0]);
+  const hard = z => hwHoles(z).some(h => h.k === 'dow' || h.k === 'scr' || h.k === 'scrm' || h.k === 'conf') || !!ordGlueNo(z);
+  nodes.forEach((A, i) => {
+    if (!A || ordPartWrap(A)) return;
+    const H = hwHoles(A).filter(h => h.k === 'scr' && /\.\.\.4\.\.\.thh\.\.\.Hole$/i.test(String(h.nm || '')));
+    if (!H.length) return;
+    const bA = new THREE.Box3().setFromObject(A).expandByScalar(0.03);
+    for (let j = i + 1; j < nodes.length; j++) {
+      const B = nodes[j];
+      if (!B || !new THREE.Box3().setFromObject(B).intersectsBox(bA)) continue;
+      const pB = [];
+      B.traverse(o => { if (ordIsPart(o)) { const b9 = new THREE.Box3().setFromObject(o); if (!b9.isEmpty()) pB.push(b9); } });
+      for (const h of H) {
+        if (!pB.some(b9 => b9.containsPoint(h.cw.clone().addScaledVector(h.nw, 0.006)))) continue;   // эта пласть - к модулю B
+        const pr9 = h.cw.clone().addScaledVector(h.nw, -(h.th + 0.004));   // перед головкой (другая пласть)
+        let sh = null;
+        for (const z of A.children) {
+          let anc = false;
+          for (let q = h.o; q; q = q.parent) if (q === z) anc = true;
+          if (anc) continue;
+          if (new THREE.Box3().setFromObject(z).containsPoint(pr9)) { sh = z; break; }
+        }
+        if (!sh) continue;
+        const sbE = new THREE.Box3().setFromObject(sh).expandByScalar(0.003);
+        for (const z of A.children) {
+          if (z === sh || m.has(z)) continue;
+          const b9 = new THREE.Box3().setFromObject(z), d9 = b9.getSize(new V3()).toArray().sort((p9, q9) => q9 - p9);
+          if (d9[1] > 0.024 && d9[1] < 0.036 && d9[2] < 0.023 && b9.intersectsBox(sbE) && hard(z)) m.set(z, { a: r.L[i].pid, b: r.L[j].pid });
+        }
+      }
+    }
+  });
+  return m;
 }
 // 1.31.19 (его 16:46): один модуль - этап сборки: порядок «Всё изделие», модули раньше него - стоят
 function ordStageOf(D) {
