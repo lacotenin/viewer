@@ -741,6 +741,10 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.30.1 (05.12): ДОБОРЫ И ТО, ЧТО НА МАГНИТАХ, - В КОНЦЕ. Его 03:13 «Пч начинается с доборов? Тем более что у них
+// торец в ПП. Все доборы всегда в конце», «То что на магнитах всегда в конце»: всё изделие начиналось с добора (Связка-119 - снизу
+// слева, первый по правилу «снизу, слева направо»). Теперь добор (все детали - полосы до 150 мм, торец ПП / TF) и то, что на магнитах
+// (полосы с магнитами), - после всех модулей, между собой - снизу, слева направо; модуль из-за добора не ждёт.
 // KTNium Viewer 1.30.0 (05.12): ВСЁ ИЗДЕЛИЕ, КАРТА РАСКРОЯ И СПИСОК - КАК ФОТО. Его 01:29 «Нажимая на кнопку сборки, должна выходить
 // плашка с кнопками Все изделие и Выбрать модуль. Все изделие: модуль собирается в трех метрах от своего места и в конце ставится на
 // место. Начало от нижних модулей слева направо или как должно если слева направо не соберется. После первого модуля автоматически
@@ -9614,7 +9618,7 @@ function ordChainOrder() {
       }
     };
     walk(P);
-    its.push({ D, P, bb, bx, wrap: ordPartWrap(P) });
+    its.push({ D, P, bb, bx, wrap: ordPartWrap(P), dob: ordDob(P) });
   }
   if (!its.length) return null;
   const all = new THREE.Box3();
@@ -9661,10 +9665,12 @@ function ordChainOrder() {
   };
   for (let v = 0; v < n; v++) if (idx[v] < 0) tj(v);
   for (let v = 0; v < n; v++) for (const w of [...pre[v]]) if (scc[w] === scc[v]) pre[v].delete(w);
+  for (let v = 0; v < n; v++) if (!its[v].dob) for (const w of [...pre[v]]) if (its[w].dob) pre[v].delete(w);   // 1.30.1: модуль добора не ждёт
   const out = [], done = new Set();
   while (out.length < n) {
     let av = its.filter((z, k) => !done.has(k) && [...pre[k]].every(q => done.has(q)));
     if (!av.length) av = its.filter((z, k) => !done.has(k));
+    if (av.some(z => !z.dob)) av = av.filter(z => !z.dob);   // 1.30.1 (его 03:13): доборы и то, что на магнитах, - в конце
     const y0 = Math.min(...av.map(z => z.bb.min.y));
     const z = av.filter(q => q.bb.min.y <= y0 + 0.03).sort((p9, q9) => p9.t[0] - q9.t[0])[0];
     done.add(its.indexOf(z));
@@ -9680,6 +9686,30 @@ function ordChainOrder() {
     put.push(B);
   }
   return { L: out, a9, top: tops };
+}
+// 1.30.1 (его 03:13 «…Все доборы всегда в конце», «То что на магнитах всегда в конце»): добор и то, что на магнитах, - все детали
+// полосы (меньшая сторона пласти до 150 мм) и есть торец ПП (TF) или магнит; модуль с магнитами под фальш-планки (Секция) - не добор
+function ordDob(P) {
+  let np = 0, narrow = true, tf = false, mag = false;
+  P.traverse(o => {
+    const u = o.userData || {};
+    if (/магнит|magnet/i.test(String(u.nm || u.name || o.name || ''))) mag = true;
+    if (u.num === undefined) return;
+    np++;
+    const sh = u.sheet;
+    if (sh && Array.isArray(sh.codes) && sh.codes.some(x => /(^|[^A-Za-zА-Яа-я])(TF|ПП)([^A-Za-zА-Яа-я]|$)/i.test(String(x)))) tf = true;
+    let w = Infinity;
+    if (sh && Array.isArray(sh.loop) && sh.loop.length > 2) {
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const q of sh.loop) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
+      w = Math.min(x1 - x0, y1 - y0);
+    } else {
+      const b = new THREE.Box3().setFromObject(o);
+      if (!b.isEmpty()) { const s9 = b.getSize(new V3()).toArray().sort((a, c) => a - c); w = s9[1] * 1000; }
+    }
+    if (!(w <= 150)) narrow = false;
+  });
+  return np > 0 && narrow && (tf || mag);
 }
 // фасады модуля P (детали «(ф)» рядом, больше половины - в его коробке с запасом 6 см) - как в ordEnterMod
 function ordModFacs(P) {
@@ -9761,7 +9791,7 @@ window.__ord = () => ({ pick: ORD.pick, mod: ORD.mod, pre: ORD.pre, on: ORD.on, 
   lt: ORD.lt ? Object.keys(ORD.lt).length : -1, labs: (ORD.labs || []).length, zf: +ORD.zf.toFixed(2), mf: +ORD.mf.toFixed(2),
   vis: ORD.st.map(e => (e.lab && e.lab.visible ? 'L' : '') + (e.cap && e.cap.visible ? 'C' : '')).join(',') });
 window.__ordZoom = () => { ordZoom(); return ORD.zt; };
-window.__ordDbg = src => (new Function('c', src))({ hwPartView, hwCamMod, hwFrameNear, ordChainOrder, ordChainStart, ordChainStep, ordChainDone, ordQShow, pzOf, pzZoom, pzEnd, nsOpen, rpOpen, NS, ISO, isoHold, isoPartAt, isoOff, ordSwipe, ordOverPart, ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordAll, ordPartWrap, ordCamHome, ordUserCam, ordFwd, ordBack, ordMinSet, ordWs, ordPartNav, ordPartRot, ordPartPan, ordPartZoom, hwTipAt, hwTipTap, hwTipOf, HWT, HWS, hwStaticBuild, hwStaticOn, hwStaticOff, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval, ofTouch, ofShrink, ordFreeCanOut, ofHitBody, ofBoxBody, ofSeg, ordJv, ordRng, ofTiltPlan, ordFreeAt, ordFreeTiltAt, ofRotBody, ofHitAt, ofRun, ofShrinkBy, ordFreeLaRun, ordFreeLaRes, ordFreeLaTick, ofLaSearch, ofLaJob, ofLaSt, ordFreeSync, ordPhysOrder });
+window.__ordDbg = src => (new Function('c', src))({ ordDob, hwPartView, hwCamMod, hwFrameNear, ordChainOrder, ordChainStart, ordChainStep, ordChainDone, ordQShow, pzOf, pzZoom, pzEnd, nsOpen, rpOpen, NS, ISO, isoHold, isoPartAt, isoOff, ordSwipe, ordOverPart, ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordAll, ordPartWrap, ordCamHome, ordUserCam, ordFwd, ordBack, ordMinSet, ordWs, ordPartNav, ordPartRot, ordPartPan, ordPartZoom, hwTipAt, hwTipTap, hwTipOf, HWT, HWS, hwStaticBuild, hwStaticOn, hwStaticOff, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval, ofTouch, ofShrink, ordFreeCanOut, ofHitBody, ofBoxBody, ofSeg, ordJv, ordRng, ofTiltPlan, ordFreeAt, ordFreeTiltAt, ofRotBody, ofHitAt, ofRun, ofShrinkBy, ordFreeLaRun, ordFreeLaRes, ordFreeLaTick, ofLaSearch, ofLaJob, ofLaSt, ordFreeSync, ordPhysOrder });
 window.__ordFree = () => (ORD.free ? { n: ORD.free.it.length, seq: ORD.free.seq.map(it => it.lab), it: ORD.free.it.map(it => [it.lab, it.k, ORD.free.seq.includes(it), it.bad, it.lk, !!it.fl, it.cur ? +it.cur.length().toFixed(3) : null, it.futY ? it.futY.map(z => z.lab) : null, it.btn ? it.btn.className : '']) } : null);   // 1.19.0: проба   // 1.18.0: проба
 window.__ordXY = pid => { const P = (byPid.get(pid) || [])[0]; if (!P) return null; const c = new THREE.Box3().setFromObject(P).getCenter(new V3()).project(cam); return [(c.x + 1) / 2 * window.innerWidth, (1 - c.y) / 2 * window.innerHeight]; };   // 1.18.0: проба
 window.__ordMod = () => ORD.on && ORD.mod ? { st: ORD.st.map(e => [e.k, e.s.n || '', +e.t0.toFixed(2), e.os[0] && e.os[0].D ? e.os[0].D.toArray().map(v => +v.toFixed(2)) : null, e.os[0] ? !!e.os[0].flipA : null, e.camIns ? 1 : 0, e.camScr ? 1 : 0, (e.pins || []).length, (e.grp || []).length]),
