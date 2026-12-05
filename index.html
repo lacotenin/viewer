@@ -572,7 +572,7 @@ html, body { color: var(--nf); }
    плашки - одинаковые, без цвета (была цветной «Всё изделие») */
 /* 1.30.0 (его 02:47 «При нажатии на крестик должна выходить плашка Свернуть? И Закрыть?»): плашка крестика сборки - над ним */
 /* 1.31.23 (его 18:39): под крестиком справа сверху (был справа внизу, над ним) */
-#ordxq { position: fixed; right: calc(10px + env(safe-area-inset-right)); top: calc(58px + env(safe-area-inset-top)); z-index: 6; display: none;
+#ordxq { position: fixed; left: calc(10px + env(safe-area-inset-left)); right: auto; top: calc(60px + env(safe-area-inset-top)); z-index: 6; display: none;
   flex-direction: column; gap: 8px; padding: 10px; border-radius: 18px; background: var(--np, rgba(40,40,42,.94));
   box-shadow: inset 0 0 0 1px var(--nl, rgba(255,255,255,.12)), 0 10px 26px rgba(0,0,0,.35); }
 /* 1.31.23: «Свернуть» - без цвета, как «Закрыть» */
@@ -601,8 +601,12 @@ html, body { color: var(--nf); }
 body.ordon.ordmin #orb { display: block !important; bottom: calc(72px + env(safe-area-inset-bottom)) !important; }   /* 1.31.8: как в обычном режиме */   /* 1.14.0: свёрнута - шар над кнопкой (над подписью) и «+ / −» сбоку */
 body.ordon.ordmin #zm { display: flex !important; }
 #ord #ordn { background: var(--lgo); box-shadow: var(--lgso); color: #fff; }   /* 1.14.0: «вперёд» - главная */
-#ord #ordx { position: fixed; right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); width: 40px; height: 40px;
-  flex-basis: 40px; border-radius: 20px; }   /* 1.31.23 (его 18:39 «…кнопку закрыть. Перенеси вверх-вправо»): справа сверху (была справа внизу, вровень с капсулами) */
+#ord #ordx { position: fixed; left: calc(10px + env(safe-area-inset-left)); right: auto; top: calc(8px + env(safe-area-inset-top)); width: 44px; height: 44px;
+  flex-basis: 44px; border-radius: 22px; }   /* 1.31.23 (его 18:39 «…кнопку закрыть. Перенеси вверх-вправо»): справа сверху (была справа внизу, вровень с капсулами) */
+/* 1.31.25 (его 19:08 «кнопку «Закрыть», режим сборки перемести влево в угол, а кнопку названия проекта подвинь вправо, где она была»):
+   крестик - в левом верхнем углу (44, как кружок названия), название - правее него; плашка крестика - под ним слева */
+body.ordon #bar { padding-left: calc(64px + env(safe-area-inset-left)); }
+body.ordon #ordtc { max-width: calc(100vw - 240px); }
 #ord button.off { opacity: .4; }
 /* 1.31.16 (его 16:39): деталь у камеры и в полёте на место - сверху посередине капсула с номером, как на детали, под ней имя */
 /* 1.31.17 (его 16:49 «…не нужна никакая подложка белая… капсулу в 2 раза толще линию, чем она на детали, а числа наоборот… тоньше…
@@ -721,8 +725,8 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 <div id="ordq"><button id="ordqa" type="button"></button><button id="ordqm" type="button"></button></div>
 <div id="ordxq"><button id="ordxm" type="button"></button><button id="ordxc" type="button"></button></div>
 <button id="ordb" class="fb" type="button" aria-label="Assembly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-  stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7.6 4.1v9.4L12 20.8l-7.6-4.1V7.3z"/><path d="M4.4 7.3L12 11.4l7.6-4.1M12 11.4v9.4"/>
-  <path d="M6.9 11.9v4.5l3.4-1.6z" fill="currentColor"/></svg></button>
+  stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="15.6" width="18" height="2.8" rx=".5"/><rect x="3" y="2.6" width="2.9" height="13" rx=".5"/>
+  <path d="M5.6 19.8v1.6M18.4 19.8v1.6" stroke-width="2.6" stroke-linecap="butt"/></svg></button>
 <button id="nsb" class="fb" type="button" aria-label="Nesting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 12.5h8.5v8M12 3.5v9M12 8.5h8.5M16 8.5v12"/></svg></button>
 <div id="ring"></div>
@@ -741,8 +745,8 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 <button id="pib" class="fb" type="button" aria-label="Part info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.7" r=".9" fill="currentColor" stroke="none"/></svg></button>
 <button id="scb" class="fb" type="button" aria-label="Section box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-  stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v10h10"/><path d="M3.5 9.5l4-4h12v12l-4 4"/><path d="M9.5 9.5h6v6h-6z" fill="currentColor" fill-opacity=".25"/>
-  <path d="M15.5 9.5l4-4M15.5 15.5l4 2"/></svg></button>
+  stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l6.32 3.65L12 10.3 5.68 6.65z"/><path d="M3.86 9.8l6.32 3.65v7.3L3.86 17.1z"/>
+  <path d="M13.82 13.45l6.32-3.65v7.3l-6.32 3.65z"/></svg></button>
 <button id="lkb" class="fb" type="button" aria-label="Textures / colors / monochrome" data-k="tex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="lk-tex"><rect x="4" y="4" width="16" height="16" rx="3"/>
   <path d="M4.5 12.5l8-8M4.8 18.2L18.2 4.8M11.5 19.5l8-8"/></g><g class="lk-col"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".45"/></g>
@@ -771,6 +775,26 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.25 (05.12): СВЕРЛЕНИЕ ПО ШАБЛОНУ ПОД ПЕТЛИ - ПЕРЕД СБОРКОЙ; У ДОБОРОВ СВЕРЛЕНИЯ НЕТ. Его 18:43 «…ты там сверлом
+// показываешь сверление в доборах. Там нету никакого сверления… Про сверление я сказал шаблон из невидимки, который у нас там стоит.
+// Надо показать, как через него и на какую глубину, каким сверлом делается сверление на боковинах, на средних стойках. И этот процесс
+// должен быть показан до установки деталей в корпус», 18:49 «…каждое отверстие, которое подразумевает… крепёж… все, но с ракурсом, с
+// фокусом на одну»: примерка ПП (доборы) - без сверления (было 1.31.0: шаблон на торце стойки и сверло Ø5 у первого элемента); перед
+// сборкой модуля с деталью из «Шаблон под петли на деталь N, M» (деталь из невидимки, Ø5 насквозь; M - копия N, шаблон - как у N):
+// деталь - на полу перед своим местом, шаблон ложится на неё как в модели (к той же пласти и кромкам), сверло Ø5 с упором сквозь
+// каждое отверстие шаблона на 14 мм в деталь (Drill: планка петли - Ø5 на 14); камера - с ближнего конца вдоль шаблона: все 10
+// отверстий в кадре, ближняя пара крупно (две первые - медленно, остальные быстрее); сноски - имя шаблона из модели и «Сверло Ø5 ·
+// 14 мм в деталь»; шаблон прочь - видны отверстия, потом сборка.
+// Кнопка X-Ray - на ячейку выше (его 19:06 «кнопку X-Ray подними на одну ячейку выше»). Сборка: крестик - в левый верхний угол,
+// кружок названия - правее него, плашка крестика - под ним (его 19:08 «кнопку «Закрыть», режим сборки перемести влево в угол, а
+// кнопку названия проекта подвинь вправо, где она была»). Кнопка фасадов горит, когда фасады на виду, спрятаны - не горит (его 19:10
+// «Кнопка фасадов должна гореть, когда фасады отображаются. Когда фасады не отображаются, кнопка не горит»; было наоборот). Значок
+// сборки - вид спереди: боковина стоит на дне, под дном две ножки (как опоры Н27 - низкие) (его 19:11; был кубик с треугольником).
+// Значок сечения - три квадрата в аксонометрии, три плоскости (его 19:13 «…просто как 3 квадрата в аксонометрии, 3 плоскости, и все»).
+// KTNium Viewer 1.31.24 (05.12): МОДУЛЬ СВЕРХУ - НЕ ВЫШЕ ПОТОЛКА. Его 18:50 «…когда ставишь верхние шкафы на тумбы, ты их слишком
+// высоко задираешь, выше потолка. Я же говорил, мы не можем пересекать эти моменты»: модуль, которому спереди путь занят, шёл вверх
+// над поставленными (секции - на 13 см: задняя планка 117 на 9 см ниже дна - над крышками тумб), потом назад и вниз - сквозь потолок;
+// теперь подъём - не выше потолка (верх модуля на 3 мм ниже).
 // KTNium Viewer 1.31.23 (05.12): КРЕСТИК СБОРКИ - СПРАВА СВЕРХУ, ПЛАШКИ - БЕЗ ЦВЕТА. Его 18:39 «Так, кнопку закрыть. Перенеси вверх-
 // вправо. Плашки, которые выходят, когда я нажимаю «Закрыть» или нажимаю «Режим сборки»… не должно быть такого, что одна цветная, а
 // другая нет. Там вообще не нужен цвет. Просто 2 кнопки и все»: крестик сборки (и выбора модуля) - справа сверху, его плашка «Свернуть /
@@ -2478,6 +2502,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
     zmE.style.left = zmE.style.right = '';
     zmE.style.bottom = 'calc(' + (ob9 + 76) + 'px + env(safe-area-inset-bottom))';
     zbs.forEach(el => { size9(el, sz9); el.style.fontSize = ''; });   // 1.11.15: как кнопки столбика (было 40)
+    $('zxr').style.marginBottom = (sz9 + 8) + 'px';   // 1.31.25 (его 19:06): X-Ray - на ячейку выше
     pwTop(size9);
     FBH.vis = vis;   // 1.18.0
     fbWheel();
@@ -2501,6 +2526,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
   zmE.style.left = zmE.style.right = '';
   zmE.style.bottom = 'calc(' + (b0 + 76) + 'px + env(safe-area-inset-bottom))';
   zbs.forEach(el => { size9(el, sz); el.style.fontSize = ''; });   // 1.11.15: как кнопки столбика (было 40)
+  $('zxr').style.marginBottom = (sz + 8) + 'px';   // 1.31.25 (его 19:06 «кнопку X-Ray подними на одну ячейку выше»)
   pwTop(size9);
   FBH.vis = vis;   // 1.18.0
   fbWheel();
@@ -2538,14 +2564,14 @@ function facList() {
     FAC.hid = null;
     FAC.list = [];
     if (root) root.traverse(o => { if (o !== root && o.userData && o.userData.sheet && /\((ф|f)\)/i.test(String(o.userData.nm || o.name || ''))) FAC.list.push(o); });
-    fcBtn.classList.remove('on');
+    fcBtn.classList.add('on');   // 1.31.25 (его 19:10): фасады на виду - кнопка горит
   }
   return FAC.list;
 }
 function facHide(on) {
   if (on && !FAC.hid) { FAC.hid = facList().filter(o => o.visible); for (const o of FAC.hid) o.visible = false; }
   else if (!on && FAC.hid) { for (const o of FAC.hid) o.visible = true; FAC.hid = null; }
-  fcBtn.classList.toggle('on', !!FAC.hid);
+  fcBtn.classList.toggle('on', !FAC.hid);   // 1.31.25 (его 19:10 «Кнопка фасадов должна гореть, когда фасады отображаются…»): было - горела у спрятанных
   dirty = true;
   try { pwBuild(); } catch (e) { /* список номеров - как был */ }
 }
@@ -5891,7 +5917,8 @@ function ordSet(t) {
     if (ORD.othOn !== on) { ORD.othOn = on; const hold = !!(ORD.chain && ORD.chain.i < ORD.chain.L.length - 1); for (const c of ORD.oth) if (!ORD.mfac.includes(c) && !ff9.includes(c)) c.visible = on && !hold && !(ORD.stgOff && ORD.stgOff.has(c)); }   // 1.31.19: один модуль - только раньше него   // 1.30.0: всё изделие - прочее не раньше последнего
     if (ORD.facOn !== onF) { ORD.facOn = onF; for (const c of ORD.mfac) c.visible = onF; for (const c of ff9) c.visible = onF; }
   }
-  const ppR = ORD.pp ? ppAt(t) : null;   // 1.31.0: ПП - примерка, сверление по шаблону (до шагов)
+  let ppR = ORD.pp ? ppAt(t) : null;   // 1.31.0: ПП - примерка (до шагов)
+  if (ORD.tpl) { const r9 = tplAt(t); if (r9) ppR = r9; }   // 1.31.25: сверление по шаблону под петли (после примерки)
   for (let i = 0; i < ORD.st.length; i++) {
     const e = ORD.st[i], ti = e.T[0], th = e.T[1], to = e.T[2], t1 = e.t0 + ti, t2 = t1 + th, t3 = t2 + to;
     if (t >= e.t0) act = e;
@@ -9131,7 +9158,10 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   // модуль собирается перед своим местом: вперёд на свою глубину + 35 см
   const up = new V3(0, 1, 0), tg = new V3().crossVectors(up, a9).normalize(), sz = bb.getSize(new V3());
   const dep = Math.abs(sz.x * a9.x) + Math.abs(sz.z * a9.z);
-  const tp9 = (ch || stg) && (ch || stg).top && !wrapEl ? ((ch || stg).top.find(z => z[0] === D.pid) || [0, 0])[1] : 0;   // 1.30.0: спереди занято - сверху; 1.31.19: и один модуль
+  let tp9 = (ch || stg) && (ch || stg).top && !wrapEl ? ((ch || stg).top.find(z => z[0] === D.pid) || [0, 0])[1] : 0;   // 1.30.0: спереди занято - сверху; 1.31.19: и один модуль
+  // 1.31.24 (его 18:50 «…когда ставишь верхние шкафы на тумбы, ты их слишком высоко задираешь, выше потолка… мы не можем пересекать»):
+  // подъём - не выше потолка (верх модуля - на 3 мм ниже); было - секции на 13 см выше своего места, на 13 см сквозь потолок
+  if (tp9 > 0 && ORD.ceY !== undefined) { tp9 = Math.min(tp9, ORD.ceY - 0.003 - bb.max.y); if (tp9 < 0.002) tp9 = 0; }
   const md = { pr, P, nm: pr.nm, bb, top: tp9 > 0 ? new V3(0, tp9, 0) : null, fwd: free || wrapEl ? new V3() : a9.clone().multiplyScalar(ch ? ORD_CH_FWD : dep + 0.35), lat: new V3(), ver: new V3(), pre: new V3(), off: new V3(), el: wrapEl };   // 1.29.0: элемент - сразу на место
   pr.bb = bb;
   for (const e of L) { e.mod = md; e.pn = pr.nm; e.prB = bb; e.ck = null; }
@@ -9282,6 +9312,8 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   for (const e of ORD.st) if (e.bat && e.bat.lead !== e) hwPlanSync(e, e.bat.lead);   // 1.24.0: одинаковые - разом, по времени первой
   ORD.pp = free ? null : ppBuild(md, ch, a9);   // 1.31.0: ПП - примерка и срез до стены, сверление по шаблону - перед сборкой
   let t = 0.3 + (ORD.pp ? ORD.pp.dur : 0);
+  ORD.tpl = free ? null : tplBuild(md, ch, a9, t);   // 1.31.25 (его 18:43): сверление по шаблону под петли - перед сборкой
+  if (ORD.tpl) t += ORD.tpl.dur + 0.2;
   for (const e of ORD.st) {
     if (e.bat && e.bat.lead !== e) { e.t0 = e.bat.lead.t0; continue; }
     e.t0 = t;
@@ -11187,7 +11219,7 @@ function ordDob(P) {
 // срезан и отлетает, деталь - к стене, на место, потом - к сборке. Потом шаблон на торце стойки (деталь с эксцентриком Rastex, к
 // которой деталь ПП на штоках) и сверло Ø5 до оси эксцентрика - в сечении (стойка и шаблон разрезаны по оси сверла). Потом сборка
 // и установка. Время сборки модуля - после этого (шаги не меняются)
-const PP_ADD = 0.05, PP_RE = /(^|[^A-Za-zА-Яа-я])(TF|ПП)([^A-Za-zА-Яа-я]|$)/i, PP_FIT = 5.4, PP_DRL = 4.8;
+const PP_ADD = 0.05, PP_RE = /(^|[^A-Za-zА-Яа-я])(TF|ПП)([^A-Za-zА-Яа-я]|$)/i, PP_FIT = 5.4, PP_DRL = 4.8, PP_DRL_ON = false;   // 1.31.25: сверление у примерки - выключено
 const PP_L = RU ? { fit: 'ПП: примерка и срез ', wall: 'до стены', ceil: 'до потолка', floor: 'до пола', add: 'Припуск 50 мм', drl: 'Сверление по шаблону', d5: 'Сверло Ø5 × ', mm: ' мм' }
   : { fit: 'Fitting: trim ', wall: 'to the wall', ceil: 'to the ceiling', floor: 'to the floor', add: 'Allowance 50 mm', drl: 'Drilling with a template', d5: 'Drill Ø5 × ', mm: ' mm' };
 let ppNoAO = false;   // сечение сверла - без затенения углов (его проход сечения не режет)
@@ -11661,7 +11693,7 @@ function ppBuild(md, ch, a90) {
   // сверление: одно на элемент (во всём изделии - у первого с этим именем), шток детали ПП ближе к середине элемента
   S.drl = null;
   const nm = String(md.nm || '');
-  if (!(ch && ch.ppDrl && ch.ppDrl.has(nm))) {
+  if (PP_DRL_ON && !(ch && ch.ppDrl && ch.ppDrl.has(nm))) {   // 1.31.25 (его 18:43): у доборов сверления нет
     const own = new Set(fits.map(f => f.o)), pc = new THREE.Box3().setFromObject(P).getCenter(new V3());
     const pins = (ORD.pinsAll || []).filter(p => own.has(p.b.o) && p.c && p.c.o && p.c.o !== p.b.o).sort((p, q) => p.b.cw.distanceTo(pc) - q.b.cw.distanceTo(pc));
     for (const pin of pins) { S.drl = ppDrlMake(S, pin, ordModOff(md, 0)); if (S.drl) break; }
@@ -11767,7 +11799,235 @@ function ppAt(t) {
   }
   return on ? { cap: D && u >= S.fitT ? PP_L.drl : S.cap, co } : null;
 }
+// ===== 1.31.25: СВЕРЛЕНИЕ ПО ШАБЛОНУ ПОД ПЕТЛИ (его 05.12 18:43, 18:49) =====
+// деталь из «Шаблон под петли на деталь N, M» - до сборки модуля: лежит на полу перед местом, шаблон сверху (как в модели, к её
+// пласти и кромкам), сверло Ø5 с упором - сквозь каждое отверстие шаблона на 14 мм в деталь, шаблон прочь - видны отверстия
+const TPL_DEP = 0.014, TPL_RE = /^шаблон(\s|$)/iu, TPL_L = RU ? { cap: 'Сверление по шаблону · деталь ', drl: 'Сверло Ø5 · 14 мм в деталь' } : { cap: 'Drilling with a template · part ', drl: 'Drill Ø5 · 14 mm into the part' };
+function tplFind(P) {   // [{ T9, X, M }]: шаблон, деталь модуля P, мир шаблона у неё (как у той, к которой он стоит в модели)
+  const tpls = [], items = [];
+  root.updateMatrixWorld(true);
+  root.traverse(o => { const u9 = o.userData || {}; if (u9.sheet && Array.isArray(u9.holes) && u9.holes.length && TPL_RE.test(String(u9.nm || o.name || '').replace(/_/g, ' ').trim())) tpls.push(o); });
+  for (const T9 of tpls) {
+    const nums = (String(T9.userData.nm || T9.name).replace(/_/g, ' ').match(/детал[ьи]\s+([\d,\s]+)/iu) || [])[1];
+    if (!nums) continue;
+    const ns = nums.split(/[,\s]+/).filter(Boolean), tg = [];
+    root.traverse(o => { if (o !== T9 && o.userData && o.userData.sheet && ns.includes(String(o.userData.num))) tg.push(o); });
+    if (!tg.length) continue;
+    const ct = new THREE.Box3().setFromObject(T9).getCenter(new V3());
+    const ref = tg.slice().sort((p9, q9) => new THREE.Box3().setFromObject(p9).distanceToPoint(ct) - new THREE.Box3().setFromObject(q9).distanceToPoint(ct))[0];
+    const Mrel = ref.matrixWorld.clone().invert().multiply(T9.matrixWorld);
+    for (const X of tg) {
+      let inP = false;
+      for (let z = X; z; z = z.parent) if (z === P) inP = true;
+      if (inP) items.push({ T9, X, M: X.matrixWorld.clone().multiply(Mrel) });
+    }
+  }
+  return items;
+}
+function tplOwnBox(o, Mw) {   // габарит своих сеток детали o в мире Mw (мир o)
+  const bb = new THREE.Box3(), tmp = new THREE.Box3(), inv = o.matrixWorld.clone().invert(), M = new THREE.Matrix4();
+  for (const m of ownMeshes(o)) { if (m.userData.ordLab) continue; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); bb.union(tmp.copy(m.geometry.boundingBox).applyMatrix4(M.multiplyMatrices(Mw, inv).multiply(m.matrixWorld))); }
+  return bb;
+}
+// кадр: из точек вокруг E (назад вдоль L, вверх, чуть вперёд) - ближний, где все точки pts в кадре (поля - кнопки, ползунок)
+function tplFit(Pn, L, a9, pts) {
+  const up = new V3(0, 1, 0), ty = Math.tan(cam.fov / 2 * Math.PI / 180) * 0.74, tx = Math.tan(cam.fov / 2 * Math.PI / 180) * cam.aspect * 0.8;
+  let best = null;
+  for (let b9 = 0.1; b9 <= 1.6; b9 += 0.05) for (let h9 = 0.2; h9 <= 1.6; h9 += 0.05) {
+    const E0 = Pn.clone().addScaledVector(L, -b9).addScaledVector(up, h9).addScaledVector(a9, 0.12 + 0.1 * h9), E = ordInRoom(E0.clone());
+    if (E.distanceTo(E0) > 0.01) continue;
+    let F = new V3();
+    for (const p of pts) F.add(p.clone().sub(E).normalize());
+    F.normalize();
+    let ok = false;
+    for (let k9 = 0; k9 < 4; k9++) {
+      const R = new V3().crossVectors(F, up).normalize(), U = new V3().crossVectors(R, F).normalize();
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, bad = false;
+      for (const p of pts) { const v = p.clone().sub(E), z = v.dot(F); if (z < 0.05) { bad = true; break; } const x = v.dot(R) / z, y = v.dot(U) / z; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      if (bad) break;
+      F.addScaledVector(R, (x0 + x1) / 2).addScaledVector(U, (y0 + y1) / 2).normalize();
+      ok = (x1 - x0) / 2 <= tx && (y1 - y0) / 2 <= ty;
+    }
+    if (!ok) continue;
+    const d9 = E.distanceTo(Pn);
+    if (!best || d9 < best.d) best = { d: d9, E, T: E.clone().addScaledVector(F, d9) };
+  }
+  return best;
+}
+function tplBuild(md, ch, a9, t0) {
+  const it = tplFind(md.P)[0];   // одна деталь на модуль
+  if (!it) return null;
+  const X = it.X, T9 = it.T9, up = new V3(0, 1, 0);
+  const S = { t0, grp: new THREE.Group(), geos: [], mats: [], lms: [], X, num: String(X.userData.num) };
+  S.grp.userData.pp = true;
+  scene.add(S.grp);
+  const off0 = ordModOff(md, 0), Toff = new THREE.Matrix4().makeTranslation(off0.x, off0.y, off0.z);
+  // отверстия шаблона (на месте): вход - пласть от детали, d - внутрь (в деталь)
+  const Mt = Toff.clone().multiply(it.M), nrm = new THREE.Matrix3().getNormalMatrix(Mt), hk = T9.userData.hk || [];
+  const ctrL = ordLocalBox(T9).getCenter(new V3()), cXw = new THREE.Box3().setFromObject(X).getCenter(new V3()).add(off0);
+  const th = (+T9.userData.sheet.t || 18) / 1000, hs0 = [];
+  for (const h of T9.userData.holes) {
+    const c9 = new V3(h[0], h[1], h[2]), n9 = new V3(h[3], h[4], h[5]).normalize();
+    if (c9.clone().sub(ctrL).dot(n9) < 0) n9.negate();   // наружу от шаблона
+    const cw = c9.clone().applyMatrix4(Mt), nw = n9.clone().applyMatrix3(nrm).normalize();
+    const away = cXw.clone().sub(cw).dot(nw) < 0;   // круг - на пласти от детали
+    hs0.push({ p: away ? cw : cw.clone().addScaledVector(nw, -th), d: away ? nw.clone().negate() : nw.clone(), r: h[6] || 0.0025 });
+  }
+  if (!hs0.length) { tplDrop(S); return null; }
+  // на пол перед местом: повернуть шаблоном вверх, поставить перед модулем
+  const q = new THREE.Quaternion().setFromUnitVectors(hs0[0].d.clone().negate(), up), R = new THREE.Matrix4().makeRotationFromQuaternion(q);
+  const bIn = tplOwnBox(X, X.matrixWorld).union(tplOwnBox(T9, it.M)).translate(off0);
+  const bR = bIn.clone().applyMatrix4(R);
+  const bbM = new THREE.Box3().setFromObject(md.P).translate(off0);
+  let front = -Infinity;
+  for (const f of ORD_CN) front = Math.max(front, new V3(f[0] ? bbM.max.x : bbM.min.x, f[1] ? bbM.max.y : bbM.min.y, f[2] ? bbM.max.z : bbM.min.z).dot(a9));
+  let back = Infinity;
+  for (const f of ORD_CN) back = Math.min(back, new V3(f[0] ? bR.max.x : bR.min.x, f[1] ? bR.max.y : bR.min.y, f[2] ? bR.max.z : bR.min.z).dot(a9));
+  const flY = ORD.flY !== undefined ? ORD.flY : bbM.min.y;
+  const sh = new V3().addScaledVector(a9, front + 0.15 - back);
+  sh.y += flY + 0.001 - bR.min.y;
+  const cIn = bIn.getCenter(new V3()), cR = bR.getCenter(new V3()).add(sh), tg9 = new V3().crossVectors(up, a9).normalize();
+  sh.addScaledVector(tg9, cIn.clone().sub(cR).dot(tg9));   // напротив своего места
+  for (let k9 = 0; k9 < 3; k9++) for (const pl of ORD.pl || []) {   // в комнате
+    if (pl.A) continue;
+    let mn = Infinity;
+    const bb9 = bR.clone().translate(sh);
+    for (const f of ORD_CN) mn = Math.min(mn, new V3(f[0] ? bb9.max.x : bb9.min.x, f[1] ? bb9.max.y : bb9.min.y, f[2] ? bb9.max.z : bb9.min.z).sub(pl.P).dot(pl.N));
+    if (mn < 0.05) { const N9 = pl.N.clone(); N9.y = 0; if (N9.lengthSq() > 1e-6) sh.addScaledVector(N9.normalize(), 0.05 - mn); }
+  }
+  const W = new THREE.Matrix4().makeTranslation(sh.x, sh.y, sh.z).multiply(R);
+  S.W = W;
+  const cloneOf = (o, Mw) => {   // сетки детали o (с рёбрами) - в мир W·Toff·Mw, свои материалы
+    const g = new THREE.Group(), inv = o.matrixWorld.clone().invert(), mA = [], mOf = new Map();
+    g.matrixAutoUpdate = false;
+    g.matrix.copy(W.clone().multiply(Toff).multiply(Mw));
+    const cl = mt => { if (!mt) return mt; if (!mOf.has(mt)) { const c9 = ppMatClone(mt, S); mOf.set(mt, c9); mA.push(c9); if (c9.isLineMaterial) S.lms.push(c9); } return mOf.get(mt); };
+    for (const m of ownMeshes(o)) {
+      if (m.userData.ordLab) continue;
+      const c9 = new THREE.Mesh(m.geometry, Array.isArray(m.material) ? m.material.map(cl) : cl(m.material));
+      c9.matrixAutoUpdate = false;
+      c9.matrix.copy(inv.clone().multiply(m.matrixWorld));
+      c9.raycast = () => {};
+      g.add(c9);
+      for (const l of m.children) if (l.isLineSegments2 && !l.userData.ordLab) {
+        const lc = new LineSegments2(l.geometry, cl(l.material));
+        lc.position.copy(l.position); lc.quaternion.copy(l.quaternion); lc.scale.copy(l.scale);
+        lc.raycast = () => {};
+        c9.add(lc);
+      }
+    }
+    S.grp.add(g);
+    return { g, mA, M0: g.matrix.clone() };
+  };
+  S.cX = cloneOf(X, X.matrixWorld);
+  S.cT = cloneOf(T9, it.M);
+  S.th = th;
+  S.holes = hs0.map(h => ({ p: h.p.clone().applyMatrix4(W), d: h.d.clone().applyQuaternion(q).normalize(), r: h.r }));
+  // круги: отверстия шаблона (на его верхней пласти - с ним), просверленные в детали (под шаблоном - видны, когда он ушёл)
+  const hMat = new THREE.MeshBasicMaterial({ color: 0x2a2a2a, transparent: true, side: THREE.DoubleSide, depthWrite: true }), pMat = hMat.clone();
+  S.mats.push(hMat, pMat);
+  S.tHol = new THREE.Group(); S.pHol = [];
+  for (const h of S.holes) {
+    const g9 = new THREE.CircleGeometry(Math.max(0.002, h.r), 20);
+    S.geos.push(g9);
+    const qd = new THREE.Quaternion().setFromUnitVectors(new V3(0, 0, 1), h.d.clone().negate());
+    const m1 = new THREE.Mesh(g9, hMat); m1.position.copy(h.p).addScaledVector(h.d, -0.0004); m1.quaternion.copy(qd); m1.raycast = () => {}; S.tHol.add(m1);
+    const m2 = new THREE.Mesh(g9, pMat); m2.position.copy(h.p).addScaledVector(h.d, th - 0.0004); m2.quaternion.copy(qd); m2.raycast = () => {}; m2.visible = false; S.grp.add(m2); S.pHol.push(m2);
+  }
+  S.grp.add(S.tHol);
+  S.hMat = hMat; S.pMat = pMat;
+  S.tNm = String(T9.userData.nm || T9.name).replace(/_/g, ' ').trim();
+  // сверло: остриё в начале, хвост - вдоль +Y; упор - на шаблон + 14 мм от острия
+  const dr = new THREE.Group(), stl = new THREE.MeshStandardMaterial({ color: 0xb9bdc2, metalness: 0.6, roughness: 0.35, transparent: true }), clr = new THREE.MeshStandardMaterial({ color: 0x2c3e50, metalness: 0.3, roughness: 0.5, transparent: true });
+  S.mats.push(stl, clr);
+  const gS = new THREE.CylinderGeometry(0.0025, 0.0025, 0.075, 16).translate(0, 0.0375 + 0.002, 0), gT = new THREE.ConeGeometry(0.0025, 0.004, 16).rotateX(Math.PI).translate(0, 0.002, 0);
+  const gC = new THREE.CylinderGeometry(0.008, 0.008, 0.008, 24).translate(0, th + TPL_DEP + 0.004, 0), gK = new THREE.CylinderGeometry(0.0065, 0.0065, 0.035, 16).translate(0, 0.077 + 0.0175, 0);
+  S.geos.push(gS, gT, gC, gK);
+  for (const [g9, m9] of [[gS, stl], [gT, stl], [gC, clr], [gK, clr]]) { const mm = new THREE.Mesh(g9, m9); mm.raycast = () => {}; dr.add(mm); }
+  dr.visible = false;
+  S.grp.add(dr);
+  S.dr = dr; S.drM = [stl, clr];
+  // камера: с ближнего конца вдоль шаблона - общий вид (вся деталь), вблизи - все отверстия в кадре, ближняя пара крупно
+  const bAll = tplOwnBox(X, X.matrixWorld).union(tplOwnBox(T9, it.M)).translate(off0).applyMatrix4(W);
+  const ps = S.holes.map(h => h.p);
+  let i0 = 0, i1 = 0, dm = -1;
+  for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) { const d9 = ps[i].distanceTo(ps[j]); if (d9 > dm) { dm = d9; i0 = i; i1 = j; } }
+  const ends = [[i0, i1], [i1, i0]].map(([n9, f9]) => {
+    const L = ps[f9].clone().sub(ps[n9]); L.y = 0; L.normalize();
+    const row = S.holes.filter(h => Math.abs(h.p.clone().sub(ps[n9]).dot(L)) < 0.02), Pn = row.reduce((s9, h) => s9.add(h.p), new V3()).multiplyScalar(1 / Math.max(1, row.length));
+    const drl = row.map(h => h.p.clone().addScaledVector(h.d, -0.12));   // сверло над ближней парой
+    const B = tplFit(Pn, L, a9, ps.concat(drl));
+    return { L, Pn, B };
+  }).filter(e => e.B).sort((p9, q9) => p9.B.d - q9.B.d);
+  const nd = ends[0] || null;
+  S.ckB = nd ? { E: nd.B.E, T: nd.B.T } : ordFrame(bAll.clone().expandByScalar(0.04), a9.clone().addScaledVector(up, 1.1).normalize(), false);
+  S.ckA = { E: ordInRoom(S.ckB.E.clone().addScaledVector(S.ckB.E.clone().sub(S.ckB.T).normalize(), 0.9)), T: S.ckB.T.clone() };   // общий вид - тот же ракурс, дальше
+  const Ln = nd ? nd.L : new V3(1, 0, 0), Pn0 = nd ? nd.Pn : ps[0];
+  S.holes.sort((p9, q9) => p9.p.clone().sub(Pn0).dot(Ln) - q9.p.clone().sub(Pn0).dot(Ln) || p9.p.distanceTo(S.ckB.E) - q9.p.distanceTo(S.ckB.E));
+  S.tCo = Pn0.clone().addScaledVector(Ln, 0.25).addScaledVector(S.holes[0].d, -0.001);   // сноска шаблона - на нём, у ближних отверстий
+  // pHol - в порядке сверления
+  S.pHol = S.holes.map(h => { const m2 = S.grp.children.find(c => c.isMesh && c.material === pMat && c.position.distanceTo(h.p.clone().addScaledVector(h.d, th - 0.0004)) < 1e-6); return m2; });
+  S.tIn = 0.9; S.tOn = 0.8; S.tCam = 1.0; S.tSlow = 1.1; S.tFast = 0.34; S.tOut = 0.7; S.tHold = 0.9;
+  const nS = Math.min(2, S.holes.length);
+  S.tDrl = nS * S.tSlow + (S.holes.length - nS) * S.tFast;
+  S.dur = S.tIn + S.tOn + S.tCam + S.tDrl + 0.3 + S.tOut + S.tHold + 0.4;
+  S.grp.visible = false;
+  return S;
+}
+// время t: деталь на полу, шаблон на неё, сверление каждого отверстия, шаблон прочь, видны отверстия; камера - к своим кадрам
+function tplAt(t) {
+  const S = ORD.tpl;
+  if (!S) return null;
+  const u = t - S.t0, on = u >= 0 && u < S.dur;
+  S.grp.visible = on;
+  for (const m of S.lms) m.resolution.copy(edgeMat.resolution);
+  if (!on) { S.dr.visible = false; return null; }
+  const k = (a, b) => Math.max(0, Math.min(1, (u - a) / Math.max(1e-6, b - a)));
+  const a1 = S.tIn, a2 = a1 + S.tOn, a3 = a2 + S.tCam, a4 = a3 + S.tDrl, a5 = a4 + 0.3, a6 = a5 + S.tOut, a7 = a6 + S.tHold;
+  const fX = u < 0.4 ? ordEO(u / 0.4) : (u > a7 ? 1 - k(a7, S.dur) : 1);
+  ppFade(S.cX.mA, fX);
+  ppFade([S.pMat], fX);
+  // шаблон: сверху на 6 см - ложится; в конце - вверх, прочь
+  const kOn = ordEIO(k(a1, a2)), kOff = ordEIO(k(a5, a6)), lift = 0.06 * (1 - kOn) + 0.08 * kOff;
+  const sh = S.holes[0].d.clone().multiplyScalar(-lift);
+  S.cT.g.matrix.copy(new THREE.Matrix4().makeTranslation(sh.x, sh.y, sh.z).multiply(S.cT.M0));
+  S.cT.g.matrixWorldNeedsUpdate = true;
+  S.tHol.position.copy(sh);
+  const fT = u < a1 ? 0 : (u < a5 ? Math.min(1, (u - a1) / 0.3) : 1 - kOff);
+  S.cT.g.visible = S.tHol.visible = fT > 0.001;
+  ppFade(S.cT.mA, fT);
+  ppFade([S.hMat], fT);
+  // сверло - по отверстиям: первые два медленно, остальные быстро
+  let co = null;
+  S.dr.visible = false;
+  const nS = Math.min(2, S.holes.length);
+  let w = u - a3, i = 0, dd = S.tSlow;
+  if (w >= 0) while (i < S.holes.length) { dd = i < nS ? S.tSlow : S.tFast; if (w < dd) break; w -= dd; i++; }
+  for (let j = 0; j < S.pHol.length; j++) if (S.pHol[j]) S.pHol[j].visible = u >= a3 && (j < i || (j === i && w / dd >= 0.5));
+  if (u >= a3 && u < a4 && i < S.holes.length) {
+    const h = S.holes[i], q9 = w / dd, far = -0.05, deep = S.th + TPL_DEP;
+    const s9 = q9 < 0.3 ? far * (1 - ordEIO(q9 / 0.3)) : (q9 < 0.65 ? deep * ordEIO((q9 - 0.3) / 0.35) : (q9 < 0.72 ? deep : deep + (far - deep) * ordEIO((q9 - 0.72) / 0.28)));
+    S.dr.visible = true;
+    S.dr.position.copy(h.p).addScaledVector(h.d, s9);
+    S.dr.quaternion.setFromUnitVectors(new V3(0, 1, 0), h.d.clone().negate()).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), u * 40));
+    ppFade(S.drM, 1);
+    if (i < nS) co = [TPL_L.drl, h.p.clone().addScaledVector(h.d, -0.03)];
+  }
+  if (!co && u >= a1 + 0.2 && u < a3) co = [S.tNm, S.tCo.clone().add(sh)];   // имя шаблона - как в модели
+  // камера: общий вид, потом вблизи вдоль шаблона
+  ordCamGo(u < a2 ? S.ckA : S.ckB);
+  return { cap: TPL_L.cap + S.num, co };
+}
+function tplDrop(S9) {
+  const S = S9 || ORD.tpl;
+  if (!S9) ORD.tpl = null;
+  if (!S) return;
+  if (S.grp.parent) S.grp.parent.remove(S.grp);
+  for (const g of S.geos) g.dispose();
+  for (const m of S.mats) m.dispose();
+}
 function ppDrop() {
+  tplDrop();   // 1.31.25
   const S = ORD.pp;
   ORD.pp = null;
   ppNoAO = false;
