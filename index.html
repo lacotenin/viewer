@@ -741,6 +741,12 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.30.2 (05.12): СКЛЕЙКА ИЗ ТРЁХ И БОЛЬШЕ ДЕТАЛЕЙ - ПО ДЕТАЛЯМ. Его 03:28 «пч не показал как стягиваются склейки в
+// которых больше двух деталей, а так же стягивание на саморезы и установку планок за ручкой?», 03:29 «На тумбе центр лежит деталь. Она
+// не прикручивается, она просто лежит»: одинокая склейка (1.29.0) летела одним шагом, как деталь, - её шканты, саморезы и конфирматы
+// (Планка за ручкой =15: 8 деталей, 16 шкантов, саморезы Ø4 в 114, 115, 64) не показывались. Теперь склейка из трёх и больше деталей
+// собирается по деталям, как модуль: шканты, стягивание саморезами, конфирматы между её деталями; собранная - на своё место (всё
+// изделие - из 3 м перед местом, путь спереди занят - сверху, ложится на тумбы). Склейка из двух деталей - как была.
 // KTNium Viewer 1.30.1 (05.12): ДОБОРЫ И ТО, ЧТО НА МАГНИТАХ, - В КОНЦЕ. Его 03:13 «Пч начинается с доборов? Тем более что у них
 // торец в ПП. Все доборы всегда в конце», «То что на магнитах всегда в конце»: всё изделие начиналось с добора (Связка-119 - снизу
 // слева, первый по правилу «снизу, слева направо»). Теперь добор (все детали - полосы до 150 мм, торец ПП / TF) и то, что на магнитах
@@ -7690,7 +7696,9 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   ORD.endT = 0;
   ORD.othOn = ORD.facOn = undefined;
   ORD.mod = true;
-  const wrapEl = ordPartWrap(P);   // 1.29.0 (его 01:35 «Если склейка одинокая, то она отдельный элемент…»): собирается как деталь
+  // 1.29.0 (его 01:35 «Если склейка одинокая, то она отдельный элемент…»): собирается как деталь; 1.30.2 (его 03:28): из трёх и
+  // больше деталей - по деталям, как модуль (шканты, саморезы, конфирматы между ними)
+  const wrapEl = ordPartWrap(P) && !(P.children.filter(ordIsPart).length > 2 && (D.steps || []).filter(s9 => s9.k === 'p').length > 2);
   const L = wrapEl ? ordWrapSteps(P, D) : ordProdSteps(P, D);
   if (!L.length) { ordExitKeep(); ORD.mod = false; hwStaticOn(); return false; }
   const pr = { a: D, P, nm: String(D.nm || ordNm(P)), L };
@@ -7726,10 +7734,12 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
       if (pl.A || Math.abs(pl.N.y) > 0.5) continue;
       const n = pl.N, gap = Math.min(...ORD_CN.map(f => new V3(f[0] ? bb.max.x : bb.min.x, f[1] ? bb.max.y : bb.min.y, f[2] ? bb.max.z : bb.min.z).sub(pl.P).dot(n)));
       const ar = Math.abs(n.x) * s9.z * s9.y + Math.abs(n.z) * s9.x * s9.y;
+      if (ar < 0.6 * Math.max(s9.z * s9.y, s9.x * s9.y)) continue;   // 1.30.2: к стене - большая сторона (длинная планка торцом к стене - не перед)
       if (gap > -0.05 && gap < 0.2 && ar > fa9) { fa9 = ar; fr9 = new V3(n.x, 0, n.z).normalize(); }
     } }
   ORD.cam0 = { E: cam.position.clone(), F: fwd(), win: { ...win }, par, zoomZ, zoomT, piv: pivot.clone(), pok: pivotOk, nearP };
-  const a9 = fr9 ? fr9.clone() : (ch && ch.a9 ? ch.a9.clone() : new V3(cam.position.x - C.x, 0, cam.position.z - C.z).normalize());   // 1.30.0: всё изделие - перед изделия
+  // 1.30.0: всё изделие - перед изделия; 1.30.2: в цепочке - всегда перед изделия (планка за ручкой торцом к боковой стене - не перед)
+  const a9 = ch && ch.a9 ? ch.a9.clone() : (fr9 ? fr9.clone() : new V3(cam.position.x - C.x, 0, cam.position.z - C.z).normalize());
   ORD.a9 = a9;
   ORD.camA = ORD.cam0;   // 1.26.0: вид входа - от него сторона модуля и порядок шагов (память этапа)
   if (ch && ch.c0) ORD.cam0 = ch.c0;   // 1.30.0: «Закрыть» - к виду до «Всё изделие»
