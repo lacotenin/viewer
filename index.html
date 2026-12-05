@@ -762,8 +762,18 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 #ordbar .sg .n { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; color: var(--nf); line-height: 1; }
 #ordst { position: fixed; left: calc(10px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; display: none;
   width: 40px; height: 40px; border-radius: 20px; align-items: center; justify-content: center; font-size: 19px; color: var(--nf);
-  background: var(--lgf); box-shadow: var(--lgs); transition: transform .2s ease, opacity .2s ease; pointer-events: none; }
+  background: var(--lgf); box-shadow: var(--lgs); transition: transform .2s ease, opacity .2s ease; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* 1.31.36: тап - этап с нуля */
 body.ordmod #ordst { display: flex; }
+/* 1.31.36 (его 23:46 «Пусть шкала будет показана толстой линией прямо по ребру экрана слева. А свайп с этого ребра вправо, открывается
+   наша шкала. Тап или начало работы на экране, шкала прячется»): шкала - спрятана, по левому краю экрана - толстая линия с заливкой
+   акцентом; свайп от края вправо - шкала выезжает; тап или палец по экрану - прячется */
+#ordedge { position: fixed; left: env(safe-area-inset-left); top: calc(76px + env(safe-area-inset-top)); bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 5;
+  display: none; width: 7px; border-radius: 0 4px 4px 0; background: rgba(150,150,150,.55); box-shadow: 0 1px 4px rgba(0,0,0,.25); overflow: hidden; pointer-events: none; }
+#ordedge u { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--na, #6c98a3); text-decoration: none; }
+body.ordmod:not(.ordbaron) #ordedge { display: block; }
+body.ordmod:not(.ordbaron) #ordbar { transform: translateX(-70px); opacity: 0; pointer-events: none; }
+body.ordmod.ordbaron #ordbar.sl-l { transform: translateX(-70px); opacity: 0; }
+body.ordmod.ordbaron #ordbar.sl-r { transform: translateX(70px); opacity: 0; }
 #ordbar.sl-l, #ordst.sl-l { transform: translateX(-70px); opacity: 0; }
 #ordbar.sl-r, #ordst.sl-r { transform: translateX(70px); opacity: 0; }
 #ordbar.nt, #ordst.nt { transition: none; }
@@ -798,7 +808,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="ordtc"><canvas class="n"></canvas><span class="m"></span></div><div id="ordpp"></div>
 <div id="ordco"><span></span><i></i></div>
 <div id="hwtip"><span></span><i></i></div>
-<div id="ordbar"><div class="sg"></div></div><div id="ordst"></div><div id="ordmb"><b></b></div>
+<div id="ordbar"><div class="sg"></div></div><div id="ordedge"><u></u></div><div id="ordst"></div><div id="ordmb"><b></b></div>
 <div id="ofl"></div>
 <div id="ord"><button id="ordp" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5.6M11.2 6.2L5.4 12l5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordm" type="button" aria-label="Minimize"><svg viewBox="0 0 24 24"><path d="M12 5v13.4M6.2 12.8l5.8 5.8 5.8-5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><svg class="pz" viewBox="0 0 24 24"><path d="M8.6 6.2v11.6M15.4 6.2v11.6" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" fill="none"/></svg><svg class="py" viewBox="0 0 24 24"><path d="M8.6 6.4v11.2L17.8 12z" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><b></b></button><button id="ordn" type="button" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M5 12h13.4M12.8 6.2l5.8 5.8-5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button><button id="ordv" type="button" aria-label="Voice note"><svg style="fill:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div>
 <div id="bgp"></div>
@@ -874,6 +884,18 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.36 (05.12): ЭТАП С НУЛЯ; СВЕРЛЕНИЕ - У СВОЕЙ ДЕТАЛИ; СТЯЖКА СНИЗУ - РЕНТГЕНОМ. Его 23:40 «Если нажать на номер этапа,
+// то шкала должна начинаться с нуля»; 23:43 «Сверление под шаблон должно быть показано непосредственно когда появляется соответствующая
+// деталь»; 23:38 «Пч не показано как прикручивается планка за ручками на свое место?»:
+// - его 23:46 «Пусть шкала будет показана толстой линией прямо по ребру экрана слева. А свайп с этого ребра вправо, открывается наша
+//   шкала. Тап или начало работы на экране, шкала прячется»: шкала спрятана, по левому краю - толстая линия (заливка - акцентом, как
+//   шкала); свайп от края вправо - шкала выезжает; тап или палец по экрану (не по шкале) - прячется;
+// - тап по номеру этапа - этап сначала: модуль целиком, шкала пустая, ждёт маха вверх, камера - к виду модуля;
+// - сверление по шаблону под петли и Ø4 в планке 117/118 - перед шагом своей детали (было - перед сборкой модуля), в конце - камера к виду
+//   модуля;
+// - причина: стяжка планки за ручкой - конфирматы снизу сквозь верх тумб (ящики прочь) показывались крупно снизу из пустой тумбы без
+//   рентгена: видно головки под крышкой, а сама планка над крышкой закрыта ею. Теперь точки крепежа в планке - в заслонах: рентген
+//   участниками - видно, как конфирмат проходит крышку и входит в планку.
 // KTNium Viewer 1.31.35 (05.12): СЦЕНЫ - СВЕРХУ ВНИЗ; ЗЕЛЁНЫЙ REFRESH - МЕНЬШЕ СИНЕВЫ; ШКАЛА - СПЛОШНАЯ ЗАЛИВКА С РИСКАМИ. Его 23:28
 // «Порядок сцен сверху вниз»; 23:29 «Зеленый меньше синего»; 23:35 «Оставь шкалу, просто внутри вместо капсул сплошная заливка с белыми
 // рисочками не доходящими до краев шкалы» (23:31 просил кружки вместо капсул - отменил): лифт сцен справа внизу - первая сцена сверху,
@@ -8169,7 +8191,10 @@ function hwCrossCams(e, a9) {
     if (L.its.length && L.its.every(c9 => c9.u.y > 0.8)) {
       L.row9 = true;
       const up9 = hwUpCam(L, a9);
-      if (up9) { L.cam = { E: up9.E, T: up9.T, xr: false, pts: L.cam.pts, invMod: true, invO: L.cam.invO }; L.row = true; L.pt = up9.near.Hd.clone(); }
+      // 1.31.36 (его 23:38 «Пч не показано как прикручивается планка за ручками на свое место?»): снизу видно только головки - деталь, в
+      // которую идёт крепёж (планка за ручкой над крышкой тумбы), закрыта крышкой; точки крепежа в ней - в заслонах: рентген участниками
+      const deep9 = L.its.map(c9 => c9.Hd.clone().addScaledVector(c9.u.clone().normalize(), (c9.len || 0.05) * 0.8));
+      if (up9) { L.cam = { E: up9.E, T: up9.T, xr: true, pts: L.cam.pts.concat(deep9), invMod: true, invO: L.cam.invO }; L.row = true; L.pt = up9.near.Hd.clone(); }
     }
   }
 }
@@ -9997,12 +10022,19 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   for (const e of ORD.st) if (e.P && e.P.dimF && !e.fxd) { const F9 = e.os[0].o.userData.fixDim; e.fxCam = fixDimCam(F9, ordModOff(md, 0)); e.fxd = fixDimMake(F9, e.fxCam.e); e.fxTxt = FIX_L.dim(F9.d); }   // 1.31.33
   ORD.pp = free ? null : ppBuild(md, ch, a9);   // 1.31.0: ПП - примерка и срез до стены, сверление по шаблону - перед сборкой
   let t = 0.3 + (ORD.pp ? ORD.pp.dur : 0);
-  ORD.tpl = free ? null : tplBuild(md, ch, a9, t);   // 1.31.25 (его 18:43): сверление по шаблону под петли - перед сборкой
-  if (ORD.tpl) t += ORD.tpl.dur + 0.2;
-  ORD.ons = free ? null : onsBuild(md, ch, a9, t);   // 1.31.33 (его 22:24): планка на саморезах - Ø4 насквозь перед сборкой
-  if (ORD.ons) t += ORD.ons.dur + 0.2;
+  ORD.tpl = free ? null : tplBuild(md, ch, a9, 0);   // 1.31.25 (его 18:43): сверление по шаблону под петли
+  ORD.ons = free ? null : onsBuild(md, ch, a9, 0);   // 1.31.33 (его 22:24): планка на саморезах - Ø4 насквозь
+  // 1.31.36 (его 23:43 «Сверление под шаблон должно быть показано непосредственно когда появляется соответствующая деталь»): сверление -
+  // перед шагом своей детали (было - перед сборкой модуля); своего шага нет - перед сборкой
+  const drl9 = [ORD.tpl, ORD.ons].filter(Boolean);
+  for (const S9 of drl9) {
+    S9.e = ORD.st.find(e => (e.k === 'p' || e.k === 'd') && e.os.some(x => { for (let z = S9.X; z; z = z.parent) if (z === x.o) return true; return false; })) || null;
+    if (S9.e && S9.e.bat && S9.e.bat.lead) S9.e = S9.e.bat.lead;
+    if (!S9.e) { S9.t0 = t; t += S9.dur + 0.2; }
+  }
   for (const e of ORD.st) {
     if (e.bat && e.bat.lead !== e) { e.t0 = e.bat.lead.t0; continue; }
+    for (const S9 of drl9) if (S9.e === e) { S9.t0 = t; t += S9.dur + 0.2; }
     e.t0 = t;
     t += e.T[0] + e.T[1] + e.T[2] + 0.2;
   }
@@ -10017,6 +10049,7 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   ordMinSet(0);
   holeMat.polygonOffsetFactor = 0;
   document.body.classList.add('ordon', 'ordmod');
+  document.body.classList.remove('ordbaron');   // 1.31.36: шкала - по свайпу от края
   ordEl.style.display = 'flex';
   ordBtn.style.display = 'none';
   ordSet(mi.t0 - 0.1);   // 1.18.1: модуль целиком - как собран (крепёж на местах, конфирматы вкручены)
@@ -11478,8 +11511,31 @@ function ordBarSet() {
   if (!ORD.on || !(ORD.dur > 0)) return;
   const N = (ORD.bws || []).length, f = ordBarSg.firstChild;
   if (!N || !f) return;
-  f.style.height = (ordBarPos(ORD.t) / N * 100).toFixed(2) + '%';
+  const h9 = (ordBarPos(ORD.t) / N * 100).toFixed(2) + '%';
+  f.style.height = h9;
+  ordEdgeU.style.height = h9;   // 1.31.36: линия по краю - так же
 }
+// 1.31.36 (его 23:46): шкала - по свайпу от левого края экрана вправо; тап или палец по экрану (не по шкале) - прячется
+const ordEdgeU = $('ordedge').firstChild, EDG = { d: null };
+function ordBarOpen(on) { document.body.classList.toggle('ordbaron', !!on); if (on) ordBarSet(); }
+document.addEventListener('pointerdown', e => {
+  if (!ORD.on || !ORD.mod || ORD.free) return;
+  const open = document.body.classList.contains('ordbaron');
+  if (open) { if (!ordBar.contains(e.target)) ordBarOpen(false); return; }
+  const r = ordBar.getBoundingClientRect();
+  if (e.target !== canvas || e.clientX > 26 || e.clientY < r.top - 10 || e.clientY > r.bottom + 10) return;
+  e.stopPropagation();   // край экрана у шкалы - свайп шкалы, модель не двигается
+  e.preventDefault();
+  EDG.d = { id: e.pointerId, x0: e.clientX, y0: e.clientY };
+}, true);
+document.addEventListener('pointermove', e => {
+  const d = EDG.d;
+  if (!d || d.id !== e.pointerId) return;
+  e.stopPropagation();
+  const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+  if (dx > 24 && dx > 1.2 * Math.abs(dy)) { EDG.d = null; ordBarOpen(true); }
+}, true);
+for (const ev9 of ['pointerup', 'pointercancel']) document.addEventListener(ev9, e => { const d = EDG.d; if (d && d.id === e.pointerId) { EDG.d = null; e.stopPropagation(); } }, true);
 function ordBarT(y, snap) {   // место пальца -> время; отпустил - остановка шага под пальцем
   const ws = ORD.bws || ordBarWs(), N = ws.length;
   if (!N) return 0;
@@ -11785,7 +11841,7 @@ function ordExit(keepCam, chainGo) {   // 1.30.0: chainGo - всё издели�
   ORD.facFin = [];   // 1.31.4
   ORD.pick = false;
   for (const k of [...ordBar.querySelectorAll('.tk')]) k.remove();
-  document.body.classList.remove('ordon', 'ordmod', 'ordpick');
+  document.body.classList.remove('ordon', 'ordmod', 'ordpick', 'ordbaron');
   ordEl.style.display = 'none';
   ordCap.style.display = 'none';
   ordNum.style.display = 'none';
@@ -12843,8 +12899,10 @@ function tplAt(t) {
     if (i < nS) co = [TPL_L.drl, h.p.clone().addScaledVector(h.d, -0.03)];
   }
   if (!co && u >= a1 + 0.2 && u < a3) co = [S.tNm, S.tCo.clone().add(sh)];   // имя шаблона - как в модели
-  // камера: общий вид, потом вблизи вдоль шаблона
-  ordCamGo(u < a2 ? S.ckA : S.ckB);
+  // камера: общий вид, потом вблизи вдоль шаблона; 1.31.36: в конце - к виду модуля (сверление - среди сборки, перед своей деталью)
+  const ck9 = u < a2 ? S.ckA : (u < a7 ? S.ckB : (ORD.ck0 || S.ckB));
+  ordCamGo(ck9);
+  if (ck9 === ORD.ck0 && ORD.cmv && ORD.cmv.ck === ck9 && !ORD.cmv.ms) ORD.cmv.ms = 1300;
   return { cap: TPL_L.cap + S.num, co };
 }
 function tplDrop(S9) {
@@ -13302,6 +13360,26 @@ ordNx.addEventListener('click', e => { e.stopPropagation(); ordCamHome(); ordFwd
 ordMn.addEventListener('click', e => { e.stopPropagation(); if (!ORD.on) return; if (ordMn.classList.contains('pp')) { ORD.paused = !ORD.paused; ORD.last = performance.now(); ordPpUi(); return; } ordMinSet(!ORD.mt); });   // 1.29.0: идёт - пауза / плей
 $('ordx').addEventListener('click', e => { e.stopPropagation(); if (ORD.pick && !ORD.on) ordPickEnd(); else ordXQShow($('ordxq').style.display !== 'flex'); });
 $('ordmb').addEventListener('click', e => { e.stopPropagation(); if (ORD.on) ordMinSet(0); });   // 1.31.32: кружок - деталь обратно к камере
+// 1.31.36 (его 23:40 «Если нажать на номер этапа, то шкала должна начинаться с нуля»): этап - сначала: модуль целиком, шкала пустая, ждёт
+// маха вверх (как при входе); камера - к виду модуля
+function ordStageRestart() {
+  if (!ORD.on || !ORD.mod || ORD.free) return;
+  const mi = ORD.st[ORD.st.length - 1];
+  ORD.pre = true;
+  ORD.paused = false;
+  ORD.preT = 0;
+  ORD.zf = ORD.zt = 1;
+  ORD.mf = 0;
+  ordMinSet(0);
+  ordSet(mi && mi.k === 'mi' ? mi.t0 - 0.1 : 0);
+  ORD.goal = ORD.t = 0;
+  ordBarSet();
+  ordCamHome();
+  ordIco();
+  dirty = true;
+}
+$('ordst').addEventListener('click', e => { e.stopPropagation(); ordStageRestart(); });
+for (const ev9 of ['pointerdown', 'pointerup', 'touchstart']) $('ordst').addEventListener(ev9, e => e.stopPropagation(), { passive: true });
 for (const ev9 of ['pointerdown', 'pointerup', 'touchstart']) $('ordmb').addEventListener(ev9, e => e.stopPropagation(), { passive: true });   // 1.30.0: плашка «Свернуть / Закрыть»
 // 1.30.0 (его 02:47 «При нажатии на крестик должна выходить плашка Свернуть? И Закрыть?»): свернуть - выход с памятью этапа (кнопка
 // сборки - туда же, как было у крестика с 1.26.0), закрыть - выход без памяти (кнопка сборки - снова «Всё изделие / Выбрать модуль/элемент»)
