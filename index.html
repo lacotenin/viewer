@@ -161,6 +161,22 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
   box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.55), 0 8px 20px rgba(0,0,0,.16), 0 1px 3px rgba(0,0,0,.12); }
 #mlab { left: 0; top: 0; transform: translate(-50%, -135%); padding: 6px 12px; font-weight: 600; white-space: nowrap; }
 #pic { left: 10px; top: 60px; max-width: calc(100vw - 84px); padding: 9px 14px; border-radius: 18px; }
+/* 1.31.27: голосовое замечание - плашка внизу; ошибка сборки - плашка сверху */
+#vn { position: fixed; left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 12; display: none; flex-direction: column; gap: 8px; padding: 12px; border-radius: 20px; background: var(--np, rgba(40,40,42,.96)); color: var(--nf, #fff);
+  box-shadow: inset 0 0 0 1px var(--nl, rgba(255,255,255,.12)), 0 10px 26px rgba(0,0,0,.35); max-width: 560px; margin: 0 auto; }
+#vn.on { display: flex; }
+#vn .h { font-size: 15px; font-weight: 600; }
+#vn textarea { width: 100%; box-sizing: border-box; min-height: 96px; max-height: 40vh; resize: vertical; border: 0; border-radius: 12px; padding: 10px; font: inherit;
+  font-size: 16px; line-height: 21px; color: #111; background: rgba(255,255,255,.92); }
+#vn .s { font-size: 13px; line-height: 17px; opacity: .8; min-height: 17px; }
+#vn .r { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+#vn .r button { height: 38px; padding: 0 16px; border: 0; border-radius: 19px; font: inherit; font-size: 15px; color: var(--nf); background: var(--lgf); box-shadow: var(--lgs); cursor: pointer; }
+#vn .r button.rec { color: #fff; background: #b94a48; }
+#orde { position: fixed; left: 50%; top: calc(108px + env(safe-area-inset-top)); z-index: 6; display: none; transform: translateX(-50%); width: max-content;
+  max-width: calc(100vw - 24px); padding: 9px 13px; border-radius: 14px; font-size: 14px; line-height: 18px; color: #fff; background: rgba(150,48,44,.94);
+  box-shadow: 0 8px 22px rgba(0,0,0,.3); cursor: pointer; white-space: pre-line; }
+#ord #ordv { position: fixed; right: calc(10px + env(safe-area-inset-right)); left: auto; top: calc(8px + env(safe-area-inset-top)); width: 44px; height: 44px; flex-basis: 44px; border-radius: 22px; }
 /* 1.31.15: плашка удержания - спрятать / изолировать деталь или модуль */
 #hm { position: fixed; left: 50%; top: 50%; z-index: 9; display: none; flex-direction: column; gap: 8px; padding: 10px 12px;
   border-radius: 22px; transform: translate(-50%, -50%); pointer-events: auto; }
@@ -706,7 +722,9 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 <div id="hwtip"><span></span><i></i></div>
 <div id="ordbar"><div class="tr"></div><div class="fl"></div><div class="th"></div></div>
 <div id="ofl"></div>
-<div id="ord"><button id="ordp" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5.6M11.2 6.2L5.4 12l5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordm" type="button" aria-label="Minimize"><svg viewBox="0 0 24 24"><path d="M12 5v13.4M6.2 12.8l5.8 5.8 5.8-5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><svg class="pz" viewBox="0 0 24 24"><path d="M8.6 6.2v11.6M15.4 6.2v11.6" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" fill="none"/></svg><svg class="py" viewBox="0 0 24 24"><path d="M8.6 6.4v11.2L17.8 12z" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><b></b></button><button id="ordn" type="button" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M5 12h13.4M12.8 6.2l5.8 5.8-5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button></div>
+<div id="ord"><button id="ordp" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5.6M11.2 6.2L5.4 12l5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordm" type="button" aria-label="Minimize"><svg viewBox="0 0 24 24"><path d="M12 5v13.4M6.2 12.8l5.8 5.8 5.8-5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><svg class="pz" viewBox="0 0 24 24"><path d="M8.6 6.2v11.6M15.4 6.2v11.6" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" fill="none"/></svg><svg class="py" viewBox="0 0 24 24"><path d="M8.6 6.4v11.2L17.8 12z" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><b></b></button><button id="ordn" type="button" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M5 12h13.4M12.8 6.2l5.8 5.8-5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button><button id="ordv" type="button" aria-label="Voice note"><svg style="fill:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div>
+<div id="vn"><div class="h"></div><textarea id="vnt" rows="4"></textarea><div class="s" id="vns"></div><div class="r"><button id="vnr" type="button"></button><button id="vnc" type="button"></button><button id="vno" type="button"></button></div></div>
+<div id="orde"></div>
 <div id="ofl2"></div><div id="zm"><button class="zb" id="zxr" type="button" aria-label="X-Ray">X</button><button class="zb" id="zpl" type="button" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button><button class="zb" id="zmn" type="button" aria-label="−"><svg viewBox="0 0 24 24"><path d="M4.5 12h15"/></svg></button></div>
 <div id="pw"></div>
 <div id="fc" class="gl"></div>
@@ -751,6 +769,7 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="lk-tex"><rect x="4" y="4" width="16" height="16" rx="3"/>
   <path d="M4.5 12.5l8-8M4.8 18.2L18.2 4.8M11.5 19.5l8-8"/></g><g class="lk-col"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".45"/></g>
   <g class="lk-mono"><rect x="4" y="4" width="16" height="16" rx="3"/></g></svg></button>
+<button id="vnb" class="fb" type="button" aria-label="Voice note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
 <button id="fcb" class="fb" type="button" aria-label="Hide fronts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="1.6"/><path d="M12 3.5v17M9.6 10.4v3.2M14.4 10.4v3.2"/></svg></button>
 <div id="hdm" class="hd" aria-label="Move section box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -775,6 +794,15 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.27 (05.12): ГОЛОСОВОЕ ЗАМЕЧАНИЕ - В SKETCHUP; ОШИБКИ СБОРКИ. Его 19:26 «…кнопка записи голоса… если монтажник
+// или сборщик увидели какую-то ошибку в проекте… Он должен поставить на паузу и записать… голосовое сообщение, которое переведется в
+// текст и выйдет мне комментарием, плашкой в SketchUp, независимо от того, какая модель… открыта», 19:57 «…Сам создавай»: кнопка
+// микрофона (в столбике слева; в сборке - справа сверху, сборка - на паузу): плашка - текст (речь в текст браузером: Safari / Chrome,
+// русский; нет распознавания - поле для диктовки с клавиатуры), «Запись», «Отправить»; к тексту - модель, модуль, деталь у камеры,
+// шаг. Отправка - в его скрипт Google (KTNium Inbox): файл в папке «KTNium Inbox» на Диске -> H:\, плашка в SketchUp (KTNium Notify).
+// Его 20:05 «…не ты должен мне об этом говорить, а сам плагин должен это знать и давать ошибку»: путь модуля на место не проходит
+// (нужен подъём выше потолка из-за поставленного модуля или детали) - ошибка сборки: плашка в сборке этого модуля (что мешает и на
+// сколько, что сделано во вьюере); тап - закрыть.
 // KTNium Viewer 1.31.26 (05.12): УДЕРЖАНИЕ - МОДУЛЬ: СПРЯТАТЬ / ИЗОЛИРОВАТЬ / ВОЙТИ; ДЕТАЛЬ: ИЗОЛИРОВАТЬ / СПРЯТАТЬ. Его 19:01 «…я
 // удерживаю на модуле, либо на детали. Если это модуль, у меня выходят 3 кнопки. Спрятать, изолировать, войти… Войти — это я вхожу в
 // этот модуль. Фасады не считаются в данном случае модулю. Фасады уходят, прячутся… когда я вхожу в модуль, то я могу там изолировать
@@ -2516,7 +2544,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
   const hasR = !!(K && K.report && Array.isArray(K.report.products));
   const hasN = !!(K && K.nest && ((K.nest.cols || []).length || (K.nest.addons || []).length));
   const hasF = facList().length > 0;   // 1.18.0: кнопка фасадов - если они есть
-  const all = [[hlBtn, !!root], [zwBtn, true], [msEl, true], [piBtn, true], [scEl, true], [lkEl, true], [fcBtn, hasF], [cmBtn, hasC], [rpBtn, hasR], [nsBtn, hasN]];   // 1.31.16 (его 16:39): «?» - первой в столбике
+  const all = [[hlBtn, !!root], [zwBtn, true], [msEl, true], [piBtn, true], [scEl, true], [lkEl, true], [fcBtn, hasF], [cmBtn, hasC], [rpBtn, hasR], [nsBtn, hasN], [$('vnb'), true]];   // 1.31.27: голосовое замечание   // 1.31.16 (его 16:39): «?» - первой в столбике
   const vis = all.filter(x => x[1]).map(x => x[0]), n = vis.length, av = window.innerWidth - 20;
   // 1.9.12: альбомный — кнопки слева двумя столбиками над лентой сцен (по порядку слева направо, сверху вниз), нижний ряд —
   // «+» и «−»; кнопка списка номеров — справа над лентой
@@ -2599,6 +2627,73 @@ window.addEventListener('resize', () => { if (K && root) fbPlace(); });
 window.addEventListener('resize', () => { if (ORD.free) setTimeout(ordFreeTop, 60); });   // 1.20.1: верхний лифт - у кнопки названия
 // 1.9.14: после поворота Safari отдаёт размер окна не сразу — раскладка кнопок ещё раз
 window.addEventListener('orientationchange', () => { for (const t of [300, 800]) setTimeout(() => { if (K && root) fbPlace(); }, t); });
+// ===== 1.31.27: ГОЛОСОВОЕ ЗАМЕЧАНИЕ (его 05.12 19:26) - текст и где он был -> скрипт Google «KTNium Inbox» -> Диск -> плашка в SketchUp =====
+const VN_URL = 'https://script.google.com/macros/s/AKfycbwEwwgBzzOirBnH1Rw8aJyyd0MxaAfgQPIqa-7YbfGHf_Kt0ePooaVpzcffdRFQEYPs5Q/exec', VN_K = 'ktn-in-5c81e7';
+const VN_L = RU ? { h: 'Замечание по проекту', ph: 'Скажите или напишите, что не так', rec: '● Запись', stop: '■ Стоп', cancel: 'Отмена', send: 'Отправить', talk: 'Говорите…', noSR: 'Распознавание речи здесь недоступно - нажмите микрофон на клавиатуре', sent: 'Отправлено', fail: 'Не отправлено: нет связи. Текст на месте - отправьте ещё раз', mic: 'Микрофон: ' }
+  : { h: 'Project note', ph: 'Say or type what is wrong', rec: '● Record', stop: '■ Stop', cancel: 'Cancel', send: 'Send', talk: 'Speak…', noSR: 'Speech recognition is not available here - use the keyboard microphone', sent: 'Sent', fail: 'Not sent: no connection. The text is kept - send again', mic: 'Microphone: ' };
+const VN = { rec: null, on: false, base: '' }, vnEl = $('vn'), vnT = $('vnt'), vnS = $('vns'), vnR = $('vnr');
+vnEl.querySelector('.h').textContent = VN_L.h; vnT.placeholder = VN_L.ph; vnR.textContent = VN_L.rec; $('vnc').textContent = VN_L.cancel; $('vno').textContent = VN_L.send;
+function vnCtx() {   // где он: модель, модуль, деталь у камеры, шаг
+  const c = { model: titleEl.querySelector('.tt').textContent || '', module: '', part: '', step: '' };
+  const numOf = o => { for (let z = o; z; z = z.parent) if (z.userData && z.userData.num !== undefined) return z.userData; return null; };
+  if (ORD.on && ORD.mods && ORD.mods[0]) c.module = String(ORD.mods[0].nm || '');
+  else if (HM.ent) { const D9 = ordAll().find(D => (byPid.get(D.pid) || []).includes(HM.ent.m)); c.module = D9 ? String(D9.nm) : String(HM.ent.m.name || ''); }
+  const e = ORD.on ? ORD.curShow : null, u9 = e && e.os && e.os[0] ? numOf(e.os[0].o) : null;
+  if (u9) c.part = String(u9.num) + (u9.nm ? ' · ' + u9.nm : '');
+  if (ORD.on && ORD.st) { const i9 = ORD.st.indexOf(e); c.step = (ORD.chain ? 'всё изделие ' + (ORD.chain.i + 1) + '/' + ORD.chain.L.length + ', ' : '') + 'шаг ' + (i9 >= 0 ? i9 + 1 : '-') + '/' + ORD.st.length + ', t ' + ORD.t.toFixed(1) + '/' + ORD.dur.toFixed(1); }
+  return c;
+}
+function vnOpen() {
+  if (ORD.on && !ORD.free && ORD.st && ORD.st.length) { ORD.goal = ORD.t; ORD.paused = true; ordIco(); }   // сборка - на паузу
+  vnS.textContent = '';
+  vnEl.classList.add('on');
+  vnRec(true);
+}
+function vnClose() { vnRec(false); vnEl.classList.remove('on'); }
+function vnRec(on) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (on && !SR) { vnS.textContent = VN_L.noSR; setTimeout(() => vnT.focus(), 50); return; }
+  if (!on) { if (VN.rec) { try { VN.rec.stop(); } catch (e) { /* уже стоит */ } } VN.on = false; vnR.textContent = VN_L.rec; vnR.classList.remove('rec'); return; }
+  if (VN.on) return;
+  let r;
+  try { r = new SR(); } catch (e) { vnS.textContent = VN_L.noSR; return; }
+  r.lang = RU ? 'ru-RU' : 'en-US';
+  r.continuous = true;
+  r.interimResults = true;
+  VN.base = vnT.value ? vnT.value.replace(/\s*$/, ' ') : '';
+  r.onresult = ev => {
+    let tmp = '';
+    for (let i = ev.resultIndex; i < ev.results.length; i++) { const t9 = ev.results[i][0].transcript; if (ev.results[i].isFinal) VN.base += t9.trim() + ' '; else tmp += t9; }
+    vnT.value = (VN.base + tmp).replace(/^\s+/, '');
+  };
+  r.onerror = ev => { vnS.textContent = VN_L.mic + (ev.error || ''); };
+  r.onend = () => { VN.on = false; vnR.textContent = VN_L.rec; vnR.classList.remove('rec'); if (vnS.textContent === VN_L.talk) vnS.textContent = ''; };
+  try { r.start(); } catch (e) { vnS.textContent = VN_L.mic + (e && e.message || e); return; }
+  VN.rec = r;
+  VN.on = true;
+  vnR.textContent = VN_L.stop;
+  vnR.classList.add('rec');
+  vnS.textContent = VN_L.talk;
+}
+async function vnSend() {
+  vnRec(false);
+  const text = vnT.value.trim();
+  if (!text) return;
+  const c = vnCtx();
+  try {
+    await fetch(VN_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ k: VN_K, text, model: c.model, module: c.module, part: c.part, step: c.step, url: location.href, dev: navigator.userAgent.slice(0, 200) }) });
+    vnS.textContent = VN_L.sent;
+    vnT.value = '';
+    setTimeout(vnClose, 900);
+  } catch (e) { vnS.textContent = VN_L.fail; }
+}
+$('vnb').addEventListener('click', e => { e.stopPropagation(); vnOpen(); });
+$('ordv').addEventListener('click', e => { e.stopPropagation(); vnOpen(); });
+vnR.addEventListener('click', e => { e.stopPropagation(); vnRec(!VN.on); });
+$('vnc').addEventListener('click', e => { e.stopPropagation(); vnClose(); });
+$('vno').addEventListener('click', e => { e.stopPropagation(); vnSend(); });
+for (const ev9 of ['pointerdown', 'pointerup', 'touchstart', 'wheel']) vnEl.addEventListener(ev9, e => e.stopPropagation(), { passive: true });
 // 1.18.0 (его 18:27 «…кнопку слева, которая прячет фасады»): фасады - детали «(ф)» (и фасады ящиков); нажал - спрятаны, кнопка
 // горит; ещё раз - на месте
 const fcBtn = $('fcb'), FAC = { root: null, list: [], hid: null };
@@ -9015,6 +9110,21 @@ function ordPzFocus(z, on) {   // 1.31.26: планка, что заходит, 
     dirty = true;
   }
 }
+// 1.31.27 (его 20:05): ошибка сборки - плашка: модуль, что мешает (модуль / деталь), подъём, до потолка, что сделано во вьюере
+function ordErrShow(er) {
+  const el = $('orde');
+  if (!er) { el.style.display = 'none'; return; }
+  const mm = v => Math.round(v * 1000);
+  const ws = er.by.map(r9 => {
+    const ps = [...r9.parts.keys()], one = ps.length === 1 && hwBare(ps[0]);
+    const what = one ? (RU ? 'деталь ' + ps[0].userData.num + ' («' + r9.A.D.nm + '»)' : 'part ' + ps[0].userData.num + ' (“' + r9.A.D.nm + '”)') : '«' + r9.A.D.nm + '»';
+    const fx = r9.fix === 'mod' ? (RU ? ' - во вьюере ставится после' : ' - shown after it') : r9.fix === 'part' ? (RU ? ' - во вьюере ставится после' : ' - shown after it') : (RU ? ' - не решено, проходит сквозь' : ' - unresolved, passes through');
+    return what + ': ' + mm(r9.h) + (RU ? ' мм' : ' mm') + fx;
+  });
+  el.textContent = (RU ? 'Ошибка сборки: «' + er.nm + '» не встаёт на место - до потолка ' + mm(Math.max(0, er.cap)) + ' мм, нужен подъём над:' : 'Assembly error: “' + er.nm + '” cannot reach its place - ' + mm(Math.max(0, er.cap)) + ' mm to the ceiling, lift needed over:') + '\n' + ws.join('\n');
+  el.style.display = 'block';
+}
+$('orde').addEventListener('click', e => { e.stopPropagation(); $('orde').style.display = 'none'; });
 function ordModPut(md, off) {
   md.off = off;
   md.P.position.copy(md.p0).add(off.clone().applyMatrix3(md.Li));
@@ -9268,6 +9378,7 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   for (const e of L) { e.mod = md; e.pn = pr.nm; e.prB = bb; e.ck = null; }
   const mi = { s: { k: 'mi' }, k: 'mi', T: [0, 0, 2.7], os: [], fol: [], mod: null, md, pr: D, pn: pr.nm };
   md.e = mi;
+  ordErrShow((ch || stg) && !wrapEl ? ((ch || stg).errs || []).find(er => er.pid === D.pid) : null);   // 1.31.27: ошибка сборки этого модуля
   if (pz9) {   // 1.31.26: заходит пазлом - камера к стыку, сноска; камера - не в поставленных модулях и не в этом
     const L9 = (ch || stg).L, me9 = L9.findIndex(m9 => m9.pid === D.pid), bxs = [bb.clone().expandByScalar(0.02)];
     for (const m9 of L9.slice(0, Math.max(0, me9))) { const n9 = (byPid.get(m9.pid) || [])[0]; if (n9) bxs.push(new THREE.Box3().setFromObject(n9)); }
@@ -11100,6 +11211,7 @@ function ordExit(keepCam, chainGo) {   // 1.30.0: chainGo - всё издели�
   ORD.preT = 0;
   ppDrop();   // 1.31.0: примерка ПП, сверление - прочь (комната - как была)
   for (const e of ORD.st || []) if (e.pz) ordPzFocus(e.pz, false);   // 1.31.26: материалы планки и упора - свои
+  if (!chainGo) ordErrShow(null);   // 1.31.27
   isoOff();   // 1.29.0
   ordFreeEnd();   // 1.19.0
   ORD.pu = ORD.curShow = null;   // 1.24.0
@@ -11314,6 +11426,19 @@ function ordChainOrder() {
     }
     return { h, by, pz };
   };
+  // 1.31.27 (его 20:05): ошибки сборки - путь модуля на место не проходит в порядке модели (подъём выше потолка)
+  const errs = [];
+  { const pl9 = [];
+    for (const D of out) {
+      const B = its.find(z => z.D === D), pb = [], Lf = lift(B, pl9, pb), cap = ceY !== undefined ? ceY - B.top : Infinity;
+      if (Lf.h > cap + 0.002) {
+        const by = new Map();
+        for (const [A, o9, h9] of pb) if (h9 > cap + 0.002) { const k9 = A.D.pid; const r9 = by.get(k9) || { A, h: 0, parts: new Map() }; r9.h = Math.max(r9.h, h9); r9.parts.set(o9, Math.max(r9.parts.get(o9) || 0, h9)); by.set(k9, r9); }
+        errs.push({ pid: D.pid, nm: String(D.nm || ''), cap, by: [...by.values()] });
+      }
+      pl9.push(B);
+    }
+  }
   let ord9 = out.slice();
   for (let it9 = 0; it9 < 8; it9++) {
     let mv9 = false;
@@ -11352,7 +11477,14 @@ function ordChainOrder() {
     }
     put.push(B);
   }
-  return { L: ord9, a9, top: tops, pz: pzs, ceY, dfs };
+  for (const er of errs) {   // что сделано во вьюере: модуль после этого, деталь после этого, или ничего (урезано потолком)
+    const iB = ord9.findIndex(D => D.pid === er.pid);
+    for (const r9 of er.by) {
+      const iA = ord9.findIndex(D => D.pid === r9.A.D.pid), ps = [...r9.parts.keys()];
+      r9.fix = iA > iB ? 'mod' : (ps.length && ps.every(o9 => dfs.some(z => z[0] === o9 && z[2] === er.pid)) ? 'part' : null);
+    }
+  }
+  return { L: ord9, a9, top: tops, pz: pzs, ceY, dfs, errs };
 }
 // 1.30.1 (его 03:13 «…Все доборы всегда в конце», «То что на магнитах всегда в конце»): добор и то, что на магнитах, - все детали
 // полосы (меньшая сторона пласти до 150 мм) и есть торец ПП (TF) или магнит; модуль с магнитами под фальш-планки (Секция) - не добор
@@ -12269,7 +12401,7 @@ function ordStageOf(D) {
   const r = ordChainOrder();
   if (!r || !r.L) return null;
   const i = r.L.findIndex(m => m.pid === D.pid);
-  return i < 0 ? null : { L: r.L, i, a9: r.a9, top: r.top, pz: r.pz };   // 1.31.26: и пазл
+  return i < 0 ? null : { L: r.L, i, a9: r.a9, top: r.top, pz: r.pz, errs: r.errs };   // 1.31.26: и пазл; 1.31.27: ошибки
 }
 // 1.31.19: модуль (из списка модулей), в котором узел o
 function ordModOfObj(o) {
@@ -12293,7 +12425,7 @@ function ordChainStart() {
   setTool(null);
   if (typeof foc !== 'undefined' && foc) focOff();
   ORD.mem = null;
-  ORD.chain = { L: r.L, i: 0, a9: r.a9, top: r.top, pz: r.pz, c0: ordCamNow() };   // 1.31.26: и пазл
+  ORD.chain = { L: r.L, i: 0, a9: r.a9, top: r.top, pz: r.pz, errs: r.errs, c0: ordCamNow() };   // 1.31.26: и пазл; 1.31.27: ошибки
   ordChainNext();
 }
 function ordChainNext() {
