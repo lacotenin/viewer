@@ -546,6 +546,16 @@ html, body { color: var(--nf); }
 #rp .p { box-shadow: 1px 0 0 #555; }
 #rp .rl .r { border-bottom-color: var(--nl); }
 #rp .rb button { background: var(--lgo); box-shadow: none; }
+/* 1.31.46 (его 06.12 01:28 «На плашке Список сд слева от кнопки копировать плюс и минус для увеличения стиля текста. При этом он должен
+   переноситься и вмещаться в плашку»): «+» и «−» - круглые, стеклом; шрифт списка - множитель --rpk (строки переносятся, вбок не листается) */
+#rp .rb button.fz { flex: none; width: 42px; padding: 0; display: flex; align-items: center; justify-content: center; touch-action: manipulation;
+  background: var(--lgf); box-shadow: inset 0 0 0 1px var(--nl); }
+#rp .rb button.fz svg { width: 22px; height: 22px; display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; pointer-events: none; }
+#rp .rb button.fz.off { opacity: .4; }
+#rp .rl h5 { font-size: calc(12px * var(--rpk, 1)); }
+#rp .rl .r { font-size: calc(15px * var(--rpk, 1)); gap: calc(12px * var(--rpk, 1)); }
+#rp .re { font-size: calc(15px * var(--rpk, 1)); }
+#rp .rw { overflow-x: hidden; }
 #ns .ph .tx { box-shadow: 0 0 0 1px #555; }
 #ns .dt i { background: rgba(255,255,255,.24); }
 #ns .dt i.on { background: var(--na); }
@@ -575,7 +585,7 @@ html, body { color: var(--nf); }
    сцен и номеров, название, шар — серое полупрозрачное стекло (56–64 %) со светлым кантом, размытия нет (как с 1.9.17);
    надписи и значки — цвет текста Night Mist (#f8f2ec) и на нажатом; у надписей на стекле тёмный ореол; поле раскроя — #444 */
 :root {
-  --lgf: linear-gradient(180deg, rgba(92,92,92,.64) 0%, rgba(66,66,66,.56) 58%, rgba(80,80,80,.60) 100%);
+  --lgf: linear-gradient(180deg, rgba(122,122,122,.64) 0%, rgba(96,96,96,.56) 58%, rgba(110,110,110,.60) 100%);   /* 1.31.46 (его 06.12 01:23 «Сд черный на кнопках посветлее»): +30 (было 92 / 66 / 80) */
   --lgo: linear-gradient(180deg, rgba(124,168,179,.82), rgba(92,129,139,.76));
   --lgs: inset 0 1px .5px rgba(255,255,255,.30), inset 0 -1px .5px rgba(255,255,255,.10), inset 0 0 0 .5px rgba(255,255,255,.16), 0 5px 14px rgba(0,0,0,.18), 0 1px 2px rgba(0,0,0,.14);
   --lgso: inset 0 1px .5px rgba(255,255,255,.40), inset 0 -1px .5px rgba(255,255,255,.14), 0 5px 14px rgba(40,66,74,.26), 0 1px 2px rgba(0,0,0,.14);
@@ -715,6 +725,14 @@ body:not(.ordon) #ordtc, body.ordfree #ordtc { display: none !important; }
 #ordco span, #hwtip span { display: block; max-width: 72vw; padding: 7px 12px; border-radius: 12px; font-size: 15px; line-height: 19px; font-weight: 600;
   color: var(--nf); background: var(--np); box-shadow: inset 0 0 0 1px var(--nl), 0 6px 16px rgba(0,0,0,.3); text-align: center; }
 #ordco i, #hwtip i { position: relative; display: block; width: 2px; height: 46px; margin: 0 auto; background: var(--nf); }
+/* 1.31.46 (его 06.12 01:23 «…черный на плашках инфо и подсказках должен быть как черный темы найт мист. Плашки подсказок тоже должны
+   увеличиваться как фотки»): плашки состава детали, сносок и подсказок - фон окна Night Mist (#262626, было - панель #2d2d2d); подсказка
+   нажимается - щипок, двойной тап, сдвиг (как фото), тап или свайп - прочь */
+#ordpp, #ordco span, #hwtip span { background: #262626; }
+#hwtip span { pointer-events: auto; touch-action: none; }
+/* 1.31.46 (его 06.12 01:32 «Удали кубик в сфере. А сферу покрась в акцент но прозрачность сохрани»): шар - стекло цвета акцента (меняется
+   с акцентом в палитре), прозрачность - как была (.58 / .52 / .56); кубика нет */
+#orb { background: var(--orbg, radial-gradient(circle at 34% 27%, rgba(180,214,222,.58) 0%, rgba(108,152,163,.52) 40%, rgba(64,98,107,.56) 100%)); }
 #ordco i:after, #hwtip i:after { content: ''; position: absolute; left: -8px; bottom: -9px; width: 14px; height: 14px; border-radius: 9px; border: 2px solid var(--nf);
   box-shadow: 0 0 0 1px rgba(0,0,0,.3), inset 0 0 0 1px rgba(0,0,0,.3); }
 body.ordon .fb, body.ordon #scenes, body.ordon #pw, body.ordon #zm, body.ordon #asm, body.ordon #asmc, body.ordon #vl, body.ordon #orb { display: none !important; }
@@ -848,7 +866,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="pw"></div>
 <div id="fc" class="gl"></div>
 <div id="sh"></div>
-<div id="rp" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div><div class="rb"><button type="button" data-w="list"></button></div><div class="pk"></div></div>
+<div id="rp" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div><div class="rb"><button type="button" class="fz" data-z="1" aria-label="A+"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button><button type="button" class="fz" data-z="-1" aria-label="A-"><svg viewBox="0 0 24 24"><path d="M5.5 12h13"/></svg></button><button type="button" data-w="list"></button></div><div class="pk"></div></div>
 <div id="ns" class="pn"><div class="ph"><i class="gr"></i><i class="tx"></i><b></b><span></span><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="dt"></div><div class="nv"><div class="nr"></div></div></div>
 <div id="cmt" class="gl"></div>
 <button id="cmb" class="fb" type="button" aria-label="Comment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -914,6 +932,24 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.46 (06.12): КНОПКИ СВЕТЛЕЕ, ПЛАШКИ - ЧЁРНЫЙ NIGHT MIST, ПОДСКАЗКА - КАК ФОТО; СПИСОК: «+» / «−»; КАРТА КРОЯ: НОМЕРА
+// ПРИ УВЕЛИЧЕНИИ; ШАР БЕЗ КУБИКА - АКЦЕНТОМ; СЦЕНЫ - ТЕНЬ У КРАЁВ ЛИФТА.
+// - его 01:23 «Сд черный на кнопках посветлее. А черный на плашках инфо и подсказках должен быть как черный темы найт мист. Плашки подсказок
+//   тоже должны увеличиваться как фотки»: стекло кнопок - на 30 светлее; плашки состава детали, сносок и подсказок - фон окна Night Mist
+//   #262626 (его тема в настройках KTNium; было - панель #2d2d2d); подсказка (тап по фурнитуре) - щипок до ×4, двойной тап ×2, сдвиг; тап
+//   или свайп по ней - прочь (photoZoom - общий с плашкой состава; сдвиг подсказки у края экрана - coPlace - вместе с увеличением).
+// - его 01:28 «На плашке Список сд слева от кнопки копировать плюс и минус для увеличения стиля текста. При этом он должен переноситься и
+//   вмещаться в плашку»: «+» и «−» слева от «Копировать» - шрифт списка ×0,8…×2,4 (помнится на телефоне), строки переносятся по ширине.
+// - его 01:25 «В карте кроя нет номеров у многих деталей. Можно стч при увеличении номера и отверстия появлялись?»: номер, отверстия и
+//   подписи кромок рисовались только у деталей крупнее 24 точек по обеим сторонам (лист 2070 по ширине экрана - деталь от 140 мм); теперь
+//   пороги - в точках экрана с увеличением: отпустил щипок - лист перерисован, у мелких деталей появились номер, отверстия и кромки
+//   (полоса 30 мм - примерно с ×5); линии отверстий - тонкие при любом увеличении.
+// - его 01:32 «Удали кубик в сфере. А сферу покрась в акцент но прозрачность сохрани»: кубика нет; шар - стекло цвета акцента (меняется с
+//   акцентом палитры), прозрачность - как была.
+// - его 01:31 «Сделай на сценах тень сверху и снизу как на лифте слева»: плашка сцены у верха и низа лифта - срезана и прозрачнее (насколько
+//   срезана), как кнопки столбика слева.
+// - его 01:29 «Сцены перестали прятаться»: здесь прячутся (свайп влево - вытащил, касание мимо - уехали; в книжном и альбомном, после
+//   тапа по сцене, палитры, сборки); на всякий случай - прячутся и по touchstart, и ширина плашки переснимается, если при замере была 0.
 // KTNium Viewer 1.31.45 (06.12): МАТЕРИАЛЫ В ПАЛИТРЕ. Его 01:16 «Сд в палитре чтоб можно было менять цвет материалов. А у текстурных яркость
 // контрастность и насыщенность. Но не забудь о дефолтных (как в модели)»: в плашке «Фон и цвета» - материалы модели кружками в ряд (по
 // числу граней, листаются вбок); выбрал простой - бегунки H, L, S меняют его цвет; текстурный - Я, К, Н (−100…100: яркость, контраст,
@@ -4829,7 +4865,8 @@ function rpOpen() {
     h += '<h5>' + htm(t) + '</h5>' + rs.map(r => '<div class="r"><span>' + htm(r.n) + '</span><b>' + htm(r.d) + '</b></div>').join('');
   });
   rpEl.querySelector('.rw').innerHTML = h ? '<div class="rl">' + h + '</div>' : '<div class="re">' + htm(RPU.empty) + '</div>';
-  rpEl.querySelector('.rb button').textContent = RU ? 'Копировать' : 'Copy';
+  rpEl.querySelector('.rb button[data-w]').textContent = RU ? 'Копировать' : 'Copy';
+  rpFsSet(rpFs);
   pnOpen(rpEl);
   rpBtn.classList.add('on');
 }
@@ -4844,7 +4881,29 @@ async function rpCopy(what) {
   pnToast(rpEl, (await clipPut(txt)) ? RPU.ok : RPU.no);
 }
 rpBtn.addEventListener('click', () => { if (pnIsOn(rpEl)) rpClose(); else rpOpen(); });
-rpEl.querySelectorAll('.rb button').forEach(b => b.addEventListener('click', () => rpCopy(b.getAttribute('data-w'))));
+rpEl.querySelectorAll('.rb button[data-w]').forEach(b => b.addEventListener('click', () => rpCopy(b.getAttribute('data-w'))));
+// 1.31.46 (его 06.12 01:28 «На плашке Список сд слева от кнопки копировать плюс и минус для увеличения стиля текста. При этом он должен
+// переноситься и вмещаться в плашку»): «+» / «−» - шрифт списка крупнее / мельче (ступени ×0,8…×2,4, помнится на телефоне); строки
+// переносятся по ширине плашки (вбок не листается); увеличение щипком (как фото) при этом - обратно в 1
+const RP_FS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.4], RP_FS_KEY = 'ktnViewerRpFs';
+let rpFs = 1;
+try { const v9 = parseFloat(localStorage.getItem(RP_FS_KEY)); if (RP_FS.includes(v9)) rpFs = v9; } catch (e) { /* без памяти - 1 */ }
+function rpFsSet(k) {
+  rpFs = RP_FS.includes(k) ? k : 1;
+  rpEl.style.setProperty('--rpk', String(rpFs));
+  rpEl.querySelectorAll('.rb button.fz').forEach(b => b.classList.toggle('off', +b.getAttribute('data-z') > 0 ? rpFs >= RP_FS[RP_FS.length - 1] : rpFs <= RP_FS[0]));
+  const w = rpEl.querySelector('.rw'), c = w && w.firstElementChild;
+  if (c && c._pz && (c._pz.s > 1.001 || c._pz.tx || c._pz.ty)) { c._pz.s = 1; c._pz.tx = c._pz.ty = 0; c.style.transform = ''; w.style.overflow = ''; }
+}
+function rpFsStep(d) {
+  const i = RP_FS.indexOf(rpFs), j = Math.max(0, Math.min(RP_FS.length - 1, (i < 0 ? 2 : i) + d));
+  if (RP_FS[j] === rpFs) return;
+  const w = rpEl.querySelector('.rw'), top = w ? w.scrollTop / Math.max(1, w.scrollHeight) : 0;   // то же место списка
+  rpFsSet(RP_FS[j]);
+  try { localStorage.setItem(RP_FS_KEY, String(rpFs)); } catch (e) { /* без памяти */ }
+  if (w) w.scrollTop = top * w.scrollHeight;
+}
+rpEl.querySelectorAll('.rb button.fz').forEach(b => b.addEventListener('click', () => rpFsStep(+b.getAttribute('data-z'))));
 pnTouch(rpEl, { sc: () => rpEl.querySelector('.rw'), zc: () => { const w = rpEl.querySelector('.rw'); return [w, w && w.firstElementChild]; }, close: () => rpClose() });   // 1.30.0: список - как фото
 // 1.10.1 (30.11): крестик в шапке окна — закрыть (на ПК мышью окно было не закрыть: свайп — пальцем, а кнопку «Отчёт» окно закрывает)
 function pnX(el, fn) {
@@ -4968,8 +5027,10 @@ function nsPrep(sh, cw) {   // лист — по ширине столбика: 
   const PAD = 1.5, TOP = 34, BOT = 12, sc = (cw - 2 * PAD) / w;
   return { poly, b, s: sc, PAD, TOP, cw, H: Math.ceil(TOP + l * sc + BOT), dpr: Math.min(window.devicePixelRatio || 1, 2) };
 }
+let NSZ = 1;   // 1.31.46: увеличение листа щипком (как фото) - мелкие детали получают номер, отверстия и кромки, как крупные
 function nsDraw(S) {
   const g = S.g, cv = S.cv, sc = g.s;
+  NSZ = Math.max(1, g.z || 1);
   cv.width = Math.round(g.cw * g.dpr);
   cv.height = Math.round(g.H * g.dpr);
   const ctx = cv.getContext('2d');
@@ -5004,7 +5065,7 @@ function nsPart(ctx, p, X, Y, sc, path) {
   const o = (p.ct || []).map(q => nsTrp(q, p));
   if (o.length < 3) return;
   const inn = (p.inner || []).map(l => l.map(q => nsTrp(q, p)));
-  const bb = nsBox(o), big = (bb[2] - bb[0]) * sc > 24 && (bb[3] - bb[1]) * sc > 24;
+  const bb = nsBox(o), big = (bb[2] - bb[0]) * sc * NSZ > 24 && (bb[3] - bb[1]) * sc * NSZ > 24;   // 1.31.46: на экране, с увеличением
   const fc = p.back ? [230, 120, 120, 1] : nsMat(p.mat);
   ctx.beginPath();
   path(o, true);
@@ -5049,16 +5110,17 @@ function nsMillDraw(ctx, p, X, Y, sc, path) {   // пазы и фрезеров�
 }
 function nsHoles(ctx, p, X, Y, sc) {
   const hs = p.holes || [];
-  if (!hs.length || sc < 0.03) return;
+  if (!hs.length || sc * NSZ < 0.03) return;
+  const Z9 = NSZ;   // 1.31.46: линии и малые радиусы - в точках экрана при любом увеличении
   ctx.strokeStyle = NSC.hole;
-  ctx.lineWidth = 0.8;
+  ctx.lineWidth = 0.8 / Z9;
   ctx.beginPath();
   hs.forEach(hh => {
     const lays = hh.lay || {};
     Object.keys(lays).forEach(ln => {
       if (NS_BEV.test(ln)) return;
       const v = lays[ln] || {};
-      (v.c || []).forEach(c => { const q = nsTrp([c[0], c[1]], p), r = Math.max(+c[2] * sc, 0.6), x = X(q[0]), y = Y(q[1]); ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
+      (v.c || []).forEach(c => { const q = nsTrp([c[0], c[1]], p), r = Math.max(+c[2] * sc, 0.6 / Z9), x = X(q[0]), y = Y(q[1]); ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
       (v.l || []).forEach(l => { const a = nsTrp([l[0], l[1]], p), c = nsTrp([l[2], l[3]], p); ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(c[0]), Y(c[1])); });
     });
   });
@@ -5069,20 +5131,20 @@ function nsHoles(ctx, p, X, Y, sc) {
     const lays = hh.lay || {};
     Object.keys(lays).forEach(ln => {
       if (!NS_THH.test(ln)) return;
-      ((lays[ln] || {}).c || []).forEach(c => { const q = nsTrp([c[0], c[1]], p), r = Math.max(+c[2] * sc, 0.6), x = X(q[0]), y = Y(q[1]); ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
+      ((lays[ln] || {}).c || []).forEach(c => { const q = nsTrp([c[0], c[1]], p), r = Math.max(+c[2] * sc, 0.6 / Z9), x = X(q[0]), y = Y(q[1]); ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
     });
   });
   ctx.fill();
   ctx.stroke();
   if ((K.nest.thhw || []).indexOf(p.mat) >= 0) {   // материал фасада — сквозные красным
     ctx.strokeStyle = '#e8261c';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2 / Z9;
     ctx.beginPath();
     hs.forEach(hh => {
       const lays = hh.lay || {};
       Object.keys(lays).forEach(ln => {
         if (!NS_THH.test(ln)) return;
-        ((lays[ln] || {}).c || []).forEach(c => { const q = nsTrp([c[0], c[1]], p), r = Math.max(+c[2] * sc, 1.5), x = X(q[0]), y = Y(q[1]); ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
+        ((lays[ln] || {}).c || []).forEach(c => { const q = nsTrp([c[0], c[1]], p), r = Math.max(+c[2] * sc, 1.5 / Z9), x = X(q[0]), y = Y(q[1]); ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
       });
     });
     ctx.stroke();
@@ -5152,7 +5214,7 @@ function nsBandHits(obs, mid, dir, nin, shf, tw, hb) {
 }
 function nsBands(ctx, p, o, fc, X, Y, sc) {
   const segs = p.segs || [];
-  if (!segs.length || 20 * sc < 5) return;
+  if (!segs.length || 20 * sc * NSZ < 5) return;   // 1.31.46: пороги - на экране, с увеличением
   const ink = fc && nsLum(fc) < 0.45 ? '#ffffff' : '#000000';
   let obs = null;
   segs.forEach(sg => {
@@ -5171,12 +5233,12 @@ function nsBands(ctx, p, o, fc, X, Y, sc) {
     ctx.font = nsFont(ht * sc);
     let tw = ctx.measureText(txt).width / sc;
     if (tw > ln * 0.6 && tw > 0) { ht *= (ln * 0.6) / tw; tw = ln * 0.6; }
-    if (ht * sc < 4.5) return;
+    if (ht * sc * NSZ < 4.5) return;
     if (!obs) obs = nsBandObs(p);
     let best = 0, bestN = -1;
     [1, 0.85, 0.7].some(f => {
       const h9 = ht * f, w9 = tw * f;
-      if (f < 1 && h9 * sc < 4.5) return true;
+      if (f < 1 && h9 * sc * NSZ < 4.5) return true;
       const room = (ln - w9) / 2 - 2, step = Math.max(4, Math.min(20, w9 * 0.15));
       for (let k = 0; k <= 80; k++) {
         const mg = Math.ceil(k / 2) * step;
@@ -5199,7 +5261,7 @@ function nsBands(ctx, p, o, fc, X, Y, sc) {
     ctx.textBaseline = top ? 'top' : 'alphabetic';
     ctx.fillStyle = ink;
     ctx.strokeStyle = ink;
-    ctx.lineWidth = Math.max(0.4, nsStem(ht * sc / 0.7));
+    ctx.lineWidth = Math.max(0.4 / NSZ, nsStem(ht * sc / 0.7));
     ctx.lineJoin = 'round';
     ctx.strokeText(txt, 0, 0);
     ctx.fillText(txt, 0, 0);
@@ -5212,7 +5274,7 @@ function nsLabel(ctx, p, fc, X, Y, sc) {
   if (!lb || typeof lb !== 'object' || !lb.at) return;
   const x = +p.x || 0, y = +p.y || 0, cxs = X(+lb.at[0] + x), cys = Y(+lb.at[1] + y);
   const hs = +lb.hs * sc, ws = +lb.ws * sc;
-  if (hs < 4) return;
+  if (hs * NSZ < 4) return;   // 1.31.46: пороги - на экране, с увеличением
   const r = hs / 2, hx = Math.max((ws - hs) / 2, 0), h = +lb.h * sc, ink = nsLum(fc) < 0.45 ? '#ffffff' : '#000000';
   const dr = lb.dir && lb.dir.length === 2 ? lb.dir : null, ang = dr ? -Math.atan2(+dr[1], +dr[0]) : 0;
   ctx.save();
@@ -5222,10 +5284,10 @@ function nsLabel(ctx, p, fc, X, Y, sc) {
   ctx.arc(hx, 0, r, -Math.PI / 2, Math.PI / 2);
   ctx.arc(-hx, 0, r, Math.PI / 2, Math.PI * 1.5);
   ctx.closePath();
-  ctx.lineWidth = Math.max(0.5, nsStem(Math.max(h, 3.5)));
+  ctx.lineWidth = Math.max(0.5 / NSZ, nsStem(Math.max(h, 3.5 / NSZ)));
   ctx.strokeStyle = ink;
   ctx.stroke();
-  if (h >= 3.5) {
+  if (h * NSZ >= 3.5) {
     ctx.font = nsFont(h, '600');
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
@@ -5244,7 +5306,7 @@ function nsLabel(ctx, p, fc, X, Y, sc) {
   const nm = lb.name;
   if (nm && nm.lines && nm.lines.length && nm.at) {
     const th = +nm.th * sc;
-    if (th >= 3.5) {
+    if (th * NSZ >= 3.5) {
       const nx = +nm.at[0] + x, ny = +nm.at[1] + y;
       ctx.font = nsFont(th);
       ctx.fillStyle = nsNoName(p) ? NSC.red : ink;   // без имени — красным
@@ -5332,9 +5394,10 @@ pnTouch(nsEl, {
     for (const S of x.cv) {
       const g = S.g;
       if (g.dpr0 === undefined) g.dpr0 = g.dpr;
-      const d1 = Math.min(g.dpr0 * s9, Math.sqrt(16e6 / Math.max(1, g.cw * g.H)));
-      if (Math.abs(d1 - g.dpr) < 0.05 && S.done) continue;
+      const d1 = Math.min(g.dpr0 * s9, Math.sqrt(16e6 / Math.max(1, g.cw * g.H))), z1 = Math.max(1, s9);
+      if (Math.abs(d1 - g.dpr) < 0.05 && Math.abs((g.z || 1) - z1) < 0.05 && S.done) continue;
       g.dpr = d1;
+      g.z = z1;   // 1.31.46 (его 06.12 01:25 «В карте кроя нет номеров у многих деталей. Можно стч при увеличении номера и отверстия появлялись?»)
       S.done = true;
       try { nsDraw(S); } catch (err) { console.error('nest draw', err); }
     }
@@ -6598,67 +6661,73 @@ function ordPpTog(on) {   // плашка состава детали у кап�
   el.style.display = 'block';
 }
 $('ordtc').addEventListener('click', e => { e.stopPropagation(); ordPpTog(); });
-// 1.31.42 (его 06.12 01:00 «Плашка с данными о детали должна увеличиваться как фотография»): плашка состава - щипок двумя пальцами -
-// крупнее / мельче (×1…×4, вокруг пальцев), крупная - водится одним пальцем, двойной тап - ×2 у пальца / обратно; тап - закрыть (как было)
-var PPZ = { s: 1, x: 0, y: 0, g: null, tapT: 0, last: 0, moved: false };
-function ppzA() { const el = $('ordpp'); return { x: el.offsetLeft - el.offsetWidth / 2, y: el.offsetTop }; }   // угол плашки без увеличения
-function ppzSet() {
-  const el = $('ordpp');
-  el.style.transformOrigin = '0 0';
-  el.style.transform = PPZ.s > 1.001 || Math.abs(PPZ.x) > 0.5 || Math.abs(PPZ.y) > 0.5 ? 'translateX(-50%) translate(' + PPZ.x.toFixed(1) + 'px,' + PPZ.y.toFixed(1) + 'px) scale(' + PPZ.s.toFixed(3) + ')' : '';
-}
-function ppzReset() { PPZ.s = 1; PPZ.x = PPZ.y = 0; PPZ.g = null; ppzSet(); }
-{
-  const ppEl = $('ordpp');
+// 1.31.42 (его 06.12 01:00 «Плашка с данными о детали должна увеличиваться как фотография»): плашка - щипок двумя пальцами - крупнее /
+// мельче (×1…×4, вокруг пальцев), крупная - водится одним пальцем, двойной тап - ×2 у пальца / обратно; тап - onTap (через 0,32 с - ждёт
+// второго тапа); 1.31.44: без увеличения свайп вверх-вниз - onSwipe; 1.31.46: одно на плашку состава и подсказку (photoZoom)
+function photoZoom(el, base, onTap, onSwipe) {
+  const Z = { s: 1, x: 0, y: 0, g: null, tapT: 0, last: 0, moved: false };
+  const set = () => {   // base - строка (сдвиг из CSS) или функция (сдвиг, который ставит код - подсказку у края экрана двигает coPlace)
+    const zt = Z.s > 1.001 || Math.abs(Z.x) > 0.5 || Math.abs(Z.y) > 0.5 ? 'translate(' + Z.x.toFixed(1) + 'px,' + Z.y.toFixed(1) + 'px) scale(' + Z.s.toFixed(3) + ')' : '';
+    const b = typeof base === 'function' ? base() || '' : zt && base ? base : '';
+    el.style.transformOrigin = '0 0';
+    el.style.transform = b && zt ? b + ' ' + zt : b || zt;
+  };
+  Z.set = set;
+  const A = () => { const r = el.getBoundingClientRect(); return { x: r.left - Z.x, y: r.top - Z.y }; };   // угол без увеличения
+  Z.reset = () => { Z.s = 1; Z.x = Z.y = 0; Z.g = null; clearTimeout(Z.tapT); Z.last = 0; set(); };
   const two = t => ({ mx: (t[0].clientX + t[1].clientX) / 2, my: (t[0].clientY + t[1].clientY) / 2, d: Math.max(10, Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)) });
-  ppEl.addEventListener('touchstart', e => {
+  el.addEventListener('touchstart', e => {
     const t = e.touches;
-    if (t.length >= 2) { const a = ppzA(), q = two(t); PPZ.g = { k: 2, d0: q.d, s0: PPZ.s, px: (q.mx - a.x - PPZ.x) / PPZ.s, py: (q.my - a.y - PPZ.y) / PPZ.s, a }; PPZ.moved = true; }
-    else if (t.length === 1) { PPZ.moved = false; PPZ.g = PPZ.s > 1.001 ? { k: 1, x0: t[0].clientX, y0: t[0].clientY, X0: PPZ.x, Y0: PPZ.y } : { k: 0, x0: t[0].clientX, y0: t[0].clientY }; }   // 1.31.44: k 0 - свайп закрыть
+    if (t.length >= 2) { const a = A(), q = two(t); Z.g = { k: 2, d0: q.d, s0: Z.s, px: (q.mx - a.x - Z.x) / Z.s, py: (q.my - a.y - Z.y) / Z.s, a }; Z.moved = true; }
+    else if (t.length === 1) { Z.moved = false; Z.g = Z.s > 1.001 ? { k: 1, x0: t[0].clientX, y0: t[0].clientY, X0: Z.x, Y0: Z.y } : { k: 0, x0: t[0].clientX, y0: t[0].clientY }; }
   }, { passive: true });
-  ppEl.addEventListener('touchmove', e => {
-    const g = PPZ.g, t = e.touches;
+  el.addEventListener('touchmove', e => {
+    const g = Z.g, t = e.touches;
     if (!g) return;
     if (g.k === 2 && t.length >= 2) {
       const q = two(t);
-      PPZ.s = Math.max(1, Math.min(4, g.s0 * q.d / g.d0));
-      PPZ.x = q.mx - g.a.x - PPZ.s * g.px; PPZ.y = q.my - g.a.y - PPZ.s * g.py;
-      ppzSet();
+      Z.s = Math.max(1, Math.min(4, g.s0 * q.d / g.d0));
+      Z.x = q.mx - g.a.x - Z.s * g.px; Z.y = q.my - g.a.y - Z.s * g.py;
+      set();
     } else if (g.k === 1 && t.length === 1) {
       const dx = t[0].clientX - g.x0, dy = t[0].clientY - g.y0;
-      if (Math.abs(dx) + Math.abs(dy) > 6) PPZ.moved = true;
-      PPZ.x = g.X0 + dx; PPZ.y = g.Y0 + dy;
-      ppzSet();
-    } else if (g.k === 0 && t.length === 1) {   // 1.31.44 (его 06.12 01:13 «Свайп по инфо плашке вверх или вниз должен закрывать её»): без увеличения
+      if (Math.abs(dx) + Math.abs(dy) > 6) Z.moved = true;
+      Z.x = g.X0 + dx; Z.y = g.Y0 + dy;
+      set();
+    } else if (g.k === 0 && t.length === 1) {
       const dx = t[0].clientX - g.x0, dy = t[0].clientY - g.y0;
-      if (Math.abs(dx) + Math.abs(dy) > 6) PPZ.moved = true;
-      if (Math.abs(dy) > 40 && Math.abs(dy) > 1.5 * Math.abs(dx)) { PPZ.g = null; clearTimeout(PPZ.tapT); ordPpTog(false); }
+      if (Math.abs(dx) + Math.abs(dy) > 6) Z.moved = true;
+      if (onSwipe && Math.abs(dy) > 40 && Math.abs(dy) > 1.5 * Math.abs(dx)) { Z.g = null; clearTimeout(Z.tapT); onSwipe(); }
     }
     if (e.cancelable) e.preventDefault();
   }, { passive: false });
-  ppEl.addEventListener('touchend', e => {
+  el.addEventListener('touchend', e => {
     const t = e.touches;
-    if (!t.length) { PPZ.g = null; if (PPZ.s <= 1.001) ppzReset(); }
-    else if (t.length === 1 && PPZ.s > 1.001) PPZ.g = { k: 1, x0: t[0].clientX, y0: t[0].clientY, X0: PPZ.x, Y0: PPZ.y };
+    if (!t.length) { Z.g = null; if (Z.s <= 1.001) Z.reset(); }
+    else if (t.length === 1 && Z.s > 1.001) Z.g = { k: 1, x0: t[0].clientX, y0: t[0].clientY, X0: Z.x, Y0: Z.y };
   }, { passive: true });
-  ppEl.addEventListener('click', e => {
+  el.addEventListener('click', e => {
     e.stopPropagation();
-    if (PPZ.moved) { PPZ.moved = false; return; }   // щипок или сдвиг - не тап
+    if (Z.moved) { Z.moved = false; return; }   // щипок или сдвиг - не тап
     const now = performance.now();
-    if (now - PPZ.last < 320) {   // двойной тап
-      clearTimeout(PPZ.tapT);
-      PPZ.last = 0;
-      if (PPZ.s > 1.001) { ppzReset(); return; }
-      const a = ppzA(), px = (e.clientX - a.x - PPZ.x) / PPZ.s, py = (e.clientY - a.y - PPZ.y) / PPZ.s;
-      PPZ.s = 2; PPZ.x = e.clientX - a.x - 2 * px; PPZ.y = e.clientY - a.y - 2 * py;
-      ppzSet();
+    if (now - Z.last < 320) {   // двойной тап
+      clearTimeout(Z.tapT);
+      Z.last = 0;
+      if (Z.s > 1.001) { Z.reset(); return; }
+      const a = A(), px = (e.clientX - a.x - Z.x) / Z.s, py = (e.clientY - a.y - Z.y) / Z.s;
+      Z.s = 2; Z.x = e.clientX - a.x - 2 * px; Z.y = e.clientY - a.y - 2 * py;
+      set();
       return;
     }
-    PPZ.last = now;
-    clearTimeout(PPZ.tapT);
-    PPZ.tapT = setTimeout(() => { PPZ.last = 0; ordPpTog(false); }, 320);
+    Z.last = now;
+    clearTimeout(Z.tapT);
+    Z.tapT = setTimeout(() => { Z.last = 0; if (onTap) onTap(); }, 320);
   });
+  for (const ev9 of ['pointerdown', 'pointerup', 'touchstart']) el.addEventListener(ev9, e => e.stopPropagation(), { passive: true });
+  return Z;
 }
+var PPZ = photoZoom($('ordpp'), 'translateX(-50%)', () => ordPpTog(false), () => ordPpTog(false));
+function ppzReset() { PPZ.reset(); }
 for (const ev9 of ['pointerdown', 'pointerup', 'touchstart']) { $('ordtc').addEventListener(ev9, e => e.stopPropagation(), { passive: true }); $('ordpp').addEventListener(ev9, e => e.stopPropagation(), { passive: true }); }
 function ordCapOf(e, i) {
   const n = ORD.st.length - (ORD.mod ? 1 : 0), L = ORD_L, h = (i + 1) + ' / ' + n + ' · ', pn = e.pn ? ' · ' + e.pn : '';   // 1.16.0: и изделие
@@ -7412,10 +7481,13 @@ function hwTipTap(x, y) {
   HWT.o = r.o;
   HWT.p = r.p;
   HWT.t = performance.now();
+  if (!HTZ) { const sp = hwTipEl.firstChild; HTZ = photoZoom(sp, () => (sp._bx ? 'translateX(' + sp._bx + 'px)' : ''), hwTipHide, hwTipHide); sp._pz = HTZ; }   // 1.31.46
+  else HTZ.reset();
   if (hwTipEl.firstChild.textContent !== r.txt) hwTipEl.firstChild.textContent = r.txt;
   hwTipTick();
 }
-function hwTipHide() { HWT.on = false; HWT.o = null; hwTipEl.style.display = 'none'; }
+function hwTipHide() { HWT.on = false; HWT.o = null; hwTipEl.style.display = 'none'; if (typeof HTZ !== 'undefined' && HTZ) HTZ.reset(); }
+var HTZ = null;   // 1.31.46: подсказка - как фото (щипок, двойной тап, сдвиг; тап или свайп - прочь)
 function hwTipTick() {
   if (!HWT.on) return;
   if (!HWT.o || !shown(HWT.o)) { hwTipHide(); return; }   // 1.29.0 (его 02:06 «…исчезать сама не должна. Только при сдвиге или касании»): без 5 с
@@ -9827,7 +9899,9 @@ function coPlace(el, x, y) {
   el.style.top = Math.max(120, Math.min(H - 130, y)) + 'px';
   el.style.display = 'block';
   const w = sp.offsetWidth, dx = Math.max(0, 8 - (xx - w / 2)) + Math.min(0, W - 8 - (xx + w / 2));
-  sp.style.transform = Math.abs(dx) > 0.5 ? 'translateX(' + Math.round(dx) + 'px)' : '';
+  sp._bx = Math.abs(dx) > 0.5 ? Math.round(dx) : 0;
+  if (sp._pz) sp._pz.set();   // 1.31.46: подсказка - как фото: сдвиг у края + увеличение
+  else sp.style.transform = sp._bx ? 'translateX(' + sp._bx + 'px)' : '';
 }
 // ===== 1.18.0: СБОРКА МОДУЛЯ (его 03.12 18:27-18:33) =====
 // «…чтобы мы в мини-модели могли выделять модули. Допустим, вот мы нажимаем на кнопку «Сборка». После этого у нас мы можем
@@ -13786,6 +13860,8 @@ function accApply() {   // акцент: переменные страницы (
   const a = BGS.acc, [h, l, s9] = rgb2hls(a), dk = hls2rgb(h, Math.max(0, l - 8), s9);
   const R = document.documentElement.style;
   R.setProperty('--na', bgCss(a)); R.setProperty('--nd', bgCss(dk)); R.setProperty('--lgo', 'linear-gradient(180deg, ' + bgCss(a) + ', ' + bgCss(dk) + ')');
+  const ra = (c, al) => 'rgba(' + c.map(v => Math.max(0, Math.min(255, Math.round(v)))).join(',') + ',' + al + ')';   // 1.31.46: шар - стекло акцента
+  R.setProperty('--orbg', 'radial-gradient(circle at 34% 27%, ' + ra(hls2rgb(h, Math.min(100, l + 22), s9), .58) + ' 0%, ' + ra(a, .52) + ' 40%, ' + ra(hls2rgb(h, Math.max(0, l - 18), s9), .56) + ' 100%)');
   const st = document.querySelectorAll('#oca stop');
   if (st.length >= 3) { st[0].setAttribute('stop-color', bgCss(hls2rgb(h, Math.min(100, l + 22), s9))); st[1].setAttribute('stop-color', bgCss(a)); st[2].setAttribute('stop-color', bgCss(hls2rgb(h, Math.min(100, l + 12), s9))); }
   const c = bgC(a);
@@ -14068,11 +14144,17 @@ const SPAD = 10, SGAP = 8;   // поля, зазор
 function swLayout() {   // 1.31.32: столбиком; 1.31.35 (его 23:28 «Порядок сцен сверху вниз»): первая - сверху (X - от верха лифта)
   const Wd = $('sw');
   if (!Wd || !SW.n) return;
-  const bs = Wd.children, s = SW.s;
+  const bs = Wd.children, s = SW.s, A9 = SW.A || Wd.clientHeight || 1;
   for (let i = 0; i < SW.n && i < bs.length; i++) {
     const y = SW.X[i] - s;
+    if (!(SW.w[i] > 0)) SW.w[i] = bs[i].offsetWidth;   // 1.31.46: ширина не снялась (сцены были скрыты при замере) - снять сейчас
     const p = SW.p[i], x = Math.max(0, (SW.w[i] || 0) - SW_STUB) * SW.hk;   // 1.31.37: спрятаны - вправо, на виду SW_STUB
     bs[i].style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)' + (Math.abs(p - 1) > 1e-4 ? ' scale(' + p.toFixed(4) + ')' : '');
+    // 1.31.46 (его 06.12 01:31 «Сделай на сценах тень сверху и снизу как на лифте слева»): у верха и низа лифта плашка срезана и прозрачнее
+    // (на сколько срезана - настолько прозрачнее), как кнопки столбика слева (fbLay)
+    const ct = Math.max(0, -y), cb = Math.max(0, y + SW_H - A9), f = 1 - (ct + cb) / SW_H;
+    bs[i].style.opacity = f < 1 ? Math.max(0, f).toFixed(3) : '';
+    bs[i].style.visibility = f > 0.02 ? '' : 'hidden';
   }
   Wd.parentNode.classList.toggle('hid', SW.hk > 0.001);
 }
@@ -14083,12 +14165,15 @@ function swHide(on) {   // 1.31.37: сцены - спрятать (вправо)
   SW.ht = on ? 1 : 0;
   swKick();
 }
-document.addEventListener('pointerdown', e => {   // 1.31.37: начали работу (касание мимо сцен) - сцены прячутся
+function swAway(e) {   // 1.31.37: начали работу (касание мимо сцен) - сцены прячутся
   if (SW.hid) return;
   const S9 = $('scenes');
   if (S9 && e.target && S9.contains(e.target)) return;
   swHide(true);
-}, true);
+}
+document.addEventListener('pointerdown', swAway, true);
+// 1.31.46 (его 06.12 01:29 «Сцены перестали прятаться»; здесь не повторилось): запасной путь - и по касанию (если телефон не дал pointerdown)
+document.addEventListener('touchstart', swAway, { capture: true, passive: true });
 // у краёв — резинка (как в iOS)
 const swRb = d => { const A = Math.max(1, SW.A); return (1 - 1 / (d * 0.55 / A + 1)) * A; };
 const swRbInv = y => { const A = Math.max(1, SW.A); y = Math.min(y, A * 0.999); return (A / 0.55) * (1 / (1 - y / A) - 1); };
@@ -14583,29 +14668,9 @@ const orbEl = $('orb');
 // 1.11.8: кубик в шаре — оси кубика = оси модели; видимые грани (до трёх) рисуются в svg шара по повороту камеры, свет слева
 // сверху спереди (в осях экрана): верхняя грань светлее, боковые темнее; ребро 15 px (габарит решётки 1.11.7 × 1,5 — по диагонали)
 let orbCubeKey = '';
-function orbCube() {
+function orbCube() {   // 1.31.46 (его 06.12 01:32 «Удали кубик в сфере»): кубика нет - шар пустой (были грани по повороту камеры, 1.11.8-1.11.10)
   const g = document.getElementById('ocg');
-  if (!g || typeof cam === 'undefined') return;
-  let acc = false;
-  try { acc = !!parB; } catch (e) {}   // 1.11.9: ровный вид шаром - кубик акцентом
-  const q = cam.quaternion, key = [q.x, q.y, q.z, q.w].map(v => v.toFixed(3)).join(',') + (acc ? 'a' : '');
-  if (key === orbCubeKey) return;
-  orbCubeKey = key;
-  const inv = q.clone().invert(), A = 8.5, L = new V3(-0.45, 0.65, 0.62).normalize();   // 1.11.10: ребро 17 px (было 15)
-  // 1.11.9: стекло - сперва задние грани (бледно, видны сквозь передние), потом передние; ровный вид шаром - акцент
-  let hb = '', hf = '';
-  for (const n of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
-    const nw = new V3(n[0], n[1], n[2]), nv = nw.clone().applyQuaternion(inv);
-    if (Math.abs(nv.z) <= 0.02) continue;   // грань ребром к экрану
-    const u = new V3(n[1], n[2], n[0]), w = new V3().crossVectors(nw, u);
-    const pts = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => nw.clone().addScaledVector(u, a).addScaledVector(w, b).multiplyScalar(A).applyQuaternion(inv));
-    const P = '<polygon points="' + pts.map(p => (18 + p.x).toFixed(2) + ',' + (18 - p.y).toFixed(2)).join(' ') + '"';
-    const lt = Math.max(0, nv.dot(L));
-    if (nv.z < 0) hb += P + ' fill="url(#' + (acc ? 'oca' : 'ocw') + ')" fill-opacity="' + (acc ? '.10' : '.12') + '" stroke="rgba(52,55,58,.38)"/>';   // 1.11.10: рёбра тёмно-серые
-    else hf += P + ' fill="url(#' + (acc ? 'oca' : 'ocw') + ')" fill-opacity="' + (acc ? 0.66 + 0.3 * lt : 0.30 + 0.48 * lt).toFixed(3) + '" stroke="rgba(52,55,58,.95)"/>';
-  }
-  const h = hb + hf;
-  g.innerHTML = h;
+  if (g && g.firstChild) g.textContent = '';
 }
 window.__oc = () => document.getElementById('ocg').innerHTML;
 let orbD = null, orbTap = 0, parB = false;   // 1.9.26: orbTap — время прошлого тапа по шару; parB — ровный вид шаром
