@@ -568,12 +568,14 @@ html, body { color: var(--nf); }
   box-shadow: inset 0 0 0 1px var(--nl, rgba(255,255,255,.12)), 0 10px 26px rgba(0,0,0,.35); }
 #ordq button, #ordxq button { padding: 11px 16px; border: 0; border-radius: 14px; font: inherit; font-size: 17px; line-height: 21px; color: var(--nf); background: var(--lgf);
   box-shadow: var(--lgs); text-align: left; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-#ordq #ordqa { background: var(--lgo); box-shadow: var(--lgso); color: #fff; }
+/* 1.31.23 (его 18:39 «…не должно быть такого, что одна цветная, а другая нет. Там вообще не нужен цвет. Просто 2 кнопки»): обе кнопки
+   плашки - одинаковые, без цвета (была цветной «Всё изделие») */
 /* 1.30.0 (его 02:47 «При нажатии на крестик должна выходить плашка Свернуть? И Закрыть?»): плашка крестика сборки - над ним */
-#ordxq { position: fixed; right: calc(10px + env(safe-area-inset-right)); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 6; display: none;
+/* 1.31.23 (его 18:39): под крестиком справа сверху (был справа внизу, над ним) */
+#ordxq { position: fixed; right: calc(10px + env(safe-area-inset-right)); top: calc(58px + env(safe-area-inset-top)); z-index: 6; display: none;
   flex-direction: column; gap: 8px; padding: 10px; border-radius: 18px; background: var(--np, rgba(40,40,42,.94));
   box-shadow: inset 0 0 0 1px var(--nl, rgba(255,255,255,.12)), 0 10px 26px rgba(0,0,0,.35); }
-#ordxq #ordxm { background: var(--lgo); box-shadow: var(--lgso); color: #fff; }
+/* 1.31.23: «Свернуть» - без цвета, как «Закрыть» */
 #ord { position: fixed; left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right));
   bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 5; display: none; height: 40px; align-items: center; justify-content: center;
   gap: 12px; }   /* 1.31.8: на месте ленты сцен (её низ 12, высота 40) */   /* 1.14.0: стрелки - по центру, выход - справа */
@@ -599,7 +601,8 @@ html, body { color: var(--nf); }
 body.ordon.ordmin #orb { display: block !important; bottom: calc(72px + env(safe-area-inset-bottom)) !important; }   /* 1.31.8: как в обычном режиме */   /* 1.14.0: свёрнута - шар над кнопкой (над подписью) и «+ / −» сбоку */
 body.ordon.ordmin #zm { display: flex !important; }
 #ord #ordn { background: var(--lgo); box-shadow: var(--lgso); color: #fff; }   /* 1.14.0: «вперёд» - главная */
-#ord #ordx { position: absolute; right: 0; top: 0; width: 40px; height: 40px; flex-basis: 40px; border-radius: 20px; }   /* 1.31.8: вровень с капсулами */
+#ord #ordx { position: fixed; right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); width: 40px; height: 40px;
+  flex-basis: 40px; border-radius: 20px; }   /* 1.31.23 (его 18:39 «…кнопку закрыть. Перенеси вверх-вправо»): справа сверху (была справа внизу, вровень с капсулами) */
 #ord button.off { opacity: .4; }
 /* 1.31.16 (его 16:39): деталь у камеры и в полёте на место - сверху посередине капсула с номером, как на детали, под ней имя */
 /* 1.31.17 (его 16:49 «…не нужна никакая подложка белая… капсулу в 2 раза толще линию, чем она на детали, а числа наоборот… тоньше…
@@ -768,6 +771,10 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.23 (05.12): КРЕСТИК СБОРКИ - СПРАВА СВЕРХУ, ПЛАШКИ - БЕЗ ЦВЕТА. Его 18:39 «Так, кнопку закрыть. Перенеси вверх-
+// вправо. Плашки, которые выходят, когда я нажимаю «Закрыть» или нажимаю «Режим сборки»… не должно быть такого, что одна цветная, а
+// другая нет. Там вообще не нужен цвет. Просто 2 кнопки и все»: крестик сборки (и выбора модуля) - справа сверху, его плашка «Свернуть /
+// Закрыть» - под ним; кнопки плашек «Всё изделие / Выбрать модуль/элемент» и «Свернуть / Закрыть» - одинаковые, без цвета.
 // KTNium Viewer 1.31.22 (05.12): ШКАНТЫ ОТЛОЖЕННЫХ ПЛАНОК. В 1.31.21 планка в зоне стяжки вставала без шкантов (шканты между деталями
 // поставленного модуля не строятся): теперь шканты отложенной планки - в большей детали её шва (боковина), на виду вместе с планкой,
 // когда та появляется сбоку и встаёт на место.
