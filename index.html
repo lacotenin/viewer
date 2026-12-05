@@ -741,6 +741,20 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.3 (05.12): ЛОЖНЫЕ САМОРЕЗЫ D4 И KEKU, КЛОНЫ - КРУПНО, ШЕСТИГРАННИК 4 ММ, ШОВ - НЕ ГОЛОВКА ЗА ГОЛОВКОЙ.
+// Его 12:00 «…эти отверстия, которые находятся напротив отверстий направляющих, это для того, чтобы из тумбы крепить фальшпланку»,
+// 12:14 «…ты показываешь 2 самореза, которые закручивают бок в полку, но это не так. Там есть отверстие в зоне полок D4, через которые
+// 2 секции… будут стягиваться»: сквозные Ø4 «...4...thh...Hole» - стяжка с соседним модулем (фальшпланка из тумбы, стяжка секций);
+// внутри модуля саморезом не идут (щуп за пластью находил ящик в 5 мм у бока тумбы и маленькую полку у бока секции). И сосед для
+// конфирмата и самореза - вплотную, до 3 мм от пласти (щуп - 6 мм). 12:05 «…цоколь закручивается на конфирмата через кеку? Там же
+// есть отдельное отверстие для саморезов. D4»: метки Ø3 × 3 под телом Keku (половинки на задней пласти планок цоколя и под дном
+// тумб) - шурупы самого Keku; правило 1.30.4 «метка Ø3 × 3 - саморез сквозь деталь в соседа» вело их сквозь планку в цоколь.
+// 12:08 «…на планке за ручкой пропущены предпоследние 3 планки приближения камеры к крепежу», 12:10 «Деталь 21. Пропущено
+// приближение»: правило 1.30.3 «клон - без крупных планов» узнавало клон по одному габариту (деталь 21 - как 38, планки 80, 114,
+// 100 - как 51, 115, 82) - снято, крупный план у каждой детали (одинаковые, что ставятся разом, - как были). 12:06 «…диаметр
+// шестигранника на шляпке конфирмата… какой-то маленький»: было 3,6 мм под ключ, теперь 4 мм (конфирмат 7 × 50: головка Ø10,
+// шестигранник SW4 - Würth, Häfele, Hettich). 12:03 «…поверни его немножко, чтобы визуально конфирматы не прятались друг за
+// другом»: вид вдоль шва - головки на экране врозь (между соседними - не меньше их радиуса), угол к линии шва - до 56°.
 // KTNium Viewer 1.31.2 (05.12): ШОВ - ЦЕЛИКОМ В ПЕРСПЕКТИВЕ. Его 11:44 «…весь шов входил в кадр, но таким образом, чтобы
 // конфирмат, который передний, он был как сейчас размером, хорошо, чтобы его было видно, а остальные как бы уходили вдаль, в
 // перспективу, но тоже, чтобы они были видны»: вид вдоль шва (1.30.3) почти не срабатывал - камера только в двух плоскостях, ряд на
@@ -6209,7 +6223,7 @@ function hwInit() {
   HW.head = tex(g => {   // головка конфирмата: шестигранник
     g.fillStyle = '#26292c';
     g.beginPath();
-    for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g.lineTo(128 + 54 * Math.cos(a), 128 + 54 * Math.sin(a)); }
+    for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g.lineTo(128 + 60 * Math.cos(a), 128 + 60 * Math.sin(a)); }   // 1.31.3: SW4 (было 54 px - 3,6 мм)
     g.closePath();
     g.fill();
     g.lineWidth = 8; g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(128, 128, 118, 0, Math.PI * 2); g.stroke();
@@ -6555,6 +6569,11 @@ function hwBuild(roots, a9) {
   }
   ORD.dowsAll = dows;   // 1.18.1: шканты - препятствия на пути деталей
   // конфирмат - метка: на оси сквозного Ø8; головка - на наружной пласти; 1.16.0: и саморезы склейки
+  // 1.31.3 (его 12:05): метки Ø3 под телом Keku (половинка на детали или рядом в модуле) - шурупы Keku, не саморез сквозь деталь
+  const kk9 = [];
+  for (const R of roots) R.traverse(z => { if (/Keku/i.test(String((z.userData && z.userData.nm) || z.name || '')) && !kk9.some(k => k.o === z)) kk9.push({ o: z, b: new THREE.Box3().setFromObject(z).expandByScalar(0.004) }); });
+  for (const h of H) if (h.k === 'scrm' && kk9.some(k => k.b.containsPoint(h.cw))) h.keku = true;
+  ORD.keku = kk9;
   const confs = [], pbs = new Set();
   for (const e of ORD.st) for (const x of e.os) {
     if (e.k === 'p') pbs.add(x.o);
@@ -6565,10 +6584,16 @@ function hwBuild(roots, a9) {
   const sdn = [], sArea = o => { const b = ordLocalBox(o), z = b.isEmpty() ? [0, 0, 0] : b.getSize(new V3()).toArray().sort((p9, q9) => q9 - p9); return z[0] * z[1]; };
   for (const f of H) {
     if (f.k !== 'conf' && f.k !== 'scr' && f.k !== 'scrm') continue;
+    if (f.keku) continue;   // 1.31.3: шуруп Keku
     const sm9 = f.k === 'scrm';   // 1.30.4: метка самореза - головка здесь, саморез сквозь деталь в соседа
     const pr = sm9 ? f.cw.clone().addScaledVector(f.nw, -(f.th + 0.006)) : f.cw.clone().addScaledVector(f.nw, 0.006), q = pbx.find(z => z.o !== f.o && !z.lb.isEmpty() && z.lb.containsPoint(pr.clone().applyMatrix4(z.inv)));
     if (!q) continue;   // эта пласть ни к чему не прилегает - головка здесь, пара - с другой стороны
-    if (f.s === -2 && hwStepOf(q.o) === -2) continue;   // 1.30.4: между соседями - уже стоит
+    const qs9 = hwStepOf(q.o);
+    if (f.s === -2 && qs9 === -2) continue;   // 1.30.4: между соседями - уже стоит
+    // 1.31.3 (его 12:00, 12:14): сквозное Ø4 «...4...thh...Hole» - стяжка с соседним модулем; внутри модуля - не саморез
+    if (f.k === 'scr' && /\.\.\.4\.\.\.thh\.\.\.Hole$/i.test(String(f.nm || '')) && f.s !== -2 && qs9 !== -2) continue;
+    const pr3 = sm9 ? f.cw.clone().addScaledVector(f.nw, -(f.th + 0.003)) : f.cw.clone().addScaledVector(f.nw, 0.003);
+    if (!q.lb.containsPoint(pr3.applyMatrix4(q.inv))) continue;   // 1.31.3: сосед - вплотную (до 3 мм), не через зазор
     const u = sm9 ? f.nw.clone().negate() : f.nw.clone();
     if ((f.s === -2 || hwStepOf(q.o) === -2) && !hwCrossOk(f, q.o, H, u, sm9 ? f.cw.clone().addScaledVector(u, f.th) : f.cw)) continue;   // 1.31.1: к соседу - с ответкой
     let Hd = sm9 ? f.cw.clone() : f.cw.clone().addScaledVector(u, -f.th), pass = f.th;   // в материал соседа; головка - на наружной пласти
@@ -6932,7 +6957,7 @@ function hwRowCam(L, c0, f, i) {
   ps.sort((p, q) => Math.abs(q.y) - Math.abs(p.y));
   let best = null, bs = Infinity;
   for (const dk of [1.0, 1.15, 1.3, 1.6]) {
-    for (const th of [24, 32, 18, 12, 40]) for (const p of ps) {
+    for (const th of [32, 40, 24, 48, 18, 56]) for (const p of ps) {   // 1.31.3: и круче к линии - головки врозь
       const a = th * Math.PI / 180, E = M0.clone().addScaledVector(dv, -Math.cos(a) * d0 * dk).addScaledVector(p, Math.sin(a) * d0 * dk);
       if (occ.some(b => b.containsPoint(E)) || blocked(E, head(c0))) continue;
       for (const k of [0.45, 0.3, 0.6, 0.15]) {
@@ -6946,15 +6971,29 @@ function hwRowCam(L, c0, f, i) {
         if (its.some(c => c !== c0 && !(inF(mid(c)) && inF(head(c))))) continue;   // весь шов - в кадре
         const nHid = its.filter(c => c !== c0 && blocked(E, head(c))).length;
         const s0 = pr(M0), s1 = pr(Mf), an = Math.atan2(Math.abs(s1[0] - s0[0]), Math.abs(s1[1] - s0[1]));   // 0 - ряд вдоль экрана
-        const sc = nHid * 3 + (dk - 1) * 4 + an * 1.5 + Math.abs(th - 26) / 60;
-        if (sc < bs) { bs = sc; best = { E, T: E.clone().addScaledVector(Fs, d0 * dk), xr: nHid > 0 }; }
+        // 1.31.3 (его 12:03 «…чтобы визуально конфирматы не прятались друг за другом»): соседние конфирматы на экране - врозь: каждый -
+        // отрезок от головки до вкручивания до устья, просвет между отрезками соседей - в радиусах головок; меньше радиуса - штраф,
+        // наложились - отказ (лучше крупный план одного). Было: ряд уходил вглубь вдоль оси конфирматов - тело переднего закрывало
+        // головку следующего
+        const hs9 = its.map(c => { const v9 = head(c).sub(E), z9 = Math.max(0.02, v9.dot(Fs)); return { a: pr(outer(c)), b: pr(head(c)), r: 0.005 / z9, d: c.Hd.clone().sub(c0.Hd).dot(dv) }; }).filter(h9 => h9.a && h9.b).sort((a9, b9) => a9.d - b9.d);
+        let sep = 9;
+        for (let j9 = 1; j9 < hs9.length; j9++) { const a9 = hs9[j9 - 1], b9 = hs9[j9]; sep = Math.min(sep, (hwSegD2(a9.a, a9.b, b9.a, b9.b) - a9.r - b9.r) / Math.max(1e-6, Math.max(a9.r, b9.r))); }
+        const sc = nHid * 3 + (dk - 1) * 4 + an * 1.5 + Math.abs(th - 36) / 60 + (sep < 1 ? (1 - sep) * 2.5 : 0) + (sep < 0 ? 4 : 0);
+        if (sc < bs) { bs = sc; best = { E, T: E.clone().addScaledVector(Fs, d0 * dk), xr: nHid > 0, sep }; }
       }
       if (best && bs < 0.35) break;
     }
-    if (best) break;   // ближе - лучше (размер крайнего как у крупного плана одного)
+    if (best && bs < 3) break;   // ближе - лучше (размер крайнего как у крупного плана одного); 1.31.3: головки наложились - дальше
   }
-  if (!best) return null;
-  return best.xr ? best : { E: best.E, T: best.T };
+  if (!best || best.sep < 0) return null;   // 1.31.3: наложились - крупный план одного
+  return best.xr ? { E: best.E, T: best.T, xr: true } : { E: best.E, T: best.T };
+}
+// 1.31.3: расстояние между отрезками на экране (точки - [x, y])
+function hwSegD2(a, b, c, d) {
+  const dp = (p, q, r) => { const vx = r[0] - q[0], vy = r[1] - q[1], L2 = vx * vx + vy * vy, k = L2 > 1e-12 ? Math.max(0, Math.min(1, ((p[0] - q[0]) * vx + (p[1] - q[1]) * vy) / L2)) : 0; return Math.hypot(p[0] - q[0] - k * vx, p[1] - q[1] - k * vy); };
+  const cr = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  if (cr(a, b, c) * cr(a, b, d) < 0 && cr(c, d, a) * cr(c, d, b) < 0) return 0;   // пересекаются
+  return Math.min(dp(a, c, d), dp(b, c, d), dp(c, a, b), dp(d, a, b));
 }
 // 1.30.4: точки крепежа vis ({ p, n, s }) из E закрыты деталями шага i и раньше (своя деталь не закрывает) или смотрят прочь
 function hwVisHid(vis, E, i) {
@@ -6975,6 +7014,8 @@ function ordXrAuto(on) {
 }
 // 1.23.0: модуль - крупные планы по одному крепежу каждого вида (false - вид на все швы шага, как в 1.18.1)
 const ORD_CLOSE = true;
+// 1.31.3: клон (тот же габарит) - без крупных планов (1.30.3); снято - его 12:08, 12:10
+const ORD_CLN_SKIP = false;
 // 1.24.0: модуль - весь крепёж на деталях сразу (false - прилетает, как в 1.18.1)
 const ORD_HWPRE = true;
 // 1.24.0: названия крепежа - на плашках
@@ -7118,7 +7159,8 @@ function hwPlan(e) {
     P.go = [u, u += 1.4];
     P.in1 = [u, u += e.fpl ? 2.0 : 0.8];   // 1.30.5: с поворотом - подход, поворот, сдвиг - 2 с
     const i9 = ORD.st.indexOf(e), k9 = ordClnKey(e);   // 1.30.3: клон - крепёж без крупных планов (показан у первой такой)
-    const rep9 = !!k9 && ORD.st.some((z, j) => j < i9 && ordClnKey(z) === k9 && !(e.bat && e.bat.list.includes(z)));
+    // 1.31.3 (его 12:08, 12:10): клон по габариту - без крупных планов - снято (деталь 21 - как 38, планки 80, 114, 100 - как 51, 115, 82)
+    const rep9 = ORD_CLN_SKIP && !!k9 && ORD.st.some((z, j) => j < i9 && ordClnKey(z) === k9 && !(e.bat && e.bat.list.includes(z)));
     e.cloneRep = rep9;
     const si = !rep9 && e.shIns && e.shIns.cam && e.dir ? e.shIns : null;
     if (si) { si.c = [u, u += 1.2]; si.n = [u, u += ORD_NM_AUTO ? 1.1 : 0.3]; }   // 1.28.0: без плашки - короткая пауза; 1.30.0 (его 02:31 «…На 50% медленнее»): 0,8 -> 1,2 с
