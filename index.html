@@ -207,6 +207,14 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
 #bgp input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid rgba(0,0,0,.35); }
 #bgp .ex input[type=range] { height: 6px; background: rgba(255,255,255,.25); }
 #bgp .ex i { width: 34px; text-align: right; font-style: normal; opacity: .85; }
+/* 1.31.45 (его 06.12 01:16 «Сд в палитре чтоб можно было менять цвет материалов. А у текстурных яркость контрастность и насыщенность. Но не
+   забудь о дефолтных (как в модели)»): материалы модели - кружками в ряд (листается вбок), выбран - бегунки: цвет H, L, S; текстурный - Я, К, Н */
+#bgp .mh { font-size: 14px; padding: 4px 6px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#bgp .mh b { font-weight: 600; }
+#bgp .ml { display: flex; gap: 8px; overflow-x: auto; padding: 5px 6px 6px; touch-action: pan-x; scrollbar-width: none; }
+#bgp .ml::-webkit-scrollbar { display: none; }
+#bgp .mw { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); background-size: cover; background-position: center; cursor: pointer; }
+#bgp .mw.sel { box-shadow: 0 0 0 2.5px var(--na, #6c98a3), inset 0 0 0 1px rgba(255,255,255,.35); }
 #bgp .r { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
 #bgp .r button { height: 36px; padding: 0 14px; border: 0; border-radius: 18px; font: inherit; font-size: 14px; color: var(--nf); background: var(--lgf); box-shadow: var(--lgs); cursor: pointer; }
 #bgp .r button.on { color: #fff; background: var(--lgo); box-shadow: var(--lgso); }
@@ -906,6 +914,11 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.45 (06.12): МАТЕРИАЛЫ В ПАЛИТРЕ. Его 01:16 «Сд в палитре чтоб можно было менять цвет материалов. А у текстурных яркость
+// контрастность и насыщенность. Но не забудь о дефолтных (как в модели)»: в плашке «Фон и цвета» - материалы модели кружками в ряд (по
+// числу граней, листаются вбок); выбрал простой - бегунки H, L, S меняют его цвет; текстурный - Я, К, Н (−100…100: яркость, контраст,
+// насыщенность картинки, в шейдере); «Как в модели» у выбранного материала - вернуть его; «По умолчанию» - фон и все материалы как в
+// модели; правки - в телефоне для этой модели (ktnViewerMat1), в сборке - и на копиях материалов.
 // KTNium Viewer 1.31.44 (06.12): СВАЙП ПО СОСТАВУ ДЕТАЛИ - ЗАКРЫТЬ. Его 01:13 «Свайп по инфо плашке вверх или вниз должен закрывать её»: плашка
 // состава без увеличения - свайп вверх или вниз (от 40 точек) закрывает; увеличенная - палец водит её, как было; плашка не листается.
 // KTNium Viewer 1.31.43 (06.12): ПЛАНКИ 30 ОБРАТНО - КАК ДЕТАЛИ. Его 01:08 «Когда снимаешь полки и потом ставишь обратно, надо показать на
@@ -10228,6 +10241,7 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   }
   ORD.dur = t + 0.2;
   ordHolesCut(L);   // отверстия - настоящие (глубина, срез материала внутри)
+  mtApplyClones();   // 1.31.45: копии материалов (отверстия) - с правкой из палитры
   ORD.on = true;
   ORD.pre = true;   // модуль целиком - пока не нажата «вперёд»
   ORD.paused = false;   // 1.29.0
@@ -13742,8 +13756,8 @@ window.__ordZoom = () => { ordZoom(); return ORD.zt; };
 // капучино (его сцена 7, стиль OLIV10: 150, 139, 127) и бирюзовый акцент 6c98a3
 const BG_KEY = 'ktnViewerBg1';
 const BG_DEF = { mode: 'own', bg: [150, 139, 127], skyOn: true, sky: [189, 209, 208], grOn: true, gr: [221, 221, 221], grT: 50, grU: true, acc: [108, 152, 163] };   // 1.31.37 (его 06.12 00:03 «Сд небо и землю которые сейчас по умолчанию»): небо и земля - включены
-const BG_L = RU ? { h: 'Фон и цвета', bg: 'Фон', sky: 'Небо', gr: 'Земля', grT: 'Прозрачность', grU: 'Видна снизу', acc: 'Акцент', model: 'Как в модели', def: 'По умолчанию', done: 'Готово' }
-  : { h: 'Background & colors', bg: 'Background', sky: 'Sky', gr: 'Ground', grT: 'Transparency', grU: 'Visible from below', acc: 'Accent', model: 'As in model', def: 'Default', done: 'Done' };
+const BG_L = RU ? { h: 'Фон и цвета', bg: 'Фон', sky: 'Небо', gr: 'Земля', grT: 'Прозрачность', grU: 'Видна снизу', acc: 'Акцент', model: 'Как в модели', def: 'По умолчанию', done: 'Готово', mats: 'Материалы', nomat: 'без материала', mb: 'Я', mc: 'К', ms: 'Н' }
+  : { h: 'Background & colors', bg: 'Background', sky: 'Sky', gr: 'Ground', grT: 'Transparency', grU: 'Visible from below', acc: 'Accent', model: 'As in model', def: 'Default', done: 'Done', mats: 'Materials', nomat: 'no material', mb: 'B', mc: 'C', ms: 'S' };
 const bgCopy = o => JSON.parse(JSON.stringify(o));
 let BGS = (() => {
   try { const j = JSON.parse(localStorage.getItem(BG_KEY) || 'null'); if (j && typeof j === 'object') return Object.assign(bgCopy(BG_DEF), j); } catch (e) { /* хранилища нет */ }
@@ -13787,6 +13801,63 @@ function bgApply() {
   else bgQuadSet(bg, S && Array.isArray(S.sky) ? S.sky : null, S && Array.isArray(S.gr) ? S.gr : null, S ? +S.gt || 0 : 0, !S || S.ug !== false);
   dirty = true;
 }
+// 1.31.45: материалы модели - правка цвета (простые) и яркости, контраста, насыщенности (текстурные); хранится в телефоне для этой модели;
+// «Как в модели» у выбранного - вернуть его, «По умолчанию» - и фон, и все материалы как в модели
+const MT_KEY = 'ktnViewerMat1', MT = { list: [], byName: new Map(), ed: {}, key: '' }, MTX = new WeakMap();
+function mtKey() { return String((K && (K.vi || K.mt || K.lid)) || document.title || ''); }
+function mtLoad() { try { const j = JSON.parse(localStorage.getItem(MT_KEY) || '{}'); return (j && j[MT.key]) || {}; } catch (e) { return {}; } }
+function mtSave() { try { const j = JSON.parse(localStorage.getItem(MT_KEY) || '{}') || {}; if (Object.keys(MT.ed).length) j[MT.key] = MT.ed; else delete j[MT.key]; localStorage.setItem(MT_KEY, JSON.stringify(j)); } catch (e) { /* хранилища нет */ } }
+function mtAdj(m) {   // текстура: яркость, контраст, насыщенность - в шейдере (бегунок - без пересборки)
+  let U = MTX.get(m);
+  if (U) return U;
+  U = { b: { value: 0 }, c: { value: 0 }, s: { value: 0 } };
+  MTX.set(m, U);
+  const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+  m.onBeforeCompile = function (sh, r) {
+    if (prev) prev.call(this, sh, r);
+    sh.uniforms.uKB = U.b; sh.uniforms.uKC = U.c; sh.uniforms.uKS = U.s;
+    sh.fragmentShader = 'uniform float uKB;\nuniform float uKC;\nuniform float uKS;\n' + sh.fragmentShader.replace('#include <map_fragment>',
+      '#include <map_fragment>\n\t{ vec3 kc = diffuseColor.rgb * (1.0 + uKB); kc = (kc - 0.5) * (1.0 + uKC) + 0.5; float kl = dot(kc, vec3(0.2126, 0.7152, 0.0722)); diffuseColor.rgb = clamp(mix(vec3(kl), kc, 1.0 + uKS), 0.0, 1.0); }');
+  };
+  m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : '') + '|kadj'; };
+  m.needsUpdate = true;
+  return U;
+}
+function mtSet(m, it, e) {   // один материал (или его копия) - по правке e (нет - как в модели)
+  if (it.tex) { const U = mtAdj(m); U.b.value = e ? (e.b || 0) / 100 : 0; U.c.value = e ? (e.c || 0) / 100 : 0; U.s.value = e ? (e.s || 0) / 100 : 0; }
+  else if (m.color) { if (e && e.col) m.color.setRGB(e.col[0] / 255, e.col[1] / 255, e.col[2] / 255, THREE.SRGBColorSpace); else m.color.copy(it.c0); }
+}
+function mtApply(it) { mtSet(it.m, it, MT.ed[it.name]); dirty = true; }
+function mtApplyClones() {   // копии материалов (сборка: отверстия) - с той же правкой
+  if (!root || !Object.keys(MT.ed).length) return;
+  root.traverse(o => {
+    if (!o.isMesh || o.isLineSegments2 || o.userData.hole) return;
+    for (const m of [].concat(o.material)) { const it = m && MT.byName.get(m.name || ''); if (it && m !== it.m && MT.ed[it.name]) mtSet(m, it, MT.ed[it.name]); }
+  });
+}
+function mtInit() {
+  MT.list = []; MT.byName = new Map(); MT.key = mtKey(); MT.ed = mtLoad();
+  if (!root) return;
+  const cnt = new Map();
+  root.traverse(o => { if (!o.isMesh || o.isLineSegments2 || o.userData.ordLab || o.userData.hole || o.userData.hw || o.userData.hws) return; for (const m of [].concat(o.material)) if (m && m.color) cnt.set(m, (cnt.get(m) || 0) + 1); });
+  for (const [m, n] of cnt) {
+    const name = m.name || '';
+    if (MT.byName.has(name)) { MT.byName.get(name).n += n; continue; }
+    const it = { name, m, c0: m.color.clone(), tex: !!m.map, n, th: '' };
+    MT.byName.set(name, it);
+    MT.list.push(it);
+  }
+  MT.list.sort((a, b) => b.n - a.n);
+  for (const it of MT.list) if (MT.ed[it.name]) mtApply(it);
+}
+function mtNm(it) { return it.name || BG_L.nomat; }
+function mtRgb(it) { const e = MT.ed[it.name]; if (e && e.col) return e.col.slice(); const c = {}; it.c0.getRGB(c, THREE.SRGBColorSpace); return [c.r * 255, c.g * 255, c.b * 255].map(v => Math.round(v)); }
+function mtSw(it) {   // кружок материала: цвет; текстурный - картинка (с правкой - фильтром)
+  if (!it.tex) return 'background:' + bgCss(mtRgb(it));
+  if (!it.th) { try { const cv = document.createElement('canvas'); cv.width = cv.height = 48; cv.getContext('2d').drawImage(it.m.map.image, 0, 0, 48, 48); it.th = cv.toDataURL('image/jpeg', 0.8); } catch (e) { it.th = 'x'; } }
+  const e = MT.ed[it.name] || {};
+  return (it.th !== 'x' ? 'background-image:url(' + it.th + ');' : 'background:#888;') + 'filter:brightness(' + (1 + (e.b || 0) / 100) + ') contrast(' + (1 + (e.c || 0) / 100) + ') saturate(' + (1 + (e.s || 0) / 100) + ')';
+}
 const bgEl = $('bgp');
 let BGE = 'bg', BGH = rgb2hls(BGS.bg);   // правится бегунками: bg | sky | gr | acc; H, L, S - свои (у серого оттенок не теряется)
 function bgTracks() {
@@ -13795,28 +13866,38 @@ function bgTracks() {
   if (q('bgh')) q('bgh').style.background = hT;
   if (q('bgl')) q('bgl').style.background = 'linear-gradient(90deg,#000,' + bgCss(hls2rgb(h, 50, s9)) + ',#fff)';
   if (q('bgs')) q('bgs').style.background = 'linear-gradient(90deg,' + bgCss(hls2rgb(h, l, 0)) + ',' + bgCss(hls2rgb(h, l, 100)) + ')';
+  if (q('bgmb')) q('bgmb').style.background = 'linear-gradient(90deg,#222,#999,#fff)';   // 1.31.45: яркость, контраст, насыщенность
+  if (q('bgmc')) q('bgmc').style.background = 'linear-gradient(90deg,#8a8a8a,#777 50%,#000 75%,#fff)';
+  if (q('bgms')) q('bgms').style.background = 'linear-gradient(90deg,#888,#c08a5a,#e8641e)';
 }
 function bgUi() {
-  const own = BGS.mode !== 'model', h9 = BGH.map(v => Math.round(v));
+  const own = BGS.mode !== 'model', h9 = BGH.map(v => Math.round(v)), mi = BGE.startsWith('m:') ? MT.list[+BGE.slice(2)] : null;   // 1.31.45: выбран материал
   const row = (k, ck, lab) => '<div class="rw' + (BGE === k ? ' sel' : '') + (ck === false ? ' off' : '') + '" data-k="' + k + '"><span class="ck' + (ck === null ? ' no' : (ck ? ' on' : '')) + '" data-ck="' + k + '"></span><span class="sw" style="background:' + bgCss(BGS[k]) + '"></span><span class="nm">' + lab + '</span></div>';
   const sl = (id, b, max, v) => '<div class="sl"><b>' + b + '</b><input type="range" id="' + id + '" min="0" max="' + max + '" step="1" value="' + v + '"><i>' + v + '</i></div>';
   bgEl.innerHTML = '<div class="h">' + BG_L.h + '</div>' + row('bg', null, BG_L.bg) + row('sky', !!BGS.skyOn, BG_L.sky) + row('gr', !!BGS.grOn, BG_L.gr) +
     (BGS.grOn ? '<div class="ex">' + BG_L.grT + '<input type="range" id="bggt" min="0" max="100" step="1" value="' + Math.round(BGS.grT) + '"><i>' + Math.round(BGS.grT) + '</i></div>' +
       '<div class="ex"><span class="ck' + (BGS.grU ? ' on' : '') + '" id="bggu"></span>' + BG_L.grU + '</div>' : '') +
-    row('acc', null, BG_L.acc) + sl('bgh', 'H', 360, h9[0]) + sl('bgl', 'L', 100, h9[1]) + sl('bgs', 'S', 100, h9[2]) +
-    '<div class="r"><button type="button" id="bgm"' + (own ? '' : ' class="on"') + '>' + BG_L.model + '</button><button type="button" id="bgd">' + BG_L.def + '</button><button type="button" id="bgx">' + BG_L.done + '</button></div>';
+    row('acc', null, BG_L.acc) + (MT.list.length ? '<div class="mh">' + BG_L.mats + (mi ? ': <b>' + ppEsc(mtNm(mi)) + '</b>' : '') + '</div><div class="ml">' +
+      MT.list.map((it, i) => '<span class="mw' + (mi === it ? ' sel' : '') + '" data-m="' + i + '" title="' + ppEsc(mtNm(it)) + '" style="' + mtSw(it) + '"></span>').join('') + '</div>' : '') +
+    (mi && mi.tex ? (() => { const e = MT.ed[mi.name] || {}, slm = (id, b, v) => '<div class="sl"><b>' + b + '</b><input type="range" id="' + id + '" min="-100" max="100" step="1" value="' + v + '"><i>' + v + '</i></div>';
+      return slm('bgmb', BG_L.mb, e.b || 0) + slm('bgmc', BG_L.mc, e.c || 0) + slm('bgms', BG_L.ms, e.s || 0); })()
+      : sl('bgh', 'H', 360, h9[0]) + sl('bgl', 'L', 100, h9[1]) + sl('bgs', 'S', 100, h9[2])) +
+    '<div class="r"><button type="button" id="bgm"' + ((mi ? !MT.ed[mi.name] : !own) ? ' class="on"' : '') + '>' + BG_L.model + '</button><button type="button" id="bgd">' + BG_L.def + '</button><button type="button" id="bgx">' + BG_L.done + '</button></div>';
   bgTracks();
 }
 function bgOpen() { if (bgEl.classList.contains('on')) { bgClose(); return; } vnClose(); BGE = 'bg'; BGH = rgb2hls(BGS.bg); bgUi(); bgEl.classList.add('on'); }
 function bgClose() { bgEl.classList.remove('on'); }
-function bgSel(k) { BGE = k; BGH = rgb2hls(BGS[k]); bgUi(); }
+function bgSel(k) { BGE = k; const it = k.startsWith('m:') ? MT.list[+k.slice(2)] : null; BGH = rgb2hls(it ? (it.tex ? [128, 128, 128] : mtRgb(it)) : BGS[k]); bgUi(); }   // 1.31.45: и материал
 function bgCommit(full) { if (BGE !== 'acc' || full) bgApply(); accApply(); bgSave(); }
 bgEl.addEventListener('click', e => {
   e.stopPropagation();
   const t = e.target, ck = t.closest('[data-ck]'), rw = t.closest('.rw');
   if (t.id === 'bgx') { bgClose(); return; }
-  if (t.id === 'bgd') { BGS = bgCopy(BG_DEF); bgSel(BGE); bgCommit(true); return; }
+  if (t.id === 'bgd') { BGS = bgCopy(BG_DEF); MT.ed = {}; for (const it of MT.list) mtApply(it); mtSave(); bgSel(BGE); bgCommit(true); return; }   // 1.31.45: и материалы - как в модели
+  if (t.id === 'bgm' && BGE.startsWith('m:')) { const it = MT.list[+BGE.slice(2)]; if (it) { delete MT.ed[it.name]; mtApply(it); mtSave(); } bgSel(BGE); return; }   // 1.31.45: материал - как в модели
   if (t.id === 'bgm') { BGS.mode = BGS.mode === 'model' ? 'own' : 'model'; bgUi(); bgCommit(true); return; }
+  const mw9 = t.closest('.mw');
+  if (mw9) { bgSel('m:' + mw9.dataset.m); return; }
   if (t.id === 'bggu') { BGS.grU = !BGS.grU; BGS.mode = 'own'; bgUi(); bgCommit(true); return; }
   if (ck && (ck.dataset.ck === 'sky' || ck.dataset.ck === 'gr')) { const f = ck.dataset.ck === 'sky' ? 'skyOn' : 'grOn'; BGS[f] = !BGS[f]; BGS.mode = 'own'; BGE = ck.dataset.ck; BGH = rgb2hls(BGS[BGE]); bgUi(); bgCommit(true); return; }
   if (rw) bgSel(rw.dataset.k);
@@ -13824,9 +13905,28 @@ bgEl.addEventListener('click', e => {
 bgEl.addEventListener('input', e => {
   const t = e.target, v = +t.value;
   if (t.id === 'bggt') { BGS.grT = v; t.nextSibling.textContent = String(v); BGS.mode = 'own'; bgCommit(true); return; }
+  const mi9 = BGE.startsWith('m:') ? MT.list[+BGE.slice(2)] : null;
+  if (mi9 && mi9.tex && /^bgm[bcs]$/.test(t.id)) {   // 1.31.45: текстурный - яркость, контраст, насыщенность
+    t.nextSibling.textContent = String(v);
+    const e9 = Object.assign({}, MT.ed[mi9.name] || {});
+    e9[t.id.slice(3)] = v;
+    if (!e9.b && !e9.c && !e9.s) delete MT.ed[mi9.name]; else MT.ed[mi9.name] = { b: e9.b || 0, c: e9.c || 0, s: e9.s || 0 };
+    mtApply(mi9); mtSave();
+    const sw9 = bgEl.querySelector('.mw.sel'); if (sw9) sw9.setAttribute('style', mtSw(mi9));
+    const bm9 = bgEl.querySelector('#bgm'); if (bm9) bm9.classList.toggle('on', !MT.ed[mi9.name]);
+    return;
+  }
   const i = { bgh: 0, bgl: 1, bgs: 2 }[t.id];
   if (i === undefined) return;
   BGH[i] = v; t.nextSibling.textContent = String(v);
+  if (mi9) {   // 1.31.45: простой материал - цвет
+    MT.ed[mi9.name] = { col: hls2rgb(BGH[0], BGH[1], BGH[2]).map(q => Math.round(q)) };
+    mtApply(mi9); mtSave();
+    const sw9 = bgEl.querySelector('.mw.sel'); if (sw9) sw9.setAttribute('style', mtSw(mi9));
+    const bm9 = bgEl.querySelector('#bgm'); if (bm9) bm9.classList.remove('on');
+    bgTracks();
+    return;
+  }
   BGS[BGE] = hls2rgb(BGH[0], BGH[1], BGH[2]).map(q => Math.round(q));
   if (BGE !== 'acc') { BGS.mode = 'own'; if (BGE === 'sky') BGS.skyOn = true; if (BGE === 'gr' && !BGS.grOn) { BGS.grOn = true; bgUi(); } }
   const sw = bgEl.querySelector('.rw[data-k="' + BGE + '"] .sw');
@@ -14372,6 +14472,7 @@ async function open(id) {
     verInit();   // 1.12.0: версии - список и дата в названии
     ordInit();   // 1.13.0: кнопка сборки по порядку
     ordLinkInit();   // 1.19.0: ссылка на модуль
+    mtInit();   // 1.31.45: материалы - правки этой модели (телефон)
     msg('');
     window.__ready = true;
     setTimeout(() => { hwStaticBuild(); }, 50);   // 1.25.0: крепёж мини-модели - после первого кадра
