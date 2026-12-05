@@ -759,7 +759,7 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 <div id="bgp"></div>
 <div id="vn"><div class="h"></div><textarea id="vnt" rows="4"></textarea><div class="s" id="vns"></div><div class="r"><button id="vnr" type="button"></button><button id="vnc" type="button"></button><button id="vno" type="button"></button></div></div>
 <div id="orde"></div>
-<div id="ofl2"></div><div id="zm"><button class="zb" id="zxr" type="button" aria-label="X-Ray">X</button><button class="zb" id="zpl" type="button" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button><button class="zb" id="zmn" type="button" aria-label="−"><svg viewBox="0 0 24 24"><path d="M4.5 12h15"/></svg></button></div>
+<div id="ofl2"></div><div id="zm"><button class="zb" id="zxr" type="button" aria-label="X-Ray"><svg viewBox="0 0 24 24" style="stroke-width:1.8"><path d="M9 4H20V15H15M9 4V9"/><path d="M9 9V15H15" stroke-opacity=".38"/><rect x="4" y="9" width="11" height="11" rx="0.6"/></svg></button><button class="zb" id="zpl" type="button" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button><button class="zb" id="zmn" type="button" aria-label="−"><svg viewBox="0 0 24 24"><path d="M4.5 12h15"/></svg></button></div>
 <div id="pw"></div>
 <div id="fc" class="gl"></div>
 <div id="sh"></div>
@@ -776,9 +776,9 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
   stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 12.2a7.6 7.6 0 1 1-2.25-5.6l2.25 2.2"/><path d="M19.6 4.3v4.5h-4.5"/></svg></button>
 <div id="ordq"><button id="ordqa" type="button"></button><button id="ordqm" type="button"></button></div>
 <div id="ordxq"><button id="ordxm" type="button"></button><button id="ordxc" type="button"></button></div>
-<button id="ordb" class="fb" type="button" aria-label="Assembly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-  stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="15.6" width="18" height="2.8" rx=".5"/><rect x="3" y="2.6" width="2.9" height="13" rx=".5"/>
-  <path d="M5.6 19.8v1.6M18.4 19.8v1.6" stroke-width="2.6" stroke-linecap="butt"/></svg></button>
+<button id="ordb" class="fb" type="button" aria-label="Assembly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+  stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 4.8h8.6a1 1 0 0 1 1 1v4.4a1 1 0 0 1-1 1H5.6a3.2 3.2 0 0 1 0-6.4z"/><path d="M15.2 6.4h2.4v3.2h-2.4"/>
+  <path d="M17.6 8h3.8"/><path d="M8.2 11.2l-1.2 5.8h4.2l1.2-5.8"/><rect x="5" y="17" width="8.6" height="3.2" rx=".8"/></svg></button>
 <button id="nsb" class="fb" type="button" aria-label="Nesting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 12.5h8.5v8M12 3.5v9M12 8.5h8.5M16 8.5v12"/></svg></button>
 <div id="ring"></div>
@@ -829,6 +829,13 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.31 (05.12): REFRESH - ПОД НАЗВАНИЕМ, СБОРКА - НАД X-RAY, НОВЫЕ ЗНАЧКИ. Его 22:04 «Кнопку «Refresh» поставь под
+// кнопкой названия проекта. И пусть она там будет всегда. Она не в лифте, а она стационарная будет. Потом кнопку «Режим сборки». Надо
+// поставить над кнопкой X-Ray. Иконку кнопки сборки надо поменять. Она сейчас похожа на тележку какую-то… нарисовать этот шуруповерт.
+// Иконку X-Ray поменяй на два квадратика… как будто бы две грани… второй… чуть-чуть смещён вправо и чуть-чуть вверх. И сквозь первый
+// квадратик… мы видим грани второго квадратика чуть хуже… Типа прозрачный вид»: Refresh - под кружком названия, на месте (лифт кнопок
+// слева - ниже неё); «Режим сборки» - справа над X-Ray; значок сборки - шуруповёрт (корпус, патрон, бита, рукоять, аккумулятор);
+// значок X-Ray - две грани, задняя правее и выше, её рёбра за передней - тусклее.
 // KTNium Viewer 1.31.30 (05.12): ФОН И ЦВЕТА - СВОЯ НАСТРОЙКА В ТЕЛЕФОНЕ. Его 21:28 «…кнопку, которая открывает плашку с бегунками HLS,
 // или как у меня в палитре… любой цвет… фоновый… как в SketchUp… галочка background, либо отдельно задать цвет на небо и на землю… чтобы
 // эта настройка сохранялась на устройстве, независимо от того, как от меня ушла модель, с каким стилем», 21:31 «Да, делай плашку фона»,
@@ -2668,13 +2675,14 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
   // «+» и «−»; кнопка списка номеров — справа над лентой
   const land = window.innerWidth > window.innerHeight, zmE = $('zm'), zbs = [$('zxr'), $('zpl'), $('zmn')];   // 1.20.0: и X-Ray
   document.body.classList.toggle('land', land);
+  rfPlace();   // 1.31.31: Refresh - под названием, до лифта
   const size9 = (el, sz9) => { el.style.width = el.style.height = sz9 + 'px'; el.style.borderRadius = sz9 / 2 + 'px'; const sv = el.querySelector('svg'); if (sv) sv.style.width = sv.style.height = Math.round(sz9 * 0.59) + 'px'; };
   if (land) {
     // 1.9.13: кнопки 44, как в книжном; слева в 10 — вровень с названием (Safari в альбомном уже отодвинул страницу от выреза —
     // поле выреза второй раз не прибавлять); столбиков 2, если ряды входят между названием и лентой, иначе 3–4
     // 1.9.14: всегда два столбика; кнопки 44, не входят по высоте — сперва зазор между рядами до 4, потом мельче
     const bot = K && K.scenes && K.scenes.length > 1 ? 58 : 60;
-    const top = $('bar').getBoundingClientRect().bottom + 4, avH = window.innerHeight - top - bot;
+    const top = fbTop(true), avH = window.innerHeight - top - bot;   // 1.31.31: ниже Refresh
     const cols = 2, rows = Math.max(1, Math.ceil(n / cols));
     let gp9 = 8, sz9 = 44;
     if (rows > 1 && rows * sz9 + (rows - 1) * gp9 > avH) gp9 = Math.max(4, Math.floor((avH - rows * sz9) / (rows - 1)));
@@ -2693,6 +2701,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
     zmE.style.bottom = 'calc(' + (ob9 + 76) + 'px + env(safe-area-inset-bottom))';
     zbs.forEach(el => { size9(el, sz9); el.style.fontSize = ''; });   // 1.11.15: как кнопки столбика (было 40)
     $('zxr').style.marginBottom = (sz9 + 8) + 'px';   // 1.31.25 (его 19:06): X-Ray - на ячейку выше
+    ordBtnPlace(ob9 + 76, sz9, size9);   // 1.31.31: сборка - над X-Ray
     pwTop(size9);
     FBH.vis = vis;   // 1.18.0
     fbWheel();
@@ -2702,7 +2711,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
   // Шар опусти ниже.»): кнопки — столбиком слева у низа (по порядку сверху вниз), шар — по центру у низа, «+» и «−» —
   // справа столбиком («−» под «+»), выше шара; не входят по высоте — сперва зазор до 4, потом мельче (не меньше 30)
   const b0 = one ? 14 : 72;
-  const top9 = $('bar').getBoundingClientRect().bottom + 10, avH = window.innerHeight - top9 - b0;
+  const top9 = fbTop(false), avH = window.innerHeight - top9 - b0;   // 1.31.31: ниже Refresh
   let gp = 8, sz = 44;
   if (n > 1 && n * sz + (n - 1) * gp > avH) gp = Math.max(4, Math.floor((avH - n * sz) / (n - 1)));
   if (n * sz + (n - 1) * gp > avH) sz = Math.max(30, Math.floor((avH - (n - 1) * gp) / n));
@@ -2717,28 +2726,44 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
   zmE.style.bottom = 'calc(' + (b0 + 76) + 'px + env(safe-area-inset-bottom))';
   zbs.forEach(el => { size9(el, sz); el.style.fontSize = ''; });   // 1.11.15: как кнопки столбика (было 40)
   $('zxr').style.marginBottom = (sz + 8) + 'px';   // 1.31.25 (его 19:06 «кнопку X-Ray подними на одну ячейку выше»)
+  ordBtnPlace(b0 + 76, sz, size9);   // 1.31.31: сборка - над X-Ray
   pwTop(size9);
   FBH.vis = vis;   // 1.18.0
   fbWheel();
 }
 // 1.9.26: кнопка номеров деталей — справа сверху, вместо «?» (его «Кнопку деталей вместо знака вопроса»)
-function pwTop(size9) {
-  rfBtn.style.left = 'auto';   // 1.31.7: Refresh - на месте кнопки номеров
-  rfBtn.style.right = 'calc(10px + env(safe-area-inset-right))';
+// 1.31.31 (его 22:04 «Кнопку «Refresh» поставь под кнопкой названия проекта. И пусть она там будет всегда. Она не в лифте, а она
+// стационарная будет. Потом кнопку «Режим сборки». Надо поставить над кнопкой X-Ray»): Refresh - под кружком названия (лифт слева -
+// ниже неё); сборка - справа над X-Ray (было: обе справа сверху)
+function rfPlace() {
+  const tr = $('title').getBoundingClientRect();
+  rfBtn.style.right = 'auto';
   rfBtn.style.bottom = 'auto';
-  rfBtn.style.top = 'calc(8px + env(safe-area-inset-top))';
+  rfBtn.style.left = (tr.width ? tr.left : 10) + 'px';
+  rfBtn.style.top = ((tr.height ? tr.top : 8) + 54) + 'px';
+  rfBtn.style.width = rfBtn.style.height = '44px';
+  rfBtn.style.borderRadius = '22px';
+  const sv = rfBtn.querySelector('svg');
+  if (sv) sv.style.width = sv.style.height = '26px';
   rfBtn.style.display = 'flex';
-  size9(rfBtn, 44);
+}
+function fbTop(land) {   // верх лифта слева - под Refresh
+  const b = $('bar').getBoundingClientRect().bottom, r = rfBtn.getBoundingClientRect();
+  return Math.max(b, r.height ? r.bottom : 0) + (land ? 4 : 10);
+}
+function ordBtnPlace(zb, sz9, size9) {   // над X-Ray: «−», «+», ячейка, X-Ray - снизу вверх (zb - низ «−»)
+  ordBtn.style.left = 'auto';
+  ordBtn.style.top = 'auto';
+  ordBtn.style.right = 'calc(10px + env(safe-area-inset-right))';
+  ordBtn.style.bottom = 'calc(' + (zb + 4 * sz9 + 32) + 'px + env(safe-area-inset-bottom))';
+  size9(ordBtn, sz9);
+}
+function pwTop(size9) {
   pwBtn.style.left = 'auto';
   pwBtn.style.right = 'calc(10px + env(safe-area-inset-right))';
   pwBtn.style.bottom = 'auto';
   pwBtn.style.top = 'calc(8px + env(safe-area-inset-top))';
   size9(pwBtn, 44);
-  ordBtn.style.left = 'auto';   // 1.13.0: сборка по порядку - под кнопкой номеров
-  ordBtn.style.right = 'calc(10px + env(safe-area-inset-right))';
-  ordBtn.style.bottom = 'auto';
-  ordBtn.style.top = 'calc(62px + env(safe-area-inset-top))';
-  size9(ordBtn, 44);
   if (PW.n) pwPlace();
 }
 window.addEventListener('resize', () => { if (K && root) fbPlace(); });
@@ -2846,7 +2871,7 @@ function fbWheel() {
   const rs = els.map(el => el.getBoundingClientRect()), h = rs[0].height;
   const tops = [...new Set(rs.map(r => Math.round(r.top)))].sort((a, b) => a - b);
   const land = document.body.classList.contains('land');
-  const wt = $('bar').getBoundingClientRect().bottom + (land ? 4 : 10), wh = Math.max(...rs.map(r => r.bottom)) - wt;
+  const wt = fbTop(land), wh = Math.max(...rs.map(r => r.bottom)) - wt;   // 1.31.31: потолок лифта - под Refresh
   const pitch = tops.length > 1 ? tops[1] - tops[0] : h + 8, hid = Math.max(0, tops.length - (land ? 2 : 3));
   FBH.g = { els, y0: rs.map(r => r.top - wt), h, wt, wh, P: wh + Math.max(h, hid * pitch),
     x0: Math.min(...rs.map(r => r.left)) - 6, x1: Math.max(...rs.map(r => r.right)) + 6 };
