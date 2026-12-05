@@ -730,9 +730,12 @@ body:not(.ordon) #ordtc, body.ordfree #ordtc { display: none !important; }
    нажимается - щипок, двойной тап, сдвиг (как фото), тап или свайп - прочь */
 #ordpp, #ordco span, #hwtip span { background: #262626; }
 #hwtip span { pointer-events: auto; touch-action: none; }
-/* 1.31.46 (его 06.12 01:32 «Удали кубик в сфере. А сферу покрась в акцент но прозрачность сохрани»): шар - стекло цвета акцента (меняется
-   с акцентом в палитре), прозрачность - как была (.58 / .52 / .56); кубика нет */
-#orb { background: var(--orbg, radial-gradient(circle at 34% 27%, rgba(180,214,222,.58) 0%, rgba(108,152,163,.52) 40%, rgba(64,98,107,.56) 100%)); }
+/* 1.31.46 (его 06.12 01:32 «Удали кубик в сфере. А сферу покрась в акцент но прозрачность сохрани»): кубика нет; шар - стекло цвета акцента
+   (меняется с акцентом в палитре), прозрачность - как была (.58 / .52 / .56).
+   1.31.47 (его 06.12 02:09 «Стч когда касаешься шара он становится акцентным цветом как сейчас, а так как был белый»): шар - прежнее белое
+   стекло, акцентом - только пока палец на шаре (#orb.dn) */
+#orb { background: radial-gradient(circle at 34% 27%, rgba(196,196,196,.58) 0%, rgba(124,124,124,.52) 40%, rgba(72,72,72,.56) 100%); }
+#orb.dn { background: var(--orbg, radial-gradient(circle at 34% 27%, rgba(180,214,222,.58) 0%, rgba(108,152,163,.52) 40%, rgba(64,98,107,.56) 100%)); }
 #ordco i:after, #hwtip i:after { content: ''; position: absolute; left: -8px; bottom: -9px; width: 14px; height: 14px; border-radius: 9px; border: 2px solid var(--nf);
   box-shadow: 0 0 0 1px rgba(0,0,0,.3), inset 0 0 0 1px rgba(0,0,0,.3); }
 body.ordon .fb, body.ordon #scenes, body.ordon #pw, body.ordon #zm, body.ordon #asm, body.ordon #asmc, body.ordon #vl, body.ordon #orb { display: none !important; }
@@ -932,6 +935,8 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.47 (06.12): ШАР - БЕЛЫЙ, АКЦЕНТОМ - ПОКА КАСАЕШЬСЯ. Его 02:09 «Стч когда касаешься шара он становится акцентным цветом как
+// сейчас, а так как был белый»: шар - прежнее белое стекло (как до 1.31.46), под пальцем (#orb.dn) - стекло цвета акцента; кубика нет.
 // KTNium Viewer 1.31.46 (06.12): КНОПКИ СВЕТЛЕЕ, ПЛАШКИ - ЧЁРНЫЙ NIGHT MIST, ПОДСКАЗКА - КАК ФОТО; СПИСОК: «+» / «−»; КАРТА КРОЯ: НОМЕРА
 // ПРИ УВЕЛИЧЕНИИ; ШАР БЕЗ КУБИКА - АКЦЕНТОМ; СЦЕНЫ - ТЕНЬ У КРАЁВ ЛИФТА.
 // - его 01:23 «Сд черный на кнопках посветлее. А черный на плашках инфо и подсказках должен быть как черный темы найт мист. Плашки подсказок
