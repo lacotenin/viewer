@@ -598,6 +598,10 @@ html, body { color: var(--nf); }
    типа пауза… я нажимаю. И там появляется play. Но и квадратик тоже… кубик, как обычно… крутится… А этот play просто стоит на месте»):
    сборка идёт - на шаре пауза (кубика нет), тап - стоит: кубик и поверх - play (не крутится), тап - дальше */
 #orb .op { display: none; }
+/* 1.31.34: Refresh - есть свежее «Поделиться» (розово-красный) / страница свежая (пастельно-зелёный с синевой) */
+#rfb.rfn { color: #fff; background: linear-gradient(180deg, rgba(238,120,140,.95), rgba(204,66,92,.9)); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.28), 0 6px 18px rgba(204,66,92,.45); }
+#rfb.rfo { color: #fff; background: linear-gradient(180deg, rgba(150,192,182,.9), rgba(108,156,152,.84)); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 1px rgba(255,255,255,.24), 0 6px 16px rgba(0,0,0,.18); }
+#rfb.rfn svg, #rfb.rfo svg { filter: none; }
 #orb .op rect, #orb .op path { fill: rgba(255,255,255,.93); stroke: rgba(52,55,58,.9); stroke-width: .8px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 body.ordmod.ordpp #orb #ocg { display: none; }
 body.ordmod.ordpp #orb #opz, body.ordmod.ordps #orb #opy { display: inline; }
@@ -836,9 +840,9 @@ body.ordmod #ord button { pointer-events: auto; }
   <path d="M15 14.9h6.5v3.1H15"/><path d="M17.4 14.9v1.5M19.6 14.9v1.5"/></svg></button>
 <button id="pib" class="fb" type="button" aria-label="Part info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.7" r=".9" fill="currentColor" stroke="none"/></svg></button>
-<button id="scb" class="fb" type="button" aria-label="Section box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-  stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l6.32 3.65L12 10.3 5.68 6.65z"/><path d="M3.86 9.8l6.32 3.65v7.3L3.86 17.1z"/>
-  <path d="M13.82 13.45l6.32-3.65v7.3l-6.32 3.65z"/></svg></button>
+<button id="scb" class="fb" type="button" aria-label="Section box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+  stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.1L20.14 7.8V17.2L12 21.9L3.86 17.2V7.8Z"/><path d="M12 7.6L16.24 10.05V14.95L12 17.4L7.76 14.95V10.05Z"/>
+  <path d="M7.76 10.05L3.86 7.8M16.24 10.05L20.14 7.8M12 17.4V21.9M12 7.6V12.5L7.76 14.95M12 12.5L16.24 14.95"/></svg></button>
 <button id="lkb" class="fb" type="button" aria-label="Textures / colors / monochrome" data-k="tex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="lk-tex"><rect x="4" y="4" width="16" height="16" rx="3"/>
   <path d="M4.5 12.5l8-8M4.8 18.2L18.2 4.8M11.5 19.5l8-8"/></g><g class="lk-col"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".45"/></g>
@@ -869,6 +873,14 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.34 (05.12): REFRESH ГОРИТ - СВЕЖАЯ ЛИ ССЫЛКА; ЗНАЧОК СЕЧЕНИЯ - КУБ С ВЫРЕЗАННЫМ УГЛОМ. Его 21:57 «…если я нажал на
+// компьютере поделиться и ссылка обновилась, чтобы в мини-модели по старой ссылке вот эта кнопка Refresh… горела таким розово-красным
+// цветом. Типа надо обновить. А когда ссылка обновленная… приятным зелененьким цветом, пастельным, тусклым. Немножко с добавлением
+// синего», 22:17 «Подсветка рефреша, да, делай»; 23:13 «Вот квадратик сечения должен иметь такой иконку» (рисунок «квадратное сечение»):
+// - Refresh: список версий на Диске (маленький файл, Phone 1.10.0) - при открытии, при возврате на страницу и раз в 2 минуты; открыта
+//   общая ссылка и сверху списка свежее (новое «Поделиться» или эта версия перезаписана) - розово-красный, иначе - пастельно-зелёный с
+//   синевой; открыта своя версия - красный, только если перезаписана она; плагин и скрипты не менялись;
+// - кнопка сечения: куб в аксонометрии, передний верхний угол вырезан кубиком (видны три внутренние грани).
 // KTNium Viewer 1.31.33 (05.12): ПЛАНКА НИЗА СЕКЦИИ - ПЛАШМЯ У ПЕРЕДА НА САМОРЕЗАХ; ПАУЗА НА ШАРЕ. Его 22:24 «…это планка, которая внизу
 // шкафа, которая мешает установке… возьмем эту же планку, вытащим из нее бочонки для растексов. Дно шкафов покажем без штифтов для
 // растексов… плашмя прикрутим почти у переда шкафа… слева направо… на саморезы. Надо будет показать, что надо просверлить D4 насквозь
@@ -5296,6 +5308,42 @@ async function verGet(tag) {   // список версий - из файла с
   const l = j && j.extras && j.extras.ktn && j.extras.ktn.versions;
   return Array.isArray(l) ? l.filter(e => e && e.m) : null;
 }
+// 1.31.34 (его 21:57 «…если я нажал на компьютере поделиться и ссылка обновилась, чтобы в мини-модели по старой ссылке вот эта кнопка
+// Refresh, чтобы она горела таким розово-красным цветом. Типа надо обновить. А когда ссылка обновленная, чтобы горела таким приятным
+// зелененьким цветом, пастельным, тусклым. Немножко с добавлением синего», 22:17 «Подсветка рефреша, да, делай»): список версий на Диске
+// (маленький файл, Phone 1.10.0, тот же путь, что модель) - при открытии, при возврате на страницу и раз в 2 минуты. Открыта общая ссылка -
+// свежее та, что сверху списка (новое «Поделиться» или эта же версия перезаписана); открыта своя версия - только она же перезаписана.
+// Свежее есть - Refresh розово-красный, нет - пастельно-зелёный с синевой; списка нет (выгрузка до Phone 1.10.0) или нет сети - как был
+const RF = { t: 0, busy: false };
+function rfNewer(l) {
+  if (!K || !K.cur || !Array.isArray(l) || !l.length) return null;
+  const my = (K.versions || []).find(e => e && e.m === K.cur), t0 = my ? +my.t || 0 : 0;
+  const same = l.find(e => e && e.m === K.cur);
+  if (same && (+same.t || 0) > t0 + 1) return true;   // эта же версия перезаписана
+  const id = cfg.id || '', main = id === K.lid || id === K.mt, mine = !main && l.some(e => e && e.m === id);   // общая ссылка / своя версия
+  if (!main && !mine && id !== K.cur) return null;   // чужая ссылка (копия файла под другим именем) - не знаем
+  return main && l[0].m !== K.cur && (+l[0].t || 0) > t0 + 1;
+}
+function rfSet(v) {
+  if (v === null || v === undefined) return;
+  rfBtn.classList.toggle('rfn', !!v);
+  rfBtn.classList.toggle('rfo', !v);
+}
+async function rfCheck(force) {
+  const vi = String((K && K.vi) || '').replace(/[^0-9a-f]/gi, '');
+  if (!vi || RF.busy || document.hidden) return;
+  const now = Date.now();
+  if (!force && now - RF.t < 110000) return;
+  RF.t = now;
+  RF.busy = true;
+  try { rfSet(rfNewer(await verGet(vi))); } catch (e) { /* нет сети - как было */ }
+  RF.busy = false;
+}
+setInterval(() => rfCheck(false), 120000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) rfCheck(true); });
+window.addEventListener('focus', () => rfCheck(true));
+window.__rf = () => ({ cls: rfBtn.className, t: RF.t });
+window.__rfc = () => rfCheck(true);   // проба
 async function verInit() {
   VERS = K && Array.isArray(K.versions) ? K.versions.filter(e => e && e.m) : null;
   verTitle();
@@ -5307,6 +5355,7 @@ async function verInit() {
   try {
     const l = await verGet(vi);
     if (l && l.length) { VERS = l; verTitle(); if (vlEl.style.display === 'block') vlShow(true); }
+    if (K && K.vi) { RF.t = Date.now(); rfSet(rfNewer(l)); }   // 1.31.34: Refresh - свежая ли ссылка
   } catch (e) { /* список - из самой модели */ }
 }
 function vlShow(on) {
