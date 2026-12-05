@@ -30,7 +30,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
   -webkit-touch-callout: none; }   /* 1.8.2: простая лента — плашки в ряд, листается пальцем */
 .b { flex: none; border: 0; border-radius: 18px; padding: 9px 14px; background: #e4e6ea; color: #222; font: inherit;
   text-decoration: none; cursor: pointer; }
-.b.on { background: #6c98a3; color: #fff; }
+.b.on { background: var(--na, #6c98a3); color: #fff; }
 /* 1.7.0: плашки — стекло; текущая — синее стекло. 1.8.2: стекло — как у плашки материала (его слова 05.11: «Сд стекло как на
    яйфоне. Ты же сдел так плашку с материалом изначально.»); плашки в ряд, не в пачке */
 #sw .b { position: absolute; top: 0; left: 0; height: 40px; max-width: 70vw; padding: 0 16px 0 13px; border-radius: 20px;
@@ -86,7 +86,7 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
   box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.6), 0 18px 44px rgba(0,0,0,.28); }
 #sh .hd2 { display: flex; align-items: center; gap: 10px; padding: 12px 14px 6px; }
 #sh .num { flex: none; min-width: 34px; height: 30px; padding: 0 10px; box-sizing: border-box; border-radius: 15px; line-height: 30px;
-  text-align: center; font-weight: 700; color: #fff; background: linear-gradient(180deg, #7ca8b3, #4d7480); }
+  text-align: center; font-weight: 700; color: #fff; background: var(--lgo, linear-gradient(180deg, #7ca8b3, #4d7480)); }
 #sh .tt { min-width: 0; }
 #sh .tt b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #sh .tt span { display: block; font-size: 13px; color: #3a3a3c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -116,7 +116,7 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
   -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
   box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 4px 14px rgba(0,0,0,.16); }
 #asmb svg { width: 20px; height: 20px; fill: currentColor; }
-#asmr { pointer-events: auto; flex: 1 1 auto; min-width: 40px; height: 28px; margin: 0; accent-color: #6c98a3; touch-action: none; }
+#asmr { pointer-events: auto; flex: 1 1 auto; min-width: 40px; height: 28px; margin: 0; accent-color: var(--na, #6c98a3); touch-action: none; }
 #asmc { position: fixed; left: 0; right: 0; bottom: calc(124px + env(safe-area-inset-bottom)); z-index: 3; display: none;
   text-align: center; pointer-events: none; }
 #asmc span { display: inline-block; max-width: 86vw; padding: 5px 12px; border-radius: 13px; font: 600 14px/18px -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -135,12 +135,12 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
 #pib { left: 62px; }
 #scb { left: 114px; }
 #lkb { left: 166px; }
-.fb.has:not(.on) { color: #6c98a3; }   /* куб стоит, кнопка не нажата */
+.fb.has:not(.on) { color: var(--na, #6c98a3); }   /* куб стоит, кнопка не нажата */
 #lkb svg g { display: none; }
 #lkb[data-k="tex"] .lk-tex, #lkb[data-k="col"] .lk-col, #lkb[data-k="mono"] .lk-mono { display: inline; }
 /* 1.7.0: ручка угла сечения — двигать */
 .hd { position: fixed; left: 0; top: 0; z-index: 2; display: none; width: 40px; height: 40px; margin: -20px 0 0 -20px;
-  border-radius: 20px; align-items: center; justify-content: center; color: #6c98a3; touch-action: none;
+  border-radius: 20px; align-items: center; justify-content: center; color: var(--na, #6c98a3); touch-action: none;
   -webkit-user-select: none; user-select: none; cursor: move;
   background: linear-gradient(180deg, rgba(255,255,255,.66), rgba(255,255,255,.34));
   -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
@@ -151,7 +151,7 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
    стрелок, синяя точка с белым кантом; место под палец — прежние 40 точек; ведёшь — точка крупнее */
 .hd, .hd.on { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .hd svg { display: none; }
-.hd::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #6c98a3;
+.hd::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--na, #6c98a3);
   box-shadow: 0 0 0 2px #fff, 0 1px 5px rgba(0,0,0,.4); transition: transform .15s ease; }
 .hd.on::after { transform: scale(1.4); }
 #mo { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
@@ -173,6 +173,33 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
 #vn .r { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 #vn .r button { height: 38px; padding: 0 16px; border: 0; border-radius: 19px; font: inherit; font-size: 15px; color: var(--nf); background: var(--lgf); box-shadow: var(--lgs); cursor: pointer; }
 #vn .r button.rec { color: #fff; background: #b94a48; }
+/* 1.31.30: плашка фона и цветов (как стиль SketchUp: фон, небо, земля) и акцент; бегунки H, L, S - как в палитре KTNium */
+#bgp { position: fixed; left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 12; display: none; flex-direction: column; gap: 7px; padding: 12px 12px 10px; border-radius: 20px; background: var(--np, rgba(40,40,42,.96)); color: var(--nf, #fff);
+  box-shadow: inset 0 0 0 1px var(--nl, rgba(255,255,255,.12)), 0 10px 26px rgba(0,0,0,.35); max-width: 520px; margin: 0 auto; max-height: calc(100vh - 90px); overflow-y: auto; }
+#bgp.on { display: flex; }
+#bgp .h { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+#bgp .rw { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 2px 6px; border-radius: 12px; cursor: pointer; }
+#bgp .rw.sel { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px var(--na, #6c98a3); }
+#bgp .rw.off .nm { opacity: .55; }
+#bgp .ck { width: 22px; height: 22px; flex: 0 0 22px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--nm, #a4a09d); display: flex; align-items: center; justify-content: center; }
+#bgp .ck.on { background: var(--na, #6c98a3); box-shadow: none; }
+#bgp .ck.on::after { content: ''; width: 10px; height: 5px; border: solid #fff; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+#bgp .ck.no { visibility: hidden; }
+#bgp .sw { width: 34px; height: 24px; flex: 0 0 34px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+#bgp .nm { flex: 1 1 auto; font-size: 15px; }
+#bgp .ex { display: flex; align-items: center; gap: 8px; padding: 0 6px 0 38px; font-size: 13px; }
+#bgp .sl { display: flex; align-items: center; gap: 8px; padding: 0 6px; }
+#bgp .sl b { width: 14px; font-size: 14px; font-weight: 600; }
+#bgp .sl i { width: 34px; text-align: right; font-style: normal; font-size: 13px; opacity: .85; }
+#bgp input[type=range] { -webkit-appearance: none; appearance: none; flex: 1 1 auto; height: 18px; border-radius: 9px; margin: 6px 0; outline: none; touch-action: none; }
+#bgp input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.4); }
+#bgp input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid rgba(0,0,0,.35); }
+#bgp .ex input[type=range] { height: 6px; background: rgba(255,255,255,.25); }
+#bgp .ex i { width: 34px; text-align: right; font-style: normal; opacity: .85; }
+#bgp .r { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
+#bgp .r button { height: 36px; padding: 0 14px; border: 0; border-radius: 18px; font: inherit; font-size: 14px; color: var(--nf); background: var(--lgf); box-shadow: var(--lgs); cursor: pointer; }
+#bgp .r button.on { color: #fff; background: var(--lgo); box-shadow: var(--lgso); }
 #orde { position: fixed; left: 50%; top: calc(108px + env(safe-area-inset-top)); z-index: 6; display: none; transform: translateX(-50%); width: max-content;
   max-width: calc(100vw - 24px); padding: 9px 13px; border-radius: 14px; font-size: 14px; line-height: 18px; color: #fff; background: rgba(150,48,44,.94);
   box-shadow: 0 8px 22px rgba(0,0,0,.3); cursor: pointer; white-space: pre-line; }
@@ -195,7 +222,7 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
 #lpf::before { left: 50%; top: 36%; width: 1px; height: 28%; }
 #lpf::after { top: 50%; left: 36%; height: 1px; width: 28%; }
 #lpf b { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -6.5px 0 0 -6.5px; border-radius: 50%;
-  border: 2px solid #6c98a3; background: #fff; }
+  border: 2px solid var(--na, #6c98a3); background: #fff; }
 /* 1.9.0: окна Отчёт и Раскрой — от названия до низа; ручка сверху; свайп вниз (у верха листания) — закрыть */
 .pn { position: fixed; left: 8px; right: 8px; top: 60px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 6; display: none;
   flex-direction: column; overflow: hidden; border-radius: 22px; color: #1c1c1e; touch-action: pan-x pan-y;
@@ -251,14 +278,14 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
 #ns .dt { flex: none; display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; padding: 0 14px 8px; }
 #ns .dt:empty { display: none; }
 #ns .dt i { width: 7px; height: 7px; border-radius: 4px; background: rgba(0,0,0,.22); cursor: pointer; }
-#ns .dt i.on { background: #6c98a3; }
+#ns .dt i.on { background: var(--na, #6c98a3); }
 #ns .nv { flex: 1; min-height: 0; position: relative; overflow: hidden; }
 #ns .nr { position: absolute; top: 0; bottom: 0; left: 0; display: flex; will-change: transform; }
 #ns .nc { flex: none; height: 100%; box-sizing: border-box; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain; padding: 0 10px 18px; }
 #ns canvas { display: block; }
 /* 1.9.0: Область зума — прямоугольник пальцем */
-#zr { position: fixed; z-index: 3; display: none; pointer-events: none; box-sizing: border-box; border: 1.5px dashed #6c98a3;
+#zr { position: fixed; z-index: 3; display: none; pointer-events: none; box-sizing: border-box; border: 1.5px dashed var(--na, #6c98a3);
   border-radius: 3px; background: rgba(108,152,163,.12); box-shadow: 0 0 0 1px rgba(255,255,255,.7); }
 /* 1.9.0: номер детали, у которой остальное спрятано, — с белым кантом */
 #pw .c.on.iso { box-shadow: inset 0 0 0 2px rgba(255,255,255,.95), 0 6px 16px rgba(40,66,74,.35); }
@@ -729,6 +756,7 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 <div id="ordbar"><div class="tr"></div><div class="fl"></div><div class="th"></div></div>
 <div id="ofl"></div>
 <div id="ord"><button id="ordp" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5.6M11.2 6.2L5.4 12l5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordm" type="button" aria-label="Minimize"><svg viewBox="0 0 24 24"><path d="M12 5v13.4M6.2 12.8l5.8 5.8 5.8-5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><svg class="pz" viewBox="0 0 24 24"><path d="M8.6 6.2v11.6M15.4 6.2v11.6" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" fill="none"/></svg><svg class="py" viewBox="0 0 24 24"><path d="M8.6 6.4v11.2L17.8 12z" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><b></b></button><button id="ordn" type="button" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M5 12h13.4M12.8 6.2l5.8 5.8-5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button><button id="ordv" type="button" aria-label="Voice note"><svg style="fill:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div>
+<div id="bgp"></div>
 <div id="vn"><div class="h"></div><textarea id="vnt" rows="4"></textarea><div class="s" id="vns"></div><div class="r"><button id="vnr" type="button"></button><button id="vnc" type="button"></button><button id="vno" type="button"></button></div></div>
 <div id="orde"></div>
 <div id="ofl2"></div><div id="zm"><button class="zb" id="zxr" type="button" aria-label="X-Ray">X</button><button class="zb" id="zpl" type="button" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button><button class="zb" id="zmn" type="button" aria-label="−"><svg viewBox="0 0 24 24"><path d="M4.5 12h15"/></svg></button></div>
@@ -775,6 +803,7 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="lk-tex"><rect x="4" y="4" width="16" height="16" rx="3"/>
   <path d="M4.5 12.5l8-8M4.8 18.2L18.2 4.8M11.5 19.5l8-8"/></g><g class="lk-col"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".45"/></g>
   <g class="lk-mono"><rect x="4" y="4" width="16" height="16" rx="3"/></g></svg></button>
+<button id="bgb" class="fb" type="button" aria-label="Background"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.3" fill="currentColor"/><circle cx="15.5" cy="12" r="2.3" fill="currentColor"/><circle cx="7" cy="17" r="2.3" fill="currentColor"/></svg></button>
 <button id="vnb" class="fb" type="button" aria-label="Voice note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
 <button id="fcb" class="fb" type="button" aria-label="Hide fronts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="1.6"/><path d="M12 3.5v17M9.6 10.4v3.2M14.4 10.4v3.2"/></svg></button>
@@ -800,6 +829,16 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.30 (05.12): ФОН И ЦВЕТА - СВОЯ НАСТРОЙКА В ТЕЛЕФОНЕ. Его 21:28 «…кнопку, которая открывает плашку с бегунками HLS,
+// или как у меня в палитре… любой цвет… фоновый… как в SketchUp… галочка background, либо отдельно задать цвет на небо и на землю… чтобы
+// эта настройка сохранялась на устройстве, независимо от того, как от меня ушла модель, с каким стилем», 21:31 «Да, делай плашку фона»,
+// 21:32 «…настройка акцентного цвета», 21:41 «…сцена… стиль фон цвета капучино… поставить в настройки по умолчанию в мини-модель, в
+// палитру. И этот мой акцентный цвет бирюзовый тоже»: кнопка с бегунками в столбике слева - плашка «Фон и цвета»: Фон; Небо (галочка) -
+// сверху цвет неба, к горизонту светлее; Земля (галочка) - цвет, прозрачность, «Видна снизу»; Акцент - кнопки, полоса и шкала сборки,
+// стекло шара, выделение деталей. У выбранной строки - бегунки H, L, S (как в палитре KTNium). Настройка - в телефоне (браузер; в
+// приватном режиме - до закрытия страницы), для всех моделей, поверх стиля выгрузки; «Как в модели» - фон и земля стиля, с которым
+// модель выгружена; «По умолчанию» - фон капучино 150, 139, 127 (его сцена 7, стиль OLIV10), без неба и земли, акцент 6c98a3.
+// Фон, небо и земля - экранный треугольник позади всего (луч из камеры): земля - до горизонта, не режется границами кадра.
 // KTNium Viewer 1.31.29 (05.12): СТИЛЬ SKETCHUP; СОСТАВ ЯЩИКА; РАСТЕКС КОМПЛЕКТАМИ; ОДИН ШОВ У 97; ОПОРЫ - В КОНЦЕ; «НАШЛИ ОШИБКУ?».
 // Его 20:50 «Interior Design. дай ссылку с этим стилем из скетчапа. только без мировых осей»: выгрузка с записью extras.ktn.style (из
 // rendering_options модели) - рёбра цветом линий стиля (все одним цветом), земля стиля (цвет, прозрачность, видна снизу) - плоскость
@@ -2000,7 +2039,7 @@ function setupAO() {
       const c = this._visibilityCache;
       this.scene.traverse(o => {
         c.set(o, o.visible);
-        if (o.isPoints || o.isLine || o.isLineSegments2 || o.isSprite || (o.isMesh && glass(o.material))) o.visible = false;
+        if (o.isPoints || o.isLine || o.isLineSegments2 || o.isSprite || (o.isMesh && glass(o.material)) || (o.userData && o.userData.gnd)) o.visible = false;   // 1.31.30: и земля
       });
     };
     gtao.updateGtaoMaterial({ radius: 0.3, distanceExponent: 1.2, thickness: 1.0, scale: 1.25, samples: 16 });
@@ -2026,28 +2065,49 @@ let edgeN = 0;
 // снизу): плоскость на нуле модели до горизонта, позади всего, что на ней стоит (сечения её не режут - как фон в SketchUp); фон - K.bg.
 // Осей модели в мини-модели нет
 let GND = null;
+// 1.31.30: фон, небо и земля - один экранный треугольник позади всего: луч из камеры (через обратную проекцию - и в параллельной) -
+// небо выше горизонта, земля - где луч встречает ноль модели (сверху; снизу - если «видна снизу»), с прозрачностью - поверх фона.
+// Плоскостью земля резалась ближней и дальней границей кадра (они - по изделию, 7-28 м): видна была полосой
+let BGQ = null;
+function bgQuadSet(bg, sky, gr, gt, ug) {
+  const col = a => new THREE.Color().setRGB(a[0] / 255, a[1] / 255, a[2] / 255, THREE.SRGBColorSpace);
+  if (!BGQ) {
+    const g9 = new THREE.BufferGeometry();
+    g9.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+    const m = new THREE.ShaderMaterial({
+      uniforms: { uIP: { value: new THREE.Matrix4() }, uCW: { value: new THREE.Matrix4() }, uCP: { value: new V3() }, uCF: { value: new V3(0, 0, -1) }, uBg: { value: new THREE.Color() }, uSky: { value: new THREE.Color() }, uHz: { value: new THREE.Color() },
+        uGr: { value: new THREE.Color() }, uGa: { value: 0 }, uGy: { value: 0 }, uSk: { value: 0 }, uUg: { value: 1 } },
+      vertexShader: 'varying vec2 vN;\nvoid main() { vN = position.xy; gl_Position = vec4(position.xy, 0.9999, 1.0); }',
+      fragmentShader: 'uniform mat4 uIP;\nuniform mat4 uCW;\nuniform vec3 uCP;\nuniform vec3 uCF;\nuniform vec3 uBg;\nuniform vec3 uSky;\nuniform vec3 uHz;\nuniform vec3 uGr;\nuniform float uGa;\nuniform float uGy;\nuniform float uSk;\nuniform float uUg;\nvarying vec2 vN;\n' +
+        'void main() {\n  vec4 a = uIP * vec4(vN, -1.0, 1.0); a /= a.w;\n  vec4 b = uIP * vec4(vN, 1.0, 1.0); b /= b.w;\n' +
+        '  vec3 o = (uCW * vec4(a.xyz, 1.0)).xyz, e = (uCW * vec4(b.xyz, 1.0)).xyz, d = normalize(e - o);\n  o -= d * (dot(o - uCP, uCF) / dot(d, uCF));\n  vec3 c = uBg;\n' +
+        '  if (uSk > 0.5 && d.y > 0.0) c = mix(uHz, uSky, clamp(d.y / 0.55, 0.0, 1.0));\n' +
+        '  if (uGa > 0.0 && abs(d.y) > 1e-6) { float t = (uGy - o.y) / d.y; if (t > 0.0 && (o.y >= uGy || uUg > 0.5)) c = mix(uBg, uGr, uGa); }\n' +
+        '  gl_FragColor = vec4(c, 1.0);\n  #include <colorspace_fragment>\n}',
+      depthTest: false, depthWrite: false });
+    BGQ = new THREE.Mesh(g9, m);
+    BGQ.frustumCulled = false;
+    BGQ.renderOrder = -1000;
+    BGQ.raycast = () => {};
+    BGQ.userData.gnd = true;   // в затенении углов его нет
+    BGQ.onBeforeRender = (r9, s9, c9) => { m.uniforms.uIP.value.copy(c9.projectionMatrixInverse); m.uniforms.uCW.value.copy(c9.matrixWorld); c9.getWorldPosition(m.uniforms.uCP.value); c9.getWorldDirection(m.uniforms.uCF.value); };   // луч - от плоскости глаза (ближняя граница кадра - по изделию, до 7 м)
+    scene.add(BGQ);
+  }
+  const U = BGQ.material.uniforms;
+  U.uBg.value.copy(col(bg));
+  U.uSk.value = sky ? 1 : 0;
+  if (sky) { U.uSky.value.copy(col(sky)); U.uHz.value.copy(col(sky.map(v => v + (255 - v) * 0.55))); }
+  U.uGa.value = Array.isArray(gr) ? Math.max(0.05, Math.min(1, 1 - (+gt || 0) / 100)) : 0;
+  if (Array.isArray(gr)) U.uGr.value.copy(col(gr));
+  U.uGy.value = covGround || 0;
+  U.uUg.value = ug === false ? 0 : 1;
+  dirty = true;
+}
 function styleApply() {
   const S = K && K.style;
   if (!S || typeof S !== 'object') return;
   const rgb = a => new THREE.Color().setRGB(a[0] / 255, a[1] / 255, a[2] / 255, THREE.SRGBColorSpace);
   if (Array.isArray(S.fg) && S.fg.length >= 3 && S.em === 1) { edgeMat.color.copy(rgb(S.fg)); cutMat.color.copy(rgb(S.fg)); }
-  if (GND) { scene.remove(GND); GND.geometry.dispose(); GND.material.dispose(); GND = null; }
-  if (Array.isArray(S.gr) && S.gr.length >= 3) {
-    const op = Math.max(0.05, Math.min(1, 1 - (+S.gt || 0) / 100));
-    const m = new THREE.ShaderMaterial({ uniforms: { gc: { value: rgb(S.gr) }, ga: { value: op } },
-      vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform vec3 gc;\nuniform float ga;\nvoid main() {\n  gl_FragColor = vec4(gc, ga);\n  #include <colorspace_fragment>\n}',
-      transparent: true, opacity: op, depthWrite: false, side: S.ug === false ? THREE.FrontSide : THREE.DoubleSide,
-      polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8 });   // ShaderMaterial: clipping false - сечения не режут
-    GND = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m);
-    GND.rotation.x = -Math.PI / 2;
-    GND.scale.set(900, 900, 1);
-    GND.position.set(bs.center.x, covGround, bs.center.z);
-    GND.renderOrder = -1;
-    GND.raycast = () => {};   // не деталь: тап сквозь
-    GND.userData.gnd = true;
-    scene.add(GND);
-  }
   dirty = true;
 }
 const selMat = new LineMaterial({ color: 0x6c98a3, linewidth: 2.2, worldUnits: false, side: THREE.DoubleSide });   // 1.7.0: Part info — рёбра детали
@@ -2602,7 +2662,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
   const hasR = !!(K && K.report && Array.isArray(K.report.products));
   const hasN = !!(K && K.nest && ((K.nest.cols || []).length || (K.nest.addons || []).length));
   const hasF = facList().length > 0;   // 1.18.0: кнопка фасадов - если они есть
-  const all = [[hlBtn, !!root], [zwBtn, true], [msEl, true], [piBtn, true], [scEl, true], [lkEl, true], [fcBtn, hasF], [cmBtn, hasC], [rpBtn, hasR], [nsBtn, hasN], [$('vnb'), true]];   // 1.31.27: голосовое замечание   // 1.31.16 (его 16:39): «?» - первой в столбике
+  const all = [[hlBtn, !!root], [zwBtn, true], [msEl, true], [piBtn, true], [scEl, true], [lkEl, true], [fcBtn, hasF], [cmBtn, hasC], [rpBtn, hasR], [nsBtn, hasN], [$('vnb'), true], [$('bgb'), true]];   // 1.31.30: фон и цвета   // 1.31.27: голосовое замечание   // 1.31.16 (его 16:39): «?» - первой в столбике
   const vis = all.filter(x => x[1]).map(x => x[0]), n = vis.length, av = window.innerWidth - 20;
   // 1.9.12: альбомный — кнопки слева двумя столбиками над лентой сцен (по порядку слева направо, сверху вниз), нижний ряд —
   // «+» и «−»; кнопка списка номеров — справа над лентой
@@ -2704,6 +2764,7 @@ function vnCtx() {   // где он: модель, модуль, деталь у
 function vnOpen() {
   if (ORD.on && !ORD.free && ORD.st && ORD.st.length) { ORD.goal = ORD.t; ORD.paused = true; ordIco(); }   // сборка - на паузу
   vnS.textContent = '';
+  if (typeof bgClose === 'function') bgClose();   // 1.31.30: плашка фона - прочь
   vnEl.classList.add('on');   // 1.31.29 (его 21:15 «…пускай человек ещё подумает, что ему сказать, потом нажимает запись и говорит»): запись - только кнопкой
 }
 function vnClose() { vnRec(false); vnEl.classList.remove('on'); }
@@ -12716,6 +12777,115 @@ window.__ord = () => ({ pick: ORD.pick, mod: ORD.mod, pre: ORD.pre, on: ORD.on, 
   lt: ORD.lt ? Object.keys(ORD.lt).length : -1, labs: (ORD.labs || []).length, zf: +ORD.zf.toFixed(2), mf: +ORD.mf.toFixed(2),
   vis: ORD.st.map(e => (e.lab && e.lab.visible ? 'L' : '') + (e.cap && e.cap.visible ? 'C' : '')).join(',') });
 window.__ordZoom = () => { ordZoom(); return ORD.zt; };
+// ===== 1.31.30: ФОН И ЦВЕТА (его 05.12 21:28 «…кнопку, которая открывает плашку с бегунками HLS, или как у меня в палитре… выбрать любой
+// цвет… фоновый… как в SketchUp… галочка background, либо отдельно задать цвет на небо и на землю… чтобы эта настройка сохранялась на
+// устройстве, независимо от того, как от меня ушла модель, с каким стилем», 21:32 «…настройка акцентного цвета», 21:41 «…сцена… стиль фон
+// цвета капучино… поставить в настройки по умолчанию в мини-модель, в палитру. И этот мой акцентный цвет бирюзовый тоже»): кнопка в
+// столбике - плашка: Фон, Небо (галочка), Земля (галочка, прозрачность, видна снизу), Акцент; у выбранной строки - бегунки H, L, S.
+// Хранится в телефоне (браузер), для всех моделей; «Как в модели» - фон и земля стиля, с которым модель выгружена; «По умолчанию» -
+// капучино (его сцена 7, стиль OLIV10: 150, 139, 127) и бирюзовый акцент 6c98a3
+const BG_KEY = 'ktnViewerBg1';
+const BG_DEF = { mode: 'own', bg: [150, 139, 127], skyOn: false, sky: [189, 209, 208], grOn: false, gr: [221, 221, 221], grT: 50, grU: true, acc: [108, 152, 163] };
+const BG_L = RU ? { h: 'Фон и цвета', bg: 'Фон', sky: 'Небо', gr: 'Земля', grT: 'Прозрачность', grU: 'Видна снизу', acc: 'Акцент', model: 'Как в модели', def: 'По умолчанию', done: 'Готово' }
+  : { h: 'Background & colors', bg: 'Background', sky: 'Sky', gr: 'Ground', grT: 'Transparency', grU: 'Visible from below', acc: 'Accent', model: 'As in model', def: 'Default', done: 'Done' };
+const bgCopy = o => JSON.parse(JSON.stringify(o));
+let BGS = (() => {
+  try { const j = JSON.parse(localStorage.getItem(BG_KEY) || 'null'); if (j && typeof j === 'object') return Object.assign(bgCopy(BG_DEF), j); } catch (e) { /* хранилища нет */ }
+  return bgCopy(BG_DEF);
+})();
+const bgSave = () => { try { localStorage.setItem(BG_KEY, JSON.stringify(BGS)); } catch (e) { /* приватный режим - до закрытия страницы */ } };
+const bgC = a => new THREE.Color().setRGB(a[0] / 255, a[1] / 255, a[2] / 255, THREE.SRGBColorSpace);
+const bgCss = a => 'rgb(' + a.map(v => Math.max(0, Math.min(255, Math.round(v)))).join(',') + ')';
+function rgb2hls(a) {   // [H 0-360, L 0-100, S 0-100]
+  const r = a[0] / 255, g = a[1] / 255, b = a[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  let h = 0, s9 = 0;
+  if (d > 1e-6) {
+    s9 = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+    h = 60 * (mx === r ? (g - b) / d + (g < b ? 6 : 0) : (mx === g ? (b - r) / d + 2 : (r - g) / d + 4));
+  }
+  return [h, l * 100, s9 * 100];
+}
+function hls2rgb(h, l, s9) {
+  l /= 100; s9 /= 100; h = (((h % 360) + 360) % 360) / 360;
+  if (s9 <= 0) return [l * 255, l * 255, l * 255];
+  const q = l < 0.5 ? l * (1 + s9) : l + s9 - l * s9, p = 2 * l - q;
+  const f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : (t < 0.5 ? q : (t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p)); };
+  return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
+}
+function accApply() {   // акцент: переменные страницы (кнопки, полоса, шкала), стекло шара, выделение деталей
+  const a = BGS.acc, [h, l, s9] = rgb2hls(a), dk = hls2rgb(h, Math.max(0, l - 8), s9);
+  const R = document.documentElement.style;
+  R.setProperty('--na', bgCss(a)); R.setProperty('--nd', bgCss(dk)); R.setProperty('--lgo', 'linear-gradient(180deg, ' + bgCss(a) + ', ' + bgCss(dk) + ')');
+  const st = document.querySelectorAll('#oca stop');
+  if (st.length >= 3) { st[0].setAttribute('stop-color', bgCss(hls2rgb(h, Math.min(100, l + 22), s9))); st[1].setAttribute('stop-color', bgCss(a)); st[2].setAttribute('stop-color', bgCss(hls2rgb(h, Math.min(100, l + 12), s9))); }
+  const c = bgC(a);
+  selMat.color.copy(c); wireMat.color.copy(c); faceMat.color.copy(c);
+  dirty = true;
+}
+function bgApply() {
+  const own = BGS.mode !== 'model', S = K && K.style;
+  const bg = own ? BGS.bg : (K && Array.isArray(K.bg) && K.bg.length >= 3 ? K.bg : [244, 244, 242]);
+  scene.background = bgC(bg);
+  document.documentElement.style.background = document.body.style.background = bgCss(bg);
+  if (own) bgQuadSet(bg, BGS.skyOn ? BGS.sky : null, BGS.grOn ? BGS.gr : null, BGS.grT, BGS.grU);
+  else bgQuadSet(bg, S && Array.isArray(S.sky) ? S.sky : null, S && Array.isArray(S.gr) ? S.gr : null, S ? +S.gt || 0 : 0, !S || S.ug !== false);
+  dirty = true;
+}
+const bgEl = $('bgp');
+let BGE = 'bg', BGH = rgb2hls(BGS.bg);   // правится бегунками: bg | sky | gr | acc; H, L, S - свои (у серого оттенок не теряется)
+function bgTracks() {
+  const [h, l, s9] = BGH, q = id => bgEl.querySelector('#' + id);
+  const hT = 'linear-gradient(90deg,' + [0, 60, 120, 180, 240, 300, 360].map(d => bgCss(hls2rgb(d, 50, 100))).join(',') + ')';
+  if (q('bgh')) q('bgh').style.background = hT;
+  if (q('bgl')) q('bgl').style.background = 'linear-gradient(90deg,#000,' + bgCss(hls2rgb(h, 50, s9)) + ',#fff)';
+  if (q('bgs')) q('bgs').style.background = 'linear-gradient(90deg,' + bgCss(hls2rgb(h, l, 0)) + ',' + bgCss(hls2rgb(h, l, 100)) + ')';
+}
+function bgUi() {
+  const own = BGS.mode !== 'model', h9 = BGH.map(v => Math.round(v));
+  const row = (k, ck, lab) => '<div class="rw' + (BGE === k ? ' sel' : '') + (ck === false ? ' off' : '') + '" data-k="' + k + '"><span class="ck' + (ck === null ? ' no' : (ck ? ' on' : '')) + '" data-ck="' + k + '"></span><span class="sw" style="background:' + bgCss(BGS[k]) + '"></span><span class="nm">' + lab + '</span></div>';
+  const sl = (id, b, max, v) => '<div class="sl"><b>' + b + '</b><input type="range" id="' + id + '" min="0" max="' + max + '" step="1" value="' + v + '"><i>' + v + '</i></div>';
+  bgEl.innerHTML = '<div class="h">' + BG_L.h + '</div>' + row('bg', null, BG_L.bg) + row('sky', !!BGS.skyOn, BG_L.sky) + row('gr', !!BGS.grOn, BG_L.gr) +
+    (BGS.grOn ? '<div class="ex">' + BG_L.grT + '<input type="range" id="bggt" min="0" max="100" step="1" value="' + Math.round(BGS.grT) + '"><i>' + Math.round(BGS.grT) + '</i></div>' +
+      '<div class="ex"><span class="ck' + (BGS.grU ? ' on' : '') + '" id="bggu"></span>' + BG_L.grU + '</div>' : '') +
+    row('acc', null, BG_L.acc) + sl('bgh', 'H', 360, h9[0]) + sl('bgl', 'L', 100, h9[1]) + sl('bgs', 'S', 100, h9[2]) +
+    '<div class="r"><button type="button" id="bgm"' + (own ? '' : ' class="on"') + '>' + BG_L.model + '</button><button type="button" id="bgd">' + BG_L.def + '</button><button type="button" id="bgx">' + BG_L.done + '</button></div>';
+  bgTracks();
+}
+function bgOpen() { if (bgEl.classList.contains('on')) { bgClose(); return; } vnClose(); BGE = 'bg'; BGH = rgb2hls(BGS.bg); bgUi(); bgEl.classList.add('on'); }
+function bgClose() { bgEl.classList.remove('on'); }
+function bgSel(k) { BGE = k; BGH = rgb2hls(BGS[k]); bgUi(); }
+function bgCommit(full) { if (BGE !== 'acc' || full) bgApply(); accApply(); bgSave(); }
+bgEl.addEventListener('click', e => {
+  e.stopPropagation();
+  const t = e.target, ck = t.closest('[data-ck]'), rw = t.closest('.rw');
+  if (t.id === 'bgx') { bgClose(); return; }
+  if (t.id === 'bgd') { BGS = bgCopy(BG_DEF); bgSel(BGE); bgCommit(true); return; }
+  if (t.id === 'bgm') { BGS.mode = BGS.mode === 'model' ? 'own' : 'model'; bgUi(); bgCommit(true); return; }
+  if (t.id === 'bggu') { BGS.grU = !BGS.grU; BGS.mode = 'own'; bgUi(); bgCommit(true); return; }
+  if (ck && (ck.dataset.ck === 'sky' || ck.dataset.ck === 'gr')) { const f = ck.dataset.ck === 'sky' ? 'skyOn' : 'grOn'; BGS[f] = !BGS[f]; BGS.mode = 'own'; BGE = ck.dataset.ck; BGH = rgb2hls(BGS[BGE]); bgUi(); bgCommit(true); return; }
+  if (rw) bgSel(rw.dataset.k);
+});
+bgEl.addEventListener('input', e => {
+  const t = e.target, v = +t.value;
+  if (t.id === 'bggt') { BGS.grT = v; t.nextSibling.textContent = String(v); BGS.mode = 'own'; bgCommit(true); return; }
+  const i = { bgh: 0, bgl: 1, bgs: 2 }[t.id];
+  if (i === undefined) return;
+  BGH[i] = v; t.nextSibling.textContent = String(v);
+  BGS[BGE] = hls2rgb(BGH[0], BGH[1], BGH[2]).map(q => Math.round(q));
+  if (BGE !== 'acc') { BGS.mode = 'own'; if (BGE === 'sky') BGS.skyOn = true; if (BGE === 'gr' && !BGS.grOn) { BGS.grOn = true; bgUi(); } }
+  const sw = bgEl.querySelector('.rw[data-k="' + BGE + '"] .sw');
+  if (sw) sw.style.background = bgCss(BGS[BGE]);
+  const rw = bgEl.querySelector('.rw[data-k="' + BGE + '"]');
+  if (rw) rw.classList.remove('off');
+  const bm = bgEl.querySelector('#bgm');
+  if (bm) bm.classList.toggle('on', BGS.mode === 'model');
+  bgTracks();
+  bgCommit(false);
+});
+for (const ev9 of ['pointerdown', 'pointerup', 'touchstart', 'wheel']) bgEl.addEventListener(ev9, e => e.stopPropagation(), { passive: true });
+$('bgb').addEventListener('click', e => { e.stopPropagation(); bgOpen(); });
+accApply();
+bgApply();
 window.__ordDbg = src => (new Function('c', src))({ ordDob, hwPartView, hwCamMod, hwFrameNear, ordChainOrder, ordChainStart, ordChainStep, ordChainDone, ordQShow, pzOf, pzZoom, pzEnd, nsOpen, rpOpen, NS, ISO, isoHold, isoPartAt, isoOff, ordSwipe, ordOverPart, ORD, byPid, THREE, V3, cam, place, pivot, proj, root, ordSet, ordEnterMod, ordExit, K, ordAll, ordPartWrap, ordCamHome, ordUserCam, ordFwd, ordBack, ordMinSet, ordWs, ordPartNav, ordPartRot, ordPartPan, ordPartZoom, hwTipAt, hwTipTap, hwTipOf, HWT, HWS, hwStaticBuild, hwStaticOn, hwStaticOff, ordEnterFree, ordFreeTog, ordFreeTap, ordJoints, ordFreePlan, ordFreeEval, ofTouch, ofShrink, ordFreeCanOut, ofHitBody, ofBoxBody, ofSeg, ordJv, ordRng, ofTiltPlan, ordFreeAt, ordFreeTiltAt, ofRotBody, ofHitAt, ofRun, ofShrinkBy, ordFreeLaRun, ordFreeLaRes, ordFreeLaTick, ofLaSearch, ofLaJob, ofLaSt, ordFreeSync, ordPhysOrder });
 window.__ordFree = () => (ORD.free ? { n: ORD.free.it.length, seq: ORD.free.seq.map(it => it.lab), it: ORD.free.it.map(it => [it.lab, it.k, ORD.free.seq.includes(it), it.bad, it.lk, !!it.fl, it.cur ? +it.cur.length().toFixed(3) : null, it.futY ? it.futY.map(z => z.lab) : null, it.btn ? it.btn.className : '']) } : null);   // 1.19.0: проба   // 1.18.0: проба
 window.__ordXY = pid => { const P = (byPid.get(pid) || [])[0]; if (!P) return null; const c = new THREE.Box3().setFromObject(P).getCenter(new V3()).project(cam); return [(c.x + 1) / 2 * window.innerWidth, (1 - c.y) / 2 * window.innerHeight]; };   // 1.18.0: проба
@@ -13201,7 +13371,8 @@ async function open(id) {
     size = Math.max(0.5, bs.radius * 2);
     addDims(root);   // 1.9.29: размеры SketchUp (после габарита модели — на него не влияют)
     covInit();   // 1.11.13: пол и потолок
-    styleApply();   // 1.31.29: стиль SketchUp - рёбра, земля
+    styleApply();   // 1.31.29: стиль SketchUp - рёбра
+    bgApply();   // 1.31.30: фон, небо, земля - настройка телефона или как в модели
     animIndex();
     asmInit();   // 1.10.0: сборка — до первой сцены (спрятанное)
     if (!K.camera) {
