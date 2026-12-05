@@ -741,6 +741,16 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.30.4 (05.12): ДЕТАЛЬ - СРАЗУ НА МЕСТО, САМОРЕЗЫ ЦОКОЛЯ И ДОБОРОВ. Его 03:58 «…все что собирается на шканты и
+// саморезы. Я про цоколь», 04:08 «Не показано как нижние боковые доборы стягиваются на саморезы из тумб»: метки Ø3 × 3 «Hole»/«Resp»
+// (цоколь: на задней пласти ЛДСП) - саморез с этой пласти сквозь деталь в соседа (МДФ спереди); Ø4 сквозные «...4...thh...Hole» -
+// саморез; пара сквозных в двух деталях - один, головка - в большей детали (тумба - добор: из тумбы). Всё изделие: крепёж к
+// поставленным соседям (до 3 см от модуля) - когда модуль встал на место. Рентген (03:58, 04:02): шканты при посадке и крепёж,
+// который из камеры закрыт деталями (планки 30 мм за задней стенкой), - крупно сквозь детали; крепёж - как есть. Всё изделие (04:13
+// «…в присутствии комнаты») - пол, потолок и стены на виду.
+// KTNium Viewer 1.30.4 (05.12): ДЕТАЛЬ - СРАЗУ НА МЕСТО. Его 04:05 «Пч деталь сначала взмывает вверх а потом опускается? Пусть сразу
+// летит на место»: вертикальная деталь (боковина, перегородка, стенка) заходила сверху - взлетала на свою высоту над местом
+// (у секции - на 2 м) и опускалась; теперь любая деталь - сначала спереди, сверху - только если спереди занято.
 // KTNium Viewer 1.30.3 (05.12): КЛОНЫ - КРЕПЁЖ У ОДНОЙ, РАСТЕКС - НА ВИДУ. Его 03:50 «Клоны в одной связке-модуле можно показывать
 // только одну деталь как крепится. Растекс всегда должен быть виден хорошо»: деталь, у которой в модуле раньше уже была такая же (тот же
 // габарит; склейка - её габарит), крепится без крупных планов - растексы поворачиваются, конфирматы и саморезы вкручиваются, камера
@@ -5718,12 +5728,19 @@ function hwStaticBuild() {
     }
     const pbx = [];   // конфирматы и саморезы: пласть прилегает к соседу - головка на наружной пласти (сквозь склейку - дальше)
     for (const R of roots) R.traverse(o => { if (o.userData && (o.userData.sheet || (Array.isArray(o.userData.holes) && o.userData.holes.length))) pbx.push({ o, inv: o.matrixWorld.clone().invert(), lb: ordLocalBox(o) }); });
+    const sdn9 = [];   // 1.30.4: саморезы - оси (пара сквозных в двух деталях - один, головка - в большей детали)
+    const sArea = o => { const b = ordLocalBox(o), z = b.isEmpty() ? [0, 0, 0] : b.getSize(new V3()).toArray().sort((p9, q9) => q9 - p9); return z[0] * z[1]; };
     for (const f of H) {
-      if (f.k !== 'conf' && f.k !== 'scr') continue;
-      const pr = f.cw.clone().addScaledVector(f.nw, 0.006), q = pbx.find(z => z.o !== f.o && !z.lb.isEmpty() && z.lb.containsPoint(pr.clone().applyMatrix4(z.inv)));
+      if (f.k !== 'conf' && f.k !== 'scr' && f.k !== 'scrm') continue;
+      const sm9 = f.k === 'scrm';   // 1.30.4: метка - головка здесь, саморез сквозь деталь в соседа
+      const pr = sm9 ? f.cw.clone().addScaledVector(f.nw, -(f.th + 0.006)) : f.cw.clone().addScaledVector(f.nw, 0.006), q = pbx.find(z => z.o !== f.o && !z.lb.isEmpty() && z.lb.containsPoint(pr.clone().applyMatrix4(z.inv)));
       if (!q) continue;
-      const u = f.nw.clone();
-      let Hd = f.cw.clone().addScaledVector(u, -f.th), pass = f.th;
+      const u = sm9 ? f.nw.clone().negate() : f.nw.clone();
+      let Hd = sm9 ? f.cw.clone() : f.cw.clone().addScaledVector(u, -f.th), pass = f.th;
+      if (f.k !== 'conf') {
+        const ax9 = sdn9.find(z => Math.abs(z.u.dot(u)) > 0.95 && z.Hd.clone().sub(Hd).addScaledVector(u, -z.Hd.clone().sub(Hd).dot(u)).length() < 0.003 && z.Hd.distanceTo(Hd) < 0.08);
+        if (ax9) { if (ax9.area >= sArea(f.o)) continue; ax9.g.removeFromParent(); }
+      }
       if (f.k === 'conf') for (let i9 = 0; i9 < 3; i9++) {
         const nx = H.find(h => (h.k === 'conf' || h.k === 'h8') && h.o !== f.o && h.cw.distanceTo(Hd) < 0.0015 && h.nw.dot(u) > 0.9 && hwSameGlue(h.o, f.o));   // 1.27.0: только той же склейки
         if (!nx) break;
@@ -5733,8 +5750,9 @@ function hwStaticBuild() {
       }
       const cN = f.k === 'conf' ? /Conf\s*(\d+)\s*$/i.exec(String(f.nm || '')) : null;
       const len = f.k === 'conf' ? (cN ? +cN[1] / 1000 : (pass > 0.024 ? 0.07 : 0.05)) : 0.03;
-      const sg = f.k === 'scr' ? hwMesh([[hwLoGeo('scr', 0.03), HW.steel], [HW.geo.stop, HW.cross]]) : hwMesh([[hwLoGeo('conf', len), HW.steel], [HW.geo.top, HW.head]]);
-      sg.userData.tip = hwNm({ k: f.k, len });
+      const sg = f.k !== 'conf' ? hwMesh([[hwLoGeo('scr', 0.03), HW.steel], [HW.geo.stop, HW.cross]]) : hwMesh([[hwLoGeo('conf', len), HW.steel], [HW.geo.top, HW.head]]);
+      sg.userData.tip = hwNm({ k: f.k === 'conf' ? 'conf' : 'scr', len });
+      if (f.k !== 'conf') sdn9.push({ u, Hd: Hd.clone(), area: sArea(f.o), g: sg });
       hwPut(f.o, sg, f.o.worldToLocal(Hd.clone()), u.clone().negate().transformDirection(f.o.matrixWorld.clone().invert()));
       hid(f);
     }
@@ -6209,7 +6227,7 @@ function hwInit() {
 }
 function hwMesh(parts) {
   const g = new THREE.Group();
-  for (const [geo, mat] of parts) { const m = new THREE.Mesh(geo, mat); m.raycast = () => {}; m.userData.ordLab = true; g.add(m); }
+  for (const [geo, mat] of parts) { if (mat && mat.userData) mat.userData.focus = true; const m = new THREE.Mesh(geo, mat); m.raycast = () => {}; m.userData.ordLab = true; g.add(m); }   // 1.30.4: под рентгеном - как есть
   g.userData.ordLab = true;
   g.userData.hw = true;
   return g;
@@ -6224,8 +6242,13 @@ function hwPut(o, g, c, n) {
   ORD.hw.push(g);
   return g;
 }
-function hwKind(nm) {
+function hwKind(nm, hk9) {
   nm = String(nm || '');
+  // 1.30.4 (его 03:58 «…все что собирается на шканты и саморезы. Я про цоколь», 04:08 «Не показано как нижние боковые доборы
+  // стягиваются на саморезы из тумб»): метка Ø3 × 3 «Hole»/«Resp» - саморез с этой пласти сквозь деталь в соседа (цоколь); Ø4
+  // сквозное «...4...thh...Hole» - саморез (тумба - добор)
+  if (/^(Hole|Resp)$/i.test(nm) && hk9 && +hk9[1] > 0 && +hk9[1] <= 4 && +hk9[2] > 0 && +hk9[2] <= 4) return 'scrm';
+  if (/^\.\.\.4\.\.\.thh\.\.\.Hole$/i.test(nm)) return 'scr';
   if (/^Cam (Rastex|MAORI)/i.test(nm)) return 'cam';   // 1.16.0: и MAORI
   if (/Resp (Rastex|MAORI)/i.test(nm)) return 'bolt';
   if (/Conf-Mark/i.test(nm)) return 'mark';
@@ -6330,7 +6353,7 @@ function hwHoles(P) {
     const ctr = lb.getCenter(new V3()), sz = lb.getSize(new V3()), sh = o.userData.sheet && +o.userData.sheet.t > 0 ? +o.userData.sheet.t / 1000 : 0;
     const th = sh || Math.min(sz.x, sz.y, sz.z);
     for (let hi = 0; hi < o.userData.holes.length; hi++) {
-      const h = o.userData.holes[hi], hn = String(hk[h[7]] && hk[h[7]][0]), k = hwKind(hn);
+      const h = o.userData.holes[hi], hn = String(hk[h[7]] && hk[h[7]][0]), k = hwKind(hn, hk[h[7]]);
       if (!k) continue;
       const c = new V3(h[0], h[1], h[2]), n = new V3(h[3], h[4], h[5]).normalize();
       if (c.clone().sub(ctr).dot(n) < 0) n.negate();
@@ -6347,6 +6370,7 @@ function hwHoles(P) {
 // шаг, который ставит узел o (сам или предка)
 function hwStepOf(o) {
   for (let z = o; z; z = z.parent) { const i = ORD.st.findIndex(e => e.os.some(x => x.o === z)); if (i >= 0) return i; }
+  if (ORD.nbR) for (let z = o; z; z = z.parent) if (ORD.nbR.includes(z)) return -2;   // 1.30.4: поставленный сосед (всё изделие)
   return -1;
 }
 // крепёж изделия: растексы и штоки - сразу на деталях; пары; шаги - направление посадки, повороты растексов, группы
@@ -6368,6 +6392,7 @@ function hwBuild(roots, a9) {
   // 1.16.0: шаг стыка - позже из двух; деталь изделия, что собирается перед нишей, к другому изделию - когда встаёт на место
   const modOf = s => (s >= 0 && ORD.st[s] && ORD.st[s].mod) || null;
   const stOf = (a, b) => {
+    if ((a === -2 && b >= 0) || (b === -2 && a >= 0)) { const m9 = modOf(Math.max(a, b)); return m9 && m9.e ? ORD.st.indexOf(m9.e) : -1; }   // 1.30.4: к соседу - когда модуль встал
     if (a < 0 || b < 0) return -1;
     const i = Math.max(a, b), m = modOf(i);
     return m && m !== modOf(Math.min(a, b)) && m.e ? ORD.st.indexOf(m.e) : i;
@@ -6442,13 +6467,21 @@ function hwBuild(roots, a9) {
     if (e.k === 'p') pbs.add(x.o);
     else if (e.k === 'd') x.o.traverse(z => { if (Array.isArray(z.userData.holes) && z.userData.holes.length) pbs.add(z); });
   }
+  for (const R of ORD.nbR || []) R.traverse(o => { if (ordIsPart(o) || (Array.isArray(o.userData.holes) && o.userData.holes.length)) pbs.add(o); });   // 1.30.4: соседи всего изделия
   const pbx = [...pbs].map(o => ({ o, inv: o.matrixWorld.clone().invert(), lb: ordLocalBox(o) }));
+  const sdn = [], sArea = o => { const b = ordLocalBox(o), z = b.isEmpty() ? [0, 0, 0] : b.getSize(new V3()).toArray().sort((p9, q9) => q9 - p9); return z[0] * z[1]; };
   for (const f of H) {
-    if (f.k !== 'conf' && f.k !== 'scr') continue;
-    const pr = f.cw.clone().addScaledVector(f.nw, 0.006), q = pbx.find(z => z.o !== f.o && !z.lb.isEmpty() && z.lb.containsPoint(pr.clone().applyMatrix4(z.inv)));
+    if (f.k !== 'conf' && f.k !== 'scr' && f.k !== 'scrm') continue;
+    const sm9 = f.k === 'scrm';   // 1.30.4: метка самореза - головка здесь, саморез сквозь деталь в соседа
+    const pr = sm9 ? f.cw.clone().addScaledVector(f.nw, -(f.th + 0.006)) : f.cw.clone().addScaledVector(f.nw, 0.006), q = pbx.find(z => z.o !== f.o && !z.lb.isEmpty() && z.lb.containsPoint(pr.clone().applyMatrix4(z.inv)));
     if (!q) continue;   // эта пласть ни к чему не прилегает - головка здесь, пара - с другой стороны
-    const u = f.nw.clone();
-    let Hd = f.cw.clone().addScaledVector(u, -f.th), pass = f.th;   // в материал соседа; головка - на наружной пласти
+    if (f.s === -2 && hwStepOf(q.o) === -2) continue;   // 1.30.4: между соседями - уже стоит
+    const u = sm9 ? f.nw.clone().negate() : f.nw.clone();
+    let Hd = sm9 ? f.cw.clone() : f.cw.clone().addScaledVector(u, -f.th), pass = f.th;   // в материал соседа; головка - на наружной пласти
+    if (f.k !== 'conf') {   // 1.30.4: пара сквозных в двух деталях - один саморез, головка - в большей детали (тумба - добор: из тумбы)
+      const ax9 = sdn.find(z => Math.abs(z.u.dot(u)) > 0.95 && z.Hd.clone().sub(Hd).addScaledVector(u, -z.Hd.clone().sub(Hd).dot(u)).length() < 0.003 && z.Hd.distanceTo(Hd) < 0.08);
+      if (ax9) { if (ax9.area >= sArea(f.o)) continue; confs.splice(confs.indexOf(ax9.c), 1); sdn.splice(sdn.indexOf(ax9), 1); }
+    }
     if (f.k === 'conf') for (let i9 = 0; i9 < 3; i9++) {   // 1.24.0: сквозь склейку (второй слой) - головка на её наружной пласти
       const nx = H.find(h => (h.k === 'conf' || h.k === 'h8') && h.o !== f.o && h.cw.distanceTo(Hd) < 0.0015 && h.nw.dot(u) > 0.9 && hwSameGlue(h.o, f.o));   // 1.27.0: только той же склейки
       if (!nx) break;
@@ -6457,7 +6490,9 @@ function hwBuild(roots, a9) {
     }
     const ms = hwStepOf(q.o), cN = f.k === 'conf' ? /Conf\s*(\d+)\s*$/i.exec(String(f.nm || '')) : null;
     const len = f.k === 'conf' ? (cN ? +cN[1] / 1000 : (pass > 0.024 ? 0.07 : 0.05)) : 0.03;   // 1.24.0: 7 × 50, сквозь склейку - 7 × 70; «Conf 70» - из имени
-    confs.push({ f, m: { o: q.o, s: ms }, u, Hd, len, scr: f.k === 'scr', st: stOf(f.s, ms), same: f.s >= 0 && f.s === ms });
+    const c9 = { f, m: { o: q.o, s: ms }, u, Hd, len, scr: f.k !== 'conf', st: stOf(f.s, ms), same: f.s >= 0 && f.s === ms };
+    confs.push(c9);
+    if (f.k !== 'conf') sdn.push({ u, Hd: Hd.clone(), area: sArea(f.o), c: c9 });
     if (f.k === 'conf' && ORD.mod) {   // 1.29.0 (его 02:10 «Ответка конф должна иметь колодец д5 на 35 или сколько там»): в соседе - колодец
       // Ø5 под резьбу (длина конфирмата минус то, что он проходит), до сборки - настоящий (ordHolesCut)
       const qo = q.o, Li = qo.matrixWorld.clone().invert(), sc9 = new V3().setFromMatrixScale(Li).x, cL = f.cw.clone().applyMatrix4(Li), nL = u.clone().negate().transformDirection(Li);
@@ -6637,7 +6672,7 @@ function hwBuild(roots, a9) {
             pt.add(p.c.cw);
           }
           pt.multiplyScalar(1 / its.length);
-          const cd9 = { pts, w0: w0.normalize(), axis: mo ? up.clone() : its[0].c.nw.clone().normalize(), pf: pf(pt), pt, g: its[0].c.g || null,
+          const cd9 = { pts, w0: w0.normalize(), axis: mo ? up.clone() : its[0].c.nw.clone().normalize(), pf: pf(pt), pt, g: its[0].c.g || null, own: [...new Set(its.flatMap(p => [p.c.s, p.b.s]))],
             vis: mo ? null : its.map(p => ({ p: p.c.cw.clone().addScaledVector(p.c.nw.clone().normalize(), 0.003), n: p.c.nw.clone().normalize(), s: p.c.s })) };   // 1.30.3: крышки растексов (s - шаг детали с растексом: своя деталь крышку не закрывает)
           cands.push(cd9);
           if (!mo) {   // 1.30.0 (его 02:36 «Полкодержатели показывай один только. Не три»): MAORI - один крупный план (посадки), швы не обходить
@@ -6663,7 +6698,7 @@ function hwBuild(roots, a9) {
           }
           pt.multiplyScalar(1 / its.length);
           if (w0.lengthSq() < 1e-8) w0.copy(a9);
-          cands.push({ pts, w0: w0.normalize(), axis: its[0].L.nw.clone().normalize(), pf: pf(pt), pt, g: its[0].g || null });
+          cands.push({ pts, w0: w0.normalize(), axis: its[0].L.nw.clone().normalize(), pf: pf(pt), pt, g: its[0].g || null, own: [...new Set(its.flatMap(d => [d.L.s, d.E.s]))] });
         }
         e.shIns = sh;
         req(sh, cands, 0.012);
@@ -6679,7 +6714,8 @@ function hwBuild(roots, a9) {
           const ln = line(sm, c => c.Hd);
           for (const c of ln.length > 1 ? [ln[0], ln[ln.length - 1]] : ln) {   // сбоку поперёк оси, чуть со стороны головки (19:47)
             const u = c.u.clone().normalize();
-            cands.push({ pts: [c.Hd.clone().addScaledVector(u, -(c.len || 0.05) - 0.003), c.Hd.clone().addScaledVector(u, 0.004)],
+            cands.push({ vis: [{ p: c.Hd.clone().addScaledVector(u, -0.006), n: u.clone().negate(), s: [c.f.s, c.m.s] }], own: [c.f.s, c.m.s],   // 1.30.4: головка - на виду
+              pts: [c.Hd.clone().addScaledVector(u, -(c.len || 0.05) - 0.003), c.Hd.clone().addScaledVector(u, 0.004)],
               w0: hwSideW([u], null, c.Hd.clone().sub(cP).setY(0), a9).addScaledVector(u, -0.4).normalize(), axis: u, pf: pf(c.Hd), pt: c.Hd.clone(), g: c.g || null, cf: c,
               nm: kd ? ORD_HWN.scr : ORD_HWN.conf + ' ' + Math.round((c.len || 0.05) * 1000) });
           }
@@ -6744,9 +6780,13 @@ function ordSeamCams() {
     for (const r of e.seamReq || []) {
       if (!r.cands) { e[r.key] = hwSeamPick(r.pts, r.w0, r.axis, i, r.mv); continue; }
       let best = null, bs = Infinity, bc = null;   // 1.23.0: крупный план одного крепежа - тот из вида, что виден лучше
-      for (const c of r.cands) { const q = hwClosePick(c.pts, c.w0, c.axis, i, r.pad, c.vis); if (q && q.sc - c.pf < bs) { bs = q.sc - c.pf; best = q.f; bc = c; } }
+      for (const c of r.cands) { const q = hwClosePick(c.pts, c.w0, c.axis, i, r.pad, c.vis, c.own); if (q && q.sc - c.pf < bs) { bs = q.sc - c.pf; best = q.f; bc = c; } }
       r.to.cam = best;
       if (bc && bc.cf && r.to.its && r.to.its.length > 1) { const rw = hwRowCam(r.to, bc.cf, best, i); if (rw) { r.to.cam = rw; r.to.row = true; } }   // 1.30.3: шов - вдоль
+      // 1.30.4 (его 03:58 «Шканты в планке за ручкой плохо показаны. Если нет возможности, делай xray», 04:02 «Зчм показывать планки
+      // 30 мм сзади если задняя стенка мешает камере? Хотя бы xray сделай»): шканты при посадке - рентгеном; крепёж, который из камеры
+      // закрыт деталями, - тоже
+      if (r.to.cam && (r.to.k === 'dow' || (bc && bc.vis && hwVisHid(bc.vis, r.to.cam.E, i)))) r.to.cam = { ...r.to.cam, xr: true };
       if (bc) { r.to.pt = bc.pt || null; r.to.g = bc.g || null; if (bc.nm) r.to.nm = bc.nm; }   // 1.24.0: куда показывает плашка (сам крепёж), её название
     }
   });
@@ -6794,6 +6834,23 @@ function hwRowCam(L, c0, f, i) {
   }
   return null;
 }
+// 1.30.4: точки крепежа vis ({ p, n, s }) из E закрыты деталями шага i и раньше (своя деталь не закрывает) или смотрят прочь
+function hwVisHid(vis, E, i) {
+  const occA = (ORD.occ || []).filter(z => z.s <= i && !z.pin && !z.dow), hit = new V3();
+  for (const q of vis) {
+    const v = E.clone().sub(q.p), L9 = v.length();
+    if (v.dot(q.n) < 0.1 * L9) return true;
+    const r9 = new THREE.Ray(q.p, v.multiplyScalar(1 / L9));
+    if (occA.some(z => !(Array.isArray(q.s) ? q.s.includes(z.s) : z.s === q.s) && (h => h && h.distanceTo(q.p) < L9)(r9.intersectBox(z.b, hit)))) return true;
+  }
+  return false;
+}
+// 1.30.4: рентген на время крупного плана (что было у пользователя - вернуть)
+function ordXrAuto(on) {
+  if (!!ORD.xrA === !!on) return;
+  if (on) { ORD.xrU = xray; ORD.xrA = true; setXray(true); }
+  else { ORD.xrA = false; setXray(!!ORD.xrU); }
+}
 // 1.23.0: модуль - крупные планы по одному крепежу каждого вида (false - вид на все швы шага, как в 1.18.1)
 const ORD_CLOSE = true;
 // 1.24.0: модуль - весь крепёж на деталях сразу (false - прилетает, как в 1.18.1)
@@ -6816,12 +6873,12 @@ function hwNm(h) {
 // очередь. { f - кадр, sc - заслонов × 10 + поворот }
 // 1.30.3 (его 03:50 «Растекс всегда должен быть виден хорошо»): vis - крышки растексов { p, n }: камера с их стороны, луч от крышки до
 // камеры - не сквозь детали (и ту, в которой растекс, и ту, где шток)
-function hwClosePick(pts, w0, axis, i, pad, vis) {
+function hwClosePick(pts, w0, axis, i, pad, vis, own) {   // 1.30.4: own - шаги своих деталей крепежа (не заслон; прочие - заслон, и вплотную)
   const B = new THREE.Box3();
   for (const p of pts) B.expandByPoint(p);
   if (B.isEmpty()) return null;
   B.expandByScalar(pad);
-  const T = B.getCenter(new V3()), occ = (ORD.occ || []).filter(z => z.s <= i && !z.b.clone().expandByScalar(0.01).containsPoint(T)).map(z => z.b);
+  const T = B.getCenter(new V3()), occ = (ORD.occ || []).filter(z => z.s <= i && (own ? !own.includes(z.s) && !z.pin && !z.dow : !z.b.clone().expandByScalar(0.01).containsPoint(T))).map(z => z.b);   // 1.30.4: было - всё вплотную к крепежу не заслон (задняя стенка за планкой 30 мм)
   const occA = vis ? (ORD.occ || []).filter(z => z.s <= i && !z.pin && !z.dow) : null;   // 1.30.3: для крышек - все детали, кроме своей
   const ax = axis && axis.lengthSq() > 1e-6 ? axis.clone().normalize() : new V3(0, 1, 0), hit = new V3(), fy = ORD.flY;
   const ws = [[w0.clone().normalize(), 0]], fl = w0.clone().addScaledVector(ax, -w0.dot(ax));
@@ -6843,7 +6900,7 @@ function hwClosePick(pts, w0, axis, i, pad, vis) {
         const v = f.E.clone().sub(q.p), L9 = v.length();
         if (v.dot(q.n) < 0.25 * L9) { n++; continue; }
         const r9 = new THREE.Ray(q.p, v.multiplyScalar(1 / L9));
-        if (occA.some(z => z.s !== q.s && (h => h && h.distanceTo(q.p) < L9)(r9.intersectBox(z.b, hit)))) n++;
+        if (occA.some(z => !(Array.isArray(q.s) ? q.s.includes(z.s) : z.s === q.s) && (h => h && h.distanceTo(q.p) < L9)(r9.intersectBox(z.b, hit)))) n++;
       }
       const sc = n * 10 + (fy !== undefined && f.E.y < fy + 0.03 ? 5 : 0) + Math.abs(a) / 180 + p9;
       if (sc < bs) { bs = sc; best = f; }
@@ -7053,8 +7110,8 @@ function hwCamMod(e, u, off) {
     e.camEnd = false;
     e.camJ = hwJointCam(e, e.camB, off);
   }
-  if (e.camU) return;
-  const sh = c => off ? { E: c.E.clone().add(off), T: c.T.clone().add(off) } : c;
+  if (e.camU) { ordXrAuto(false); return; }
+  const sh = c => off ? { E: c.E.clone().add(off), T: c.T.clone().add(off), xr: c.xr } : c;
   const ks = [];
   if (e.camJ) ks.push([e.P.go, e.camJ]);
   if (e.shIns && e.shIns.cam && e.shIns.c) ks.push([e.shIns.c, sh(e.shIns.cam)]);
@@ -7064,7 +7121,7 @@ function hwCamMod(e, u, off) {
   for (const S of e.lkS || []) { if (S.o) ks.push([S.o, OV]); if (S.cam && S.c) ks.push([S.c, sh(S.cam)]); }   // 1.28.0: швы растексов и MAORI
   for (const L of e.cls || []) { if (L.o) ks.push([L.o, OV]); if (L.cam && L.c) ks.push([L.c, sh(L.cam)]); }
   if (!ks.length) return;
-  if (u >= e.P.cb[1]) { hwCamEnd(e); return; }
+  if (u >= e.P.cb[1]) { ordXrAuto(false); hwCamEnd(e); return; }
   ks.push([e.P.cb, e.camB]);
   const pv9 = e.camB.pv || (e.camB.pv = []);
   for (let i = 0; i < ks.length; i++) {
@@ -7087,6 +7144,7 @@ function hwCamMod(e, u, off) {
     k = hwK(u, r);   // 1.30.0: плавность - по частям (hwCamArc)
   }
   const c9 = hwCamArc(from, to, k);
+  ordXrAuto(!!((k < 0.35 ? from : to) || {}).xr);   // 1.30.4: рентген - у крупного плана, где крепёж закрыт
   place(c9.E, c9.T, win);
   pivot.copy(c9.T);
   pivotOk = true;
@@ -7818,7 +7876,11 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   // всё, кроме модуля (и комната), - спрятано; на виду - когда модуль летит на место
   const path = new Set();
   for (let o = P; o && o !== scene; o = o.parent) path.add(o);
-  for (const a of path) if (a !== P) for (const c of a.children) if (!path.has(c) && c.visible) { ORD.keep.push([c, true, null]); ORD.oth.push(c); c.visible = false; }
+  // 1.30.4 (его 04:13 «Все изделие должно собираться в присутствии комнаты»): всё изделие - пол, потолок и стены (метки) на виду
+  const covIn9 = o => { let r = false; o.traverse(z => { if (z.userData && z.userData.cover) r = true; }); return r; };
+  const hid9 = c => { ORD.keep.push([c, true, null]); ORD.oth.push(c); c.visible = false; };
+  const hidBut9 = c => { if (c.userData && c.userData.cover) return; if (!covIn9(c)) { hid9(c); return; } for (const z of c.children) if (z.visible) hidBut9(z); };
+  for (const a of path) if (a !== P) for (const c of a.children) if (!path.has(c) && c.visible) { if (ch) hidBut9(c); else hid9(c); }
   if (ch) for (const o of ordChainDone(ch)) { const k9 = ORD.oth.indexOf(o); if (k9 >= 0) { ORD.oth.splice(k9, 1); o.visible = true; } }   // 1.30.0: поставленные - на виду
   // плоскости комнаты - для вида «на место» (камера - в комнате), сторона «перед модулем» - от стены, у которой он стоит
   ORD.pl = [];
@@ -7926,7 +7988,14 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   }
   for (const e of ORD.st) for (const x of e.os) x.lb = ordLocalBox(x.o);
   ORD.pbb = bb.clone();
-  hwBuild([P], a9);   // крепёж - только этого модуля
+  // 1.30.4 (его 03:58 «…надо показать как планка за ручками крепится к тумбам», 04:08 «…доборы стягиваются на саморезы из тумб»):
+  // всё изделие - и крепёж к поставленным соседям (рядом с модулем, до 3 см): саморезы, конфирматы - когда модуль встал на место
+  ORD.nbR = null;
+  if (ch) {
+    const bE = bb.clone().expandByScalar(0.03);
+    ORD.nbR = ordChainDone(ch).filter(o => o !== P && !ordModFacs(P).includes(o) && new THREE.Box3().setFromObject(o).intersectsBox(bE));
+  }
+  hwBuild([P].concat(ORD.nbR || []), a9);   // крепёж - этого модуля (и стыки с соседями)
   // деталь с растексами (чашками, штоками) на A-пласти - у камеры A-пластью (их видно сразу)
   for (const e of ORD.st) {
     if (e.k !== 'p') continue;
@@ -9149,7 +9218,9 @@ function ordOcc(a9) {
     for (const y of e.os) if (y.lb && !y.lb.isEmpty()) e.pvB.union(y.lb.clone().applyMatrix4(y.o.matrixWorld));
     if (e.dir) B0.translate(e.dir.clone().multiplyScalar(-(e.clr || 0.048)));
     const S = B0.getSize(new V3()), ai = S.x <= S.y && S.x <= S.z ? 0 : (S.y <= S.z ? 1 : 2);
-    const pref = e.k === 'd' ? [a9] : (ai === 1 ? [a9, up, tg, tg.clone().negate()] : [up, a9, tg, tg.clone().negate()]);
+    // 1.30.4 (его 04:05 «Пч деталь сначала взмывает вверх а потом опускается? Пусть сразу летит на место»): и вертикальная - сначала
+    // спереди (было: сверху - боковина взлетала на свою высоту над местом и опускалась); сверху - если спереди занято
+    const pref = e.k === 'd' ? [a9] : [a9, up, tg, tg.clone().negate()];
     const obs = occ.filter(z => z.s < i && !(z.pin && (e.pins || []).includes(z.pin)) && !(z.dow && (e.dows || []).includes(z.dow))).map(z => z.b);
     let best = null, bv = Infinity;
     for (const D of pref) {
@@ -9606,6 +9677,7 @@ function ordExitKeep() {
 }
 function ordExit(keepCam, chainGo) {   // 1.30.0: chainGo - всё изделие, к следующему модулю
   ordXQShow(false);   // 1.30.0
+  ordXrAuto(false);   // 1.30.4
   if (!ORD.on) return;
   ordMemSave(keepCam);   // 1.26.0: память этапа
   ORD.preT = 0;
