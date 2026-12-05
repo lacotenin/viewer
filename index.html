@@ -768,6 +768,11 @@ body.asmlink #scenes, body.asmlink #pw, body.asmlink #fcb { display: none !impor
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.20 (05.12): ПОСАДКА НА СТОЯЧИЕ ШКАНТЫ - СБОКУ. Его 17:04 «Деталь 94. Ты ее показываешь сверху, как она садится
+// на шканты. Но там не видно, что она садится на шканты. Надо показывать так, чтобы шканты были видны. Как ты это делаешь с планками на
+// 30»: крупный план посадки на шканты выбирался со стороны детали вдоль шканта - деталь, что садится сверху на стоячие шканты, снималась
+// сверху, шканты были под ней; теперь при стоячих шкантах (деталь садится сверху или снизу) - сбоку, на уровне шва, чуть сверху: в щели
+// между деталями видно, как шканты заходят (как у планок 30 - их шканты лежат, вид - с угла).
 // KTNium Viewer 1.31.19 (05.12): ПЛАНКА ЗА РУЧКОЙ - НА СВОЁМ ЭТАПЕ: ТУМБЫ БЕЗ ЯЩИКОВ, КАЖДЫЙ ШОВ - ВЕСЬ, РОВНЫМ РАКУРСОМ. Его 16:46
 // «…ты ее ставишь на 3 тумбы, между тумбами и шкафами… неправильно… ты должен показать изделие… на том этапе сборки, на котором эта
 // планка должна ставиться… 3 тумбы без ящиков, и как на них ставится эта планка, и закручиваются внизу конфирматы», 16:54 «…надо сначала
@@ -7379,12 +7384,26 @@ function hwBuild(roots, a9) {
           const its = mid(line(sm, d => d.J)), pts = [], w0 = new V3(), pt = new V3();
           for (const d of its) {
             const n = d.L.nw.clone().normalize();
-            w0.add(hwSideW([n], null, d.J.clone().sub(cP).setY(0), a9).multiplyScalar(0.75).addScaledVector(n, -0.45).addScaledVector(up, 0.3));   // 1.30.0 (его 02:31 «Шканты показывай с угла»)
+            // 1.31.20 (его 17:04 «Деталь 94. Ты ее показываешь сверху, как она садится на шканты. Но там не видно… Надо показывать так, чтобы
+            // шканты были видны. Как ты это делаешь с планками на 30»): шкант стоит (деталь садится сверху или снизу) - вид сбоку, на уровне
+            // шва (чуть сверху): в щели между деталями видно шканты; было - вдоль шканта, со стороны детали (сверху - шканты под ней)
+            const sw9 = hwSideW([n], null, d.J.clone().sub(cP).setY(0), a9);
+            w0.add(Math.abs(n.y) > 0.7 ? sw9.multiplyScalar(0.9).addScaledVector(up, 0.12) : sw9.multiplyScalar(0.75).addScaledVector(n, -0.45).addScaledVector(up, 0.3));   // 1.30.0 (его 02:31 «Шканты показывай с угла»)
             pts.push(d.J.clone(), d.J.clone().addScaledVector(n, -0.016), d.J.clone().addScaledVector(n, 0.016), d.J.clone().add(mv0));
             pt.add(d.J);
           }
           pt.multiplyScalar(1 / its.length);
           if (w0.lengthSq() < 1e-8) w0.copy(a9);
+          // 1.31.20 (его 17:04): стоячие шканты далеко друг от друга (94 - по краям 1486) - вдоль шва с конца, на уровне шва: ближний
+          // шкант крупно, дальний - дальше (вид сбоку на весь шов был с 3 м)
+          if (its.length > 1 && Math.abs(its[0].L.nw.y) > 0.7) {
+            const tg9 = new V3().crossVectors(up, a9).normalize(), dR = its[0].J.dot(tg9) >= its[its.length - 1].J.dot(tg9) ? its[0] : its[its.length - 1], dL = dR === its[0] ? its[its.length - 1] : its[0];
+            const ld = dL.J.clone().sub(dR.J).setY(0);
+            if (ld.length() > 0.25) {   // камера - с правого конца (слева - шкала): ближний шкант справа крупнее, дальний - вдали по шву
+              ld.normalize();
+              w0.copy(ld.negate().multiplyScalar(0.8).addScaledVector(hwSideW([dR.L.nw.clone().normalize()], null, dR.J.clone().sub(cP).setY(0), a9), 0.5).addScaledVector(up, 0.12));
+            }
+          }
           cands.push({ pts, w0: w0.normalize(), axis: its[0].L.nw.clone().normalize(), pf: pf(pt), pt, g: its[0].g || null, own: [...new Set(its.flatMap(d => [d.L.s, d.E.s]))] });
         }
         e.shIns = sh;
