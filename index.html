@@ -906,6 +906,8 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.44 (06.12): СВАЙП ПО СОСТАВУ ДЕТАЛИ - ЗАКРЫТЬ. Его 01:13 «Свайп по инфо плашке вверх или вниз должен закрывать её»: плашка
+// состава без увеличения - свайп вверх или вниз (от 40 точек) закрывает; увеличенная - палец водит её, как было; плашка не листается.
 // KTNium Viewer 1.31.43 (06.12): ПЛАНКИ 30 ОБРАТНО - КАК ДЕТАЛИ. Его 01:08 «Когда снимаешь полки и потом ставишь обратно, надо показать на
 // весь экран планки на 30 как и все детали. И так же их ставить свайпом и иметь свой ход на них»: стяжка секций через снятую полку - полка
 // встаёт обратно сама, потом каждая планка 30: к камере пластью во весь экран, остановка (свой шаг на шкале шагов, свайп вверх - дальше),
@@ -2723,7 +2725,7 @@ function begin(e) {
 }
 // 1.3.2: движение пальца — модели, а не окну (шторка Safari в приложении закрывалась движением вниз); 1.8.0: и полоса
 // сцен, капсулы, карточка — свои (в 1.7.0 эта строка выпала при переделке жестов — вернул)
-document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #ns, #dm, #hp, #ofl, #ofl2, #bgp, #ordpp') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // 1.31.42: и состав детали (листается; крупная - водится сама);   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
+document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #ns, #dm, #hp, #ofl, #ofl2, #bgp') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // 1.31.44: состав детали - не листается (свайп вверх-вниз - закрыть);   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
 // 1.9.4: касание модели, ленты сцен, капсул, карточки раскроя и ручки куба — себе целиком (preventDefault на touchstart):
 // системной лупе, выделению и увеличению iOS не достаётся (жесты — на pointer-событиях, им это не мешает)
 for (const el9 of [canvas, $('scenes'), $('pw'), $('sh'), $('hdm')]) if (el9) el9.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
@@ -6599,7 +6601,7 @@ function ppzReset() { PPZ.s = 1; PPZ.x = PPZ.y = 0; PPZ.g = null; ppzSet(); }
   ppEl.addEventListener('touchstart', e => {
     const t = e.touches;
     if (t.length >= 2) { const a = ppzA(), q = two(t); PPZ.g = { k: 2, d0: q.d, s0: PPZ.s, px: (q.mx - a.x - PPZ.x) / PPZ.s, py: (q.my - a.y - PPZ.y) / PPZ.s, a }; PPZ.moved = true; }
-    else if (t.length === 1) { PPZ.moved = false; PPZ.g = PPZ.s > 1.001 ? { k: 1, x0: t[0].clientX, y0: t[0].clientY, X0: PPZ.x, Y0: PPZ.y } : null; }
+    else if (t.length === 1) { PPZ.moved = false; PPZ.g = PPZ.s > 1.001 ? { k: 1, x0: t[0].clientX, y0: t[0].clientY, X0: PPZ.x, Y0: PPZ.y } : { k: 0, x0: t[0].clientX, y0: t[0].clientY }; }   // 1.31.44: k 0 - свайп закрыть
   }, { passive: true });
   ppEl.addEventListener('touchmove', e => {
     const g = PPZ.g, t = e.touches;
@@ -6614,6 +6616,10 @@ function ppzReset() { PPZ.s = 1; PPZ.x = PPZ.y = 0; PPZ.g = null; ppzSet(); }
       if (Math.abs(dx) + Math.abs(dy) > 6) PPZ.moved = true;
       PPZ.x = g.X0 + dx; PPZ.y = g.Y0 + dy;
       ppzSet();
+    } else if (g.k === 0 && t.length === 1) {   // 1.31.44 (его 06.12 01:13 «Свайп по инфо плашке вверх или вниз должен закрывать её»): без увеличения
+      const dx = t[0].clientX - g.x0, dy = t[0].clientY - g.y0;
+      if (Math.abs(dx) + Math.abs(dy) > 6) PPZ.moved = true;
+      if (Math.abs(dy) > 40 && Math.abs(dy) > 1.5 * Math.abs(dx)) { PPZ.g = null; clearTimeout(PPZ.tapT); ordPpTog(false); }
     }
     if (e.cancelable) e.preventDefault();
   }, { passive: false });
