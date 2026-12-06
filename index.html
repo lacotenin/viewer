@@ -68,6 +68,13 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
 /* 1.31.37 (его 06.12 00:05 «Спрячь сцены справа так чтоб они были вровень с кружками. Свайп по ним влево вытаскивает их полностью. Лифт
    на них работает в обеих видах. Начали работу, сцены прячутся»): спрятаны - уехали вправо, на виду 44 точки - столбиком с кружками «+» и «−» */
 #scenes.hid #sw { -webkit-clip-path: inset(0 0 0 -60px) !important; clip-path: inset(0 0 0 -60px) !important; }
+/* 1.31.51 (его 06.12 23:26): сцену тянут влево - поверх шара и кнопок, во всю длину названия (без многоточия) */
+#scenes.pull { z-index: 60; }
+#scenes.pull #sw { -webkit-clip-path: inset(0 -3000px 0 -3000px) !important; clip-path: inset(0 -3000px 0 -3000px) !important; }   /* сверху и снизу - режется, как лифт */
+#sw .b.pull { max-width: none; text-overflow: clip; z-index: 2; }
+/* потянутая - плотная: шар и кнопки под ней не просвечивают, надпись читается */
+#sw .b.pull { background: linear-gradient(180deg, rgba(122,122,122,.97) 0%, rgba(96,96,96,.96) 58%, rgba(110,110,110,.97) 100%); }
+#sw .b.pull.on { background: linear-gradient(180deg, rgb(124,168,179), rgb(92,129,139)); }
 /* 1.7.0: справа — капсулы деталей сцены, листаются по кругу */
 #pw { position: fixed; right: 8px; top: 120px; z-index: 2; display: none; width: 0; height: 300px; pointer-events: none; }
 #pw .c { position: absolute; right: 0; top: 50%; height: 34px; margin-top: -17px; max-width: min(46vw, 210px); padding: 0 13px;
@@ -938,6 +945,11 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.51 (06.12): ДЛИННОЕ НАЗВАНИЕ СЦЕНЫ - ТЯНЕШЬ ВЛЕВО, ЧИТАЕШЬ ЦЕЛИКОМ. Его 23:26 «Там не открывается длинное название…
+// Когда мы смахиваем влево, пускай они открываются так, как открываются. До шара, допустим. Но когда мы тянем еще влево какую-то сцену
+// одну, то она должна открываться поверх шара и поверх всех кнопок и уходить влево как лифт за пределы экрана, чтобы мы могли прочитать
+// все»: смахнул влево - сцены целиком, как было (до шара); тянешь сцену дальше влево (или открытую - влево) - она во всю длину названия,
+// поверх шара и кнопок, едет за пальцем влево, начало уходит за край экрана, до конца названия; отпустил - на место, снова как была.
 // KTNium Viewer 1.31.50 (06.12): СВЕТ - КАК БЫЛ, ЗАТЕНЕНИЕ УГЛОВ - БЕЗ ЗЕРНА. Его 22:30 «Нет, так не пойдет тени… Ambient occlusion, он
 // дает эффект глубины, но при этом он не затеняет, как обычная тень… когда сейчас кручу либо сзади, либо снизу смотрю, то я вижу просто
 // темную сторону и не могу разглядеть там ничего… Если нельзя сделать то, как было, просто без зернистости, то оставь тогда то, что было…
@@ -14444,7 +14456,8 @@ function show(i, instant) {
 // же скоростью и плавно встаёт где придётся (как прокрутка в iOS), без доводки к плашке; у краёв — резинка; по кругу — нет.
 // Было (1.7.0): пачка, как переключатель приложений iPhone; после пальца лента вставала так, чтобы плашка была целиком.
 let actIdx = 0;
-const SW = { s: 0, v: 0, mv: 0, to: null, t: 0, raf: 0, n: 0, A: 0, max: 0, w: [], X: [], p: [], pv: [], pt: [], drag: null, hid: true, hk: 1, ht: 1, hv: 0 };   // 1.31.37: hk - доля «спрятаны»
+const SW = { s: 0, v: 0, mv: 0, to: null, t: 0, raf: 0, n: 0, A: 0, max: 0, w: [], X: [], p: [], pv: [], pt: [], drag: null, hid: true, hk: 1, ht: 1, hv: 0,
+  pi: -1, pe: 0, pl: 0, plv: 0, plt: null, pmax: 0 };   // 1.31.37: hk - доля «спрятаны»; 1.31.51: pi - сцена, которую тянут (pe - её прибавка ширины, pl - на сколько потянута)
 const SPAD = 10, SGAP = 8;   // поля, зазор
 function swLayout() {   // 1.31.32: столбиком; 1.31.35 (его 23:28 «Порядок сцен сверху вниз»): первая - сверху (X - от верха лифта)
   const Wd = $('sw');
@@ -14453,7 +14466,7 @@ function swLayout() {   // 1.31.32: столбиком; 1.31.35 (его 23:28 «
   for (let i = 0; i < SW.n && i < bs.length; i++) {
     const y = SW.X[i] - s;
     if (!(SW.w[i] > 0)) SW.w[i] = bs[i].offsetWidth;   // 1.31.46: ширина не снялась (сцены были скрыты при замере) - снять сейчас
-    const p = SW.p[i], x = Math.max(0, (SW.w[i] || 0) - SW_STUB) * SW.hk;   // 1.31.37: спрятаны - вправо, на виду SW_STUB
+    const p = SW.p[i], x = Math.max(0, (SW.w[i] || 0) - SW_STUB) * SW.hk + (SW.pi === i ? SW.pe - SW.pl : 0);   // 1.31.37: спрятаны - вправо, на виду SW_STUB; 1.31.51: потянутая - левый край на месте, едет за пальцем
     bs[i].style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)' + (Math.abs(p - 1) > 1e-4 ? ' scale(' + p.toFixed(4) + ')' : '');
     // 1.31.46 (его 06.12 01:31 «Сделай на сценах тень сверху и снизу как на лифте слева»): у верха и низа лифта плашка срезана и прозрачнее
     // (на сколько срезана - настолько прозрачнее), как кнопки столбика слева (fbLay)
@@ -14484,6 +14497,37 @@ const swRb = d => { const A = Math.max(1, SW.A); return (1 - 1 / (d * 0.55 / A +
 const swRbInv = y => { const A = Math.max(1, SW.A); y = Math.min(y, A * 0.999); return (A / 0.55) * (1 / (1 - y / A) - 1); };
 const swRub = r => (r < 0 ? -swRb(-r) : r > SW.max ? SW.max + swRb(r - SW.max) : r);
 const swUnrub = s => (s < 0 ? -swRbInv(-s) : s > SW.max ? SW.max + swRbInv(s - SW.max) : s);
+// 1.31.51: потянуть сцену - во всю длину названия: правый край (прибавка ширины pe) уходит за экран, левый - на месте; тянешь влево - едет
+// за пальцем, пока конец названия не встанет у края экрана (дальше - резинкой); отпустил - пружиной на место, потом снова с многоточием
+function swPullStart(i) {
+  const Wd = $('sw'), b = Wd && Wd.children[i];
+  if (!b || SW.pi >= 0) return;
+  const w0 = SW.w[i] > 0 ? SW.w[i] : b.offsetWidth;
+  b.classList.add('pull');
+  $('scenes').classList.add('pull');
+  const W = Math.max(w0, b.offsetWidth);
+  SW.pi = i;
+  SW.pe = W - w0;
+  SW.pl = 0;
+  SW.plv = 0;
+  SW.plt = null;
+  const r = Wd.getBoundingClientRect();   // правый край потянутой (без тяги) - правый край лифта + прибавка
+  SW.pmax = Math.max(0, r.right + SW.pe - (window.innerWidth - 10));
+  swLayout();
+}
+function swPullTo(px) {
+  if (SW.pi < 0) return;
+  const rb = d => 60 * (1 - 1 / (d / 120 + 1));   // за краем - резинка
+  SW.pl = px < 0 ? -rb(-px) : px > SW.pmax ? SW.pmax + rb(px - SW.pmax) : px;
+  swLayout();
+}
+function swPullEnd() {
+  const Wd = $('sw'), b = Wd && Wd.children[SW.pi];
+  if (b) b.classList.remove('pull');
+  $('scenes').classList.remove('pull');
+  SW.pi = -1; SW.pe = 0; SW.pl = 0; SW.plv = 0; SW.plt = null;
+  swLayout();
+}
 function swTick() {
   SW.raf = 0;
   const now = performance.now();
@@ -14509,6 +14553,12 @@ function swTick() {
     SW.hk += SW.hv * dt;
     if (Math.abs(SW.hk - SW.ht) < 0.002 && Math.abs(SW.hv) < 0.02) { SW.hk = SW.ht; SW.hv = 0; } else go = true;
   }
+  if (SW.pi >= 0 && SW.plt !== null && !SW.drag) {   // 1.31.51: отпустил потянутую - на место пружиной без раскачки
+    const KL = 260, CL = 2 * Math.sqrt(KL);
+    SW.plv += (-KL * (SW.pl - SW.plt) - CL * SW.plv) * dt;
+    SW.pl += SW.plv * dt;
+    if (Math.abs(SW.pl - SW.plt) < 0.5 && Math.abs(SW.plv) < 6) swPullEnd(); else go = true;
+  }
   for (let i = 0; i < SW.n; i++) {   // нажатая плашка проседает и пружинит обратно
     if (SW.p[i] === SW.pt[i] && !SW.pv[i]) continue;
     const KP = 700, CP = 2 * 0.42 * Math.sqrt(KP);
@@ -14524,6 +14574,7 @@ function swMeasure() {
   const Wd = $('sw');
   if (!Wd) return;
   document.body.classList.toggle('land', window.innerWidth > window.innerHeight);   // 1.9.12: поля ленты — до замера ширины
+  if (SW.pi >= 0) swPullEnd();   // 1.31.51: ширины - без потянутой
   const bs = [...Wd.children];
   SW.n = bs.length;
   SW.A = Wd.clientHeight || (3 * SW_H + 2 * SW_G);   // 1.31.32: лифт - столбиком
@@ -14562,7 +14613,8 @@ function swInit() {
     const bi = b ? [...Wd.children].indexOf(b) : -1;
     const t = e.timeStamp || performance.now();
     const stop = Math.abs(SW.mv) > 40 || (SW.to !== null && Math.abs(SW.s - SW.to) > 2);   // 1.8.2: катилась — касание её останавливает
-    SW.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, r0: swUnrub(SW.s), moved: false, h: [[t, SW.s]], bi, stop };
+    if (SW.pi >= 0) swPullEnd();   // 1.31.51: прежняя потянутая ещё ехала на место - сразу на месте
+    SW.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, r0: swUnrub(SW.s), moved: false, h: [[t, SW.s]], bi, stop, op: !SW.hid };
     SW.to = null;
     SW.v = 0;
     SW.mv = 0;
@@ -14572,7 +14624,16 @@ function swInit() {
     const d = SW.drag;
     if (!d || e.pointerId !== d.id) return;
     const dy = d.y0 - e.clientY, dx = d.x0 - e.clientX;   // 1.31.35: палец вверх - лента вверх, снизу выходят дальние сцены
-    if (d.hz) return;
+    if (d.hz) {   // 1.31.51: вбок; сцену тянут дальше влево (были открыты - сразу, открылись этим движением - пройдя ещё 70) - во всю длину
+      if (d.bi < 0) return;
+      if (d.px === undefined) {
+        if (dx < (d.op ? 12 : Math.max(70, (SW.w[d.bi] || 0) - SW_STUB))) return;   // закрытые: сначала открываются, как раньше
+        swPullStart(d.bi);
+        d.px = e.clientX;
+      }
+      swPullTo(d.px - e.clientX);
+      return;
+    }
     if (!d.moved) {
       if (Math.abs(dy) < 6 && Math.abs(dx) < 10) return;
       if (Math.abs(dx) >= 10 && Math.abs(dx) > 1.2 * Math.abs(dy)) {   // 1.31.37: вбок - не лифт; влево - сцены целиком
@@ -14594,6 +14655,7 @@ function swInit() {
     const d = SW.drag;
     if (!d || e.pointerId !== d.id) return;
     SW.drag = null;
+    if (SW.pi >= 0) { SW.plt = 0; SW.plv = 0; swKick(); }   // 1.31.51: потянутая - на место
     if (d.bi >= 0) SW.pt[d.bi] = 1;
     if (!d.moved) { if (e.type === 'pointerup' && !d.stop) swTap(e.clientX, e.clientY); if (SW.s < 0 || SW.s > SW.max) swSettle(0); swKick(); return; }
     const a = d.h[0], z = d.h[d.h.length - 1], t = e.timeStamp || performance.now();
@@ -14636,7 +14698,8 @@ function buttons() {
   });
   S.style.display = K.scenes.length > 1 ? 'block' : 'none';
   actIdx = 0;
-  Object.assign(SW, { s: 0, v: 0, mv: 0, to: null, p: [], pv: [], pt: [], drag: null, hid: true, hk: 1, ht: 1, hv: 0 });   // 1.31.37: спрятаны
+  Object.assign(SW, { s: 0, v: 0, mv: 0, to: null, p: [], pv: [], pt: [], drag: null, hid: true, hk: 1, ht: 1, hv: 0, pi: -1, pe: 0, pl: 0, plv: 0, plt: null });   // 1.31.37: спрятаны
+  S.classList.remove('pull');   // 1.31.51
   swInit();
   swMeasure();
 }
