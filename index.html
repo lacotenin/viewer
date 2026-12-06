@@ -850,10 +850,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-  "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-  "postprocessing": "https://cdn.jsdelivr.net/npm/postprocessing@6.36.4/build/index.js",
-  "n8ao": "https://cdn.jsdelivr.net/npm/n8ao@1.8.0/dist/N8AO.js" } }
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
 </script>
 </head>
 <body>
@@ -945,6 +942,14 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.53 (07.12): ЗАТЕНЕНИЕ - КАК ВСЕГДА; ПАЛИТРА - ТОЛЬКО МАТЕРИАЛЫ ДЕТАЛЕЙ, (С) И (СМ); ДЕТАЛЬ - НОМЕРОМ К КАМЕРЕ;
+// НА ВЕРХЕ СЕКЦИИ - ВСЕ ЧЕТЫРЕ ШВА. Его 00:41 «Графика тормозит. Верни те тени которые были всегда»: затенение - снова GTAO, как до 1.31.49
+// (N8AO, дорисовка в покое и проверка покоя каждый кадр сняты; свет тот же). Его 00:38 «Зчм в палитре цвета среза, фрезеровки,
+// направляющих и тд? Должны быть только плитные (кроме невидимок и фанеры), (с) и (см)»: в палитре - материалы с меткой детали («(м)»,
+// «(m)», «(мд)», «(мк)», «(м+)», «м_»; без погонного «(мп)»), кроме невидимок и фанеры, и материалы с «(с)» и «(см)». Его 00:39 «Деталь
+// должна появляться номером к камере. Ты серьезно?» и 00:53 «Номера должны лежать на б пласти»: деталь у камеры - всегда B-пластью (номер -
+// на ней), поворота A-пластью у деталей с растексами на A-пласти нет. Его 00:44 «Ты на верхе шкафов постоянно не показываешь четвертый
+// шов»: швы конфирматов и саморезов к одинаковым деталям больше не сливаются (верх секции к двум одинаковым бокам - 4 крупных плана).
 // KTNium Viewer 1.31.52 (07.12): ПОТЯНУТАЯ СЦЕНА ЕЗДИТ СВОБОДНО; СВАЙП ВПРАВО ПРЯЧЕТ СЦЕНЫ, МОДЕЛЬ НЕ ДВИГАЕТСЯ. Его 00:26 «Капсула сцены
 // не должна быть как резинка. Должна свободно ездить туда сюда»: потянутая сцена - за пальцем влево и вправо без резинки, у начала и у
 // конца названия - упор; отпустил - стоит, где оставил (махнул - катится до упора); до начала довёл и отпустил - снова как была; на место
@@ -2213,7 +2218,6 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';   // 1.31.49: дорисовка кадра в покое
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
@@ -2240,89 +2244,16 @@ const V3 = THREE.Vector3;
 const ss = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 // сцена three.js
 const canvas = $('c');
-const QS0 = new URLSearchParams(location.search);   // 1.31.49: sh=0 - без теней (пробы)
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf4f4f2);
 const cam = new THREE.PerspectiveCamera(35, 1, 0.01, 500);
-const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 2.0);
-scene.add(hemi);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 2.0));
 const sun = new THREE.DirectionalLight(0xffffff, 1.3);
 sun.position.set(0.4, 1, 0.6);
 cam.add(sun);
 scene.add(cam);
-// 1.31.49: СВЕТ КАК В КОМНАТЕ - ключевой свет в мире с мягкими тенями (KEY), рассеянный - от окружения (комната), от камеры - чуть-чуть
-const SHD = { on: QS0.get('sh') !== '0', sh: QS0.get('sh') === '1', n: 0, N: QS0.get('sh') === '1' ? 32 : 18, tan: 0.22, az: -40, el: 55, env: 0.25, cov: new Set(), lo: false, ft: [], tp: 0, it: 0, pit: 0, dir: new V3(-0.45, 0.8, 0.4).normalize(), u: new V3(), v: new V3(), C: new V3(), R: 0, K: 0.1, key: '', cat: null, fresh: true, sig: '' };
-const KEY = new THREE.DirectionalLight(0xffffff, 0);
-KEY.shadow.mapSize.set(2048, 2048);
-KEY.shadow.bias = -0.0004;
-KEY.shadow.normalBias = 0.0025;
-KEY.castShadow = SHD.sh;   // 1.31.50: тени от света - только пробой (?sh=1); его 22:30 - не нужны   // всегда (без перекомпиляции материалов): нельзя теней - смещение -10, карта не обновляется
-scene.add(KEY, KEY.target);
-if (SHD.sh) {
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.shadowMap.autoUpdate = false;   // карта теней - раз за кадр (shFrame), не на каждом проходе затенения (прозрачные - вторым проходом)
-  hemi.intensity = 0.45;
-  hemi.groundColor.set(0xa8a8a8);   // отражённый от пола - светлее (потолок и низ полок не чёрные)
-  sun.intensity = 0.1;
-  KEY.intensity = 2.1;
-  try { const pm9 = new THREE.PMREMGenerator(renderer); scene.environment = pm9.fromScene(new RoomEnvironment(), 0.04).texture; pm9.dispose(); } catch (e) { hemi.intensity = 2.0; hemi.groundColor.set(0x8a8a8a); sun.intensity = 1.3; KEY.intensity = 0; SHD.on = false; }
-}
-// мягкие тени (PCSS): радиус тени света > 0 - во сколько раз шире полутень на единицу глубины до заслона (у касания резко, дальше
-// мягче); < 0 - простая PCF (кадры дорисовки: свет дрожит по диску, кадры складываются - тень как от площадного света)
-THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment
-  .replace('float texture2DCompare(', `float ktnIgn( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }
-	float ktnPcss( sampler2D sm, float K, vec4 sc ) {
-		float a0 = ktnIgn( gl_FragCoord.xy ) * 6.2831853, zR = sc.z, sR = min( zR * K, 0.06 ), sum = 0.0, nb = 0.0;
-		for ( int i = 0; i < 16; i ++ ) {
-			float r = sqrt( ( float( i ) + 0.5 ) / 16.0 ), a = a0 + float( i ) * 2.3999632;
-			float d = unpackRGBAToDepth( texture2D( sm, sc.xy + vec2( cos( a ), sin( a ) ) * r * sR ) );
-			if ( d < zR ) { sum += d; nb += 1.0; }
-		}
-		if ( nb < 0.5 ) return 1.0;
-		float fR = clamp( ( zR - sum / nb ) * K, 0.0007, sR ), lit = 0.0;
-		for ( int i = 0; i < 24; i ++ ) {
-			float r = sqrt( ( float( i ) + 0.5 ) / 24.0 ), a = a0 + 1.3 + float( i ) * 2.3999632;
-			lit += step( zR, unpackRGBAToDepth( texture2D( sm, sc.xy + vec2( cos( a ), sin( a ) ) * r * fR ) ) );
-		}
-		return lit / 24.0;
-	}
-	float texture2DCompare(`)
-  .replace('#if defined( SHADOWMAP_TYPE_PCF )', 'if ( shadowRadius > 0.0 ) return ktnPcss( shadowMap, shadowRadius, shadowCoord );\n\t\t#if defined( SHADOWMAP_TYPE_PCF )');
-// дорисовка в покое: кадры складываются (первый - как есть, n-й - с весом 1/(n+1)); n = 0 - кадр с переменой
-class AccPass extends Pass {
-  constructor() {
-    super();
-    const o = { type: THREE.HalfFloatType, depthBuffer: false };
-    this.a = new THREE.WebGLRenderTarget(1, 1, o);
-    this.b = new THREE.WebGLRenderTarget(1, 1, o);
-    this.n = 0;
-    this.m = new THREE.ShaderMaterial({ uniforms: { tN: { value: null }, tA: { value: null }, w: { value: 1 } },
-      vertexShader: 'varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform sampler2D tN;\nuniform sampler2D tA;\nuniform float w;\nvarying vec2 vUv;\nvoid main() { gl_FragColor = mix(texture2D(tA, vUv), texture2D(tN, vUv), w); }',
-      depthTest: false, depthWrite: false });
-    this.c = new THREE.ShaderMaterial({ uniforms: { t: { value: null } },
-      vertexShader: 'varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform sampler2D t;\nvarying vec2 vUv;\nvoid main() { gl_FragColor = texture2D(t, vUv); }', depthTest: false, depthWrite: false });
-    this.q = new FullScreenQuad(this.m);
-  }
-  setSize(w, h) { this.a.setSize(w, h); this.b.setSize(w, h); }
-  render(r, wb, rb) {
-    this.m.uniforms.tN.value = rb.texture;
-    this.m.uniforms.tA.value = this.a.texture;
-    this.m.uniforms.w.value = this.n > 0 ? 1 / (this.n + 1) : 1;
-    this.q.material = this.m;
-    r.setRenderTarget(this.b);
-    this.q.render(r);
-    const t = this.a; this.a = this.b; this.b = t;
-    this.c.uniforms.t.value = this.a.texture;
-    this.q.material = this.c;
-    r.setRenderTarget(this.renderToScreen ? null : wb);
-    this.q.render(r);
-  }
-}
 let dirty = true, anim = null, root = null, K = null, size = 5;
 // 1.11.13: пол и потолок — по камере: [{ o, k: 'floor' | 'ceil', low, h }]; земля — ноль модели в мире
 // 1.11.14: стена — { o, k: 'wall', P, N, low: 0, h }: лицо в мире (точка и нормаль крашеной стороны)
@@ -2402,33 +2333,13 @@ function proj() {
 function nearFor(d) { nearP = Math.min(0.05, Math.max(0.002, d * 0.02)); proj(); }
 
 // затенение углов (GTAO): стекло и линии не затеняют
-let composer = null, gtao = null, n8 = null, shAcc = null;
+let composer = null, gtao = null;
 const glass = m => m && (Array.isArray(m) ? m.some(glass) : (m.userData && m.userData.x0 ? m.userData.x0[0] && m.userData.x0[1] < 0.97 : m.transparent && m.opacity < 0.97));   // 1.7.0: в рентгене — как было до него
 const QS = new URLSearchParams(location.search);
-// 1.31.49: N8AO (плотное, гладкое затенение; копится, пока камера стоит) - загружается отдельно; не загрузилось - GTAO, как было
-async function setupAO() {
-  if (!renderer.capabilities.isWebGL2 || QS.get('ao') === '0') return;
-  if (!renderer.extensions.has('EXT_color_buffer_float')) return;   // 1.3.1: кадры HalfFloat не умеет — без затенения
-  let N8 = null;
-  if (QS.get('ao') !== 'gt') { try { N8 = (await import('n8ao')).N8AOPass; } catch (e) { N8 = null; window.__aoN8err = String(e && e.message || e).slice(0, 160); } }
-  if (N8) {
-    try {
-      const s = renderer.getDrawingBufferSize(new THREE.Vector2());
-      composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(s.x, s.y, { type: THREE.HalfFloatType }));
-      n8 = new N8(scene, cam, s.x, s.y);
-      n8.setQualityMode('Ultra');
-      Object.assign(n8.configuration, { gammaCorrection: false, aoRadius: 0.3, distanceFalloff: 1.0, intensity: 4.0, halfRes: true, accumulate: false, transparencyAware: true });
-      n8.beautyRenderTarget.samples = 4;   // сглаживание рёбер (как было у кадров затенения)
-      composer.addPass(n8);
-      shAcc = new AccPass();
-      composer.addPass(shAcc);
-      composer.addPass(new OutputPass());
-      window.__ao = 'n8';
-      dirty = true;
-      return;
-    } catch (e) { composer = null; n8 = null; shAcc = null; window.__aoN8err = String(e && e.message || e).slice(0, 160); }
-  }
+function setupAO() {
   try {
+    if (!renderer.capabilities.isWebGL2 || QS.get('ao') === '0') return;
+    if (!renderer.extensions.has('EXT_color_buffer_float')) return;   // 1.3.1: кадры HalfFloat не умеет — без затенения
     const s = renderer.getDrawingBufferSize(new THREE.Vector2());
     const rt = new THREE.WebGLRenderTarget(s.x, s.y, { type: THREE.HalfFloatType, samples: 4 });
     composer = new EffectComposer(renderer, rt);
@@ -2446,13 +2357,9 @@ async function setupAO() {
     gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
     if (QS.get('ao') !== '2') composer.addPass(gtao);
     if (QS.get('aoout')) gtao.output = +QS.get('aoout');
-    shAcc = new AccPass();   // 1.31.49: дорисовка теней - и с GTAO
-    composer.addPass(shAcc);
     composer.addPass(new OutputPass());
-    window.__ao = 'gtao';
-    dirty = true;
   } catch (e) {
-    composer = null; gtao = null; shAcc = null;
+    composer = null; gtao = null;
   }
 }
 setupAO();
@@ -2541,154 +2448,16 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 resize();
-// 1.31.49: ТЕНИ. Можно - не рентген, не свободная сборка, не сеч сверла, не параллельная, нет сечения (оно режет только то, что видно)
-// 1.31.50: копить можно - затенение N8AO рисуется (не рентген, не свободная сборка, не сеч сверла, не параллельная)
-function accOk() { return SHD.sh ? shOk() : !!(n8 && root && !xray && !ORD.free && !ppNoAO && !camOrtho); }
-function shOk() { return SHD.on && SHD.sh && !!root && !xray && !ORD.free && !ppNoAO && !camOrtho && !secP && !renderer.clippingPlanes.length; }   // угол сечения - срезанное тень не бросает (без теней)
-// покой: камера, сборка (время, свёрнутость, деталь у камеры) и видимые сетки - как в прошлом кадре
-function shSig() {
-  const e = cam.matrixWorld.elements, p = cam.projectionMatrix.elements;
-  let s = '';
-  for (let i = 0; i < 16; i++) s += e[i].toFixed(5) + ',';
-  s += p[0].toFixed(5) + ',' + p[5].toFixed(5) + ',' + p[8].toFixed(5) + ',' + p[9].toFixed(5) + ',' + p[10].toFixed(6) + ',' + p[14].toFixed(6);
-  if (ORD.on) {
-    s += '|' + ORD.t.toFixed(4) + ',' + (ORD.mf || 0).toFixed(3) + ',' + (ORD.zf || 0).toFixed(3) + ',' + ORD.mt + (ORD.pre ? 'p' : '') + (ORD.free ? 'f' : '');
-    const pu = ORD.pu;
-    if (pu) s += ',' + pu.q.x.toFixed(4) + pu.q.y.toFixed(4) + pu.q.z.toFixed(4) + ',' + pu.x.toFixed(4) + ',' + pu.y.toFixed(4) + ',' + pu.k.toFixed(4);
-  }
-  let n = 0;
-  root.traverseVisible(o => { if (o.isMesh) n++; });
-  return s + '|' + n + (xray ? 'x' : '') + renderer.clippingPlanes.length;
-}
-// свет и рамка теней - по модели: свет - спереди-слева сверху от вида первой сцены, его диск - SHD.tan (полутень на метр до заслона)
-function shInit() {
-  if (!SHD.sh || !root) return;
-  const v = viewOf(K.scenes.length ? K.scenes[0] : null), Y = new V3(0, 1, 0);
-  const h = v ? v.E.clone().sub(v.T).setY(0) : new V3(0, 0, 1);
-  if (h.lengthSq() < 1e-8) h.set(0, 0, 1);
-  h.normalize().applyAxisAngle(Y, SHD.az * Math.PI / 180);
-  const el = SHD.el * Math.PI / 180;
-  SHD.dir.copy(h).multiplyScalar(Math.cos(el)).addScaledVector(Y, Math.sin(el)).normalize();
-  SHD.u.crossVectors(SHD.dir, Y).normalize();
-  SHD.v.crossVectors(SHD.u, SHD.dir).normalize();
-  SHD.key = '';
-  SHD.cov = new Set(COV.map(c => c.o));   // пол, потолок, стены комнаты - тень принимают, сами не отбрасывают (свет - в комнате)
-  // тень на земле (своего пола в модели нет): ловит только тень, сама не видна; снизу не видна
-  if (SHD.cat) { scene.remove(SHD.cat); SHD.cat.geometry.dispose(); SHD.cat = null; }
-  {
-    const b = new THREE.Box3().setFromObject(root), sz = b.getSize(new V3()), w = Math.max(sz.x, sz.z, 1) * 4;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.ShadowMaterial({ opacity: 0.34, depthWrite: true }));
-    m.rotation.x = -Math.PI / 2;
-    m.position.set((b.min.x + b.max.x) / 2, covGround + 0.0004, (b.min.z + b.max.z) / 2);
-    m.receiveShadow = true;
-    m.raycast = () => {};
-    m.userData.gnd = true;
-    m.userData.treatAsOpaque = true;
-    m.renderOrder = -10;
-    scene.add(m);
-    SHD.cat = m;
-  }
-  SHD.n = 0;
-  dirty = true;
-}
-// рамка теней: модель без деталей, что сейчас летят (у камеры, к месту); растёт ступенями (без дрожи тени)
-const shB9 = new THREE.Box3(), shT9 = new THREE.Box3();
-function shFit() {
-  shB9.makeEmpty();
-  const fly = new Set();
-  if (ORD.on && ORD.st) for (const e of ORD.st) if ((e.k === 'p' || e.k === 'd') && e.t0 !== undefined && ORD.t >= e.t0 && ORD.t < e.t0 + e.T[0] + e.T[1] + e.T[2]) for (const x of e.os) fly.add(x.o);
-  root.traverseVisible(o => {
-    if (!o.isMesh || o.isLineSegments2 || !o.geometry) return;
-    if (o.userData.ktnSh === undefined) {   // новая сетка: тень отбрасывает непрозрачное освещаемое
-      const ms = [].concat(o.material), lit = ms.some(m => m && (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshPhysicalMaterial || m.isShadowMaterial));
-      const tr = ms.some(m => { if (!m) return false; const x0 = m.userData && m.userData.x0; return (x0 ? x0[0] : m.transparent) && (x0 ? x0[1] : m.opacity) < 0.97; });   // рентген - по прежним
-      let cv = false;
-      for (let z = o; z; z = z.parent) if (SHD.cov.has(z)) { cv = true; break; }
-      o.userData.ktnSh = lit && !tr && !cv && !o.userData.ordLab && !o.userData.hole && !o.userData.gnd;
-      o.castShadow = o.userData.ktnSh;
-      o.receiveShadow = lit;
-      for (const m of ms) if (m && m.isMeshStandardMaterial && !m.envMap) m.envMapIntensity = SHD.env;   // окружение - мягко (свет комнаты)
-    }
-    if (!o.castShadow) return;
-    for (let z = o; z; z = z.parent) if (fly.has(z)) return;
-    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-    shT9.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
-    shB9.union(shT9);
-  });
-  if (shB9.isEmpty()) return;
-  const C = shB9.getCenter(new V3()), R0 = Math.max(0.3, shB9.getSize(new V3()).length() / 2 * 1.04);
-  const R = Math.pow(1.15, Math.ceil(Math.log(R0) / Math.log(1.15))), g = R / 8;
-  C.set(Math.round(C.x / g) * g, Math.round(C.y / g) * g, Math.round(C.z / g) * g);
-  const key = C.toArray().map(v => v.toFixed(3)).join(',') + ',' + R.toFixed(3);
-  if (key === SHD.key) return;
-  SHD.key = key;
-  SHD.C.copy(C);
-  SHD.R = R;
-  const c = KEY.shadow.camera, gy = covGround || 0, far9 = 2 * R + 0.1 + Math.max(1, (C.y + R - gy) / Math.max(0.3, Math.sin(SHD.el * Math.PI / 180)));   // дальше - до земли за изделием (тень на полу)
-  c.left = -R; c.right = R; c.top = R; c.bottom = -R; c.near = 0.05; c.far = far9;
-  c.updateProjectionMatrix();
-  SHD.K = (c.far - c.near) * SHD.tan / (2 * R);
-  KEY.target.position.copy(C);
-  KEY.target.updateMatrixWorld();
-}
-// свет кадра: перемена - свет из середины диска, мягкие тени PCSS; покой - n-я точка диска (спираль), тени PCF, кадры складываются
-// медленный телефон: кадры с переменой подряд, медиана 40 кадров дольше 45 мс - затенение легче (и тени проще)
-function shSlow() {
-  const now = performance.now(), dt = SHD.tp && SHD.tp === SHD.pit ? now - SHD.tp : 0;   // прошлый кадр цикла - тоже с переменой
-  SHD.tp = now;
-  SHD.it = now;
-  if (SHD.lo || !(dt > 0 && dt < 400)) return;
-  SHD.ft.push(dt);
-  if (SHD.ft.length < 40) return;
-  const md = SHD.ft.slice().sort((a, b) => a - b)[20];
-  SHD.ft = [];
-  if (md > 45) { SHD.lo = true; if (n8) n8.setQualityMode('Low'); window.__shLo = Math.round(md); }
-}
-// 1.31.50: без теней от света - копится только затенение углов (N8AO), пока модель стоит
-function aoFrame() {
-  if (shAcc) shAcc.n = 0;
-  if (!accOk()) { SHD.n = 0; if (n8 && n8.configuration.accumulate) n8.configuration.accumulate = false; return; }
-  if (SHD.fresh) { SHD.n = 0; shSlow(); }
-  const a9 = !SHD.fresh;
-  if (n8.configuration.accumulate !== a9) n8.configuration.accumulate = a9;
-  SHD.n++;
-}
-function shFrame() {
-  if (!SHD.sh) { aoFrame(); return; }
-  const ok = shOk();
-  if (SHD.cat) SHD.cat.visible = ok && !COV.some(c => { if (c.k !== 'floor' || !c.o.layers.test(cam.layers)) return false; for (let z = c.o; z; z = z.parent) if (!z.visible) return false; return true; });   // пол модели виден - тень на нём
-  if (!ok) { KEY.shadow.bias = -10; KEY.shadow.autoUpdate = false; SHD.n = 0; if (shAcc) shAcc.n = 0; if (n8 && n8.configuration.accumulate) n8.configuration.accumulate = false; return; }
-  KEY.shadow.bias = -0.0004;
-  KEY.shadow.autoUpdate = true;
-  shFit();
-  const d = SHD.dir.clone();
-  if (SHD.fresh) {
-    SHD.n = 0;
-    KEY.shadow.radius = SHD.lo ? -1.5 : SHD.K;
-    shSlow();
-  }
-  else {
-    const k = SHD.n, r = Math.sqrt((k + 0.5) / SHD.N) * SHD.tan, a = k * 2.3999632;
-    d.addScaledVector(SHD.u, r * Math.cos(a)).addScaledVector(SHD.v, r * Math.sin(a)).normalize();
-    KEY.shadow.radius = -1;
-  }
-  KEY.position.copy(SHD.C).addScaledVector(d, SHD.R + 0.05);
-  KEY.updateMatrixWorld();
-  renderer.shadowMap.needsUpdate = true;
-  if (n8) { const a9 = !SHD.fresh; if (n8.configuration.accumulate !== a9) n8.configuration.accumulate = a9; }
-  if (shAcc) shAcc.n = SHD.n;
-  SHD.n++;
-}
 // 1.3.1: после первого кадра с затенением — кадры целы и WebGL без ошибок, иначе затенение прочь (рисуем как в 1.2.0)
 let aoChecked = false;
-function aoOff(why) { composer = null; gtao = null; n8 = null; shAcc = null; window.__aoOff = String(why).slice(0, 120); dirty = true; }
+function aoOff(why) { composer = null; gtao = null; window.__aoOff = String(why).slice(0, 120); dirty = true; }
 function aoCheck() {
   aoChecked = true;
   try {
     const gl = renderer.getContext(), bad = [];
     for (let n = 0, e; n < 20 && (e = gl.getError()) !== gl.NO_ERROR; n++) bad.push(e);
     const st = renderer.state;
-    for (const rt of [composer.renderTarget1, composer.renderTarget2, gtao && gtao.normalRenderTarget, gtao && gtao.gtaoRenderTarget, gtao && gtao.pdRenderTarget, n8 && n8.beautyRenderTarget, n8 && n8.writeTargetInternal, shAcc && shAcc.a]) {
+    for (const rt of [composer.renderTarget1, composer.renderTarget2, gtao && gtao.normalRenderTarget, gtao && gtao.gtaoRenderTarget, gtao && gtao.pdRenderTarget]) {
       if (!rt) continue;
       const p = renderer.properties.get(rt);
       for (const fb of [p.__webglFramebuffer, p.__webglMultisampledFramebuffer]) {
@@ -2708,27 +2477,17 @@ function aoCheck() {
 }
 renderer.setAnimationLoop(() => {
   if (window.__pause) return;   // проба: кадры по одному (__v.tick)
-  const ext9 = dirty, mv9 = !!(anim || motion || AS.play);   // 1.31.49: перемена - извне (касание, кнопки) или движение
-  SHD.pit = SHD.it; SHD.it = 0;
   if (anim) { anim(); dirty = true; }
   if (motion) { stepMotion(); dirty = true; }
   if (AS.play) { asmTick(); dirty = true; }   // 1.10.0: сборка
   if (ORD.on) { ordTick(); dirty = true; }   // 1.13.0: сборка по порядку
   if (HWT.on) hwTipTick();   // 1.24.0: плашка тапа - за точкой
-  if (SHD.on && root) {   // 1.31.49: покой - дорисовка (свет по диску, затенение копится); сборка стоит - кадр не нужен
-    const sg9 = shSig(), same = sg9 === SHD.sig, still = !ext9 && !mv9 && same;
-    SHD.sig = sg9;
-    SHD.fresh = !still;
-    if (!same) dirty = true;   // перемена, которую никто не отметил
-    if (still && accOk()) dirty = SHD.n > 0 && SHD.n < SHD.N && !!shAcc;
-  }
   if (dirty) {
     dirty = false;
     orbCube();   // 1.11.8: кубик в шаре — по повороту камеры
     if (COV.length) covTick();   // 1.11.13: пол и потолок — по камере
     if (secP) secTick();   // 1.7.0: грани угла — к камере
     if (DIMS.length) dimTick();   // 1.9.29: цифры размеров — одного роста на экране
-    if (SHD.on && root) shFrame();   // 1.31.49: тени и свет кадра
     if (composer && !xray && !ORD.free && !ppNoAO && !camOrtho) {   // 1.7.0: в рентгене — без затенения; 1.19.0: и в свободной сборке (фантом); 1.31.0: и в сече; 1.31.8: и в параллельнойнии сверла
       try { composer.render(); if (!aoChecked && root) aoCheck(); } catch (e) { aoOff(e && e.message); }
       if (!composer) renderer.render(scene, cam);
@@ -6725,7 +6484,9 @@ function ordShow(x, kind, fix, e) {
   // 1.31.8 (его 14:16 «…ящики уже не надо поворачивать задом к камере. Если спереди на фасаде будет написано, какой номер фасада, то
   // этого будет достаточно… пускай они передом прилетают к экрану»): ящик - лицом фасада к камере (капсула - и на лицевой стороне);
   // с биркой на внутренней стороне фасада (ORD.lt, x.aL) - как было
-  const BA = (kind !== 'd' && x.flipA) || (kind === 'd' && !x.aL) ? { u: x.B.u, w: x.B.w.clone().negate(), b: x.B.b.clone().negate() } : x.B;
+  // 1.31.53 (его 07.12 00:39 «Деталь должна появляться номером к камере. Ты серьезно?»): деталь - всегда B-пластью (номер - только на ней,
+  // 1.31.48) к камере; поворота A-пластью у деталей с растексами на A-пласти (1.18.0) больше нет - A-пласть видно, повернув шаром
+  const BA = kind === 'd' && !x.aL ? { u: x.B.u, w: x.B.w.clone().negate(), b: x.B.b.clone().negate() } : x.B;
   let q = qOf(Bt, Ut, BA);
   if (x.aL && z < 1) q = qOf(cb.F.clone().negate(), cb.U.clone(), x.B).slerp(q, z);   // бирка - прямо; 1.31.12: и в альбомном - как в книжном
   if (pu) {   // 1.24.0: поворот пальцем - в осях экрана; 1.31.48: вертикаль поворота - вертикаль детали, как пришла (ordPartRot)
@@ -8674,9 +8435,9 @@ function hwBuild(roots, a9) {
           req(L, cands, 0.012);
         }
       }
-      for (let a9i = 0; a9i < cl.length; a9i++) for (let b9i = cl.length - 1; b9i > a9i; b9i--) {   // 1.31.8: клон - крепёж с первым таким швом (its2)
-        if (cl[a9i].ck && cl[a9i].ck === cl[b9i].ck) { cl[a9i].its2 = (cl[a9i].its2 || []).concat(cl[b9i].its, cl[b9i].its2 || []); cl.splice(b9i, 1); }
-      }
+      // 1.31.8: клон - крепёж с первым таким швом (its2). 1.31.53 (его 07.12 00:44 «Ты на верхе шкафов постоянно не показываешь четвертый
+      // шов»): у конфирматов и саморезов каждый шов - свой крупный план (верх секции к двум одинаковым бокам - 4 шва, было 3: швы с
+      // боками-клонами сливались); сливаются, как просил 06.12 14:14, только растексы к одинаковым деталям (вторая боковина к двум полкам)
       if (cl.length) e.cls = cl;
     }
     const jt = e.pins.map(p => p.b.cw).concat(e.dows.map(d => d.J));
@@ -14234,6 +13995,19 @@ function mtApplyClones() {   // копии материалов (сборка: �
     for (const m of [].concat(o.material)) { const it = m && MT.byName.get(m.name || ''); if (it && m !== it.m && MT.ed[it.name]) mtSet(m, it, MT.ed[it.name]); }
   });
 }
+// 1.31.53 (его 07.12 00:38 «Зчм в палитре цвета среза, фрезеровки, направляющих и тд? Должны быть только плитные (кроме невидимок и
+// фанеры), (с) и (см)»): в палитре - материалы деталей (метка «(м)», «(m)», «(м+)», «(мд)», «(мк)», «м_» - как в KTNium Materials; без
+// «(мп)» - погонного), кроме невидимок («невид», «невидимка», «conceal») и фанеры («фанер», «plywood», «PW»); и материалы с меткой «(с)» и «(см)»
+const MT_PLATE_RE = /^(?:\(\s*[мm]\s*(?:\+|[дкdc])?\s*[)\\]|[мm]_)/i, MT_KIT_RE = /(?:^|[^0-9])\(\s*(?:[сc]\s*(?:\/\s*2\s*)?|[сc]\s*[мm])\s*\)/i;
+function mtShow(name) {
+  const n = String(name || '');
+  if (!n) return false;
+  if (MT_KIT_RE.test(n)) return true;
+  if (!MT_PLATE_RE.test(n)) return false;
+  const tk = n.replace(MT_PLATE_RE, ' ').toLowerCase().split(/[^0-9a-zа-яё]+/).filter(Boolean);
+  if (tk.some(t => t === 'невид' || t.startsWith('невидимк') || t === 'conc' || t.startsWith('conceal'))) return false;
+  return !(/фанер|plywood/i.test(n) || tk.includes('ply') || tk.includes('pw'));
+}
 function mtInit() {
   MT.list = []; MT.byName = new Map(); MT.key = mtKey(); MT.ed = mtLoad();
   if (!root) return;
@@ -14241,6 +14015,7 @@ function mtInit() {
   root.traverse(o => { if (!o.isMesh || o.isLineSegments2 || o.userData.ordLab || o.userData.hole || o.userData.hw || o.userData.hws) return; for (const m of [].concat(o.material)) if (m && m.color) cnt.set(m, (cnt.get(m) || 0) + 1); });
   for (const [m, n] of cnt) {
     const name = m.name || '';
+    if (!mtShow(name)) continue;   // 1.31.53: срез, кромка, фурнитура без «(с)», невидимки, фанера - не в палитре
     if (MT.byName.has(name)) { MT.byName.get(name).n += n; continue; }
     const it = { name, m, c0: m.color.clone(), tex: !!m.map, n, th: '' };
     MT.byName.set(name, it);
@@ -14990,7 +14765,6 @@ async function open(id) {
       goTo(null, true);
     }
     if (AS.on) asmSet(0);   // 1.10.0: начало сборки — первый кадр
-    shInit();   // 1.31.49: свет, рамка теней, тень на земле
     verInit();   // 1.12.0: версии - список и дата в названии
     ordInit();   // 1.13.0: кнопка сборки по порядку
     ordLinkInit();   // 1.19.0: ссылка на модуль
