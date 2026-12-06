@@ -942,6 +942,12 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.55 (07.12): ЗЕМЛЯ И НЕБО ИЗ-ПОД ЗЕМЛИ - КАК СВЕРХУ; ЗЕМЛЯ БЕЗ ПРОЗРАЧНОСТИ; ФОН И ЗЕМЛЯ ПО УМОЛЧАНИЮ - ОДИН ОТТЕНОК. Его 01:33
+// «Стч при уходе камеры под землю, цвета земли и неба не менялись. Убери прозрачность, ее не будет, но из под земли будет видно. Цвет земли
+// выбранный в палитре должен соответствовать в модели. Сейчас мне нравится тот что по умолчанию с 50% прозрачностью - сд этот оттенок по
+// умолчанию и фоном и землей»: ниже горизонта - земля, выше - небо, и из-под земли тоже (было: снизу вверх - земля, вниз - фон); земля -
+// ровно выбранным цветом (прозрачности и «видна снизу» в плашке нет); по умолчанию фон и земля - 190, 186, 182 (так выглядела земля 221
+// при 50% над капучино); у кого фон и земля стояли прежние по умолчанию - сами стали новыми, выбранные им - как были.
 // KTNium Viewer 1.31.54 (07.12): МЕЖДУ ШВАМИ - ПЛАВНЫЙ ПЕРЕЛЁТ К БЛИЖНЕМУ. Его 00:47 «Камера между швами неприятно дергается. Необязательно
 // показывать весь модуль. Можно только так чтоб деталь вмещалась в экран. Убери эти резкие повороты камеры и сделай плавные перелеты.
 // Камера должна выбирать следующий ракурс ближний к себе а не летать вокруг туда-сюда»: швы шага - по очереди от ближнего к прошлому кадру
@@ -2399,7 +2405,7 @@ function bgQuadSet(bg, sky, gr, gt, ug) {
         'void main() {\n  vec4 a = uIP * vec4(vN, -1.0, 1.0); a /= a.w;\n  vec4 b = uIP * vec4(vN, 1.0, 1.0); b /= b.w;\n' +
         '  vec3 o = (uCW * vec4(a.xyz, 1.0)).xyz, e = (uCW * vec4(b.xyz, 1.0)).xyz, d = normalize(e - o);\n  o -= d * (dot(o - uCP, uCF) / dot(d, uCF));\n  vec3 c = uBg;\n' +
         '  if (uSk > 0.5 && d.y > 0.0) c = mix(uHz, uSky, clamp(d.y / 0.55, 0.0, 1.0));\n' +
-        '  if (uGa > 0.0 && abs(d.y) > 1e-6) { float t = (uGy - o.y) / d.y; if (t > 0.0 && (o.y >= uGy || uUg > 0.5)) c = mix(uBg, uGr, uGa); }\n' +
+        '  if (uGa > 0.0 && d.y < 0.0) c = uGr;\n' +
         '  gl_FragColor = vec4(c, 1.0);\n  #include <colorspace_fragment>\n}',
       depthTest: false, depthWrite: false });
     BGQ = new THREE.Mesh(g9, m);
@@ -2414,7 +2420,11 @@ function bgQuadSet(bg, sky, gr, gt, ug) {
   U.uBg.value.copy(col(bg));
   U.uSk.value = sky ? 1 : 0;
   if (sky) { U.uSky.value.copy(col(sky)); U.uHz.value.copy(col(sky.map(v => v + (255 - v) * 0.55))); }
-  U.uGa.value = Array.isArray(gr) ? Math.max(0.05, Math.min(1, 1 - (+gt || 0) / 100)) : 0;
+  // 1.31.55 (его 07.12 01:33 «Стч при уходе камеры под землю, цвета земли и неба не менялись. Убери прозрачность, ее не будет, но из под
+  // земли будет видно. Цвет земли выбранный в палитре должен соответствовать в модели»): земля - ниже горизонта, небо - выше, откуда бы
+  // камера ни смотрела (и из-под земли - так же; было: снизу вверх - земля, вниз - фон); земля - без прозрачности, ровно выбранным цветом;
+  // модель её не закрывает и из-под земли видна (земля - фон позади всего)
+  U.uGa.value = Array.isArray(gr) ? 1 : 0;
   if (Array.isArray(gr)) U.uGr.value.copy(col(gr));
   U.uGy.value = covGround || 0;
   U.uUg.value = ug === false ? 0 : 1;
@@ -14023,12 +14033,23 @@ window.__ordZoom = () => { ordZoom(); return ORD.zt; };
 // Хранится в телефоне (браузер), для всех моделей; «Как в модели» - фон и земля стиля, с которым модель выгружена; «По умолчанию» -
 // капучино (его сцена 7, стиль OLIV10: 150, 139, 127) и бирюзовый акцент 6c98a3
 const BG_KEY = 'ktnViewerBg1';
-const BG_DEF = { mode: 'own', bg: [150, 139, 127], skyOn: true, sky: [189, 209, 208], grOn: true, gr: [221, 221, 221], grT: 50, grU: true, acc: [108, 152, 163] };   // 1.31.37 (его 06.12 00:03 «Сд небо и землю которые сейчас по умолчанию»): небо и земля - включены
+const BG_DEF = { mode: 'own', bg: [190, 186, 182], skyOn: true, sky: [189, 209, 208], grOn: true, gr: [190, 186, 182], acc: [108, 152, 163], v: 2 };   // 1.31.55 (его 07.12 01:33 «…мне нравится тот что по умолчанию с 50% прозрачностью - сд этот оттенок по умолчанию и фоном и землей»): фон и земля - 190, 186, 182 (так на экране выглядела земля 221 при 50% над фоном 150, 139, 127)   // 1.31.37 (его 06.12 00:03 «Сд небо и землю которые сейчас по умолчанию»): небо и земля - включены
 const BG_L = RU ? { h: 'Фон и цвета', bg: 'Фон', sky: 'Небо', gr: 'Земля', grT: 'Прозрачность', grU: 'Видна снизу', acc: 'Акцент', model: 'Как в модели', def: 'По умолчанию', done: 'Готово', mats: 'Материалы', nomat: 'без материала', mb: 'Я', mc: 'К', ms: 'Н' }
   : { h: 'Background & colors', bg: 'Background', sky: 'Sky', gr: 'Ground', grT: 'Transparency', grU: 'Visible from below', acc: 'Accent', model: 'As in model', def: 'Default', done: 'Done', mats: 'Materials', nomat: 'no material', mb: 'B', mc: 'C', ms: 'S' };
 const bgCopy = o => JSON.parse(JSON.stringify(o));
 let BGS = (() => {
-  try { const j = JSON.parse(localStorage.getItem(BG_KEY) || 'null'); if (j && typeof j === 'object') return Object.assign(bgCopy(BG_DEF), j); } catch (e) { /* хранилища нет */ }
+  try {
+    const j = JSON.parse(localStorage.getItem(BG_KEY) || 'null');
+    if (j && typeof j === 'object') {
+      if (j.v !== 2) {   // 1.31.55: прежние «по умолчанию» (капучино и земля 221 при 50%) - новые; выбранное им - как было
+        const eq = (a, b) => Array.isArray(a) && a.length >= 3 && a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+        if (eq(j.bg, [150, 139, 127])) j.bg = BG_DEF.bg.slice();
+        if (eq(j.gr, [221, 221, 221])) j.gr = BG_DEF.gr.slice();
+        delete j.grT; delete j.grU; j.v = 2;
+      }
+      return Object.assign(bgCopy(BG_DEF), j);
+    }
+  } catch (e) { /* хранилища нет */ }
   return bgCopy(BG_DEF);
 })();
 const bgSave = () => { try { localStorage.setItem(BG_KEY, JSON.stringify(BGS)); } catch (e) { /* приватный режим - до закрытия страницы */ } };
@@ -14067,7 +14088,7 @@ function bgApply() {
   const bg = own ? BGS.bg : (K && Array.isArray(K.bg) && K.bg.length >= 3 ? K.bg : [244, 244, 242]);
   scene.background = bgC(bg);
   document.documentElement.style.background = document.body.style.background = bgCss(bg);
-  if (own) bgQuadSet(bg, BGS.skyOn ? BGS.sky : null, BGS.grOn ? BGS.gr : null, BGS.grT, BGS.grU);
+  if (own) bgQuadSet(bg, BGS.skyOn ? BGS.sky : null, BGS.grOn ? BGS.gr : null);
   else bgQuadSet(bg, S && Array.isArray(S.sky) ? S.sky : null, S && Array.isArray(S.gr) ? S.gr : null, S ? +S.gt || 0 : 0, !S || S.ug !== false);
   dirty = true;
 }
@@ -14158,9 +14179,7 @@ function bgUi() {
   const own = BGS.mode !== 'model', h9 = BGH.map(v => Math.round(v)), mi = BGE.startsWith('m:') ? MT.list[+BGE.slice(2)] : null;   // 1.31.45: выбран материал
   const row = (k, ck, lab) => '<div class="rw' + (BGE === k ? ' sel' : '') + (ck === false ? ' off' : '') + '" data-k="' + k + '"><span class="ck' + (ck === null ? ' no' : (ck ? ' on' : '')) + '" data-ck="' + k + '"></span><span class="sw" style="background:' + bgCss(BGS[k]) + '"></span><span class="nm">' + lab + '</span></div>';
   const sl = (id, b, max, v) => '<div class="sl"><b>' + b + '</b><input type="range" id="' + id + '" min="0" max="' + max + '" step="1" value="' + v + '"><i>' + v + '</i></div>';
-  bgEl.innerHTML = '<div class="h">' + BG_L.h + '</div>' + row('bg', null, BG_L.bg) + row('sky', !!BGS.skyOn, BG_L.sky) + row('gr', !!BGS.grOn, BG_L.gr) +
-    (BGS.grOn ? '<div class="ex">' + BG_L.grT + '<input type="range" id="bggt" min="0" max="100" step="1" value="' + Math.round(BGS.grT) + '"><i>' + Math.round(BGS.grT) + '</i></div>' +
-      '<div class="ex"><span class="ck' + (BGS.grU ? ' on' : '') + '" id="bggu"></span>' + BG_L.grU + '</div>' : '') +
+  bgEl.innerHTML = '<div class="h">' + BG_L.h + '</div>' + row('bg', null, BG_L.bg) + row('sky', !!BGS.skyOn, BG_L.sky) + row('gr', !!BGS.grOn, BG_L.gr) +   // 1.31.55: прозрачности и «видна снизу» нет
     row('acc', null, BG_L.acc) + (MT.list.length ? '<div class="mh">' + BG_L.mats + (mi ? ': <b>' + ppEsc(mtNm(mi)) + '</b>' : '') + '</div><div class="ml">' +
       MT.list.map((it, i) => '<span class="mw' + (mi === it ? ' sel' : '') + '" data-m="' + i + '" title="' + ppEsc(mtNm(it)) + '" style="' + mtSw(it) + '"></span>').join('') + '</div>' : '') +
     (mi && mi.tex ? (() => { const e = MT.ed[mi.name] || {}, slm = (id, b, v) => '<div class="sl"><b>' + b + '</b><input type="range" id="' + id + '" min="-100" max="100" step="1" value="' + v + '"><i>' + v + '</i></div>';
@@ -14182,13 +14201,11 @@ bgEl.addEventListener('click', e => {
   if (t.id === 'bgm') { BGS.mode = BGS.mode === 'model' ? 'own' : 'model'; bgUi(); bgCommit(true); return; }
   const mw9 = t.closest('.mw');
   if (mw9) { bgSel('m:' + mw9.dataset.m); return; }
-  if (t.id === 'bggu') { BGS.grU = !BGS.grU; BGS.mode = 'own'; bgUi(); bgCommit(true); return; }
   if (ck && (ck.dataset.ck === 'sky' || ck.dataset.ck === 'gr')) { const f = ck.dataset.ck === 'sky' ? 'skyOn' : 'grOn'; BGS[f] = !BGS[f]; BGS.mode = 'own'; BGE = ck.dataset.ck; BGH = rgb2hls(BGS[BGE]); bgUi(); bgCommit(true); return; }
   if (rw) bgSel(rw.dataset.k);
 });
 bgEl.addEventListener('input', e => {
   const t = e.target, v = +t.value;
-  if (t.id === 'bggt') { BGS.grT = v; t.nextSibling.textContent = String(v); BGS.mode = 'own'; bgCommit(true); return; }
   const mi9 = BGE.startsWith('m:') ? MT.list[+BGE.slice(2)] : null;
   if (mi9 && mi9.tex && /^bgm[bcs]$/.test(t.id)) {   // 1.31.45: текстурный - яркость, контраст, насыщенность
     t.nextSibling.textContent = String(v);
