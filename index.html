@@ -938,6 +938,13 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.50 (06.12): СВЕТ - КАК БЫЛ, ЗАТЕНЕНИЕ УГЛОВ - БЕЗ ЗЕРНА. Его 22:30 «Нет, так не пойдет тени… Ambient occlusion, он
+// дает эффект глубины, но при этом он не затеняет, как обычная тень… когда сейчас кручу либо сзади, либо снизу смотрю, то я вижу просто
+// темную сторону и не могу разглядеть там ничего… Если нельзя сделать то, как было, просто без зернистости, то оставь тогда то, что было…
+// когда я смотрю под полку, я там видел все, а сейчас я там ничего не вижу»: тени от света (1.31.49) сняты (остались пробой - ?sh=1);
+// свет - как до 1.31.49 (от камеры и небо-земля: с любой стороны и под полкой видно всё); затенение углов - N8AO вместо GTAO (глубина в
+// углах и стыках, без зерна; радиус 0,3 м, сила 4 - глубина как у прежнего), пока модель стоит - копится (17 кадров) до гладкого; в сборке,
+// пока ничего не движется, кадры не рисуются.
 // KTNium Viewer 1.31.49 (06.12): ТЕНИ КАК В ЖИЗНИ. Его 20:54 «…чтобы эти тени были более плотные… а то они как будто немного
 // рассыпанные и картинка кажется как будто бы нарисованная карандашом, а хочется, чтобы она выглядела прям как в реальности», 21:27 «И да,
 // делай эти тени, самые лучшие делай, самые реалистичные». Было: свет - от камеры (фонарь) и небо-земля, теней от света нет, затенение
@@ -2228,14 +2235,14 @@ sun.position.set(0.4, 1, 0.6);
 cam.add(sun);
 scene.add(cam);
 // 1.31.49: СВЕТ КАК В КОМНАТЕ - ключевой свет в мире с мягкими тенями (KEY), рассеянный - от окружения (комната), от камеры - чуть-чуть
-const SHD = { on: QS0.get('sh') !== '0', n: 0, N: 32, tan: 0.22, az: -40, el: 55, env: 0.25, cov: new Set(), lo: false, ft: [], tp: 0, it: 0, pit: 0, dir: new V3(-0.45, 0.8, 0.4).normalize(), u: new V3(), v: new V3(), C: new V3(), R: 0, K: 0.1, key: '', cat: null, fresh: true, sig: '' };
+const SHD = { on: QS0.get('sh') !== '0', sh: QS0.get('sh') === '1', n: 0, N: QS0.get('sh') === '1' ? 32 : 18, tan: 0.22, az: -40, el: 55, env: 0.25, cov: new Set(), lo: false, ft: [], tp: 0, it: 0, pit: 0, dir: new V3(-0.45, 0.8, 0.4).normalize(), u: new V3(), v: new V3(), C: new V3(), R: 0, K: 0.1, key: '', cat: null, fresh: true, sig: '' };
 const KEY = new THREE.DirectionalLight(0xffffff, 0);
 KEY.shadow.mapSize.set(2048, 2048);
 KEY.shadow.bias = -0.0004;
 KEY.shadow.normalBias = 0.0025;
-KEY.castShadow = SHD.on;   // всегда (без перекомпиляции материалов): нельзя теней - смещение -10, карта не обновляется
+KEY.castShadow = SHD.sh;   // 1.31.50: тени от света - только пробой (?sh=1); его 22:30 - не нужны   // всегда (без перекомпиляции материалов): нельзя теней - смещение -10, карта не обновляется
 scene.add(KEY, KEY.target);
-if (SHD.on) {
+if (SHD.sh) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;   // карта теней - раз за кадр (shFrame), не на каждом проходе затенения (прозрачные - вторым проходом)
@@ -2392,7 +2399,7 @@ async function setupAO() {
       composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(s.x, s.y, { type: THREE.HalfFloatType }));
       n8 = new N8(scene, cam, s.x, s.y);
       n8.setQualityMode('Ultra');
-      Object.assign(n8.configuration, { gammaCorrection: false, aoRadius: 0.22, distanceFalloff: 1.0, intensity: 3.0, halfRes: true, accumulate: false, transparencyAware: true });
+      Object.assign(n8.configuration, { gammaCorrection: false, aoRadius: 0.3, distanceFalloff: 1.0, intensity: 4.0, halfRes: true, accumulate: false, transparencyAware: true });
       n8.beautyRenderTarget.samples = 4;   // сглаживание рёбер (как было у кадров затенения)
       composer.addPass(n8);
       shAcc = new AccPass();
@@ -2517,7 +2524,9 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 // 1.31.49: ТЕНИ. Можно - не рентген, не свободная сборка, не сеч сверла, не параллельная, нет сечения (оно режет только то, что видно)
-function shOk() { return SHD.on && !!root && !xray && !ORD.free && !ppNoAO && !camOrtho && !secP && !renderer.clippingPlanes.length; }   // угол сечения - срезанное тень не бросает (без теней)
+// 1.31.50: копить можно - затенение N8AO рисуется (не рентген, не свободная сборка, не сеч сверла, не параллельная)
+function accOk() { return SHD.sh ? shOk() : !!(n8 && root && !xray && !ORD.free && !ppNoAO && !camOrtho); }
+function shOk() { return SHD.on && SHD.sh && !!root && !xray && !ORD.free && !ppNoAO && !camOrtho && !secP && !renderer.clippingPlanes.length; }   // угол сечения - срезанное тень не бросает (без теней)
 // покой: камера, сборка (время, свёрнутость, деталь у камеры) и видимые сетки - как в прошлом кадре
 function shSig() {
   const e = cam.matrixWorld.elements, p = cam.projectionMatrix.elements;
@@ -2535,7 +2544,7 @@ function shSig() {
 }
 // свет и рамка теней - по модели: свет - спереди-слева сверху от вида первой сцены, его диск - SHD.tan (полутень на метр до заслона)
 function shInit() {
-  if (!SHD.on || !root) return;
+  if (!SHD.sh || !root) return;
   const v = viewOf(K.scenes.length ? K.scenes[0] : null), Y = new V3(0, 1, 0);
   const h = v ? v.E.clone().sub(v.T).setY(0) : new V3(0, 0, 1);
   if (h.lengthSq() < 1e-8) h.set(0, 0, 1);
@@ -2605,7 +2614,29 @@ function shFit() {
   KEY.target.updateMatrixWorld();
 }
 // свет кадра: перемена - свет из середины диска, мягкие тени PCSS; покой - n-я точка диска (спираль), тени PCF, кадры складываются
+// медленный телефон: кадры с переменой подряд, медиана 40 кадров дольше 45 мс - затенение легче (и тени проще)
+function shSlow() {
+  const now = performance.now(), dt = SHD.tp && SHD.tp === SHD.pit ? now - SHD.tp : 0;   // прошлый кадр цикла - тоже с переменой
+  SHD.tp = now;
+  SHD.it = now;
+  if (SHD.lo || !(dt > 0 && dt < 400)) return;
+  SHD.ft.push(dt);
+  if (SHD.ft.length < 40) return;
+  const md = SHD.ft.slice().sort((a, b) => a - b)[20];
+  SHD.ft = [];
+  if (md > 45) { SHD.lo = true; if (n8) n8.setQualityMode('Low'); window.__shLo = Math.round(md); }
+}
+// 1.31.50: без теней от света - копится только затенение углов (N8AO), пока модель стоит
+function aoFrame() {
+  if (shAcc) shAcc.n = 0;
+  if (!accOk()) { SHD.n = 0; if (n8 && n8.configuration.accumulate) n8.configuration.accumulate = false; return; }
+  if (SHD.fresh) { SHD.n = 0; shSlow(); }
+  const a9 = !SHD.fresh;
+  if (n8.configuration.accumulate !== a9) n8.configuration.accumulate = a9;
+  SHD.n++;
+}
 function shFrame() {
+  if (!SHD.sh) { aoFrame(); return; }
   const ok = shOk();
   if (SHD.cat) SHD.cat.visible = ok && !COV.some(c => { if (c.k !== 'floor' || !c.o.layers.test(cam.layers)) return false; for (let z = c.o; z; z = z.parent) if (!z.visible) return false; return true; });   // пол модели виден - тень на нём
   if (!ok) { KEY.shadow.bias = -10; KEY.shadow.autoUpdate = false; SHD.n = 0; if (shAcc) shAcc.n = 0; if (n8 && n8.configuration.accumulate) n8.configuration.accumulate = false; return; }
@@ -2616,17 +2647,7 @@ function shFrame() {
   if (SHD.fresh) {
     SHD.n = 0;
     KEY.shadow.radius = SHD.lo ? -1.5 : SHD.K;
-    const now = performance.now(), dt = SHD.tp && SHD.tp === SHD.pit ? now - SHD.tp : 0;   // прошлый кадр цикла - тоже с переменой
-    SHD.tp = now;
-    SHD.it = now;
-    if (!SHD.lo && dt > 0 && dt < 400) {   // медленный телефон: медиана 40 кадров подряд дольше 45 мс - тени проще, затенение легче
-      SHD.ft.push(dt);
-      if (SHD.ft.length >= 40) {
-        const md = SHD.ft.slice().sort((a, b) => a - b)[20];
-        SHD.ft = [];
-        if (md > 45) { SHD.lo = true; if (n8) { n8.setQualityMode('Low'); } window.__shLo = Math.round(md); }
-      }
-    }
+    shSlow();
   }
   else {
     const k = SHD.n, r = Math.sqrt((k + 0.5) / SHD.N) * SHD.tan, a = k * 2.3999632;
@@ -2681,7 +2702,7 @@ renderer.setAnimationLoop(() => {
     SHD.sig = sg9;
     SHD.fresh = !still;
     if (!same) dirty = true;   // перемена, которую никто не отметил
-    if (still && shOk()) dirty = SHD.n > 0 && SHD.n < SHD.N && !!shAcc;
+    if (still && accOk()) dirty = SHD.n > 0 && SHD.n < SHD.N && !!shAcc;
   }
   if (dirty) {
     dirty = false;
