@@ -942,6 +942,12 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.54 (07.12): МЕЖДУ ШВАМИ - ПЛАВНЫЙ ПЕРЕЛЁТ К БЛИЖНЕМУ. Его 00:47 «Камера между швами неприятно дергается. Необязательно
+// показывать весь модуль. Можно только так чтоб деталь вмещалась в экран. Убери эти резкие повороты камеры и сделай плавные перелеты.
+// Камера должна выбирать следующий ракурс ближний к себе а не летать вокруг туда-сюда»: швы шага - по очереди от ближнего к прошлому кадру
+// (и край шва - ближний); от шва к шву - один перелёт: камера отходит ровно настолько, чтобы деталь была в экране, и подходит к
+// следующему, разгон и торможение один раз (было: отлёт на угловой вид детали с остановкой, потом подлёт); поворот и подъезд камеры в
+// сборке - внахлёст, без остановки посередине.
 // KTNium Viewer 1.31.53 (07.12): ЗАТЕНЕНИЕ - КАК ВСЕГДА; ПАЛИТРА - ТОЛЬКО МАТЕРИАЛЫ ДЕТАЛЕЙ, (С) И (СМ); ДЕТАЛЬ - НОМЕРОМ К КАМЕРЕ;
 // НА ВЕРХЕ СЕКЦИИ - ВСЕ ЧЕТЫРЕ ШВА. Его 00:41 «Графика тормозит. Верни те тени которые были всегда»: затенение - снова GTAO, как до 1.31.49
 // (N8AO, дорисовка в покое и проверка покоя каждый кадр сняты; свет тот же). Его 00:38 «Зчм в палитре цвета среза, фрезеровки,
@@ -8627,10 +8633,52 @@ function ordDrsSet(mi, D, ch, a9, bb, up, tg) {
 }
 function ordSeamCams() {
   ORD.st.forEach((e, i) => {
+    const seq = [];   // 1.31.54: швы шага - после всех (крупный план посадки уже выбран), по очереди: следующий - ближний к прошлому кадру
     for (const r of e.seamReq || []) {
       if (!r.cands) { e[r.key] = hwSeamPick(r.pts, r.w0, r.axis, i, r.mv); continue; }
-      let best = null, bs = Infinity, bc = null;   // 1.23.0: крупный план одного крепежа - тот из вида, что виден лучше
-      for (const c of r.cands) { const q = hwClosePick(c.pts, c.w0, c.axis, i, r.pad, c.vis, c.own); if (q && q.sc - c.pf < bs) { bs = q.sc - c.pf; best = q.f; bc = c; } }
+      r.qs = [];   // 1.23.0: крупный план одного крепежа - тот из вида, что виден лучше
+      for (const c of r.cands) { const q = hwClosePick(c.pts, c.w0, c.axis, i, r.pad, c.vis, c.own); if (q) r.qs.push({ q, c }); }
+      if ((e.lkS || []).includes(r.to) || (e.cls || []).includes(r.to)) { seq.push(r); continue; }
+      let bx = null;
+      for (const x of r.qs) if (!bx || x.q.sc - x.c.pf < bx.q.sc - bx.c.pf) bx = x;
+      hwSeamSet(r, bx, i);
+    }
+    if (seq.length) hwSeamSeq(e, i, seq);
+  });
+}
+// 1.31.54 (его 07.12 00:47 «…Камера должна выбирать следующий ракурс ближний к себе а не летать вокруг туда-сюда»): швы растексов, потом
+// конфирматов и саморезов - по очереди от крупного плана посадки: следующий шов и его край (вид) - ближний к прошлому кадру (расстояние
+// камер и поворот), заслоны - как были (вид с заслоном проигрывает); шов посадки растексов - первым
+function hwSeamSeq(e, i, seq) {
+  const si = e.shIns;
+  let prev = si && si.cam ? si.cam : null;
+  const ang = (a9, b9) => Math.acos(Math.max(-1, Math.min(1, a9.E.clone().sub(a9.T).normalize().dot(b9.E.clone().sub(b9.T).normalize()))));
+  for (const L of [e.lkS || [], e.cls || []]) {
+    const rs = seq.filter(r => L.includes(r.to)), order = [];
+    const here = r => !!(si && si.pt && L === e.lkS && ((r.qs || []).some(x => x.c.pt && x.c.pt.distanceTo(si.pt) < 1e-6) || (r.to.mg || []).some(S9 => S9.pt && S9.pt.distanceTo(si.pt) < 1e-6)));
+    while (rs.length) {
+      let bx = null, bj = -1, bs = Infinity;
+      rs.forEach((r, j) => {
+        for (const x of r.qs || []) {
+          let sc = x.q.sc - x.c.pf;
+          if (prev) sc += 4 * prev.E.distanceTo(x.q.f.E) + 1.5 * ang(prev, x.q.f);
+          if (here(r)) sc -= 1000;
+          if (sc < bs) { bs = sc; bx = x; bj = j; }
+        }
+      });
+      if (bj < 0) { for (const r of rs) { hwSeamSet(r, null, i); order.push(r.to); } break; }
+      const r = rs.splice(bj, 1)[0];
+      hwSeamSet(r, bx, i);
+      order.push(r.to);
+      if (r.to.cam) prev = r.to.cam;
+    }
+    const rest = L.filter(S9 => !order.includes(S9));
+    L.splice(0, L.length, ...order, ...rest);
+  }
+}
+function hwSeamSet(r, x, i) {   // выбранный крупный план шва (x - { q, c } или нет) - вдоль шва, заслоны, рентген, плашка
+  const best = x ? x.q.f : null, bc = x ? x.c : null;
+  {
       r.to.cam = best;
       if (bc && bc.its) r.to.its = bc.its;   // 1.31.14: шов VB - тот, чей крупный план выбран
       if (bc && bc.cf && r.to.its && r.to.its.length > 1) { const rw = hwRowCam(r.to, bc.cf, best, i); if (rw) { r.to.cam = rw; r.to.row = true; } }   // 1.30.3: шов - вдоль
@@ -8643,8 +8691,7 @@ function ordSeamCams() {
       // закрыт деталями, - тоже
       if (r.to.cam && (r.to.k === 'dow' || (bc && bc.vis && hwVisHid(bc.vis, r.to.cam.E, i)))) r.to.cam = { ...r.to.cam, xr: true };   // 1.31.7: при точках крепежа рентген решают заслоны (ordBlkOf)
       if (bc) { r.to.pt = bc.pt || null; r.to.g = bc.g || null; if (bc.nm) r.to.nm = bc.nm; }   // 1.24.0: куда показывает плашка (сам крепёж), её название
-    }
-  });
+  }
 }
 // 1.30.3 (его 03:52 «Попробуй показывать шов так, что на переднем плане был конфирмат размером как сейчас, а на заднем все
 // остальные»): шов конфирматов (саморезов) - вдоль него: крайний - впереди, на том же расстоянии, что крупный план одного (размер
@@ -9294,21 +9341,27 @@ function hwCamMod(e, u, off) {
     if (!pv9[i]) {
       let nx = e.camB;
       for (let j = i + 1; j < ks.length; j++) if (ks[j][1] !== OV) { nx = ks[j][1]; break; }
-      pv9[i] = hwPartView(e, i ? ks[i - 1][1] : e.camB, nx, off) || e.camJ || e.camB;
+      const pr9 = i ? ks[i - 1][1] : e.camB;   // 1.31.54: между крупными планами - вид посередине, ближний к ним
+      pv9[i] = (nx !== e.camB && i ? hwMidView(e, pr9, nx, off) : null) || hwPartView(e, pr9, nx, off) || e.camJ || e.camB;
     }
     ks[i][1] = pv9[i];
+    ks[i].ov = true;
   }
   ORD.cmv = null;
   ORD.camAct = e;
-  let from = e.camB, to = e.camB, k = 1;
+  let from = e.camB, to = e.camB, k = 1, fly = null;
   for (let i = 0; i < ks.length; i++) {
     const r = ks[i][0];
     if (u < r[0]) break;
     from = i ? ks[i - 1][1] : e.camB;
     to = ks[i][1];
     k = hwK(u, r);   // 1.30.0: плавность - по частям (hwCamArc)
+    fly = null;   // 1.31.54: отлёт на вид детали и подлёт к следующему шву - один плавный перелёт
+    if (ks[i].ov && i > 0 && ks[i + 1] && !ks[i + 1].ov && ks[i + 1][1] !== e.camB) fly = { a: from, m: to, b: ks[i + 1][1], k: hwK(u, [r[0], ks[i + 1][0][1]]) };
+    else if (i > 1 && ks[i - 1].ov && !ks[i].ov && to !== e.camB) fly = { a: ks[i - 2][1], m: from, b: to, k: hwK(u, [ks[i - 1][0][0], r[1]]) };
   }
-  const c9 = hwCamArc(from, to, k);
+  const c9 = fly ? hwFly(fly.a, fly.b, fly.m, fly.k) : hwCamArc(from, to, k);
+  if (fly) { from = fly.a; to = fly.b; k = fly.k; }
   ORD.blkW = { from, to, k };   // 1.31.7: заслоны крупного плана - прочь (ordBlkApply после шагов)
   ordXrAuto(ordBlkXr((k < 0.35 ? from : to) || {}));   // 1.30.4: рентген - у крупного плана, где крепёж закрыт; 1.31.7: только участниками
   place(c9.E, c9.T, win);
@@ -9382,15 +9435,72 @@ function hwPartView(e, a, b, off) {
 function hwCamArc(a, b, k) {
   const da = a.E.clone().sub(a.T), db = b.E.clone().sub(b.T), la = da.length(), lb = db.length();
   if (la < 1e-6 || lb < 1e-6) { const k9 = ordEIO(k); return { E: a.E.clone().lerp(b.E, k9), T: a.T.clone().lerp(b.T, k9) }; }
-  const sp = 0.5;
+  // 1.31.54 (его 00:47 «Убери эти резкие повороты камеры и сделай плавные перелеты»): поворот и подъезд - внахлёст (0-70% и 30-100%), без
+  // остановки посередине (было: сначала одно до конца, потом другое - камера вставала и снова трогалась)
   let kr = k, kd = k;
-  if (lb < la * 0.8) { kr = Math.min(1, k / sp); kd = Math.max(0, (k - sp) / (1 - sp)); }
-  else if (lb > la * 1.25) { kd = Math.min(1, k / sp); kr = Math.max(0, (k - sp) / (1 - sp)); }
+  if (lb < la * 0.8) { kr = Math.min(1, k / 0.7); kd = Math.max(0, (k - 0.3) / 0.7); }
+  else if (lb > la * 1.25) { kd = Math.min(1, k / 0.7); kr = Math.max(0, (k - 0.3) / 0.7); }
   kr = ordEIO(kr);
   kd = ordEIO(kd);
   const T = a.T.clone().lerp(b.T, kr), q = new THREE.Quaternion().setFromUnitVectors(da.clone().normalize(), db.clone().normalize());
   const d = da.normalize().applyQuaternion(new THREE.Quaternion().slerp(q, kr));
   return { E: T.clone().addScaledVector(d, la + (lb - la) * kd), T };
+}
+// 1.31.54 (его 07.12 00:47 «Камера между швами неприятно дергается. Необязательно показывать весь модуль. Можно только так чтоб деталь
+// вмещалась в экран. Убери эти резкие повороты камеры и сделай плавные перелеты»): от крупного плана шва к следующему - один плавный
+// перелёт (было: отлёт на вид детали с остановкой, потом подлёт - два рывка с поворотом по углам): направление поворачивается от одного
+// крупного плана к другому (последние 15% - прямо по лучу следующего), цель идёт через середину детали, расстояние посередине - чтобы
+// деталь вмещалась в экран (m - вид на деталь), разгон и торможение - один раз
+const hwSs = t => t * t * t * (t * (t * 6 - 15) + 10);
+function hwFly(a, b, m, k) {
+  const s = hwSs(k), da = a.E.clone().sub(a.T), db = b.E.clone().sub(b.T), la = Math.max(1e-4, da.length()), lb = Math.max(1e-4, db.length());
+  const lm = m && m.E && m.T ? Math.max(1e-4, m.E.distanceTo(m.T)) : Math.max(la, lb);
+  const H = Math.max(0, Math.log(lm) - (Math.log(la) + Math.log(lb)) / 2), sn = Math.sin(Math.PI * k);
+  const ld = Math.log(la) + (Math.log(lb) - Math.log(la)) * s + H * sn * sn;
+  const ua = da.normalize(), ub = db.normalize(), sd = hwSs(Math.min(1, k / 0.85));
+  let dir;
+  if (ua.dot(ub) > -0.5 || !(m && m.E && m.T)) dir = ua.clone().applyQuaternion(new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(ua, ub), sd));
+  else {   // почти навстречу - через направление вида на деталь
+    const um = m.E.clone().sub(m.T).normalize();
+    dir = sd < 0.5 ? ua.clone().applyQuaternion(new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(ua, um), sd * 2))
+      : um.clone().applyQuaternion(new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(um, ub), sd * 2 - 1));
+  }
+  let T;
+  if (m && m.T) { const C = m.T.clone().multiplyScalar(2).addScaledVector(a.T, -0.5).addScaledVector(b.T, -0.5); T = a.T.clone().multiplyScalar((1 - s) * (1 - s)).addScaledVector(C, 2 * s * (1 - s)).addScaledVector(b.T, s * s); }
+  else T = a.T.clone().lerp(b.T, s);
+  return { E: T.clone().addScaledVector(dir, Math.exp(ld)), T };
+}
+// вид на деталь посередине перелёта: со стороны между двумя крупными планами (ближний к ним), чуть повернуть - если закрыт; деталь - в экран
+function hwMidView(e, a, b, off) {
+  const B0 = e.pvB && !e.pvB.isEmpty() ? e.pvB : (e.os[0] && e.os[0].fB);
+  if (!B0 || B0.isEmpty() || !a || !b || !a.E || !b.E) return null;
+  const C = B0.getCenter(new V3()), Bx = B0.clone().expandByScalar(0.01 + 0.04 * B0.getSize(new V3()).length());
+  const o9 = off || new V3(), Y = new V3(0, 1, 0), da = a.E.clone().sub(a.T).normalize(), db = b.E.clone().sub(b.T).normalize();
+  let d0;
+  if (da.dot(db) > -0.9) d0 = da.clone().add(db).normalize();
+  else { d0 = da.clone().applyAxisAngle(Y, Math.PI / 2); d0.y = Math.max(d0.y, 0.3); d0.normalize(); }
+  const i9 = ORD.st.indexOf(e), bl = new Set(e.bat ? e.bat.list.map(z => ORD.st.indexOf(z)) : []);
+  const occ = (ORD.occ || []).filter(z => z.s !== i9 && (z.s < i9 || bl.has(z.s))).map(z => z.b);
+  const pts = [C.clone()];
+  for (const f of ORD_CN) pts.push(new V3(f[0] ? B0.max.x : B0.min.x, f[1] ? B0.max.y : B0.min.y, f[2] ? B0.max.z : B0.min.z).lerp(C, 0.15));
+  const hit = new V3(), fy = ORD.flY;
+  let best = null, bs = Infinity;
+  for (const yw of [0, 20, -20, 40, -40, 60, -60]) {
+    for (const tl of [0, 0.25, -0.2]) {
+      const d = d0.clone().applyAxisAngle(Y, yw * Math.PI / 180);
+      d.y += tl;
+      d.normalize();
+      const fr = hwFrameNear(Bx, d, win.h / zoomZ);
+      let n = 0, pen = 0;
+      for (const p of pts) { const v = fr.E.clone().sub(p), L = v.length(), ray = new THREE.Ray(p, v.normalize()); for (const bx of occ) { const q = ray.intersectBox(bx, hit); if (q && q.distanceTo(p) < L) { n++; break; } } }
+      if (occ.some(bx => bx.containsPoint(fr.E))) pen += 20;
+      if (fy !== undefined && fr.E.y < fy + 0.05) pen += 5;
+      const sc = n * 2 + pen + Math.acos(Math.max(-1, Math.min(1, d.dot(d0)))) * 1.5;
+      if (sc < bs) { bs = sc; best = fr; }
+    }
+    if (bs < 0.3) break;
+  }
+  return best ? { E: best.E.clone().add(o9), T: best.T.clone().add(o9) } : null;
 }
 function hwCamEnd(e) {
   if (!e.camB || e.camEnd) return;
