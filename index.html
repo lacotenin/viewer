@@ -942,6 +942,12 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.58 (07.12): В СПИСКЕ - ПОГОНАЖ «(см)»; НЕВИДИМКА - м². Его 15:43 «…в мини-модели, в списке, там нету всей фурнитуры,
+// которая должна быть. И всех названий, там в скобках, все, что там написано у меня… надо обновить эти ссылки, чтобы закупщик мог закупить
+// все»: в списке (кнопка «Отчёт») не было раздела погонажа «(см)» - профилей и ленты подсветки, валов TIP-ON: раздел появился в отчёте
+// SketchUp 28.11 (Report 1.9.7), а список мини-модели знал четыре прежних раздела. Теперь погонаж в списке: метры - «LED 24V - 33,5 м»,
+// хлысты - «…LMX-104… 2000 - 12 шт.». Материал «невидимка» - площадью, м², а не листами (как Report 1.9.11). MAORI и стекло в список
+// приходят из отчёта SketchUp (Report 1.9.12) - после нового «Поделиться».
 // KTNium Viewer 1.31.57 (07.12): РАСЧЁСКА ВНУТРИ МОДУЛЯ - УКУСОМ В УКУС. Его 14:33 «…как расческа становится на другую расческу не в свои
 // укусы, а просто внахлёст на материал, они пересекаются телами, а потом заезжает к другой детали… Саморезы и конфирматы, они прилетают
 // прям уже сразу на место… Она должна прилететь укусом в укус»: в модуле детали, что заходят друг в друга, - порядком разборки наоборот
@@ -4711,12 +4717,12 @@ const htm = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&am
 // галочки и правки списка), «Копировать таблицу» — строки таблицы через Tab (в Google-таблицу и Excel — столбиками)
 const rpEl = $('rp');
 const RPU = RU ? { prod: 'Изделие', tot: 'Итого', sh: 'Листы', noname: '(без имени)', newrow: 'Новая строка', newcol: 'Новый столбик',
-  g: { mat: 'Материал и кромка', hinge: 'Петли, шт.', runner: 'Направляющие ящиков, компл.', dowel: 'Шканты, шт.', other: 'Другие комплектующие, шт.' },
-  u: { sh: 'л', rem: ' ост.', m: 'м', pcs: 'шт.', sets: 'компл.' }, title: 'Отчёт', cl: 'Копировать список', ct: 'Копировать таблицу',
+  g: { mat: 'Материал и кромка', hinge: 'Петли, шт.', runner: 'Направляющие ящиков, компл.', dowel: 'Шканты, шт.', other: 'Другие комплектующие, шт.', linear: 'Погонаж (см): хлысты или м' },
+  u: { sh: 'л', rem: ' ост.', m: 'м', pcs: 'шт.', sets: 'компл.', m2: ' м²' }, title: 'Отчёт', cl: 'Копировать список', ct: 'Копировать таблицу',
   ok: 'Скопировано', no: 'Не скопировано', none: 'Нечего копировать', empty: 'В отчёте пусто — в списке ничего не отмечено' }
   : { prod: 'Product', tot: 'Total', sh: 'Sheets', noname: '(no name)', newrow: 'New row', newcol: 'New column',
-  g: { mat: 'Material and edge banding', hinge: 'Hinges, pcs', runner: 'Drawer runners, sets', dowel: 'Dowels, pcs', other: 'Other fittings, pcs' },
-  u: { sh: ' sh.', rem: ' rem.', m: ' m', pcs: 'pcs', sets: 'sets' }, title: 'Report', cl: 'Copy list', ct: 'Copy table',
+  g: { mat: 'Material and edge banding', hinge: 'Hinges, pcs', runner: 'Drawer runners, sets', dowel: 'Dowels, pcs', other: 'Other fittings, pcs', linear: 'Linear items (cm): rods or m' },
+  u: { sh: ' sh.', rem: ' rem.', m: ' m', pcs: 'pcs', sets: 'sets', m2: ' m²' }, title: 'Report', cl: 'Copy list', ct: 'Copy table',
   ok: 'Copied', no: 'Not copied', none: 'Nothing to copy', empty: 'The report is empty - nothing is ticked in the list' };
 const RCU = '\u0002', RSEP = '\u0001';
 let RST = null, RPX = null;
@@ -4726,10 +4732,12 @@ function rpFmt(v, kind) {
   if (!v || Math.abs(v) < 1e-9) return '';
   if (kind === 'm2') return v.toFixed(2).replace('.', ',');
   if (kind === 'edge') return String(Math.ceil(v - 1e-9));   // кромка — целые метры вверх
+  if (kind === 'lin') return Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(1).replace('.', ',');   // 1.31.58: погонаж - хлысты целым, метры с десятыми
   const r = Math.round(v * 2) / 2;
   return (r % 1 ? r.toFixed(1) : String(r)).replace('.', ',');
 }
 const rpNoMark = t => String(t || '').replace(/^\s*\([^()]{1,6}\)\s*/, '');
+const rpAreaMat = nm => /невидимк/i.test(String(nm || ''));   // 1.31.58: материал «невидимка» - не листы, а м² (как Report 1.9.11)
 const rpRuHinge = t => String(t).replace(/\bBC IN\b/g, 'ФЛ ВК').replace(/\bOL\b/g, 'НК').replace(/\bDU\b/g, 'ПНК').replace(/\bIN\b/g, 'ВК');
 const rpProdLabel = p => (p === '' ? RPU.noname : (p.charAt(0) === RCU ? RPU.newrow : p));
 const rpRkey = p => 'r:' + p;
@@ -4768,6 +4776,10 @@ function rpGroups(d) {
   kitGroup('runner', 'pcs');
   kitGroup('dowel', 'pcs');
   kitGroup('other', 'pcs');
+  // 1.31.58 (его 07.12 15:43 «…в мини-модели, в списке, там нету всей фурнитуры, которая должна быть. И всех названий, там в скобках…
+  // надо обновить эти ссылки, чтобы закупщик мог закупить все»): раздел погонажа «(см)» - профили и лента подсветки, валы TIP-ON. Раздел
+  // появился в окне Report 28.11 (1.9.7), а список мини-модели остался с четырьмя прежними разделами - погонаж в него не попадал
+  kitGroup('linear', 'lin');
   const bandCols = d.bands ? Object.keys(d.bands).sort((a, b) => { const x = a.split('\t'), y = b.split('\t'); return rpCmp(x[0], y[0]) || rpCmp(x[1] || '', y[1] || ''); }).map(k => {
     const x = k.split('\t'), mat = (x[0] || '').replace(/^\((?:m|M|м|М)\)\s*/, ''), code = x[1] || '', vals = {};
     Object.keys(d.bands[k]).forEach(p => { vals[p] = d.bands[k][p] / 1000 * 1.2; });
@@ -4840,6 +4852,13 @@ function rpModel() {
       X.cols.forEach(x => {
         if (x.c.edge) { sh.cells[x.k] = { t: '' }; return; }
         if (x.c.custom) { sh.cells[x.k] = cell(sh.k, x, '', '', true); return; }
+        if (rpAreaMat(x.c.name) && data.mats) {   // 1.31.58: невидимка - площадь деталей отмеченных изделий, м²
+          const m8 = data.mats[x.c.name] || {};
+          let a8 = 0;
+          rows.forEach(r8 => { if (!r8.custom && rpTicked(r8.k)) a8 += m8[r8.p] || 0; });
+          sh.cells[x.k] = { t: a8 > 1e-9 ? rpFmt(a8, 'm2') + ' m²' : '—', ed: false, area: a8 };
+          return;
+        }
         const r = data.sheets[x.c.name];
         let txt;
         if (!r || (!r.n && !r.rem)) txt = '—';
@@ -4915,7 +4934,10 @@ function rpListRows() {
       const tc = M.tot.cells[x.k], n = tc ? tc.n || 0 : 0, nm = rpNameOf(x.k, x.c.label || x.c.name);
       if (id === 'mat' && !x.c.edge) {
         const r = matRow(nm);
-        if (shOn && M.sh.cells[x.k]) {
+        if (shOn && M.sh.cells[x.k] && rpAreaMat(x.c.name)) {   // 1.31.58: невидимка - м²
+          const a7 = M.sh.cells[x.k].area || 0;
+          if (a7 > 1e-9) r.sh = rpFmt(a7, 'm2') + U.m2;
+        } else if (shOn && M.sh.cells[x.k]) {
           const q = rpSheetsNum(M.sh.cells[x.k].t);
           if (q[0] || q[1]) r.sh = String(q[0]).replace('.', ',') + U.sh + (q[1] ? ' + ' + String(q[1]).replace('.', ',') + U.rem : '');
         }
@@ -4925,7 +4947,10 @@ function rpListRows() {
         if (x.c.custom) matRow(nm).ed.push(mm); else matRow(x.c.mat || nm).ed.push(x.c.code + ' - ' + mm);
       } else {
         if (!(n > 1e-9)) return;
-        fit.push({ b: 'f', t: rpJoin('f', nm, tc.t + ' ' + (id === 'runner' ? U.sets : U.pcs)) });
+        // 1.31.58: погонаж в метрах (имя кончается на «, м») - «имя - 33,5 м»; хлыстами - «имя 2000 - 12 шт.»
+        const lm9 = id === 'linear' ? /^(.*\S)\s*,\s*(?:м|m)\s*$/.exec(nm) : null;
+        if (lm9) fit.push({ b: 'f', t: rpJoin('f', lm9[1], tc.t + ' ' + (RU ? 'м' : 'm')) });
+        else fit.push({ b: 'f', t: rpJoin('f', nm, tc.t + ' ' + (id === 'runner' ? U.sets : U.pcs)) });
       }
     });
   });
