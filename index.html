@@ -1006,6 +1006,12 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.69 (07.12): ФАСАДЫ - СРАЗУ НА КОРПУС. Его 21:47 «Почему фасады в квартале на 3 метра остаются от изделия?»,
+// «У нас есть какая-то связь между чашками и ответками, чтобы фасады знали, где они должны стоять…». Всё изделие: каждый модуль
+// собирается в 3 м перед своим местом и потом встаёт на место целиком; фасады КАМ. ХРАН. - своя связка (Связка-1, 9 фасадов),
+// и она шла как модуль: фасады навешивались в воздухе в 3 м от корпуса, потом ехали все разом. Теперь модуль из одних фасадов
+// (детали «(ф)» или с чашками петель) навешивается на месте, на стоящий корпус: каждая группа петель - от камеры прямо на своё
+// место; во всём изделии - после остальных модулей. Один модуль - так же (было: в 0,37 м перед местом, потом целиком).
 // KTNium Viewer 1.31.68 (07.12): САМОРЕЗЫ СКВОЗЬ ДВП; ФАСАДЫ ПО ПЕТЛЯМ. Его 21:32 «В Камхран не показано, как задняя стенка… из ДВП-4…
 // как вкручиваются саморезы через нее в полки и стойки. Еще надо разделить шаги на фасадах… ставить фасады с определенными петлями…
 // появляются только фасады с накладными петлями. И на них написано… петли НК. Мы их ставим, потом петли ПНК… потом… ВК… И потом…
@@ -6262,7 +6268,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.68', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.69', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -7156,10 +7162,19 @@ function ordShow(x, kind, fix, e) {
   const dP = bt ? Math.max(nearP * 6, dB) : kind === 'd' ? Math.max(nearP * 6, x.dims[0] / (2 * lh * 0.6), x.dims[1] / (2 * sh * 0.6))
     : Math.max(nearP * 6, x.dims[0] / (2 * hy * 0.8), x.dims[1] / (2 * hx * 0.92));   // 1.31.12: длинной стороной вверх по экрану и в альбомном
   const dL = x.aL ? Math.max(ORD.lw / (2 * hx * 0.96), ORD.lh / (2 * hy * 0.8)) : dP;
-  const d = dL * Math.pow(dP / dL, z);
+  let d = dL * Math.pow(dP / dL, z);
   // 1.24.0 (его 22:23 «…навигация работает только на эту деталь. Крутится, вертится только она, а само изделие стоит на месте»):
   // деталь у камеры - своим экраном: поворот (pu.q, в осях экрана), сдвиг (pu.x, pu.y) и масштаб (pu.k) - её, камера стоит
-  const pu = ordPuOf(e), kU = pu ? pu.k : 1, ax = pu ? pu.k * ox + pu.x : ox, ay = pu ? pu.k * oy + pu.y : oy;
+  const pu = ordPuOf(e), ax = pu ? pu.k * ox + pu.x : ox, ay = pu ? pu.k * oy + pu.y : oy;
+  // 1.31.69: фасады на стоящий корпус (ORD.facPl - плоскость фасадов на месте) - у камеры не ближе к ней, чем 30 см + полдетали (иначе
+  // в сетке разом - у корпуса или в нём, и летят сквозь него): ближе к камере и мельче, на экране - так же; к месту - растут до своего
+  let kF = 1;
+  if (ORD.mod && ORD.facIn && ORD.facPl) {
+    const n9 = ORD.facPl.n, w9 = cb.F.clone().addScaledVector(cb.R, (fix ? fix.cx : win.cx) + ax).addScaledVector(cb.U, (fix ? fix.cy : win.cy) + ay), wn = w9.dot(n9);
+    const h9 = cb.E.dot(n9) - ORD.facPl.h - (0.3 + 0.5 * Math.max(x.dims[0], x.dims[1]));
+    if (wn < -1e-6) { const dM = h9 / -wn; if (dM > nearP * 6 && d > dM) { kF = dM / d; d = dM; } }
+  }
+  const kU = (pu ? pu.k : 1) * kF;
   const X = cb.E.clone().addScaledVector(cb.F, d).addScaledVector(cb.R, ((fix ? fix.cx : win.cx) + ax) * d).addScaledVector(cb.U, ((fix ? fix.cy : win.cy) + ay) * d);
   let Bt, Ut;
   if (kind === 'd') {
@@ -11130,6 +11145,8 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   // больше деталей - по деталям, как модуль (шканты, саморезы, конфирматы между ними)
   const wrapEl = (ordPartWrap(P) && !(P.children.filter(ordIsPart).length > 2 && (D.steps || []).filter(s9 => s9.k === 'p').length > 2)) || ordIsPart(P);   // 1.31.64: отдельная деталь (Assembly 1.4.1) - как одинокая склейка
   const L = wrapEl ? ordWrapSteps(P, D) : ordProdSteps(P, D);
+  const fac9 = !wrapEl && !free && ordFacOnly(P);   // 1.31.69: одни фасады - на месте, на стоящий корпус
+  ORD.facIn = fac9;
   // 1.31.21 (его 17:04): детали, что ставятся после стяжки с модулем, который ставится позже, - в этом модуле без шагов
   ORD.defA = new Set();
   ORD.defIn = new Set();
@@ -11164,6 +11181,10 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
     const k9 = ORD.oth.indexOf(P9);
     if (k9 >= 0) { ORD.oth.splice(k9, 1); P9.visible = true; }   // 1.30.0: поставленные - на виду
     for (const f9 of ordModFacs(P9)) if (!ORD.facFin.includes(f9)) { ORD.facFin.push(f9); if (!ORD.oth.includes(f9)) { ORD.keep.push([f9, f9.visible, null]); f9.visible = false; } }
+  }
+  if (stg && fac9) for (let j = 0; j < stg.i; j++) {   // 1.31.69: одни фасады - на стоящий корпус: модули этапа до них - на виду сразу
+    const P9 = (byPid.get(stg.L[j].pid) || [])[0], k9 = P9 ? ORD.oth.indexOf(P9) : -1;
+    if (k9 >= 0) { ORD.oth.splice(k9, 1); P9.visible = true; }
   }
   // ящики поставленных тумб - отложены (прочь), в модуле их нет; последний модуль - вернёт
   if (ch && ch.park) ch.park = ch.park.filter(r => (r.by || r.pid) !== D.pid);   // 1.31.19: вынутые этим модулем - он вынет заново
@@ -11233,7 +11254,7 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   // модуль собирается перед своим местом: вперёд на свою глубину + 35 см
   const up = new V3(0, 1, 0), tg = new V3().crossVectors(up, a9).normalize(), sz = bb.getSize(new V3());
   const dep = Math.abs(sz.x * a9.x) + Math.abs(sz.z * a9.z);
-  let tp9 = (ch || stg) && (ch || stg).top && !wrapEl ? ((ch || stg).top.find(z => z[0] === D.pid) || [0, 0])[1] : 0;   // 1.30.0: спереди занято - сверху; 1.31.19: и один модуль
+  let tp9 = (ch || stg) && (ch || stg).top && !wrapEl && !fac9 ? ((ch || stg).top.find(z => z[0] === D.pid) || [0, 0])[1] : 0;   // 1.30.0: спереди занято - сверху; 1.31.19: и один модуль
   // 1.31.24 (его 18:50 «…когда ставишь верхние шкафы на тумбы, ты их слишком высоко задираешь, выше потолка… мы не можем пересекать»):
   // подъём - не выше потолка (верх модуля - на 3 мм ниже); было - секции на 13 см выше своего места, на 13 см сквозь потолок
   if (tp9 > 0 && ORD.ceY !== undefined) {   // 1.31.26: верх - по деталям (без крепежа), до потолка - вплотную можно
@@ -11249,10 +11270,11 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
     const DS9 = [a9, a9.clone().negate(), tg, tg.clone().negate(), new V3(0, 1, 0), new V3(0, -1, 0)], M9 = ar9[3] === undefined ? 63 : ar9[3];
     L[0].frc = { D: DS9[ar9[1]], L: ar9[2], M: M9, ok: v => DS9.some((D9, d) => (M9 & (1 << d)) && D9.dot(v) < -0.95) };
   }
-  const md = { pr, P, nm: pr.nm, bb, top: tp9 > 0 ? new V3(0, tp9, 0) : null, fwd: free || wrapEl ? new V3() : a9.clone().multiplyScalar(ch ? ORD_CH_FWD : dep + 0.35), lat: new V3(), ver: new V3(), pre: new V3(), off: new V3(), el: wrapEl };   // 1.29.0: элемент - сразу на место
+  const md = { pr, P, nm: pr.nm, bb, top: tp9 > 0 ? new V3(0, tp9, 0) : null, fwd: free || wrapEl || fac9 ? new V3() : a9.clone().multiplyScalar(ch ? ORD_CH_FWD : dep + 0.35), lat: new V3(), ver: new V3(), pre: new V3(), off: new V3(), el: wrapEl || fac9 };   // 1.29.0: элемент - сразу на место; 1.31.69: и фасады
   // 1.31.56: сцепка сбоку (боковина на шипы полки, в пазы дна) - модуль приходит к месту, сдвинутым вбок на глубину захода + 3 см, и
   // заходит вбок
-  md.side = ar9 && !wrapEl && !free && (ar9[1] === 2 || ar9[1] === 3) ? tg.clone().multiplyScalar((ar9[1] === 2 ? 1 : -1) * (ar9[2] + 0.03)) : null;
+  ORD.facPl = fac9 ? { n: a9.clone(), h: Math.min(...ORD_CN.map(f => new V3(f[0] ? bb.max.x : bb.min.x, f[1] ? bb.max.y : bb.min.y, f[2] ? bb.max.z : bb.min.z).dot(a9))) } : null;   // 1.31.69: плоскость фасадов (сзади)
+  md.side = ar9 && !wrapEl && !fac9 && !free && (ar9[1] === 2 || ar9[1] === 3) ? tg.clone().multiplyScalar((ar9[1] === 2 ? 1 : -1) * (ar9[2] + 0.03)) : null;
   pr.bb = bb;
   for (const e of L) { e.mod = md; e.pn = pr.nm; e.prB = bb; e.ck = null; }
   const mi = { s: { k: 'mi' }, k: 'mi', T: [0, 0, 2.7], os: [], fol: [], mod: null, md, pr: D, pn: pr.nm };
@@ -13694,7 +13716,7 @@ function ordChainOrder() {
       }
     };
     walk(P);
-    its.push({ D, P, bb, bx, bo, wrap: ordPartWrap(P), dob: ordDob(P), mag: ordMag(P), top: bx.length ? Math.max(...bx.map(b => b.max.y)) : bb.max.y });
+    its.push({ D, P, bb, bx, bo, wrap: ordPartWrap(P), dob: ordDob(P), mag: ordMag(P), fac: ordFacOnly(P), top: bx.length ? Math.max(...bx.map(b => b.max.y)) : bb.max.y });
   }
   if (!its.length) return null;
   const all = new THREE.Box3();
@@ -13754,6 +13776,7 @@ function ordChainOrder() {
   while (out.length < n) {
     let av = its.filter((z, k) => !done.has(k) && [...pre[k]].every(q => done.has(q)));
     if (!av.length) av = its.filter((z, k) => !done.has(k));
+    if (av.some(z => !z.fac)) av = av.filter(z => !z.fac);   // 1.31.69: модули из одних фасадов - после всех
     if (av.some(z => !z.dob)) av = av.filter(z => !z.dob);   // 1.30.1 (его 03:13): доборы и то, что на магнитах, - в конце
     const y0 = Math.min(...av.map(z => z.bb.min.y));
     const z = av.filter(q => q.bb.min.y <= y0 + 0.03).sort((p9, q9) => p9.t[0] - q9.t[0])[0];
@@ -15041,6 +15064,22 @@ function onsDrop() {
   for (const m of S.mats) m.dispose();
 }
 // фасады модуля P (детали «(ф)» рядом, больше половины - в его коробке с запасом 6 см) - как в ordEnterMod
+// 1.31.69 (его 21:47 «…фасады в квартале на 3 метра остаются от изделия»): модуль из одних фасадов (детали «(ф)» или с чашками
+// петель) - навешивается на месте, на стоящий корпус: не собирается перед местом; во всём изделии - после остальных модулей
+function ordFacOnly(P) {
+  if (!P || ordIsPart(P)) return false;
+  let n = 0, bad = false;
+  const walk = o => {
+    for (const c of o.children) {
+      if (bad) return;
+      if (c.userData && (c.userData.hw || c.userData.ordLab)) continue;
+      if (ordIsPart(c)) { if (/\((ф|f)\)/i.test(ordNm(c)) || ordHinge(c)) n++; else bad = true; }
+      else walk(c);
+    }
+  };
+  walk(P);
+  return !bad && n > 0;
+}
 function ordModFacs(P) {
   const out = [], PA = P.parent;
   if (!PA) return out;
