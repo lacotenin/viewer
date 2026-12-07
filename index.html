@@ -954,6 +954,12 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.60 (07.12): РАСКРОЙ - ДЛИНЫ И ОСТАТОК; REFRESH КРАСНЫЙ И ОТ НОВОЙ МИНИ-МОДЕЛИ. Его 17:56 «Да» (на «Подписать на кусках
+// длину, а на хлысте остаток?»): на куске - его длина, мм, на хлысте - остаток («ост. 131,2»); не влезает - под хлыстом, у своего места.
+// Его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»: Refresh горел только от нового «Поделиться»
+// (список версий модели); новую программу мини-модели (исправление сборки GR, выложено в 17:48) он не замечал - страница, открытая
+// раньше, работала по-старому без знака. Теперь и программа: номер версии на сайте (viewer/ver.txt, выкладывается вместе с index.html)
+// новее, чем у открытой страницы, - Refresh красный; нажатие - страница заново, мимо кэша.
 // KTNium Viewer 1.31.59 (07.12): КАРТА РАСКРОЯ LED ПРОФИЛЯ; ВЕРСИИ - НОМЕРАМИ. Его 17:03 «Мне нужна карта раскроя профилей под LED…
 // в списке, там где профиль… после количества должна быть кнопка, которая называется «Раскрой». Ты нажимаешь туда, и выходит такая
 // плашка отдельная, и там должен быть нарисован хлыст горизонтально. Точнее, все хлысты… не сильно яркого цвета… Сверху должно быть
@@ -2662,7 +2668,13 @@ const ringEl = $('ring');
 const zwBtn = $('zwb'), zrEl = $('zr'), rpBtn = $('rpb'), nsBtn = $('nsb'), pwBtn = $('pwb');   // 1.9.7: pwb — список номеров
 const rfBtn = $('rfb');   // 1.31.7: Refresh - как «Перезагрузить» в браузере
 const PW_BTN = false;   // 1.31.7: кнопка и список номеров справа не показываются (его 14:06 «Она нам уже не нужна»)
-rfBtn.addEventListener('click', () => { rfBtn.classList.add('on'); setTimeout(() => location.reload(), 60); });
+rfBtn.addEventListener('click', () => {
+  rfBtn.classList.add('on');
+  setTimeout(() => {   // 1.31.60: новая программа - страница заново мимо кэша (свой адрес с отметкой времени)
+    if (RF.app && !GS) { try { const u = new URL(location.href); u.searchParams.set('t', String(Date.now())); location.replace(u.toString()); return; } catch (e) { /* как было */ } }
+    location.reload();
+  }, 60);
+});
 let zr = null;
 function zrShow() {
   if (!zr) return;
@@ -5094,12 +5106,12 @@ window.addEventListener('resize', () => { if (pnIsOn(rpEl)) rpEl.style.top = ($(
 // PDF скачивается, а картинка - в буфер обмена (вставляется картинкой).
 const ctEl = $('ct');
 const CTU = RU ? { btn: 'Раскрой', copy: 'Копировать', rod: 'Хлыст', kerf: 'рез', m: 'м', mm: 'мм', file: 'Раскрой', pg: 'стр.',
-  pdf: 'PDF сохранён', okp: 'Картинка скопирована, PDF сохранён', no: 'Не получилось' }
+  pdf: 'PDF сохранён', okp: 'Картинка скопирована, PDF сохранён', no: 'Не получилось', rest: 'ост.' }
   : { btn: 'Cut plan', copy: 'Copy', rod: 'Rod', kerf: 'kerf', m: 'm', mm: 'mm', file: 'Cut plan', pg: 'p.',
-  pdf: 'PDF saved', okp: 'Picture copied, PDF saved', no: 'Failed' };
+  pdf: 'PDF saved', okp: 'Picture copied, PDF saved', no: 'Failed', rest: 'rem.' };
 let CT = null, RPC = [];
-const CT_DARK = { rod: '#3a3a3a', rodL: '#565656', pc: '#6c98a3', pcL: '#4f7883', pill: '#262626', pillL: '#6c98a3', pillT: '#f8f2ec', tx: '#f8f2ec', mut: '#a4a09d' };
-const CT_LITE = { rod: '#ededed', rodL: '#b4b4b4', pc: '#86b0ba', pcL: '#4f7883', pill: '#ffffff', pillL: '#4f7883', pillT: '#1c1c1e', tx: '#1c1c1e', mut: '#6c6c70' };
+const CT_DARK = { pcT: '#16262b', rod: '#3a3a3a', rodL: '#565656', pc: '#6c98a3', pcL: '#4f7883', pill: '#262626', pillL: '#6c98a3', pillT: '#f8f2ec', tx: '#f8f2ec', mut: '#a4a09d' };
+const CT_LITE = { pcT: '#10262b', rod: '#ededed', rodL: '#b4b4b4', pc: '#86b0ba', pcL: '#4f7883', pill: '#ffffff', pillL: '#4f7883', pillT: '#1c1c1e', tx: '#1c1c1e', mut: '#6c6c70' };
 const ctNum = (v, d) => String(+(+v).toFixed(d)).replace('.', RU ? ',' : '.');
 const ctHead = c => CTU.rod + ' ' + ctNum((+c.st || 0) / 1000, 3) + ' ' + CTU.m + ((+c.kf || 0) > 0 ? ' (' + CTU.kerf + ' ' + ctNum(+c.kf, 1) + ' ' + CTU.mm + ')' : '');
 function ctRods(cut) {   // хлысты отмеченных в списке изделий
@@ -5107,29 +5119,47 @@ function ctRods(cut) {   // хлысты отмеченных в списке и
 }
 // раскладка хлыстов: S - размеры (x0 - слева, W - длина хлыста, ph - капсула, fs - шрифт номера, rh - хлыст, g - зазор капсул,
 // rg - между хлыстами, lh - строка изделия, lw - линия); у каждого хлыста - капсулы {x, w, cx, n, pw, px, l (ряд над хлыстом)}
+const ctMm = v => ctNum(Math.abs(v - Math.round(v)) < 0.05 ? Math.round(v) : v, 1);   // 1.31.60: мм - целым или с десятой
 function ctLay(ctx, c, rods, S) {
   const st = Math.max(1, +c.st || 1), kf = Math.max(0, +c.kf || 0), many = new Set(rods.map(r => r.p)).size > 1;
   const out = [];
   let lastP = null;
-  ctx.font = '600 ' + S.fs.toFixed(1) + 'px ' + NS_FONT;
   rods.forEach(r => {
-    const it = { prod: many && r.p !== lastP ? rpProdLabel(r.p) : null, pills: [], lv: 1 };
+    const it = { prod: many && r.p !== lastP ? rpProdLabel(r.p) : null, pills: [], tx: [], lv: 1, bl: 0 };
     lastP = r.p;
     let off = 0;
     const lvR = [];
     (r.pc || []).forEach(q => {
       const len = Math.max(0, +q[0] || 0), n = q[1] == null || String(q[1]).trim() === '' ? '?' : String(q[1]);
       const x = S.x0 + Math.min(st, off) / st * S.W, w = Math.max(S.lw, Math.min(st - Math.min(st, off), len) / st * S.W), cx = x + w / 2;
+      ctx.font = '600 ' + S.fs.toFixed(1) + 'px ' + NS_FONT;
       const pw = Math.max(S.ph * 1.3, ctx.measureText(n).width + S.ph * 0.95);
       const px = Math.max(S.x0, Math.min(S.x0 + S.W - pw, cx - pw / 2));
       let l = 0;
       while (l < lvR.length && px < lvR[l] + S.g) l++;
       lvR[l] = px + pw;
       it.pills.push({ x, w, cx, n, pw, px, l });
+      it.tx.push({ x, w, t: ctMm(len), pc: true });   // 1.31.60: длина куска
       off += len + kf;
     });
+    const used = Math.min(st, off), rest = st - (r.pc || []).reduce((a, q) => a + Math.max(0, +q[0] || 0) + kf, 0);
+    if (rest > 0.5) it.tx.push({ x: S.x0 + used / st * S.W, w: (st - used) / st * S.W, t: CTU.rest + ' ' + ctMm(rest), pc: false });   // 1.31.60: остаток
+    ctx.font = S.fl.toFixed(1) + 'px ' + NS_FONT;
+    const blR = [];
+    it.tx.forEach(z => {   // влезает - на куске (на остатке), нет - под хлыстом у своего места
+      z.tw = ctx.measureText(z.t).width;
+      z.in = z.tw + S.fl * 0.9 <= z.w;
+      if (z.in) return;
+      const bx = Math.max(S.x0, Math.min(S.x0 + S.W - z.tw, z.x + z.w / 2 - z.tw / 2));
+      let l = 0;
+      while (l < blR.length && bx < blR[l] + S.fl * 0.6) l++;
+      blR[l] = bx + z.tw;
+      z.bx = bx;
+      z.l = l;
+    });
+    it.bl = blR.length;
     it.lv = Math.max(1, lvR.length);
-    it.h = (it.prod ? S.lh : 0) + it.lv * (S.ph + S.g) + S.rh + S.rg;
+    it.h = (it.prod ? S.lh : 0) + it.lv * (S.ph + S.g) + S.rh + (it.bl ? S.g * 0.6 + it.bl * S.fl * 1.25 : 0) + S.rg;
     out.push(it);
   });
   return out;
@@ -5176,11 +5206,18 @@ function ctPaint(ctx, L, S, T, y, from, to) {   // хлысты L[from..to) с �
       ctx.lineWidth = S.lw * 1.3; ctx.strokeStyle = T.pillL; ctx.stroke();
       ctx.fillStyle = T.pillT; ctx.fillText(p.n, p.px + p.pw / 2, py + S.ph * 0.54);
     });
-    y = ry + S.rh + S.rg;
+    // 1.31.60: длина на куске, остаток на хлысте; не влезло - под хлыстом
+    ctx.font = S.fl.toFixed(1) + 'px ' + NS_FONT;
+    it.tx.forEach(z => {
+      if (z.in) { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = z.pc ? T.pcT : T.mut; ctx.fillText(z.t, z.x + z.w / 2, ry + S.rh * 0.54); return; }
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = z.pc ? T.tx : T.mut;
+      ctx.fillText(z.t, z.bx, ry + S.rh + S.g * 0.6 + z.l * S.fl * 1.25 + S.fl * 0.95);
+    });
+    y = ry + S.rh + (it.bl ? S.g * 0.6 + it.bl * S.fl * 1.25 : 0) + S.rg;
   }
   return y;
 }
-const ctSc = k => ({ x0: 16 * k, W: 0, ph: 19 * k, fs: 12.5 * k, rh: 14 * k, g: 4 * k, rg: 17 * k, lh: 21 * k, lw: Math.max(1, k) });
+const ctSc = k => ({ x0: 16 * k, W: 0, ph: 19 * k, fs: 12.5 * k, rh: 17 * k, fl: 11 * k, g: 4 * k, rg: 17 * k, lh: 21 * k, lw: Math.max(1, k) });   // 1.31.60: fl - длины, хлыст выше
 function ctDraw() {
   if (!CT || !pnIsOn(ctEl)) return;
   const cw = ctEl.querySelector('.cw'), cv = cw.querySelector('canvas'), W = cw.clientWidth;
@@ -5237,19 +5274,19 @@ function ctWrap(ctx, t, w, max) {
 // страницы A4 книжные (200 точек на дюйм): шапка - модель, профиль, «Хлыст 2 м (рез 3 мм)»; хлысты - сколько влезет; ответ - холсты
 function ctPages() {
   const DPI = 200, mm = DPI / 25.4, PW = Math.round(210 * mm), PH = Math.round(297 * mm);
-  const S = { x0: 15 * mm, W: PW - 30 * mm, ph: 6.2 * mm, fs: 4.2 * mm, rh: 5 * mm, g: 1.2 * mm, rg: 6 * mm, lh: 7 * mm, lw: Math.max(1, 0.22 * mm) };
+  const S = { x0: 15 * mm, W: PW - 30 * mm, ph: 6.2 * mm, fs: 4.2 * mm, rh: 6 * mm, fl: 3.7 * mm, g: 1.2 * mm, rg: 4.6 * mm, lh: 7 * mm, lw: Math.max(1, 0.22 * mm) };   // 1.31.60: fl - длины; 12 хлыстов - на один лист
   const m0 = document.createElement('canvas').getContext('2d');
   const L = ctLay(m0, CT.c, CT.rods, S);
   const model = String((K.report && K.report.model) || verName() || '').trim();
   m0.font = '600 ' + (4.4 * mm).toFixed(1) + 'px ' + NS_FONT;
   const nl = ctWrap(m0, CT.n, S.W, 3);
-  const top = 14 * mm, bot = PH - 14 * mm;
+  const top = 10 * mm, bot = PH - 10 * mm;   // 1.31.60: поля 10 мм (номер страницы - в нижнем поле)
   const hH = (model ? 6 * mm : 0) + nl.length * 6.4 * mm + 9 * mm + 3 * mm;   // высота шапки
   const pg = [];
   let i = 0;
   while (i < L.length) {
     let j = i, h = top + hH;
-    while (j < L.length && (j === i || h + L[j].h <= bot - 6 * mm)) { h += L[j].h; j++; }
+    while (j < L.length && (j === i || h + L[j].h <= bot)) { h += L[j].h; j++; }
     pg.push([i, j]);
     i = j;
   }
@@ -5267,7 +5304,7 @@ function ctPages() {
     ctx.fillText(ctHead(CT.c), PW / 2, y + 6.6 * mm);
     y += 9 * mm + 3 * mm;
     ctPaint(ctx, L, S, CT_LITE, y, a, b);
-    if (pg.length > 1) { ctx.fillStyle = CT_LITE.mut; ctx.font = (3 * mm).toFixed(1) + 'px ' + NS_FONT; ctx.textAlign = 'center'; ctx.fillText(CTU.pg + ' ' + (k + 1) + ' / ' + pg.length, PW / 2, PH - 8 * mm); }
+    if (pg.length > 1) { ctx.fillStyle = CT_LITE.mut; ctx.font = (3 * mm).toFixed(1) + 'px ' + NS_FONT; ctx.textAlign = 'center'; ctx.fillText(CTU.pg + ' ' + (k + 1) + ' / ' + pg.length, PW / 2, PH - 4.5 * mm); }
     return cv;
   });
 }
@@ -5973,7 +6010,20 @@ async function verGet(tag) {   // список версий - из файла с
 // (маленький файл, Phone 1.10.0, тот же путь, что модель) - при открытии, при возврате на страницу и раз в 2 минуты. Открыта общая ссылка -
 // свежее та, что сверху списка (новое «Поделиться» или эта же версия перезаписана); открыта своя версия - только она же перезаписана.
 // Свежее есть - Refresh розово-красный, нет - пастельно-зелёный с синевой; списка нет (выгрузка до Phone 1.10.0) или нет сети - как был
-const RF = { t: 0, busy: false };
+const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
+// 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
+// сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
+const VIEWER_V = '1.31.60', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
+function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
+async function rfApp() {
+  try {
+    const r = await fetch(VIEWER_VER_URL + '?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' });
+    if (!r.ok) return;
+    const v = (await r.text()).trim();
+    if (/^\d+(?:\.\d+){1,3}$/.test(v)) { RF.app = rfVerGt(v, VIEWER_V); rfSet(null); }
+  } catch (e) { /* нет сети - как было */ }
+}
 function rfNewer(l) {
   if (!K || !K.cur || !Array.isArray(l) || !l.length) return null;
   const my = (K.versions || []).find(e => e && e.m === K.cur), t0 = my ? +my.t || 0 : 0;
@@ -5983,26 +6033,28 @@ function rfNewer(l) {
   if (!main && !mine && id !== K.cur) return null;   // чужая ссылка (копия файла под другим именем) - не знаем
   return main && l[0].m !== K.cur && (+l[0].t || 0) > t0 + 1;
 }
-function rfSet(v) {
-  if (v === null || v === undefined) return;
-  rfBtn.classList.toggle('rfn', !!v);   // 1.31.38 (его 06.12 00:27 «…зеленый на рефреш убери. Оставим только красный на устаревшую версию»): зелёного нет
+function rfSet(v) {   // v - модель: свежее есть / нет / не знаем (null - как было); 1.31.60: красный - модель или программа
+  if (v !== null && v !== undefined) RF.mod = !!v;
+  rfBtn.classList.toggle('rfn', RF.mod || RF.app);   // 1.31.38 (его 06.12 00:27 «…зеленый на рефреш убери. Оставим только красный на устаревшую версию»): зелёного нет
 }
 async function rfCheck(force) {
-  const vi = String((K && K.vi) || '').replace(/[^0-9a-f]/gi, '');
-  if (!vi || RF.busy || document.hidden) return;
+  if (RF.busy || document.hidden) return;
   const now = Date.now();
   if (!force && now - RF.t < 110000) return;
   RF.t = now;
   RF.busy = true;
-  try { rfSet(rfNewer(await verGet(vi))); } catch (e) { /* нет сети - как было */ }
+  const vi = String((K && K.vi) || '').replace(/[^0-9a-f]/gi, '');
+  try { if (vi) rfSet(rfNewer(await verGet(vi))); } catch (e) { /* нет сети - как было */ }
+  await rfApp();   // 1.31.60
   RF.busy = false;
 }
 setInterval(() => rfCheck(false), 120000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) rfCheck(true); });
 window.addEventListener('focus', () => rfCheck(true));
-window.__rf = () => ({ cls: rfBtn.className, t: RF.t });
+window.__rf = () => ({ cls: rfBtn.className, t: RF.t, mod: RF.mod, app: RF.app, v: VIEWER_V });
 window.__rfc = () => rfCheck(true);   // проба
 async function verInit() {
+  rfApp();   // 1.31.60: новая программа мини-модели - и при открытии
   VERS = K && Array.isArray(K.versions) ? K.versions.filter(e => e && e.m) : null;
   verTitle();
   // метка списка: из модели; у версии, выгруженной до Phone 1.10.0, - из адреса (&vi=) или из памяти вкладки (страница Google)
