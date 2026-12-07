@@ -1006,6 +1006,14 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.70 (07.12): РАСТЕКСЫ ЗАДНИХ СТЕНОК GR. Его 22:05 «…ставишь задние стенки в горение, показываешь мне их с
+// растексами, потом ставишь, и как закручиваются растексы, ты не показываешь. И растексы просто исчезают в итоге… Почему ты так
+// сделал?». Задняя стенка - отдельная деталь, свой элемент сборки (1.31.64); эксцентрики - в ней, штоки - в деталях модулей, что уже
+// стоят. Шток искал эксцентрик только в своём изделии (1.18.0: сквозное Ø8 боковины у соседней тумбы - не шток), пары не было: стенка
+// летела на место спереди, без штоков, эксцентрики не поворачивались; в следующих модулях крепёж поставленных (кроме соседей) не
+// рисовался - к концу эксцентрики стенок пропадали. Теперь штоки и эксцентрики элемента (отдельная деталь, склейка) и соседа - пары:
+// стенка заходит на штоки, что уже стоят, посадка крупно, эксцентрики закручиваются по часовой; кто приходит позже (перегородка,
+// короб) - заходит своими штоками в её эксцентрики, они закручиваются тогда. Крепёж поставленных модулей - на виду до конца.
 // KTNium Viewer 1.31.69 (07.12): ФАСАДЫ - СРАЗУ НА КОРПУС. Его 21:47 «Почему фасады в квартале на 3 метра остаются от изделия?»,
 // «У нас есть какая-то связь между чашками и ответками, чтобы фасады знали, где они должны стоять…». Всё изделие: каждый модуль
 // собирается в 3 м перед своим местом и потом встаёт на место целиком; фасады КАМ. ХРАН. - своя связка (Связка-1, 9 фасадов),
@@ -6268,7 +6276,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.69', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.70', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -8747,6 +8755,10 @@ function hwBuild(roots, a9) {
   // поставим рядом тумбу, то эти растексы будут торчать из другой тумбы… это просто holes D8 насквозь»): растекс - того же
   // изделия (сквозное Ø8 боковины со стороны соседа - просто отверстие, без штока)
   const rs9 = new Set(roots), rOf = o => { let r = o; while (r && !rs9.has(r)) r = r.parent; return r; };
+  // 1.31.70 (его 22:05): штоки и эксцентрики элемента (отдельная деталь, склейка) и соседа - пары (модуль с модулем - нет, 1.18.0);
+  // элемент - на шаге самой детали, модуль - когда встал
+  const elR9 = ORD.st[0] && ORD.st[0].mod && ORD.st[0].mod.el ? roots[0] : null, elR = r => !!r && (ordIsPart(r) || ordPartWrap(r));
+  const stPin = (a, b) => elR9 && ((a === -2 && b >= 0) || (b === -2 && a >= 0)) ? Math.max(a, b) : stOf(a, b);
   const pins = [];
   ORD.hwH = H;
   for (const b of H) {
@@ -8755,7 +8767,7 @@ function hwBuild(roots, a9) {
     const vb9 = HW_VB.test(b.nm);   // 1.31.9: дюбель VB - корпус полки в 10 мм от пласти, ось - в 8-9,5 мм над её нижней пластью
     let best = null, bl = 0.015, bs = 0;
     for (const c of H) {
-      if (c.k !== 'cam' || c.o === b.o || rOf(c.o) !== rOf(b.o)) continue;
+      if (c.k !== 'cam' || c.o === b.o || (rOf(c.o) !== rOf(b.o) && !elR(rOf(c.o)) && !elR(rOf(b.o)))) continue;   // 1.31.70: элемент - и с соседом
       const v = c.cw.clone().sub(b.cw), s = v.dot(b.nw), lat = v.addScaledVector(b.nw, -s).length();
       if (s > (mo ? 0.002 : 0.006) && s < 0.06 && lat < bl) { bl = lat; best = c; bs = s; }
     }
@@ -8786,7 +8798,7 @@ function hwBuild(roots, a9) {
       }
     } else b.g = hwPut(b.o, hwMesh([[hwBoltGeo(bs + 0.0057), HW.steel]]), b.c, b.n);
     if (b.g) b.g.userData.tip = hwNm(b);   // 1.24.0: тап - название
-    pins.push({ b, c: best, st: stOf(b.s, best.s), same: b.s === best.s, pz: mo ? bs : (vb9 ? 0.0091 : bs + 0.0057) });   // 1.31.11: шток DU 261 - 9,1 мм над стойкой
+    pins.push({ b, c: best, st: stPin(b.s, best.s), same: b.s === best.s, pz: mo ? bs : (vb9 ? 0.0091 : bs + 0.0057) });   // 1.31.11: шток DU 261 - 9,1 мм над стойкой
     if (b.s >= 0 && b.s === best.s) b.g.visible = false;   // 1.16.0: внутри стыка с начала - не рисовать
     if (mo || vb9) continue;   // 1.31.9: у VB отверстия в торце нет - головка входит в корпус
     // отверстие под шток в торце детали с растексом
@@ -11386,6 +11398,15 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
     ORD.nbR = ordChainDone(ch || stg).filter(o => o !== P && !ordModFacs(P).includes(o) && new THREE.Box3().setFromObject(o).intersectsBox(bE));
   }
   hwBuild([P].concat(ORD.nbR || []), a9);   // крепёж - этого модуля (и стыки с соседями)
+  // 1.31.70 (его 22:05 «…растексы просто исчезают в итоге»): крепёж поставленных модулей (не соседей - у них свой, выше) - как в
+  // мини-модели, на виду
+  ORD.hwsP = [];
+  if ((ch || stg) && HWS.done) {
+    const in9 = new Set([P].concat(ORD.nbR || []));
+    const pl9 = ordChainDone(ch || stg).filter(o => !in9.has(o));
+    const top9 = o => { for (let z = o; z; z = z.parent) if (pl9.includes(z)) return true; return false; };
+    for (const z of HWS.ms) if (!z.m.parent && top9(z.o)) { z.o.add(z.m); ORD.hwsP.push(z); }
+  }
   // 1.31.7: ящики изделия (шаги «d» всех модулей) - заслон крупного плана выдвигается, а не прячется
   ORD.drwSet = new Set(); ORD.blkD = new Map(); ORD.blkH = new Set(); ORD.blkK = new Set(); ORD.blkW = null;
   for (const D2 of ordAll()) for (const s2 of D2.steps || []) if (s2.k === 'd') for (const pd of s2.p || []) for (const o2 of byPid.get(pd) || []) ORD.drwSet.add(o2);   // 1.31.19: и в копиях модулей
@@ -11399,6 +11420,7 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   }
   ordOcc(a9);   // откуда деталь заходит на место - не сквозь то, что уже стоит
   ordSeamCams();   // 1.18.1: камеры на швы - без заслона
+  if (mi.dir && mi.shIns && mi.shIns.k === 'ras' && mi.shIns.cam) mi.camIns = mi.shIns.cam;   // 1.31.70: модуль встаёт - штоками в растексы элемента (задней стенки): крупно - растекс, как у детали
   hwCrossCams(mi, a9);   // 1.31.1: стяжка модулей - крупно спереди, рентгеном
   if ((ch || stg) && mi.cls) ordZones(mi, a9);   // 1.31.4 (его 12:14): стяжка секций - через снятую полку; 1.31.19: и один модуль
   ordDrsSet(mi, D, ch, a9, bb, up, tg);   // 1.31.19 (его 16:54): стяжка снизу сквозь верх тумб - ящики тумб прочь, шов за швом
@@ -13515,6 +13537,8 @@ function ordExit(keepCam, chainGo) {   // 1.30.0: chainGo - всё издели�
   for (const m of ORD.labs || []) { if (m.parent) m.parent.remove(m); m.geometry.dispose(); m.material.dispose(); }   // 1.13.1
   for (const g of ORD.hw || []) if (g.parent) g.parent.remove(g);   // 1.15.0: крепёж
   ORD.hw = [];
+  for (const z of ORD.hwsP || []) if (z.m.parent) z.m.parent.remove(z.m);   // 1.31.70: крепёж поставленных
+  ORD.hwsP = [];
   ORD.labs = [];
   const c = ORD.cam0;
   if (c && keepCam) { par = c.par; zoomZ = c.zoomZ; zoomT = c.zoomT; proj(); nearFor(cam.position.distanceTo(pivot)); }   // 1.18.0: модуль на месте - камера, где была в конце
