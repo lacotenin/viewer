@@ -971,6 +971,10 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.64 (07.12): ОТДЕЛЬНАЯ ДЕТАЛЬ - СВОЙ ЭЛЕМЕНТ СБОРКИ. Его 18:28 «А почему в [GR] не пропущены задние стенки, я не
+// понял»: задние стенки 194-197 и заглушки коробов 198, 315 лежат в модели сами по себе (не в связке), сборка строилась только по
+// изделиям-связкам - их в сборке не было. KTNium Assembly 1.4.1 даёт и отдельной детали верхнего уровня сборку (шаг - она сама); здесь
+// она собирается как одинокая склейка: прилетает к камере B-пластью с номером, потом - на место.
 // KTNium Viewer 1.31.63 (07.12): ДВА КОНФИРМАТА НАВСТРЕЧУ В ОДНО ОТВЕРСТИЕ. Его 18:20 «Посмотри… в горение деталь 220 и ее клоны. Когда
 // она ставится, показывается, как она закручивается на растексы, а после этого показывается, как два конфирмата врезаются друг в друга и
 // закручиваются в одно и то же отверстие с разных сторон»: конфирмат ставится в пласть, которая прилегает к соседу; сосед искался
@@ -6057,7 +6061,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.63', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.64', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -10880,11 +10884,15 @@ function ordWrapSteps(P, D) {
   if (lb.isEmpty()) return [];
   const x = ordPrep(P), z = lb.getSize(new V3()), k = z.x <= z.y && z.x <= z.z ? 0 : (z.y <= z.z ? 1 : 2), bL = [0, 0, 0];
   bL[k] = 1;
-  ordPart(x, bL);
+  const lone = ordIsPart(P), s0 = lone && D && D.steps && D.steps[0];   // 1.31.64: отдельная деталь - её B-пласть и номер
+  const bP = s0 && Array.isArray(s0.b) && s0.b.length === 3 ? s0.b : bL;
+  ordPart(x, bP);
   const ns = [];
+  if (lone && P.userData.num !== undefined && P.userData.num !== null && String(P.userData.num) !== '') ns.push(String(P.userData.num));
   P.traverse(o => { const n = o.userData && o.userData.num; if (o !== P && n !== undefined && n !== null && String(n) !== '') ns.push(String(n)); });
   ns.sort((p9, q9) => (parseInt(p9, 10) || 0) - (parseInt(q9, 10) || 0));
-  return [{ s: { k: 'p', p: [P.userData.pid], n: ns.join('/') }, k: 'p', T: ORD_T.p, os: [x], fol: [], pr: D, glue: true }];
+  // 1.31.64: отдельная деталь - не склейка: капсула с номером на её B-пласти (как у детали модуля)
+  return [{ s: lone ? { k: 'p', p: [P.userData.pid], n: ns.join('/'), b: bP } : { k: 'p', p: [P.userData.pid], n: ns.join('/') }, k: 'p', T: ORD_T.p, os: [x], fol: [], pr: D, glue: !lone }];
 }
 function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сборка (модуль на своём месте); 1.30.0: ch - всё изделие
   const P = (byPid.get(D.pid) || [])[0];
@@ -10911,7 +10919,7 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   ORD.mod = true;
   // 1.29.0 (его 01:35 «Если склейка одинокая, то она отдельный элемент…»): собирается как деталь; 1.30.2 (его 03:28): из трёх и
   // больше деталей - по деталям, как модуль (шканты, саморезы, конфирматы между ними)
-  const wrapEl = ordPartWrap(P) && !(P.children.filter(ordIsPart).length > 2 && (D.steps || []).filter(s9 => s9.k === 'p').length > 2);
+  const wrapEl = (ordPartWrap(P) && !(P.children.filter(ordIsPart).length > 2 && (D.steps || []).filter(s9 => s9.k === 'p').length > 2)) || ordIsPart(P);   // 1.31.64: отдельная деталь (Assembly 1.4.1) - как одинокая склейка
   const L = wrapEl ? ordWrapSteps(P, D) : ordProdSteps(P, D);
   // 1.31.21 (его 17:04): детали, что ставятся после стяжки с модулем, который ставится позже, - в этом модуле без шагов
   ORD.defA = new Set();
