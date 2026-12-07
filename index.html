@@ -278,9 +278,10 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
 #bd .br::-webkit-scrollbar { display: none; }
 #bd .br b { flex: none; font-weight: 600; font-size: 15px; margin-right: 4px; }
 #bd .br i { flex: none; font-style: normal; min-width: 36px; height: 30px; line-height: 30px; padding: 0 10px; box-sizing: border-box; border-radius: 15px;
-  text-align: center; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: #000;
-  background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(238,238,241,.85)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.09), 0 1px 3px rgba(0,0,0,.1); }
-#bd .re { padding: 18px 14px; color: rgba(0,0,0,.5); }
+  text-align: center; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--nf, #f8f2ec);
+  background: var(--nh, #333333); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }   /* 1.31.76 (его 01:39 «Не надо капсулы в составе делать белыми. Слепит.»): в цвет кнопок темы, не белые */
+#bd .br { border-bottom-color: rgba(255,255,255,.07); }
+#bd .re { padding: 18px 14px; color: var(--nm, #a4a09d); }
 #rp table { border-collapse: separate; border-spacing: 0; font-size: 13px; line-height: 1.25; font-variant-numeric: tabular-nums; }
 #rp th, #rp td { padding: 6px 8px; border-bottom: 1px solid rgba(0,0,0,.08); white-space: nowrap; text-align: right; background: rgba(255,255,255,.97); }
 #rp thead th { position: sticky; top: 0; z-index: 2; font-weight: 600; background: rgba(244,244,246,.98); }
@@ -1031,6 +1032,17 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.76 (08.12): ФАСАДЫ ПО ОДНОМУ, ДЕТАЛЬ 201, УДЕРЖАНИЕ С PART INFO.
+// - Его 01:29 «Фасады в квартале после показа перемешиваются и непонятно какой номер куда встает. Давай фасады будем показывать отдельным
+//   шагом по очереди. Прямо на фасаде пиши название петель и тип наложения»: фасады (по чашкам петель) - каждый своим шагом (было с 1.31.68 -
+//   группа одних петель разом, сеткой у камеры, потом все на места); очередь - НК, ПНК, ВК, прочие, как была. На фасаде под номером - петли
+//   и наложение («HTH SNS 110°+ OL · накладные»), сверху - то же.
+// - Его 01:20 «Деталь 201 - конфликт конфирматов»: в мини-модели в сквозном Ø8 конфирмата (дно короба GR 201, боковина подиума 299/297)
+//   стояло два конфирмата навстречу - в своё изделие и в соседнее. Теперь в одном отверстии - один: к детали с ответкой, потом - в своё
+//   изделие; к другому изделию без ответки - нет (как в сборке, 1.31.1).
+// - Его 01:21 «Меню Удержания должно выходить и с вкл парт инфо»: удержание на модели открывает плашку «Спрятать / Изолировать» и при
+//   включённом Part info (было - только без кнопок).
+// - Его 01:39 «Не надо капсулы в составе делать белыми. Слепит.»: капсулы номеров в плашке «Связки» - в цвет кнопок темы (были белые).
 // KTNium Viewer 1.31.75 (08.12): ПЛАШКА KTNium ПРИ ЗАГРУЗКЕ. Его 01:11 «Стч при загрузке ссылки крутилась вокруг себя плашка КТНиум которая
 // выходит справа снизу при входе в скп. Плашка двухсторонняя и мы всегда видим логотип. Скорость полоборота за две сек.», 01:12 «Ширина
 // плашки 50% от ширины экрана». Плашка - та же, что у заставки KTNium Powered 1.5.0 (логотип на тёмном #333, серое светлее в 1,4 раза,
@@ -3175,7 +3187,7 @@ function end(e) {
   if (down0 && e.pointerId === down0.id) {
     const now = e.timeStamp || performance.now();
     const isTap = e.type === 'pointerup' && !down0.moved && pts.size === 1 && now - down0.t < TAP_MS && (mode === 'wait' || mode === 'orbit');
-    const isHold = e.type === 'pointerup' && !down0.moved && pts.size === 1 && now - down0.t >= ISO_MS && mode === 'wait' && !down0.dbl && !tool;   // 1.29.0
+    const isHold = e.type === 'pointerup' && !down0.moved && pts.size === 1 && now - down0.t >= ISO_MS && mode === 'wait' && !down0.dbl && (!tool || tool === 'info');   // 1.29.0; 1.31.76 (его 01:21): и при Part info
     clearTimeout(isoT);
     if (down0.sw && e.type === 'pointerup' && down0.moved && pts.size === 1 && mode === 'pan') ordSwipe(down0, e, now);   // 1.29.0
     else if (!down0.sw && e.type === 'pointerup' && down0.moved && pts.size === 1 && mode === 'pan' && ORD.on && ORD.mod && !ordPartNav()) ordFlick(down0, e, now);   // 1.31.32
@@ -6380,7 +6392,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.75', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.76', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -7376,7 +7388,7 @@ function ordTopTxt(e) {
     }
   }
   const u = [...new Set(ns)], hc9 = (e.bat ? e.bat.lead : e).hc;
-  if (hc9) nm = hc9.cap;   // 1.31.68 (его 21:32): фасады - «Петли НК» и т. д.
+  if (hc9) nm = (L9.length === 1 && L9[0].os && L9[0].os[0] ? ordHingeTxt(L9[0].os[0].o) : '') || hc9.cap;   // 1.31.68 (его 21:32): фасады - «Петли НК» и т. д.; 1.31.76: фасад - его петли и наложение
   return { n: u.length > 4 ? u.slice(0, 4).join(' ') + ' …' : u.join(' '), nm };
 }
 let ordTopEl = null;
@@ -8028,6 +8040,17 @@ function hwStaticBuild() {
       const pr = sm9 ? f.cw.clone().addScaledVector(f.nw, -(f.th + 0.006)) : f.cw.clone().addScaledVector(f.nw, 0.006), q = pbx.find(z => z.o !== f.o && !z.lb.isEmpty() && z.lb.containsPoint(pr.clone().applyMatrix4(z.inv)) && (!hwIrr(z.o) || hwSolidIn(z.o, pr, sol9)));   // 1.31.63: у рамки - материалом
       if (!q) continue;
       if (f.k === 'conf' && hwBare(q.o)) continue;   // 1.31.12: деталь без присадки - просто лежит
+      // 1.31.76 (его 01:20 «Деталь 201 - конфликт конфирматов»): в сквозном - один конфирмат (было - два навстречу: дно короба GR 201 - в
+      // боковину короба и в боковину подиума); из двух - к детали с ответкой (Conf-Mark), потом - в своё изделие; к другому изделию без
+      // ответки - нет (как в сборке, 1.31.1)
+      if (f.k === 'conf') {
+        const qf9 = g9 => { const p9 = g9.cw.clone().addScaledVector(g9.nw, 0.006); return pbx.find(z => z.o !== g9.o && !z.lb.isEmpty() && z.lb.containsPoint(p9.clone().applyMatrix4(z.inv)) && (!hwIrr(z.o) || hwSolidIn(z.o, p9, sol9))); };
+        const sc9 = (g9, q9) => (q9 && !hwBare(q9.o) ? (hwCrossOk(g9, q9.o, H, g9.nw.clone(), g9.cw) ? 2 : 0) + (rOf(q9.o) === rOf(g9.o) ? 1 : 0) : -1);
+        const s0 = sc9(f, q);
+        if (s0 === 0) continue;   // к другому изделию без ответки
+        const alt = H.find(h => h !== f && h.k === 'conf' && h.o === f.o && h.hi === f.hi);
+        if (alt) { const s1 = sc9(alt, qf9(alt)); if (s1 > s0 || (s1 === s0 && H.indexOf(alt) < H.indexOf(f))) continue; }
+      }
       if (q.o.userData.fixOns && !f.o.userData.fixOns) continue;   // 1.31.33: к планке - только её саморезы
       const u = sm9 ? f.nw.clone().negate() : f.nw.clone();
       let Hd = sm9 ? f.cw.clone() : f.cw.clone().addScaledVector(u, -f.th), pass = f.th;
@@ -11576,7 +11599,7 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
       continue;
     }
     if (!o9 || !b9) continue;
-    const nm9 = ordCapNm(o9);
+    const nm9 = ordHingeTxt(o9) || ordCapNm(o9);   // 1.31.76 (его 01:29): на фасаде - петли и наложение
     e.cap = ordLabel(o9, e.s.n, b9, dW, nm9);
     if (e.cap) ORD.labs.push(e.cap);
     e.lab = null;   // 1.18.1 (его 19:28 «…чтобы ты убрал бирки, я оставил там капсулы с номерами»): бирок нет
@@ -12026,7 +12049,7 @@ function ordPhysOrder(L, a9, D) {
     if (it.k !== 'p' || !it.e || !it.e.os[0]) continue;
     const U = it.bx.reduce((a, b) => a.union(b), new THREE.Box3());
     it.hc = ordHinge(it.e.os[0].o);   // 1.31.68 (его 21:32): фасады - группами по петлям, каждая - разом
-    if (it.hc) { it.fam = 'h:' + it.hc.k; continue; }
+    if (it.hc) { it.fam = ''; continue; }   // 1.31.76 (его 01:29): фасады - по одному (было 1.31.68 - группа петель разом)
     if (!it.strip && U.getSize(new V3()).y > 0.5 * MH) continue;   // 1.31.18 (его 16:57): планки и рейки (до 100 мм) - и высокие разом
     it.fam = 'p:' + ordCapNm(it.e.os[0].o) + ':' + it.e.os[0].dims.map(v => Math.round(v * 2000)).join('x');
   }
@@ -12095,6 +12118,20 @@ function ordPhysOrder(L, a9, D) {
   const rest = L.filter(e => e.k !== 'p' && e !== legs && !(e.k === 'h' && !e.os.length));
   L.splice(0, L.length, ...ps, ...rest);
   return true;
+}
+// 1.31.76 (его 01:29 «Прямо на фасаде пиши название петель и тип наложения»): надпись фасада - петли (как в присадке, без «(с)») и
+// наложение; не фасад - ''
+function ordHingeTxt(o) {
+  const H = ordHinge(o);
+  if (!H) return '';
+  let nm = '';
+  for (const h of (o.userData && Array.isArray(o.userData.hk) ? o.userData.hk : [])) {
+    const n = String((Array.isArray(h) ? h[0] : h) || '');
+    if (/CLIP|HTH\s*SNS|петл|hinge/i.test(n) && !/\bplate\b/i.test(n)) { nm = n; break; }
+  }
+  nm = nm.replace(/^\s*\((с|c)\)\s*/i, '').replace(/\s+/g, ' ').trim();
+  const T = RU ? { ol: 'накладные', du: 'полунакладные', in: 'вкладные' } : { ol: 'full overlay', du: 'half overlay', in: 'inset' };
+  return [nm, T[H.k] || ''].filter(Boolean).join(' · ');
 }
 // 1.31.68 (его 21:32): фасад - по чашкам петель в присадке: НК (накладные), ПНК (полунакладные), ВК (вкладные), остальные (155° и
 // прочие); ответ - {k, r (очередь), cap (подпись сверху)}; не фасад - null
