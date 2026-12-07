@@ -971,6 +971,11 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.65 (07.12): СКВОЗНОЙ ДЮБЕЛЬ VB35 В СТОЙКЕ. Его 19:36 «Ты издеваешься надо мной? Сборка начинается с висящих в воздухе
+// полок» (KVARTAL КАМ. ХРАН., Связка-2): у стоек 19, 20 под полки - сквозное Ø5 «...5...thh...Resp VB35» (дюбель на обе полки), его
+// не узнавали (дюбелем было только «Resp VB35» с начала имени): у средних полок 23, 24 не было стыков ни с чем, и порядок по стыкам
+// ставил их первыми, в воздух. Теперь и сквозное «...thh...Resp VB35» - дюбель VB (по обе пласти стойки). Цоколь из реек под дном -
+// раньше дна (стоит на полу, дно садится на него); «(с) Подпят» - опора (в конце). Плашка раскроя профиля листается пальцем.
 // KTNium Viewer 1.31.64 (07.12): ОТДЕЛЬНАЯ ДЕТАЛЬ - СВОЙ ЭЛЕМЕНТ СБОРКИ. Его 18:28 «А почему в [GR] не пропущены задние стенки, я не
 // понял»: задние стенки 194-197 и заглушки коробов 198, 315 лежат в модели сами по себе (не в связке), сборка строилась только по
 // изделиям-связкам - их в сборке не было. KTNium Assembly 1.4.1 даёт и отдельной детали верхнего уровня сборку (шаг - она сама); здесь
@@ -2963,7 +2968,9 @@ function begin(e) {
 }
 // 1.3.2: движение пальца — модели, а не окну (шторка Safari в приложении закрывалась движением вниз); 1.8.0: и полоса
 // сцен, капсулы, карточка — свои (в 1.7.0 эта строка выпала при переделке жестов — вернул)
-document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #ns, #dm, #hp, #ofl, #ofl2, #bgp') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // 1.31.44: состав детали - не листается (свайп вверх-вниз - закрыть);   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
+// 1.31.65 (его 19:41 «Плашка с раскроем профилей не листается вниз»): и плашка раскроя (#ct) - листается пальцем (страница гасила её
+// прокрутку, как у модели: #ct не было в списке)
+document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #ns, #ct, #dm, #hp, #ofl, #ofl2, #bgp') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // 1.31.44: состав детали - не листается (свайп вверх-вниз - закрыть);   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
 // 1.9.4: касание модели, ленты сцен, капсул, карточки раскроя и ручки куба — себе целиком (preventDefault на touchstart):
 // системной лупе, выделению и увеличению iOS не достаётся (жесты — на pointer-событиях, им это не мешает)
 for (const el9 of [canvas, $('scenes'), $('pw'), $('sh'), $('hdm')]) if (el9) el9.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
@@ -6061,7 +6068,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.64', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.65', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -8311,7 +8318,7 @@ const HW_TOP = /MAORI|\bVB\s*1?35\b/i, HW_NOLK = /MAORI|\bVB\s*135\b/i, HW_VB = 
 function hwKind(nm, hk9) {
   nm = String(nm || '');
   if (/^Cam VB\s*1?35\b/i.test(nm)) return 'cam';   // 1.31.9: корпус VB в пласти полки
-  if (/^Resp VB\s*1?35\b/i.test(nm)) return 'bolt';   // 1.31.9: дюбель VB в стойке
+  if (/^(\.\.\.\d+\.\.\.thh\.\.\.)?Resp VB\s*1?35\b/i.test(nm)) return 'bolt';   // 1.31.9: дюбель VB в стойке; 1.31.65: и сквозной «...5...thh...Resp VB35» (на обе полки)
   // 1.30.4 (его 03:58 «…все что собирается на шканты и саморезы. Я про цоколь», 04:08 «Не показано как нижние боковые доборы
   // стягиваются на саморезы из тумб»): метка Ø3 × 3 «Hole»/«Resp» - саморез с этой пласти сквозь деталь в соседа (цоколь); Ø4
   // сквозное «...4...thh...Hole» - саморез (тумба - добор)
@@ -10231,11 +10238,12 @@ function ordProdSteps(P, D) {
   // подпятники тоже буду называть опорами… это все в конце ставилось. В конце секции, которая несет эти подпятники… плагин будет
   // путаться, он будет думать, что подпятник прорезает»): «подпятник» - тоже опора: шагом опор, последним в модуле, до него его нет
   // (было: подпятник - фурнитура в детали, ехал с ней и резал соседей - ребро GR со своим подпятником под полосой 298)
-  for (const e of hs) e.os = e.os.filter(x => { if (/опор|подпятн|support|leg|glide/i.test(ordNm(x.o))) { sup.push(x); return false; } return true; });
+  // 1.31.65: и «Подпят» (KVARTAL КАМ. ХРАН.: «(с) Подпят» - так он пишет) - тоже опора
+  for (const e of hs) e.os = e.os.filter(x => { if (/опор|подпят|support|leg|glide/i.test(ordNm(x.o))) { sup.push(x); return false; } return true; });
   // опоры и подпятники, нарисованные в группе детали (рёбра GR), - тоже шагом опор: отцепляются от детали (в изделие), с ней не едут
   for (const e of ps) for (const x of e.os) {
     const kz = [];
-    x.o.traverse(z => { if (z !== x.o && !ordIsPart(z) && z.userData && z.userData.nm !== undefined && /опор|подпятн|support|glide/i.test(ordNm(z))) kz.push(z); });
+    x.o.traverse(z => { if (z !== x.o && !ordIsPart(z) && z.userData && z.userData.nm !== undefined && /опор|подпят|support|glide/i.test(ordNm(z))) kz.push(z); });
     for (const z of kz) {
       let inK = false;
       for (let q = z.parent; q && q !== x.o; q = q.parent) if (kz.includes(q)) inK = true;
@@ -12468,7 +12476,9 @@ function ordRealOrder(L, a9) {
   // ставит стойку»): тот же порядок - по стыкам (ordJointOrder): деталь - когда уже стоит то, к чему она крепится (рейка - после
   // своей стойки, ко второй боковине - после неё), и не раньше той, что после неё уже не наденется (задняя стенка со штоками в
   // стойку - после стойки)
-  const prio = head.concat(bottom && !head.includes(bottom) ? [bottom] : [], under, [first], backs, inn, [second], oback, tops, rest);
+  // 1.31.65 (его 19:36 «…Сборка начинается с висящих в воздухе полок»): то, что под дном (цоколь из реек на полу, KVARTAL КАМ. ХРАН.), -
+  // раньше дна: стоит на полу, дно садится на него сверху (было: дно в воздухе, рейки цоколя потом снизу, сквозь пол)
+  const prio = head.concat(under, bottom && !head.includes(bottom) ? [bottom] : [], [first], backs, inn, [second], oback, tops, rest);
   const ex = L.filter(e => !info.has(e) && !head.includes(e));
   const out = ordJointOrder(prio, ordJoints(L.filter(e => e.k === 'p')), head).concat(ex);
   if (out.length !== L.length || new Set(out).size !== L.length) return;
