@@ -942,6 +942,17 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.57 (07.12): РАСЧЁСКА ВНУТРИ МОДУЛЯ - УКУСОМ В УКУС. Его 14:33 «…как расческа становится на другую расческу не в свои
+// укусы, а просто внахлёст на материал, они пересекаются телами, а потом заезжает к другой детали… Саморезы и конфирматы, они прилетают
+// прям уже сразу на место… Она должна прилететь укусом в укус»: в модуле детали, что заходят друг в друга, - порядком разборки наоборот
+// и заходом только оттуда, куда пускают укусы (ordCombOrder); заход по штокам растекса, что протащил бы деталь сквозь укусы, снят. Низ
+// GR: поперечные (укусы сверху) - все, потом продольные сверху, укусом в укус; было - продольная садилась на 46 мм впереди на поперечные
+// внахлёст и ехала назад на штоки задней планки, а две поперечные ставились после продольных. Пара, что держит только с одной стороны
+// (стоит на, упирается), - не сцепка: в Шкафу спальни цоколь - снова после тумб (поджатые тела сделали «сцепкой» низ тумбы над краем цоколя).
+// Его 15:02 «Давай вернем номер, детали и название сверху посередине, как было. И также нажимаем, и плашка выходит…»: в сборке сверху
+// посередине - снова капсула с номером и имя детали, тап по ней - плашка состава. Его 15:02-15:04 «…кнопка рентгена, плюс и минус
+// опустились вниз… Это потому что там нету сцен… шуруповерт и рентген должны быть всегда на одном месте, а плюс-минус в своей зоне лифта»:
+// X-Ray и сборка - всегда там, где при сценах; «+ / −» - низом своей зоны (нет сцен - у низа, в сборке - над кружками этапов), лифт до X-Ray.
 // KTNium Viewer 1.31.56 (07.12): СБОРКА ПОНИМАЕТ «РАСЧЁСКУ» - ДЕТАЛИ РАЗНЫХ МОДУЛЕЙ, ЧТО ЗАХОДЯТ ДРУГ В ДРУГА. Его 13:29-13:30 «…научи
 // плагин к системе расческа. Посмотри в горенье, и там есть склейка 1 и склейка 2. Они друг в друга заходят как пазл. Плагин должен это
 // понимать и уметь»: «Всё изделие» (и один модуль - его этап) проверяет телами деталей, куда каждая сцепленная уходит от другой
@@ -3043,16 +3054,13 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
     });
     // 1.9.26: шар — у низа (лента сцен есть — над ней), «+» и «−» — справа столбиком выше шара
     orbEl.style.bottom = 'calc(46px + env(safe-area-inset-bottom))';   // 1.31.32: шар - всегда у низа; 1.31.37 (его 06.12 00:09 «Подними шар на 50% от своей высоты»): +32
-    const zb9 = swPlace(one, true);   // 1.31.32: лифт сцен - справа внизу, «−» - над ним
-    zmE.style.left = zmE.style.right = '';
-    zmE.style.bottom = 'calc(' + zb9 + 'px + env(safe-area-inset-bottom))';
+    swPlace(one, true);   // 1.31.32: лифт сцен - справа внизу
     zbs.forEach(el => { size9(el, sz9); el.style.fontSize = ''; });   // 1.11.15: как кнопки столбика (было 40)
-    $('zxr').style.marginBottom = '0px';   // 1.31.32: в альбомном ячейки над «+» нет - не входит по высоте
-    ordBtnPlace(zb9, sz9, size9, true);   // 1.31.31: сборка - над X-Ray
+    Object.assign(ZMP, { one, land: true, sz: sz9 });
+    ordBtnPlace(zmPlace(), sz9, size9, true);   // 1.31.31: сборка - над X-Ray; 1.31.57: X-Ray и сборка - там, где при сценах; лифт «+ / −»
     pwTop(size9);
     FBH.vis = vis;   // 1.18.0
     fbWheel();
-    zlMeasure();   // 1.31.40: лифт «+ / −»
     return;
   }
   // 1.9.26 (его «Кнопки поставь столбиком слева, минус поставь под плюс и подними их немного вверх. Минус всегда на виду.
@@ -3067,16 +3075,13 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
     size9(el, sz);
   });
   orbEl.style.bottom = 'calc(46px + env(safe-area-inset-bottom))';   // 1.31.32: шар - всегда у низа; 1.31.37: +32 (половина высоты)
-  const zb9 = swPlace(one, false);   // 1.31.32: лифт сцен - справа внизу, «−» - над ним
-  zmE.style.left = zmE.style.right = '';
-  zmE.style.bottom = 'calc(' + zb9 + 'px + env(safe-area-inset-bottom))';
+  swPlace(one, false);   // 1.31.32: лифт сцен - справа внизу
   zbs.forEach(el => { size9(el, sz); el.style.fontSize = ''; });   // 1.11.15: как кнопки столбика (было 40)
-  $('zxr').style.marginBottom = (sz + 8) + 'px';   // 1.31.25 (его 19:06 «кнопку X-Ray подними на одну ячейку выше»)
-  ordBtnPlace(zb9, sz, size9);   // 1.31.31: сборка - над X-Ray
+  Object.assign(ZMP, { one, land: false, sz });
+  ordBtnPlace(zmPlace(), sz, size9);   // 1.31.31: сборка - над X-Ray; 1.31.57: X-Ray и сборка - там, где при сценах; лифт «+ / −»
   pwTop(size9);
   FBH.vis = vis;   // 1.18.0
   fbWheel();
-  zlMeasure();   // 1.31.40: лифт «+ / −»
 }
 // 1.9.26: кнопка номеров деталей — справа сверху, вместо «?» (его «Кнопку деталей вместо знака вопроса»)
 // 1.31.31 (его 22:04 «Кнопку «Refresh» поставь под кнопкой названия проекта. И пусть она там будет всегда. Она не в лифте, а она
@@ -3117,6 +3122,22 @@ function swPlace(one, land) {
   S.style.height = h + 'px';
   swMeasure();
   return 14 + h + 12;
+}
+// 1.31.57 (его 07.12 15:02 «Почему-то кнопка рентгена, плюс и минус опустились вниз, то ли на одну ячейку, то ли на две. В горение…
+// почему-то опущено в режиме сборки», 15:04 «Это потому что там нету сцен… шуруповерт и рентген должны быть всегда на одном месте, а
+// плюс-минус в своей зоне лифта»): X-Ray и сборка - всегда там, где они при лифте сцен (есть сцены или нет); «+ / −» - низом своей зоны:
+// над лифтом сцен, нет сцен - у низа экрана, в сборке модуля с кружками этапов - над ними (кружки - во всю ширину низа и закрывали «−»);
+// лифт «+ / −» - до X-Ray. Было: нет сцен - X-Ray, «+», «−» и сборка опускались на 148 (в альбомном на 100)
+var ZMP = { one: true, land: false, sz: 44 };
+function zmPlace() {   // ответ - низ «−» при лифте сцен (от него - сборка)
+  const k = ZMP.land ? 2 : 3, zbS = 14 + k * SW_H + (k - 1) * SW_G + 12, B9 = document.body.classList;
+  const zb = !ZMP.one ? zbS : (B9.contains('ordmod') && B9.contains('ordsgon') ? 14 + 40 + 8 : 14);
+  const zmE = $('zm');
+  zmE.style.left = zmE.style.right = '';
+  zmE.style.bottom = 'calc(' + zb + 'px + env(safe-area-inset-bottom))';
+  $('zxr').style.marginBottom = ((ZMP.land ? 0 : ZMP.sz + 8) + zbS - zb) + 'px';   // 1.31.25: в книжном X-Ray - на ячейку выше «+»; 1.31.32: в альбомном - вплотную
+  zlMeasure();   // 1.31.40: лифт «+ / −»
+  return zbS;
 }
 function pwTop(size9) {
   pwBtn.style.left = 'auto';
@@ -6579,7 +6600,10 @@ function ordTopTxt(e) {
   return { n: u.length > 4 ? u.slice(0, 4).join(' ') + ' …' : u.join(' '), nm };
 }
 let ordTopEl = null;
-const ORD_TOP_OFF = true;   // 1.31.42: капсула сверху - убрана (состав детали - удержанием на детали у камеры)
+// 1.31.57 (его 07.12 15:02 «Давай вернем номер, детали и название сверху посередине, как было. И также нажимаем, и плашка выходит, потому
+// что узкие детали не виден номер, и надо сильно приближать. Время тратится на это»): капсула с номером и имя сверху - снова (как в
+// 1.31.16-1.31.41), тап по ней - плашка состава (как в 1.31.28); удержание на детали у камеры - тоже плашка (1.31.42)
+const ORD_TOP_OFF = false;   // 1.31.42: капсула сверху была убрана (состав детали - удержанием на детали у камеры)
 function ordTopSet(e) {
   const el = ordTopEl || (ordTopEl = $('ordtc'));
   if (!el) return;
@@ -8257,6 +8281,8 @@ function hwBuild(roots, a9) {
     else if (e.pins.length) { const p = e.pins.find(p9 => !HW_TOP.test(p9.b.nm)) || e.pins[0], cm = mv ? modOf(p.c.s) === mv : p.c.s === i; e.dir = cm ? p.b.nw.clone().negate() : p.b.nw.clone(); }
     else if (e.dows.length) e.dir = e.dows[0].L.nw.clone();   // 1.16.0: вдоль шкантов
     else if (e.k === 'p' && e.os[0] && e.os[0].o.userData.fixDim) e.dir = new V3(0, 1, 0);   // 1.31.33: планка под дно - снизу
+    const cm9 = e.cmb || e.frc;   // 1.31.57: сцеплена с поставленными - по штокам, только если штоки ведут туда же, куда пускают укусы
+    if (e.dir && cm9 && cm9.ok && !cm9.ok(e.dir)) e.dir = null;
     e.clr = allM ? 0.022 : (e.pins.length ? Math.max(...e.pins.map(p => p.pz)) + 0.006 : (e.dows.length ? 0.021 : 0.048));   // 1.16.0: зазор до посадки - вылет + 6 мм; 1.24.0: MAORI - пластина целиком под гнездом
     e.locks = e.pins.filter(p => !HW_NOLK.test(p.b.nm)).map(p => (p.c.g && p.c.g.userData.cam) || p.c.g).filter(Boolean);   // 1.31.11: у VB 35 крутится эксцентрик   // 1.31.9: VB 35 - поворот, VB 135 - нет   // 1.24.0 (его 22:20 «…Маори не закручивается, она просто садится»)
     // конфирматы стыка - когда стоят обе детали; группы - по паре деталей
@@ -10196,6 +10222,135 @@ function ordHwSplit(L) {
   }
 }
 // 1.29.0: одинокая склейка (доклейка) - один шаг, как деталь: к камере («=N» на пластях), на своё место
+// 1.31.57 (его 07.12 14:33 «…Зачем ты не показываешь в горении на дне, как расческа становится на другую расческу не в свои укусы, а
+// просто внахлёст на материал, они пересекаются телами, а потом заезжает к другой детали… Саморезы и конфирматы, они прилетают прям уже
+// сразу на место, где должны быть. Тем более, когда там расческа, и по-другому не может прилететь деталь. Она должна прилететь укусом в
+// укус»): РАСЧЁСКА ВНУТРИ МОДУЛЯ. Детали шагов, что заходят друг в друга (коробки тел пересекаются на 3 мм и больше по всем осям:
+// решётка цоколя Низ GR - поперечные с укусами сверху, продольные с укусами снизу), - куда каждая уходит от другой (тела, 6 направлений,
+// как ordInterlocks). Порядок - разборка наоборот: снимается та, что уходит от оставшихся сцепленных (спереди, сверху, слева, справа,
+// сзади) и на которой никто из них не стоит, при равных - что в очереди позже; снятая раньше ставится позже, остальной порядок - как был.
+// Сцепленная с поставленными заходит только оттуда (e.cmb) - укусом в укус; заход по штокам растекса, который протащил бы её через укусы,
+// снимается (hwBuild: e.dir), растексы крутятся на месте. Было: продольная садилась на 46 мм впереди места - на поперечные внахлёст, и
+// ехала назад на штоки, укусами сквозь поперечные
+function ordCombOrder(L, a9) {
+  const up = new V3(0, 1, 0), tg = new V3().crossVectors(up, a9).normalize(), Z = new V3();
+  const DS = [a9, a9.clone().negate(), tg, tg.clone().negate(), up, up.clone().negate()];
+  const S = L.filter(e => e.k === 'p' && !e.rep && e.os && e.os.length);
+  const n = S.length;
+  if (n < 2) return;
+  const BS = S.map(e => e.os.map(x => ordBodyOwn(x.o)).filter(Boolean));
+  const UB = BS.map(bs => bs.reduce((a, b) => a.union(b.bx), new THREE.Box3()));
+  const ER = b => ofErode(b, IL_ER);
+  const F = new Map(), dep = new Map(), ovr = new Set();
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    if (UB[i].isEmpty() || UB[j].isEmpty() || !UB[i].intersectsBox(UB[j])) continue;
+    let m = 63, any = false;
+    const dp = [0, 0, 0, 0, 0, 0];
+    for (const qa of BS[i]) for (const qb of BS[j]) {
+      const I = qa.bx.clone().intersect(qb.bx);
+      if (I.isEmpty()) continue;
+      const sz = I.getSize(new V3());
+      if (Math.min(sz.x, sz.y, sz.z) < IL_MIN) continue;
+      let f = 0;
+      for (let d = 0; d < 6; d++) {   // уходит совсем: до конца коробки соседа + 1 см
+        const Lq = ordRng(qb.bx, DS[d])[1] - ordRng(qa.bx, DS[d])[0] + 0.01;
+        if (ofHitBody(ER(qa), Z, DS[d], Lq, ER(qb)) === Infinity) f |= 1 << d;
+      }
+      if (!f) { ovr.add(i + ',' + j); ovr.add(j + ',' + i); continue; }   // так нарисовано - не сцепка
+      m &= f;
+      any = true;
+      for (let d = 0; d < 6; d++) dp[d] = Math.max(dp[d], Math.abs(sz.x * DS[d].x) + Math.abs(sz.y * DS[d].y) + Math.abs(sz.z * DS[d].z));
+    }
+    if (!any || ilFree(m) >= 5) continue;   // 1.31.57: держит с одной стороны (стоит на, упирается) - не сцепка
+    let mj = 0;
+    for (let d = 0; d < 6; d++) if (m & (1 << d)) mj |= 1 << (d ^ 1);
+    F.set(i + ',' + j, m);
+    F.set(j + ',' + i, mj);
+    dep.set(i + ',' + j, dp);
+    dep.set(j + ',' + i, dp);
+  }
+  if (!F.size) return;
+  const sup = new Set();   // j стоит на i
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    if (i === j || UB[i].isEmpty() || UB[j].isEmpty()) continue;
+    const A = UB[i], B = UB[j];
+    if (Math.abs(A.max.y - B.min.y) < 0.004 && Math.min(A.max.x, B.max.x) - Math.max(A.min.x, B.min.x) > 0.005 && Math.min(A.max.z, B.max.z) - Math.max(A.min.z, B.min.z) > 0.005) sup.add(j + ',' + i);
+  }
+  const ARR = [0, 4, 3, 2, 1];   // заход: спереди, сверху, слева, справа, сзади
+  const R = new Set();
+  for (const k9 of F.keys()) for (const v of k9.split(',')) R.add(+v);
+  const rem = [], cmb = new Map();
+  while (R.size) {
+    let best = null;
+    for (const x of R) {
+      if ([...R].some(y => y !== x && sup.has(y + ',' + x))) continue;   // на ней стоят - снимается после
+      let m = 63, nb = 0;
+      for (const y of R) { const f = y !== x ? F.get(x + ',' + y) : undefined; if (f !== undefined) { m &= f; nb++; } }
+      const d = ARR.find(b => m & (1 << b));
+      if (d === undefined) continue;
+      const rk = ARR.indexOf(d);   // что в очереди позже - снимается раньше (очередь - как была, где укусы не мешают)
+      if (!best || x > best.x) best = { x, d, m, nb, rk };
+    }
+    if (!best) break;   // дальше не разбирается - как было
+    R.delete(best.x);
+    if (best.nb) {
+      let Lq = 0;
+      for (const y of R) { const dp = dep.get(best.x + ',' + y); if (dp && F.has(best.x + ',' + y)) Lq = Math.max(Lq, dp[best.d]); }
+      cmb.set(best.x, { L: Lq, M: best.m });
+    }
+    rem.push(best.x);
+  }
+  const pre = S.map(() => new Set());
+  for (let a = 0; a < rem.length; a++) for (let b = a + 1; b < rem.length; b++) if (F.has(rem[a] + ',' + rem[b])) pre[rem[a]].add(rem[b]);   // снятая раньше - после
+  const out = [], done = new Set();
+  while (out.length < n) {
+    let k = -1;
+    for (let i = 0; i < n && k < 0; i++) if (!done.has(i) && [...pre[i]].every(q => done.has(q))) k = i;
+    if (k < 0) for (let i = 0; i < n && k < 0; i++) if (!done.has(i)) k = i;
+    done.add(k);
+    out.push(k);
+  }
+  const slots = [];
+  L.forEach((e, i) => { if (S.includes(e)) slots.push(i); });
+  out.forEach((k, j) => { L[slots[j]] = S[k]; });
+  for (const e of S) {   // одинаковые разом - только подряд стоящие
+    const b9 = e.bat;
+    if (!b9 || b9.fix) continue;
+    b9.fix = true;
+    const ix = b9.list.map(z => L.indexOf(z)).sort((p9, q9) => p9 - q9);
+    if (ix.every((v, k) => !k || v === ix[k - 1] + 1)) continue;
+    for (const z of b9.list) z.bat = null;
+    let run = [];
+    const flush = () => { if (run.length > 1) { const nb9 = { lead: run[0], list: run.slice(), fix: true }; for (const z of run) z.bat = nb9; } run = []; };
+    for (const i of ix) { if (run.length && L.indexOf(run[run.length - 1]) !== i - 1) flush(); run.push(L[i]); }
+    flush();
+  }
+  // заход сцепленной: из тех, куда пускают укусы, - первый, где путь (снаружи модуля) не задевает уже стоящих (поджатые тела; что так
+  // нарисовано - не в счёт); нет такого - заход как был (свой путь, с наклоном): планки 30 Шкафа спальни под вырезами полок - спереди с
+  // наклоном, как были (слева, справа, сзади - сквозь боковины и заднюю стенку)
+  const MB = UB.reduce((a, b) => a.union(b), new THREE.Box3());
+  const pos = new Map(out.map((k, j) => [k, j]));
+  for (const [x, c9] of cmb) {
+    const e = S[x], M = c9.M, cand = ARR.filter(d => M & (1 << d));
+    let dd = -1;
+    for (const d of cand) {
+      const D = DS[d], r0 = ordRng(UB[x], D), rM = ordRng(MB, D), sz = UB[x].getSize(new V3());
+      const Lp = Math.max(Math.abs(sz.x * D.x) + Math.abs(sz.y * D.y) + Math.abs(sz.z * D.z) + 0.12, rM[1] - r0[0] + 0.08);
+      const off = D.clone().multiplyScalar(Lp), back = D.clone().negate();
+      let free = true;
+      for (const y of out) {
+        if (pos.get(y) >= pos.get(x)) break;
+        if (ovr.has(x + ',' + y)) continue;
+        for (const qa of BS[x]) { for (const qb of BS[y]) if (ofHitBody(ER(qa), off, back, Lp, ER(qb)) < Lp - 0.0005) { free = false; break; } if (!free) break; }
+        if (!free) break;
+      }
+      if (free) { dd = d; break; }
+    }
+    if (dd < 0) continue;
+    e.cmb = { D: DS[dd].clone(), L: c9.L, M, ok: v => DS.some((D9, d) => (M & (1 << d)) && D9.dot(v) < -0.95) };   // ok(v): сесть, двигаясь по v, можно
+    e.fpl = null;
+  }
+}
 function ordWrapSteps(P, D) {
   const lb = ordLocalBox(P);
   if (lb.isEmpty()) return [];
@@ -10320,6 +10475,7 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   ORD.mdD = D;
   if (!wrapEl) ordRealOrder(L, a9);   // 1.18.1: очерёдность - как собирают
   if (!free && !wrapEl) ordPhysOrder(L, a9, D);   // 1.22.0: и чтобы каждая встала
+  if (!free && !wrapEl) ordCombOrder(L, a9);   // 1.31.57: расчёска - укусом в укус
   if (!wrapEl) ordHwSplit(L);   // 1.29.0: фурнитура в конце - своим шагом
   // 1.31.29 (его 21:07 «…опоры будем ставить в конце, когда модуль будет собран и перед тем, как его поставить на пол»): опоры - последним
   // шагом модуля (после ящиков), потом - «на место»; было (1.15.0) - сразу за дном
@@ -10348,7 +10504,10 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   }
   const pz9 = tp9 > 0 && (ch || stg) && (ch || stg).pz && !wrapEl ? ((ch || stg).pz.find(z => z[0] === D.pid) || [0, null])[1] : null;   // 1.31.26: пазл
   const ar9 = (ch || stg) && (ch || stg).arr ? ((ch || stg).arr.find(z => z[0] === D.pid) || null) : null;   // 1.31.56: сцепка - откуда заходит
-  if (ar9 && wrapEl && L[0]) L[0].frc = { D: [a9, a9.clone().negate(), tg, tg.clone().negate(), new V3(0, 1, 0), new V3(0, -1, 0)][ar9[1]], L: ar9[2] };   // элемент - деталью с той стороны
+  if (ar9 && wrapEl && L[0]) {   // элемент - деталью с той стороны; 1.31.57: штоки, что ведут не туда, - снимаются (hwBuild)
+    const DS9 = [a9, a9.clone().negate(), tg, tg.clone().negate(), new V3(0, 1, 0), new V3(0, -1, 0)], M9 = ar9[3] === undefined ? 63 : ar9[3];
+    L[0].frc = { D: DS9[ar9[1]], L: ar9[2], M: M9, ok: v => DS9.some((D9, d) => (M9 & (1 << d)) && D9.dot(v) < -0.95) };
+  }
   const md = { pr, P, nm: pr.nm, bb, top: tp9 > 0 ? new V3(0, tp9, 0) : null, fwd: free || wrapEl ? new V3() : a9.clone().multiplyScalar(ch ? ORD_CH_FWD : dep + 0.35), lat: new V3(), ver: new V3(), pre: new V3(), off: new V3(), el: wrapEl };   // 1.29.0: элемент - сразу на место
   // 1.31.56: сцепка сбоку (боковина на шипы полки, в пазы дна) - модуль приходит к месту, сдвинутым вбок на глубину захода + 3 см, и
   // заходит вбок
@@ -11149,6 +11308,25 @@ function ordBody(o) {
   rec(o);
   return t.length && t.length / 9 <= OF_TMAX ? ofMake(new Float32Array(t)) : null;
 }
+// 1.31.57: тело для сцепок (ordInterlocks, ordCombOrder) - только сама деталь: её сетки и детали внутри обёртки; группы внутри детали без
+// деталей (фурнитура: Keku под верхом Низа GR торчал на 10 мм вниз, метки отверстий) - не в счёт: иначе деталь «сцеплялась» со всем, что
+// под ней, и заходы сцепок шли не туда
+function ordBodyOwn(o) {
+  o.updateMatrixWorld(true);
+  const t = [], a = new V3();
+  const hasPart = z => { let f = false; z.traverse(q => { if (!f && q !== z && ordIsPart(q)) f = true; }); return f; };
+  const rec = (m, top) => {
+    if (!top && m.userData && (m.userData.ordAtt || m.userData.hw)) return;
+    if (!top && !m.isMesh && !ordIsPart(m) && !hasPart(m)) return;
+    if (m.isMesh && !m.isLineSegments2 && !m.userData.ordLab && !m.userData.hole && m.geometry && m.geometry.attributes.position) {
+      const g = m.geometry, pos = g.attributes.position, ix = g.index, n = ix ? ix.count : pos.count;
+      for (let i = 0; i + 2 < n; i += 3) for (let k = 0; k < 3; k++) { a.fromBufferAttribute(pos, ix ? ix.getX(i + k) : i + k).applyMatrix4(m.matrixWorld); t.push(a.x, a.y, a.z); }
+    }
+    for (const c of m.children) rec(c, false);
+  };
+  rec(o, true);
+  return t.length && t.length / 9 <= OF_TMAX ? ofMake(new Float32Array(t)) : null;
+}
 // тела предмета: деталь - своё, склейка - у каждой её детали; ящики, опоры, прочая фурнитура - коробки; нет тела - коробка
 function ordItemBodies(k, os, bx) {
   let src = [];
@@ -11178,6 +11356,42 @@ function ofHit2(p, off, d, L, o) {
   if (!(s < L) || !p.shk || !p.src) return s;
   const r = ofHitBody(ofShrink(o), off.clone().negate(), d.clone().negate(), L, p.src);
   return r === Infinity ? Infinity : Math.max(s, r);
+}
+// 1.31.57: тело, поджатое внутрь на e: каждая грань - внутрь на e (вершина - на сумму внутренних нормалей своих граней; у граней по
+// осям - точно; сторона грани - по точке над ней: внутри тела - нормаль внутрь). Укусы и пазы не съезжают (уменьшение к середине их
+// сдвигало: укус без зазора вдали от середины детали «пересекался»), касание гранью - зазор 2e, вдавливание глубже - удар
+function ofErode(B, e) {
+  const k9 = 'er' + e;
+  if (B[k9]) return B[k9];
+  const T = B.T, n = T.length / 9, p = new V3(), nm = new Map();
+  const key = i => Math.round(T[i] * 2e4) + ',' + Math.round(T[i + 1] * 2e4) + ',' + Math.round(T[i + 2] * 2e4);
+  for (let i = 0; i < n; i++) {
+    const o = i * 9;
+    const ux = T[o + 3] - T[o], uy = T[o + 4] - T[o + 1], uz = T[o + 5] - T[o + 2], vx = T[o + 6] - T[o], vy = T[o + 7] - T[o + 1], vz = T[o + 8] - T[o + 2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const l = Math.hypot(nx, ny, nz);
+    if (l < 1e-14) continue;
+    nx /= l; ny /= l; nz /= l;
+    p.set((T[o] + T[o + 3] + T[o + 6]) / 3 + nx * 0.0002, (T[o + 1] + T[o + 4] + T[o + 7]) / 3 + ny * 0.0002, (T[o + 2] + T[o + 5] + T[o + 8]) / 3 + nz * 0.0002);
+    if (ofInside(p, B)) { nx = -nx; ny = -ny; nz = -nz; }
+    for (let k = 0; k < 3; k++) {
+      const kk = key(o + 3 * k);
+      let a = nm.get(kk);
+      if (!a) nm.set(kk, a = []);
+      if (!a.some(q => q[0] * nx + q[1] * ny + q[2] * nz > 0.999)) a.push([nx, ny, nz]);
+    }
+  }
+  const R = new Float32Array(T.length);
+  for (let i = 0; i < T.length; i += 3) {
+    const a = nm.get(key(i)) || [];
+    let dx = 0, dy = 0, dz = 0;
+    for (const q of a) { dx -= q[0]; dy -= q[1]; dz -= q[2]; }
+    R[i] = T[i] + dx * e; R[i + 1] = T[i + 1] + dy * e; R[i + 2] = T[i + 2] + dz * e;
+  }
+  const r = ofMake(R);
+  r.ex = false;
+  r.src = B;
+  return (B[k9] = r);
 }
 // точка внутри тела (луч - чётность пересечений; у точной коробки - коробка)
 function ofInside(pt, B) {
@@ -11749,9 +11963,13 @@ function ordOcc(a9) {
     for (const y of e.os) if (y.lb && !y.lb.isEmpty()) e.pvB.union(y.lb.clone().applyMatrix4(y.o.matrixWorld));
     if (e.dir) B0.translate(e.dir.clone().multiplyScalar(-(e.clr || 0.048)));
     const S = B0.getSize(new V3()), ai = S.x <= S.y && S.x <= S.z ? 0 : (S.y <= S.z ? 1 : 2);
-    if (e.frc) {   // 1.31.56: сцепка (всё изделие) - заход с той стороны, куда от сцепленных свободно, на всю деталь + 12 см
-      x.D = e.frc.D.clone();
+    // 1.31.57: и в модуле - сцепленная без штоков (или со штоками, что протащили бы её сквозь укусы и сняты); со штоками, что заходят туда,
+    // куда пускают укусы, - путь как был: укус в укус - ходом на штоки (короб GR: стойка 199/202 - спереди и вбок на штоки, не сверху на 2,6 м)
+    if (e.frc || (e.cmb && !e.dir)) {   // 1.31.56: сцепка (всё изделие) - заход с той стороны, куда от сцепленных свободно, на всю деталь + 12 см; 1.31.57: и в модуле
+      const fc = e.frc || e.cmb;
+      x.D = fc.D.clone();
       x.L = Math.abs(S.x * x.D.x) + Math.abs(S.y * x.D.y) + Math.abs(S.z * x.D.z) + 0.12;
+      if (e.cmb && ORD.mod && ORD.pbb) { const r0 = ordRng(B0, x.D), rM = ordRng(ORD.pbb, x.D); x.L = Math.max(x.L, rM[1] - r0[0] + 0.08); }   // снаружи модуля
       x.A = x.C.clone().addScaledVector(x.D, x.L);
       return;
     }
@@ -12068,7 +12286,9 @@ function ordSgList() { const L9 = ORD.chain || ORD.stg; return L9 && L9.L && L9.
 function ordSgLay() { ordSgSg.style.transform = 'translate3d(' + (SG.off - SG.s).toFixed(1) + 'px,0,0)'; }
 function ordSgBuild() {
   const L9 = ORD.on && ORD.mod && !ORD.free ? ordSgList() : null;
+  const sg0 = document.body.classList.contains('ordsgon');
   document.body.classList.toggle('ordsgon', !!L9);
+  if (sg0 !== !!L9 && ZMP.one && K && root) zmPlace();   // 1.31.57: нет сцен - «+ / −» над кружками этапов
   if (!L9) { ordSgSg.innerHTML = ''; SG.n = 0; return; }
   const N = L9.L.length;
   if (SG.n !== N) {
@@ -12448,6 +12668,8 @@ function ordExit(keepCam, chainGo) {   // 1.30.0: chainGo - всё издели�
   ORD.pick = false;
   for (const k of [...ordBar.querySelectorAll('.tk')]) k.remove();
   document.body.classList.remove('ordon', 'ordmod', 'ordpick', 'ordbaron', 'ordsgon');
+  if (ZMP.one && K) zmPlace();   // 1.31.57: «+ / −» - снова у низа (нет сцен)
+  if ($('ordpp').style.display === 'block') ordPpTog(false);   // 1.31.57: плашка состава - прочь (тап по капсуле)
   ordEl.style.display = 'none';
   ordCap.style.display = 'none';
   ordNum.style.display = 'none';
@@ -12515,14 +12737,26 @@ const ORD_CH_FWD = 3.0;   // модуль собирается в 3 м пере�
 // тела деталей (треугольники на месте, ordBody), путь - на глубину захода + 1 см (ofHitBody), тело уменьшено на 0,3 мм, проверка в обе
 // стороны (уменьшение сужает своё гнездо - тогда двигается другое тело). Пересеклись на месте и никуда не уходят - так нарисовано, не
 // сцепка. Ответ помнится на модель. Направления: 0 - вперёд (a9), 1 - назад, 2 - вправо (tg), 3 - влево, 4 - вверх, 5 - вниз
-const IL_MIN = 0.003, IL_SH = 0.0003, IL_ARR = [0, 4, 3, 2];   // заход: спереди, сверху, слева, справа - по предпочтению
+const IL_MIN = 0.003, IL_SH = 0.0003, IL_ER = 0.0002, IL_ARR = [0, 4, 3, 2];   // 1.31.57: IL_ER - поджатие тел (ofErode)
+// 1.31.57: сколько сторон из 6 свободно; пара, что держит только с одной стороны (стоит на, упирается) или ни с одной, - в модуле не
+// сцепка (порядок и заход - как были); во всём изделии - не сцепка, если не уйти только вниз тому, кто сам стоит на полу: тумба Шкафа
+// спальни на опорах, низом над краем цоколя (коробки дна и цоколя пересекаются на 10 мм), была «сцепкой», и цоколь вставал раньше тумб,
+// сквозь которые тумбы потом шли спереди. Рамка перед коробом (не уйти назад) - сцепка, как была: ставится после короба, спереди
+function ilFree(m) { let c = 0; for (let d = 0; d < 6; d++) if (m & (1 << d)) c++; return c; }
+function ilFloor(m, A, B, fy) {   // m - куда A уходит от B
+  const c = ilFree(m);
+  if (c === 6) return true;
+  if (c !== 5) return false;
+  const top = !(m & 32) ? A : !(m & 16) ? B : null;   // не уйти вниз - A сверху; не уйти вверх - B сверху
+  return !!top && !top.wrap && top.bb.min.y <= fy + 0.05;
+}   // заход: спереди, сверху, слева, справа - по предпочтению
 let ILM = null;
 function ordInterlocks(its, a9, tg) {
   const key = its.map(z => z.D.pid).join(',') + '|' + a9.toArray().map(v => v.toFixed(3)).join(',');
   if (ILM && ILM.K === K && ILM.key === key) return ILM.r;
   const up = new V3(0, 1, 0), DS = [a9, a9.clone().negate(), tg, tg.clone().negate(), up, up.clone().negate()], Z = new V3();
-  const bod = new Map(), body = o => { if (!bod.has(o)) bod.set(o, ordBody(o)); return bod.get(o); };
-  const F = new Map(), dep = new Map(), t0 = performance.now();
+  const bod = new Map(), body = o => { if (!bod.has(o)) bod.set(o, ordBodyOwn(o)); return bod.get(o); };   // 1.31.57: только детали
+  const F = new Map(), dep = new Map(), t0 = performance.now(), fy = Math.min(...its.map(z => z.bb.min.y));
   for (let i = 0; i < its.length; i++) for (let j = i + 1; j < its.length; j++) {
     const A = its[i], B = its[j];
     if (!A.bb.intersectsBox(B.bb)) continue;
@@ -12538,15 +12772,15 @@ function ordInterlocks(its, a9, tg) {
       const ln = D => Math.abs(sz.x * D.x) + Math.abs(sz.y * D.y) + Math.abs(sz.z * D.z);
       let f = 0;
       for (let d = 0; d < 6; d++) {
-        const L = ln(DS[d]) + 0.01;
-        if (ofHitBody(ofShrinkBy(qa, IL_SH), Z, DS[d], L, qb) === Infinity || ofHitBody(ofShrinkBy(qb, IL_SH), Z, DS[d ^ 1], L, qa) === Infinity) f |= 1 << d;
+        const L = ordRng(qb.bx, DS[d])[1] - ordRng(qa.bx, DS[d])[0] + 0.01;   // 1.31.57: уходит совсем - до конца коробки соседа + 1 см (было: на глубину пересечения)
+        if (ofHitBody(ofErode(qa, IL_ER), Z, DS[d], L, ofErode(qb, IL_ER)) === Infinity) f |= 1 << d;   // 1.31.57: поджатые тела
       }
       if (!f) continue;   // так нарисовано - не сцепка
       m &= f;
       any = true;
       for (let d = 0; d < 6; d++) dp[d] = Math.max(dp[d], ln(DS[d]));
     }
-    if (!any) continue;
+    if (!any || ilFloor(m, A, B, fy)) continue;   // 1.31.57: держит только снизу того, кто стоит на полу, - не сцепка
     let mj = 0;
     for (let d = 0; d < 6; d++) if (m & (1 << d)) mj |= 1 << (d ^ 1);
     F.set(i + ',' + j, m);    // i уходит от j по d
@@ -12577,7 +12811,7 @@ function ordIlPlan(its, a9, tg, sup) {
       const d = IL_ARR.find(b => m & (1 << b));
       if (d === undefined) continue;
       const z = its[x], k = [Math.round(z.bb.min.y / 0.03), z.t[0], -IL_ARR.indexOf(d)];
-      if (!best || k[0] > best.k[0] || (k[0] === best.k[0] && (k[1] > best.k[1] + 1e-4 || (Math.abs(k[1] - best.k[1]) <= 1e-4 && k[2] > best.k[2])))) best = { x, d: nb ? d : -1, k };
+      if (!best || k[0] > best.k[0] || (k[0] === best.k[0] && (k[1] > best.k[1] + 1e-4 || (Math.abs(k[1] - best.k[1]) <= 1e-4 && k[2] > best.k[2])))) best = { x, d: nb ? d : -1, k, m };
     }
     if (!best) break;
     R.delete(best.x);
@@ -12586,6 +12820,7 @@ function ordIlPlan(its, a9, tg, sup) {
       z.arr = best.d;
       for (const y of R) { const dp = IL.dep.get(best.x + ',' + y); if (dp && IL.F.has(best.x + ',' + y)) z.arrL = Math.max(z.arrL, dp[best.d]); }
       z.noLift = best.d !== 4;
+      z.arrM = best.m !== undefined ? best.m : 63;
     }
     rem.push(best.x);
   }
@@ -12771,7 +13006,7 @@ function ordChainOrder() {
       r9.fix = iA > iB ? 'mod' : (ps.length && ps.every(o9 => dfs.some(z => z[0] === o9 && z[2] === er.pid)) ? 'part' : null);
     }
   }
-  return { L: ord9, a9, top: tops, pz: pzs, ceY, dfs, errs, arr: its.filter(z => z.arr >= 0).map(z => [z.D.pid, z.arr, z.arrL]), ilMs: ILP.IL.ms };   // 1.31.56: сцепки
+  return { L: ord9, a9, top: tops, pz: pzs, ceY, dfs, errs, arr: its.filter(z => z.arr >= 0).map(z => [z.D.pid, z.arr, z.arrL, z.arrM === undefined ? 63 : z.arrM]), ilMs: ILP.IL.ms };   // 1.31.56: сцепки
 }
 // 1.30.1 (его 03:13 «…Все доборы всегда в конце», «То что на магнитах всегда в конце»): добор и то, что на магнитах, - все детали
 // полосы (меньшая сторона пласти до 150 мм) и есть торец ПП (TF) или магнит; модуль с магнитами под фальш-планки (Секция) - не добор
