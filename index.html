@@ -971,6 +971,12 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.63 (07.12): ДВА КОНФИРМАТА НАВСТРЕЧУ В ОДНО ОТВЕРСТИЕ. Его 18:20 «Посмотри… в горение деталь 220 и ее клоны. Когда
+// она ставится, показывается, как она закручивается на растексы, а после этого показывается, как два конфирмата врезаются друг в друга и
+// закручиваются в одно и то же отверстие с разных сторон»: конфирмат ставится в пласть, которая прилегает к соседу; сосед искался
+// коробкой детали. У рамки 314 (вырез-окно) коробка накрывает и окно: сквозное Ø8 «Conf» планки 220 (и 210, 211, 219) с обеих пластей
+// попадало «в рамку» - два конфирмата навстречу. Теперь у детали с вырезом или непрямоугольной (контур не из 4 точек) сосед проверяется
+// материалом (точка за пластью - внутри её формы: лучи в три стороны); в 220 и клонах ложных конфирматов нет.
 // KTNium Viewer 1.31.62 (07.12): ШКАЛА ШАГОВ - В КАПСУЛЕ ЭТАПА ВНИЗУ. Его 18:15 «Давай уберем с левой стороны эту шкалу шагов и сделаем
 // по-другому… внизу кружочки с этапами. Вот когда начинается новый этап… этот кружочек расширяется вправо и становится как капсула. И вот
 // так как выглядит сейчас шкала слева, она должна выглядеть также вот снизу, в этой капсуле… слева… акцентный цвет останется круглым, а
@@ -6051,7 +6057,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.62', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.63', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -7659,12 +7665,12 @@ function hwStaticBuild() {
     }
     const pbx = [];   // конфирматы и саморезы: пласть прилегает к соседу - головка на наружной пласти (сквозь склейку - дальше)
     for (const R of roots) R.traverse(o => { if (o.userData && (o.userData.sheet || (Array.isArray(o.userData.holes) && o.userData.holes.length))) pbx.push({ o, inv: o.matrixWorld.clone().invert(), lb: ordLocalBox(o) }); });
-    const sdn9 = [];   // 1.30.4: саморезы - оси (пара сквозных в двух деталях - один, головка - в большей детали)
+    const sdn9 = [], sol9 = new Map();   // 1.30.4: саморезы - оси (пара сквозных в двух деталях - один, головка - в большей детали); 1.31.63: формы деталей с вырезом
     const sArea = o => { const b = ordLocalBox(o), z = b.isEmpty() ? [0, 0, 0] : b.getSize(new V3()).toArray().sort((p9, q9) => q9 - p9); return z[0] * z[1]; };
     for (const f of H) {
       if (f.k !== 'conf' && f.k !== 'scr' && f.k !== 'scrm') continue;
       const sm9 = f.k === 'scrm';   // 1.30.4: метка - головка здесь, саморез сквозь деталь в соседа
-      const pr = sm9 ? f.cw.clone().addScaledVector(f.nw, -(f.th + 0.006)) : f.cw.clone().addScaledVector(f.nw, 0.006), q = pbx.find(z => z.o !== f.o && !z.lb.isEmpty() && z.lb.containsPoint(pr.clone().applyMatrix4(z.inv)));
+      const pr = sm9 ? f.cw.clone().addScaledVector(f.nw, -(f.th + 0.006)) : f.cw.clone().addScaledVector(f.nw, 0.006), q = pbx.find(z => z.o !== f.o && !z.lb.isEmpty() && z.lb.containsPoint(pr.clone().applyMatrix4(z.inv)) && (!hwIrr(z.o) || hwSolidIn(z.o, pr, sol9)));   // 1.31.63: у рамки - материалом
       if (!q) continue;
       if (f.k === 'conf' && hwBare(q.o)) continue;   // 1.31.12: деталь без присадки - просто лежит
       if (q.o.userData.fixOns && !f.o.userData.fixOns) continue;   // 1.31.33: к планке - только её саморезы
@@ -8425,6 +8431,37 @@ function hwHoles(P) {
   });
   return out;
 }
+// 1.31.63 (его 18:20 «…два конфирмата врезаются друг в друга и закручиваются в одно и то же отверстие с разных сторон»): сосед у пласти -
+// материалом: у детали с вырезом (рамка) или непрямоугольной коробка накрывает и то, чего у неё нет. Точка p (мир) в материале детали o:
+// лучи в три стороны, пересечений с её гранями нечётно - внутри (два луча из трёх); C - запас треугольников по деталям
+const HW_SOL_D = [new V3(0.5773, 0.5774, 0.5775).normalize(), new V3(-0.6213, 0.3112, 0.7193).normalize(), new V3(0.2071, -0.8611, 0.4642).normalize()];
+function hwIrr(o) { const sh = o && o.userData && o.userData.sheet; return !!(sh && ((Array.isArray(sh.inner) && sh.inner.length) || (Array.isArray(sh.loop) && sh.loop.length > 4))); }
+function hwSolidIn(o, p, C) {
+  let T = C && C.get(o);
+  if (!T) {
+    T = [];
+    o.updateMatrixWorld(true);
+    o.traverse(m => {
+      if (!m.isMesh || m.isLineSegments2 || (m.userData && (m.userData.ordLab || m.userData.hw || m.userData.hole))) return;
+      for (let z = m.parent; z && z !== o; z = z.parent) if (ordIsPart(z) || (z.userData && (z.userData.hw || z.userData.ordAtt))) return;
+      const g = m.geometry, pa = g && g.attributes && g.attributes.position;
+      if (!pa) return;
+      const ix = g.index, n = ix ? ix.count : pa.count;
+      for (let i = 0; i + 2 < n; i += 3) { const t = []; for (let k = 0; k < 3; k++) t.push(new V3().fromBufferAttribute(pa, ix ? ix.getX(i + k) : i + k).applyMatrix4(m.matrixWorld)); T.push(t); }
+    });
+    if (C) C.set(o, T);
+  }
+  if (!T.length) return true;   // формы нет - как коробкой
+  const q = new V3();
+  let inn = 0;
+  for (const d of HW_SOL_D) {
+    const ray = new THREE.Ray(p, d);
+    let n = 0;
+    for (const t of T) if (ray.intersectTriangle(t[0], t[1], t[2], false, q)) n++;
+    if (n % 2) inn++;
+  }
+  return inn >= 2;
+}
 // шаг, который ставит узел o (сам или предка)
 function hwStepOf(o) {
   for (let z = o; z; z = z.parent) { const i = ORD.st.findIndex(e => e.os.some(x => x.o === z)); if (i >= 0) return i; }
@@ -8591,13 +8628,13 @@ function hwBuild(roots, a9) {
     else if (e.k === 'd') x.o.traverse(z => { if (Array.isArray(z.userData.holes) && z.userData.holes.length) pbs.add(z); });
   }
   for (const R of ORD.nbR || []) R.traverse(o => { if (ordIsPart(o) || (Array.isArray(o.userData.holes) && o.userData.holes.length)) pbs.add(o); });   // 1.30.4: соседи всего изделия
-  const pbx = [...pbs].map(o => ({ o, inv: o.matrixWorld.clone().invert(), lb: ordLocalBox(o) }));
+  const pbx = [...pbs].map(o => ({ o, inv: o.matrixWorld.clone().invert(), lb: ordLocalBox(o) })), sol9 = new Map();   // 1.31.63: sol9 - формы деталей с вырезом
   const sdn = [], sArea = o => { const b = ordLocalBox(o), z = b.isEmpty() ? [0, 0, 0] : b.getSize(new V3()).toArray().sort((p9, q9) => q9 - p9); return z[0] * z[1]; };
   for (const f of H) {
     if (f.k !== 'conf' && f.k !== 'scr' && f.k !== 'scrm') continue;
     if (f.keku) continue;   // 1.31.3: шуруп Keku
     const sm9 = f.k === 'scrm';   // 1.30.4: метка самореза - головка здесь, саморез сквозь деталь в соседа
-    const pr = sm9 ? f.cw.clone().addScaledVector(f.nw, -(f.th + 0.006)) : f.cw.clone().addScaledVector(f.nw, 0.006), q = pbx.find(z => z.o !== f.o && !z.lb.isEmpty() && z.lb.containsPoint(pr.clone().applyMatrix4(z.inv)));
+    const pr = sm9 ? f.cw.clone().addScaledVector(f.nw, -(f.th + 0.006)) : f.cw.clone().addScaledVector(f.nw, 0.006), q = pbx.find(z => z.o !== f.o && !z.lb.isEmpty() && z.lb.containsPoint(pr.clone().applyMatrix4(z.inv)) && (!hwIrr(z.o) || hwSolidIn(z.o, pr, sol9)));   // 1.31.63: у рамки - материалом
     if (!q) continue;   // эта пласть ни к чему не прилегает - головка здесь, пара - с другой стороны
     if (f.k === 'conf' && hwBare(q.o)) continue;   // 1.31.12 (его 16:08): деталь без присадки (крышка 112) - просто лежит
     if (q.o.userData.fixOns && !f.o.userData.fixOns) continue;   // 1.31.33: к планке на саморезах - только её саморезы (сквозной конфирмата дна над ней - не в неё)
@@ -8606,7 +8643,7 @@ function hwBuild(roots, a9) {
     // 1.31.3 (его 12:00, 12:14): сквозное Ø4 «...4...thh...Hole» - стяжка с соседним модулем; внутри модуля - не саморез
     if (f.k === 'scr' && /\.\.\.4\.\.\.thh\.\.\.Hole$/i.test(String(f.nm || '')) && f.s !== -2 && qs9 !== -2) continue;
     const pr3 = sm9 ? f.cw.clone().addScaledVector(f.nw, -(f.th + 0.003)) : f.cw.clone().addScaledVector(f.nw, 0.003);
-    if (!q.lb.containsPoint(pr3.applyMatrix4(q.inv))) continue;   // 1.31.3: сосед - вплотную (до 3 мм), не через зазор
+    if (!q.lb.containsPoint(pr3.clone().applyMatrix4(q.inv)) || (hwIrr(q.o) && !hwSolidIn(q.o, pr3, sol9))) continue;   // 1.31.3: сосед - вплотную (до 3 мм), не через зазор; 1.31.63: у рамки - материалом
     const u = sm9 ? f.nw.clone().negate() : f.nw.clone();
     if ((f.s === -2 || hwStepOf(q.o) === -2) && !hwCrossOk(f, q.o, H, u, sm9 ? f.cw.clone().addScaledVector(u, f.th) : f.cw)) continue;   // 1.31.1: к соседу - с ответкой
     let Hd = sm9 ? f.cw.clone() : f.cw.clone().addScaledVector(u, -f.th), pass = f.th;   // в материал соседа; головка - на наружной пласти
