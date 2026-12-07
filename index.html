@@ -1019,6 +1019,13 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.73 (08.12): КОРОБ КРЕПИТСЯ К ЗАДНИМ СТЕНКАМ. Его 00:35 «Что за сквозные отверстия, в которых ничего нет?», 00:38 «А что,
+// короба никак не крепятся к уже собранному?». В 1.31.71 сквозное Ø8 «...thh...Resp Rastex» к эксцентрику другого изделия стало просто
+// отверстием - заодно с подиумом (к нему задние стенки не крепятся, его 23:52) и короба GR перестали крепиться к задним стенкам. Теперь закон
+// один для всех штоков к элементу: кто позже, тот заходит вдоль своих штоков; у него штоки разных направлений - остаются, где их больше,
+// прочие - просто отверстия (задняя стенка заходит вбок на 3 штока перегородки - 2 сквозных подиума под ней остаются отверстиями). Короб - отступив вбок на
+// вылет штоков, заходит ими в растексы задних стенок, растексы затягиваются (крупно). Штоки между поставленными изделиями (перегородка -
+// задние стенки) - на месте до конца сборки и в мини-модели (было - пропадали, когда изделие не сосед шага).
 // KTNium Viewer 1.31.72 (08.12): СВЯЗКИ. Его 00:02 «…в мини-модели была кнопка в лифте слева… будет выходить плашка, как со списком,
 // и там будет список наших связок… которые имеют в себе много деталей, от 2 и выше. И если связка как-то названа… будет её имя, а
 // напротив… двоеточие… и дальше будут идти капсулы с номерами, какие детали в этой связке. И каждая строчка должна быть как лифт
@@ -6352,7 +6359,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.72', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.73', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -7885,7 +7892,7 @@ function ordPpUi() {
 // «…в общей модели, в мини-модели тоже были нарисованы все вот эти фурнитуры, растексы, чтобы было так же, как там»: крепёж всех
 // изделий - как в собранном (правила пар - как в сборке, hwBuild); у каждой детали - по сетке на материал (мало вызовов отрисовки),
 // в размеры и коробки деталей не входит (hws); на время сборки снят (там свой), потом - на месте
-const HWS = { done: false, on: false, ms: [], tips: [] };
+const HWS = { done: false, on: false, ms: [], tips: [], px: [] };   // 1.31.73: px - штоки к элементу из другого изделия (не в коробках изделий)
 function hwStaticBuild() {
   if (HWS.done || !root || ORD.on || ORD.pick) return;
   HWS.done = true;
@@ -7951,6 +7958,28 @@ function hwStaticBuild() {
       b.g.userData.tip = hwNm(b);
       hid(b);
     }
+    // 1.31.73 (его 00:38 «А что, короба никак не крепятся к уже собранному?»): штоки к эксцентрикам другого изделия, где одно из двух -
+    // элемент (перегородка - задние стенки, короб GR - сквозными в задние стенки), - тоже, отдельными сетками (порядок сборки по коробкам
+    // изделий не меняется, ordChainOrder); что заходит не туда - просто отверстие (hwXDrop: подиум GR под задними стенками)
+    HWS.px = [];
+    try {
+      const it9 = roots.map(R => ({ P: R, el: ordIsPart(R) || ordPartWrap(R) }));
+      const prs = roots.length > 1 && it9.some(z => z.el) ? hwXPairs(it9) : [];
+      if (prs.length) {
+        if (!(ORD.pdrop && ORD.pdrop.K === K)) ordChainOrder();   // кто позже - по порядку «Всё изделие»
+        const dr9 = ORD.pdrop && ORD.pdrop.K === K ? ORD.pdrop.s : new Set(), byK = new Map(H.map(h => [hwHk(h), h]));
+        for (const q of prs) {
+          const kb = hwHk(q.b), b = byK.get(kb), c9 = byK.get(hwHk(q.c));
+          if (dr9.has(kb) || !b || !c9 || b.g) continue;
+          const mo = /MAORI/i.test(b.nm), vb9 = HW_VB.test(b.nm);
+          if (mo || vb9) continue;   // кронштейны и дюбели - в своём изделии (выше)
+          b.g = hwPut(b.o, hwMesh([[hwLoGeo('bolt', q.s + 0.0057), HW.steel]]), b.c, b.n);
+          b.g.userData.tip = hwNm(b);
+          hid(b);
+          HWS.px.push({ m: b.g, o: b.o, ra: it9[q.kb].P, rc: it9[q.kc].P });
+        }
+      }
+    } catch (er) { HWS.pxErr = String(er && er.message || er); }
     const DW = H.filter(h => h.k === 'dow'), ar9 = new Map();   // шканты - пары, в большей детали
     const area = o => { if (!ar9.has(o)) { const b = ordLocalBox(o), z = b.isEmpty() ? [0, 0, 0] : b.getSize(new V3()).toArray().sort((p, q) => q - p); ar9.set(o, z[0] * z[1]); } return ar9.get(o); };
     for (const a of DW) {
@@ -8000,9 +8029,14 @@ function hwStaticBuild() {
       hwPut(f.o, sg, f.o.worldToLocal(Hd.clone()), u.clone().negate().transformDirection(f.o.matrixWorld.clone().invert()));
       hid(f);
     }
-    const gs = ORD.hw;
+    const px9 = new Set(HWS.px.map(z => z.m)), gs = ORD.hw.filter(g => !px9.has(g));   // 1.31.73: штоки к элементу - не в общую сетку
     ORD.hw = keep;
     hwStaticMerge(gs);
+    for (const z of HWS.px) {   // 1.31.73: тап - название
+      z.m.updateMatrixWorld(true);
+      const b9 = new THREE.Box3().setFromObject(z.m);
+      if (!b9.isEmpty()) HWS.tips.push({ o: z.o, p: z.o.worldToLocal(b9.getCenter(new V3())), r: b9.getSize(new V3()).length() / 2, tip: z.m.userData.tip });
+    }
     for (const [o, z] of used) {   // тёмный круг отверстия - не под крепежом
       for (const c of [...o.children]) if (c.userData.hole && c.material === holeMat) { o.remove(c); c.geometry.dispose(); }
       addHoles(o, (q, hi) => q === o && z.has(hi), true);
@@ -8094,13 +8128,13 @@ function hwGeoPrep(geo, M, uv) {
   }
   return q;
 }
-function hwStaticOff() { if (!HWS.on) return; HWS.on = false; for (const z of HWS.ms) if (z.m.parent) z.m.parent.remove(z.m); }
+function hwStaticOff() { if (!HWS.on) return; HWS.on = false; for (const z of HWS.ms.concat(HWS.px)) if (z.m.parent) z.m.parent.remove(z.m); }   // 1.31.73: и px
 function hwStaticOn() {
   if (ORD.on || ORD.pick) return;
   if (!HWS.done) { hwStaticBuild(); return; }
   if (HWS.on) return;
   HWS.on = true;
-  for (const z of HWS.ms) if (!z.m.parent) z.o.add(z.m);
+  for (const z of HWS.ms.concat(HWS.px)) if (!z.m.parent) z.o.add(z.m);   // 1.31.73: и px
   dirty = true;
 }
 // ===== 1.24.0: ДЕТАЛЬ - СВОИМ ЭКРАНОМ (его 04.12 22:23) =====
@@ -8802,6 +8836,52 @@ function hwCrossOk(f, qo, H, u, P0) {
   }
   return ok;
 }
+// 1.31.73: ключ отверстия (деталь, номер, сторона - у сквозного две)
+function hwHk(h) { return h.o.uuid + '#' + h.hi + '#' + h.c.toArray().map(v => Math.round(v * 1e4)).join(','); }
+// 1.31.73 (его 00:38): штоки к эксцентрикам другого изделия, где одно из двух - элемент (отдельная деталь, склейка; модуль с модулем - не
+// пара, 1.18.0), - и в сквозных «...thh...». Пары - как в hwBuild: эксцентрик на оси штока в 6-60 мм (MAORI - от 2 мм), вбок до 15 мм,
+// ближний (и своего изделия). its9 - [{ P, el }]; ответ - [{ b, c, kb, kc, s }] (только пары между изделиями)
+function hwXPairs(its9) {
+  const Hb = [], Hc = [];
+  its9.forEach((z, k) => { for (const h of hwHoles(z.P)) { if (h.k === 'bolt') Hb.push([h, k]); else if (h.k === 'cam') Hc.push([h, k]); } });
+  const out = [];
+  for (const [b, kb] of Hb) {
+    const mo = /MAORI/i.test(b.nm);
+    let best = null, bl = 0.015, bs = 0;
+    for (const [c, kc] of Hc) {
+      if (c.o === b.o || (kc !== kb && !its9[kb].el && !its9[kc].el)) continue;
+      const v = c.cw.clone().sub(b.cw), s9 = v.dot(b.nw), lat = v.addScaledVector(b.nw, -s9).length();
+      if (s9 > (mo ? 0.002 : 0.006) && s9 < 0.06 && lat < bl) { bl = lat; best = [c, kc]; bs = s9; }
+    }
+    if (best && best[1] !== kb) out.push({ b, c: best[0], kb, kc: best[1], s: bs });
+  }
+  return out;
+}
+// 1.31.73 (его 23:52 «…законы пропишешь… Ошибку выдавать может только тогда, когда вообще никак не получается», 00:38): кто из двух
+// изделий позже (ix - место в порядке сборки), тот заходит вдоль штоков (эксцентрики у него - против штока, штоки - по штоку; MAORI, VB -
+// сверху); у него штоки разных направлений - остаются, где их больше (при равенстве - где глухих больше, потом - сверху вниз), прочие -
+// просто отверстия. Ответ - ключи снятых штоков (hwHk)
+function hwXDrop(its9) {
+  const by = new Map(), drop = new Set();
+  for (const q of hwXPairs(its9)) {
+    const A = its9[q.kb], B = its9[q.kc];
+    if (A.ix === undefined || B.ix === undefined || A.ix === B.ix) continue;
+    const mvC = B.ix > A.ix, km = mvC ? q.kc : q.kb;
+    const m = HW_TOP.test(q.b.nm) ? new V3(0, mvC ? -1 : 1, 0) : (mvC ? q.b.nw.clone().negate() : q.b.nw.clone());
+    const key = m.toArray().map(v => Math.round(v * 2)).join(',');
+    if (!by.has(km)) by.set(km, new Map());
+    const g = by.get(km).get(key) || { m, ps: [], bl: 0 };
+    g.ps.push(q);
+    if (!/thh/i.test(String(q.b.nm || ''))) g.bl++;
+    by.get(km).set(key, g);
+  }
+  for (const gm of by.values()) {
+    if (gm.size < 2) continue;
+    const gs = [...gm.values()].sort((g1, g2) => g2.ps.length - g1.ps.length || g2.bl - g1.bl || g1.m.y - g2.m.y);
+    for (const g of gs.slice(1)) for (const q of g.ps) drop.add(hwHk(q.b));
+  }
+  return drop;
+}
 // крепёж изделия: растексы и штоки - сразу на деталях; пары; шаги - направление посадки, повороты растексов, группы
 // конфирматов, крупные планы
 function hwBuild(roots, a9) {
@@ -8837,13 +8917,15 @@ function hwBuild(roots, a9) {
   const stPin = (a, b) => elR9 && ((a === -2 && b >= 0) || (b === -2 && a >= 0)) ? Math.max(a, b) : stOf(a, b);
   const pins = [];
   ORD.hwH = H;
+  const pd9 = ORD.pdrop && ORD.pdrop.K === K ? ORD.pdrop.s : null;   // 1.31.73: штоки к элементу, что заходят не туда (hwXDrop)
   for (const b of H) {
     if (b.k !== 'bolt') continue;
+    if (pd9 && pd9.has(hwHk(b))) continue;   // 1.31.73: просто отверстие (подиум GR под задней стенкой: она заходит вбок на штоки перегородки)
     const mo = /MAORI/i.test(b.nm);   // 1.19.1: кронштейн MAORI - гнездо полки в 2-6 мм от пласти
     const vb9 = HW_VB.test(b.nm);   // 1.31.9: дюбель VB - корпус полки в 10 мм от пласти, ось - в 8-9,5 мм над её нижней пластью
     let best = null, bl = 0.015, bs = 0;
     for (const c of H) {
-      if (c.k !== 'cam' || c.o === b.o || (rOf(c.o) !== rOf(b.o) && ((!elR(rOf(c.o)) && !elR(rOf(b.o))) || /thh/i.test(String(b.nm || ''))))) continue;   // 1.31.70: элемент - и с соседом; 1.31.71: шток соседа - в глухом (сквозное Ø8 - просто отверстие)
+      if (c.k !== 'cam' || c.o === b.o || (rOf(c.o) !== rOf(b.o) && !elR(rOf(c.o)) && !elR(rOf(b.o)))) continue;   // 1.31.70: элемент - и с соседом; 1.31.73: и сквозное «...thh...» (1.31.71 - просто отверстие: короб GR не крепился к задним стенкам)
       const v = c.cw.clone().sub(b.cw), s = v.dot(b.nw), lat = v.addScaledVector(b.nw, -s).length();
       if (s > (mo ? 0.002 : 0.006) && s < 0.06 && lat < bl) { bl = lat; best = c; bs = s; }
     }
@@ -11498,6 +11580,22 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
     const pl9 = ordChainDone(ch || stg).filter(o => !in9.has(o));
     const top9 = o => { for (let z = o; z; z = z.parent) if (pl9.includes(z)) return true; return false; };
     for (const z of HWS.ms) if (!z.m.parent && top9(z.o)) { z.o.add(z.m); ORD.hwsP.push(z); }
+    // 1.31.73: штоки между поставленными изделиями (элемент с изделием), что hwBuild не собрал (оба - не в этом шаге), - на месте (было -
+    // пропадали: перегородка - задние стенки GR, когда ставится короб)
+    const dn9 = new Set(ordChainDone(ch || stg));
+    for (const z of HWS.px) if (!z.m.parent && dn9.has(z.ra) && dn9.has(z.rc) && !(in9.has(z.ra) && in9.has(z.rc))) { z.o.add(z.m); ORD.hwsP.push(z); }
+  }
+  // 1.31.73 (его 00:38): модуль на штоках к элементу (короб GR - сквозными штоками в растексы задних стенок) - к месту, отступив на вылет
+  // штоков, и вдоль них на место (было - прямо на место: штоки шли сквозь торец стенки); в стену комнаты - не отступает
+  if (!free && !wrapEl && !fac9 && mi.dir && mi.pins && mi.pins.length) {
+    md.pre = mi.dir.clone().multiplyScalar(-(mi.clr || 0.048));
+    for (const pl of ORD.pl) {
+      if (pl.A || md.pre.lengthSq() === 0) continue;
+      const b9 = bb.clone().translate(md.pre);
+      const mn = Math.min(...ORD_CN.map(f => new V3(f[0] ? b9.max.x : b9.min.x, f[1] ? b9.max.y : b9.min.y, f[2] ? b9.max.z : b9.min.z).sub(pl.P).dot(pl.N)));
+      if (mn >= -0.001) continue;
+      md.pre.multiplyScalar(Math.max(0, 1 - (-mn) / Math.max(1e-6, -md.pre.dot(pl.N))));
+    }
   }
   // 1.31.7: ящики изделия (шаги «d» всех модулей) - заслон крупного плана выдвигается, а не прячется
   ORD.drwSet = new Set(); ORD.blkD = new Map(); ORD.blkH = new Set(); ORD.blkK = new Set(); ORD.blkW = null;
@@ -13808,7 +13906,13 @@ function ordIlPlan(its, a9, tg, sup) {
 }
 // порядок: снизу (низ модуля, ряд - 3 см), слева направо; раньше - то, на чём модуль стоит (верх под его низом, в плане вместе), и тот,
 // чей путь на место (спереди, вдоль a9, 3 м) прошёл бы сквозь другой (коробки деталей и прочих сеток); круг - снизу, слева
+// 1.31.73: штоки к элементу из другого изделия (крепёж мини-модели, HWS.px) - не в коробках изделий: порядок по ним не меняется
 function ordChainOrder() {
+  const x9 = HWS.px.filter(z => z.m.parent);
+  for (const z of x9) z.m.parent.remove(z.m);
+  try { return ordChainOrder0(); } finally { for (const z of x9) z.o.add(z.m); }
+}
+function ordChainOrder0() {
   if (!root) return null;
   root.updateMatrixWorld(true);
   const its = [];
@@ -14036,6 +14140,10 @@ function ordChainOrder() {
       r9.fix = iA > iB ? 'mod' : (ps.length && ps.every(o9 => dfs.some(z => z[0] === o9 && z[2] === er.pid)) ? 'part' : null);
     }
   }
+  // 1.31.73 (его 00:38): штоки к элементу - кто позже, тот заходит вдоль них; разных направлений - где их больше, прочие - просто
+  // отверстия (hwXDrop; для hwBuild и мини-модели)
+  { const ix9 = new Map(ord9.map((D, i) => [D.pid, i]));
+    ORD.pdrop = { K, s: hwXDrop(its.map(z => ({ P: z.P, el: ordIsPart(z.P) || z.wrap, ix: ix9.get(z.D.pid) }))) }; }
   return { L: ord9, a9, top: tops, pz: pzs, ceY, dfs, errs, arr: its.filter(z => z.arr >= 0).map(z => [z.D.pid, z.arr, z.arrL, z.arrM === undefined ? 63 : z.arrM]), ilMs: ILP.IL.ms };   // 1.31.56: сцепки
 }
 // 1.30.1 (его 03:13 «…Все доборы всегда в конце», «То что на магнитах всегда в конце»): добор и то, что на магнитах, - все детали
