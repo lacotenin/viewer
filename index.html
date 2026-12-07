@@ -559,6 +559,17 @@ html, body { color: var(--nf); }
   background: var(--lgf); box-shadow: inset 0 0 0 1px var(--nl); }
 #rp .rb button.fz svg { width: 22px; height: 22px; display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; pointer-events: none; }
 #rp .rb button.fz.off { opacity: .4; }
+/* 1.31.59 (его 07.12 17:03): кнопка «Раскрой» после количества у строки LED профиля; плашка карты раскроя - поверх списка */
+#rp .rl .r .ctb { flex: none; height: calc(27px * var(--rpk, 1)); padding: 0 calc(12px * var(--rpk, 1)); border: 0; border-radius: 999px;
+  font: inherit; font-size: calc(13px * var(--rpk, 1)); font-weight: 600; color: #fff; background: var(--lgo); cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#rp .rl .r .ctb:active { transform: scale(.95); }
+#ct.pn { z-index: 7; background: var(--np); box-shadow: inset 0 0 0 1px var(--nl), 0 18px 44px rgba(0,0,0,.55); }
+#ct .ph .cc { flex: none; height: 32px; margin: -6px 0; padding: 0 15px; border: 0; border-radius: 16px; font: inherit; font-size: 14px;
+  font-weight: 600; color: #fff; background: var(--lgo); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#ct .ph .cc:active { transform: scale(.96); }
+#ct .cw { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+#ct .cw canvas { display: block; }
 #rp .rl h5 { font-size: calc(12px * var(--rpk, 1)); }
 #rp .rl .r { font-size: calc(15px * var(--rpk, 1)); gap: calc(12px * var(--rpk, 1)); }
 #rp .re { font-size: calc(15px * var(--rpk, 1)); }
@@ -877,6 +888,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="fc" class="gl"></div>
 <div id="sh"></div>
 <div id="rp" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div><div class="rb"><button type="button" class="fz" data-z="1" aria-label="A+"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button><button type="button" class="fz" data-z="-1" aria-label="A-"><svg viewBox="0 0 24 24"><path d="M5.5 12h13"/></svg></button><button type="button" data-w="list"></button></div><div class="pk"></div></div>
+<div id="ct" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="cc" type="button"></button><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="cw"><canvas></canvas></div><div class="pk"></div></div>
 <div id="ns" class="pn"><div class="ph"><i class="gr"></i><i class="tx"></i><b></b><span></span><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="dt"></div><div class="nv"><div class="nr"></div></div></div>
 <div id="cmt" class="gl"></div>
 <button id="cmb" class="fb" type="button" aria-label="Comment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -942,6 +954,23 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.59 (07.12): КАРТА РАСКРОЯ LED ПРОФИЛЯ; ВЕРСИИ - НОМЕРАМИ. Его 17:03 «Мне нужна карта раскроя профилей под LED…
+// в списке, там где профиль… после количества должна быть кнопка, которая называется «Раскрой». Ты нажимаешь туда, и выходит такая
+// плашка отдельная, и там должен быть нарисован хлыст горизонтально. Точнее, все хлысты… не сильно яркого цвета… Сверху должно быть
+// написано посередине хлыст 2 метра. В скобках рез 3 миллиметра… куски… каким-то цветом… над этими кусками по их центру… номер
+// детали… в капсуле», 17:04 «…справа сверху должна быть кнопка «Копировать»… Пускай это будет PDF А4. Чтобы кому надо, они смогли
+// распечатать…»: у строки LED профиля хлыстами в списке - кнопка «Раскрой»; плашка - хлысты отмеченных изделий (раскладка отчёта
+// SketchUp, Report 1.9.14), куски - цветом, номер детали куска - капсулой над серединой (тесно - выше, с чёрточкой к куску); сверху
+// посередине «Хлыст 2 м (рез 3 мм)»; «Копировать» - PDF A4: на телефоне - меню «Поделиться» (там Копировать, Печать, Файлы,
+// WhatsApp), на ПК - PDF скачивается, картинка - в буфер обмена. Его 17:25 «…там, где у нас идут версии файлов, чтобы в скобках было
+// не время, а 1, 2, 3, 4»: версия в списке - «Имя (3)», номер по порядку выгрузки (первая - 1, свежая - наибольший).
+// СБОРКА: ОПОРЫ И ПОДПЯТНИКИ - В КОНЦЕ СЕКЦИИ; ШТОК И РАСЧЁСКА. Его 17:11 «…в горение, каким образом деталь 2 туда зашла?», 17:22
+// «…Опоры, подпятники… Научи плагин, чтобы он понимал слово опоры… это все в конце ставилось. В конце секции, которая несет эти
+// подпятники… плагин будет думать, что подпятник прорезает», «Конечно, исправляй»: «подпятник» - тоже опора (и нарисованный в группе
+// детали): шагом опор, последним в модуле; без отверстия Ø10 - своей формой, снизу, модуль - рентгеном. Растекс у сцепленной
+// (расчёска): если ей по штоку не сесть - она раньше, деталь со штоками - после, по штоку (MAXIMUM-GR Низ: поперечины, 299, 297, рёбра
+// 2-7 сверху, полоса 298 сзади штоками в торцы рёбер, 215, подпятники; было - 298 первой, рёбра опускались сквозь её штоки).
+// Крупные планы стяжки: луч по рёбрам без камеры падал (К ШКАФ ПРИХ, 400+ ошибок за сборку модуля) - у луча камера.
 // KTNium Viewer 1.31.58 (07.12): В СПИСКЕ - ПОГОНАЖ «(см)»; НЕВИДИМКА - м². Его 15:43 «…в мини-модели, в списке, там нету всей фурнитуры,
 // которая должна быть. И всех названий, там в скобках, все, что там написано у меня… надо обновить эти ссылки, чтобы закупщик мог закупить
 // все»: в списке (кнопка «Отчёт») не было раздела погонажа «(см)» - профилей и ленты подсветки, валов TIP-ON: раздел появился в отчёте
@@ -4768,7 +4797,7 @@ function rpGroups(d) {
     const cols = (d.kits || []).filter(k => k.kind === kind).sort((a, b) => rpCmp(a.name, b.name)).map(k => {
       const vals = {};
       Object.keys(k.by || {}).forEach(p => { vals[p] = k.pair ? k.by[p] / 2 : k.by[p]; });
-      return { name: k.name, label: kind === 'hinge' && RU ? rpRuHinge(k.name) : undefined, vals };
+      return { name: k.name, label: kind === 'hinge' && RU ? rpRuHinge(k.name) : undefined, vals, cut: k.cut && Array.isArray(k.cut.rods) ? k.cut : null };   // 1.31.59: cut - раскрой LED профиля
     });
     out.push({ id: kind, title: RPU.g[kind], unit, cols });
   };
@@ -4950,7 +4979,7 @@ function rpListRows() {
         // 1.31.58: погонаж в метрах (имя кончается на «, м») - «имя - 33,5 м»; хлыстами - «имя 2000 - 12 шт.»
         const lm9 = id === 'linear' ? /^(.*\S)\s*,\s*(?:м|m)\s*$/.exec(nm) : null;
         if (lm9) fit.push({ b: 'f', t: rpJoin('f', lm9[1], tc.t + ' ' + (RU ? 'м' : 'm')) });
-        else fit.push({ b: 'f', t: rpJoin('f', nm, tc.t + ' ' + (id === 'runner' ? U.sets : U.pcs)) });
+        else fit.push({ b: 'f', t: rpJoin('f', nm, tc.t + ' ' + (id === 'runner' ? U.sets : U.pcs)), cut: id === 'linear' ? x.c.cut : null });   // 1.31.59
       }
     });
   });
@@ -4965,7 +4994,7 @@ function rpListModel() {   // строки списка с правками ок
     let k = b + ':' + sp[0];
     seen[k] = (seen[k] || 0) + 1;
     if (seen[k] > 1) k += '#' + seen[k];
-    M[b].push({ n: rpHas(L.name, k) ? String(L.name[k]) : sp[0], d: rpHas(L.val, k) ? String(L.val[k]) : sp[1], on: !rpHas(L.off, k) });
+    M[b].push({ n: rpHas(L.name, k) ? String(L.name[k]) : sp[0], d: rpHas(L.val, k) ? String(L.val[k]) : sp[1], on: !rpHas(L.off, k), cut: r.cut || null });   // 1.31.59: cut
   });
   return M;
 }
@@ -4988,18 +5017,24 @@ function rpOpen() {
   // 1.9.2: сразу список (таблицы нет): разделы, как в окне List отчёта, — отмеченные строки, имя — слева, данные — справа
   const M = rpListModel();
   let h = '';
+  RPC = [];   // 1.31.59: строки с раскроем LED профиля
   [['m', RU ? 'Материалы' : 'Materials'], ['f', RU ? 'Комплектующие' : 'Fittings']].forEach(([b, t]) => {
     const rs = M[b].filter(r => r.on && (r.n || r.d));
     if (!rs.length) return;
-    h += '<h5>' + htm(t) + '</h5>' + rs.map(r => '<div class="r"><span>' + htm(r.n) + '</span><b>' + htm(r.d) + '</b></div>').join('');
+    h += '<h5>' + htm(t) + '</h5>' + rs.map(r => {
+      let cb = '';
+      if (r.cut && ctRods(r.cut).length) { RPC.push({ n: r.n, cut: r.cut }); cb = '<button class="ctb" type="button" data-c="' + (RPC.length - 1) + '">' + htm(CTU.btn) + '</button>'; }
+      return '<div class="r"><span>' + htm(r.n) + '</span><b>' + htm(r.d) + '</b>' + cb + '</div>';
+    }).join('');
   });
   rpEl.querySelector('.rw').innerHTML = h ? '<div class="rl">' + h + '</div>' : '<div class="re">' + htm(RPU.empty) + '</div>';
+  rpEl.querySelectorAll('.rl .ctb').forEach(b9 => b9.addEventListener('click', e9 => { e9.stopPropagation(); ctOpen(+b9.getAttribute('data-c')); }));
   rpEl.querySelector('.rb button[data-w]').textContent = RU ? 'Копировать' : 'Copy';
   rpFsSet(rpFs);
   pnOpen(rpEl);
   rpBtn.classList.add('on');
 }
-function rpClose(now) { pnClose(rpEl, now); rpBtn.classList.remove('on'); }
+function rpClose(now) { if (pnIsOn(ctEl)) ctClose(now); pnClose(rpEl, now); rpBtn.classList.remove('on'); }   // 1.31.59: и раскрой профиля
 async function rpCopy(what) {
   if (!RST) return;
   const title = (K.report && K.report.model) || document.title;
@@ -5044,6 +5079,296 @@ function pnX(el, fn) {
 }
 pnX(rpEl, () => rpClose());
 window.addEventListener('resize', () => { if (pnIsOn(rpEl)) rpEl.style.top = ($('bar').getBoundingClientRect().bottom + 8) + 'px'; });
+// =====================================================================================================================
+// 1.31.59 (его 07.12 17:03 «Мне нужна карта раскроя профилей под LED… в списке, там где профиль… после количества должна быть кнопка,
+// которая называется «Раскрой». Ты нажимаешь туда, и выходит такая плашка отдельная… все хлысты должны быть нарисованы горизонтально…
+// не сильно яркого цвета. Просто определение. Сверху должно быть написано посередине хлыст 2 метра. В скобках рез 3 миллиметра… на этих
+// хлыстах должны быть показаны каким-то цветом куски… над этими кусками по их центру должно быть написано номер детали… в капсуле»,
+// 17:04 «…справа сверху должна быть кнопка «Копировать»… может быть… PDF лучше… Пускай это будет PDF А4. Чтобы кому надо, они смогли
+// распечатать и посмотреть… несколько заказов, несколько изделий разных с одним и тем же профилем… сопоставить остатки»): КАРТА
+// РАСКРОЯ LED ПРОФИЛЯ. Раскладка - из отчёта SketchUp (Report 1.9.14: у строки LED профиля хлыстами cut - хлыст st и рез kf в мм,
+// хлысты по изделиям с кусками [длина, номер детали], той же раскладкой, что считает хлысты). Хлысты - отмеченных в списке изделий;
+// изделий несколько - над хлыстами каждого его имя. Кусок - цветом на хлысте, номер детали - капсулой над серединой куска; капсулы
+// тесно - следующая выше, с чёрточкой к своему куску. «Копировать» - PDF A4 книжный (модель, профиль, хлыст и рез, хлысты сверху вниз;
+// не влезли - следующая страница): на телефоне - меню «Поделиться» (Копировать, Печать, Сохранить в Файлы, WhatsApp…), на ПК - файл
+// PDF скачивается, а картинка - в буфер обмена (вставляется картинкой).
+const ctEl = $('ct');
+const CTU = RU ? { btn: 'Раскрой', copy: 'Копировать', rod: 'Хлыст', kerf: 'рез', m: 'м', mm: 'мм', file: 'Раскрой', pg: 'стр.',
+  pdf: 'PDF сохранён', okp: 'Картинка скопирована, PDF сохранён', no: 'Не получилось' }
+  : { btn: 'Cut plan', copy: 'Copy', rod: 'Rod', kerf: 'kerf', m: 'm', mm: 'mm', file: 'Cut plan', pg: 'p.',
+  pdf: 'PDF saved', okp: 'Picture copied, PDF saved', no: 'Failed' };
+let CT = null, RPC = [];
+const CT_DARK = { rod: '#3a3a3a', rodL: '#565656', pc: '#6c98a3', pcL: '#4f7883', pill: '#262626', pillL: '#6c98a3', pillT: '#f8f2ec', tx: '#f8f2ec', mut: '#a4a09d' };
+const CT_LITE = { rod: '#ededed', rodL: '#b4b4b4', pc: '#86b0ba', pcL: '#4f7883', pill: '#ffffff', pillL: '#4f7883', pillT: '#1c1c1e', tx: '#1c1c1e', mut: '#6c6c70' };
+const ctNum = (v, d) => String(+(+v).toFixed(d)).replace('.', RU ? ',' : '.');
+const ctHead = c => CTU.rod + ' ' + ctNum((+c.st || 0) / 1000, 3) + ' ' + CTU.m + ((+c.kf || 0) > 0 ? ' (' + CTU.kerf + ' ' + ctNum(+c.kf, 1) + ' ' + CTU.mm + ')' : '');
+function ctRods(cut) {   // хлысты отмеченных в списке изделий
+  return (cut && cut.rods || []).filter(r => r && (r.pc || []).length && rpShown(rpRkey(r.p)) && rpTicked(rpRkey(r.p)));
+}
+// раскладка хлыстов: S - размеры (x0 - слева, W - длина хлыста, ph - капсула, fs - шрифт номера, rh - хлыст, g - зазор капсул,
+// rg - между хлыстами, lh - строка изделия, lw - линия); у каждого хлыста - капсулы {x, w, cx, n, pw, px, l (ряд над хлыстом)}
+function ctLay(ctx, c, rods, S) {
+  const st = Math.max(1, +c.st || 1), kf = Math.max(0, +c.kf || 0), many = new Set(rods.map(r => r.p)).size > 1;
+  const out = [];
+  let lastP = null;
+  ctx.font = '600 ' + S.fs.toFixed(1) + 'px ' + NS_FONT;
+  rods.forEach(r => {
+    const it = { prod: many && r.p !== lastP ? rpProdLabel(r.p) : null, pills: [], lv: 1 };
+    lastP = r.p;
+    let off = 0;
+    const lvR = [];
+    (r.pc || []).forEach(q => {
+      const len = Math.max(0, +q[0] || 0), n = q[1] == null || String(q[1]).trim() === '' ? '?' : String(q[1]);
+      const x = S.x0 + Math.min(st, off) / st * S.W, w = Math.max(S.lw, Math.min(st - Math.min(st, off), len) / st * S.W), cx = x + w / 2;
+      const pw = Math.max(S.ph * 1.3, ctx.measureText(n).width + S.ph * 0.95);
+      const px = Math.max(S.x0, Math.min(S.x0 + S.W - pw, cx - pw / 2));
+      let l = 0;
+      while (l < lvR.length && px < lvR[l] + S.g) l++;
+      lvR[l] = px + pw;
+      it.pills.push({ x, w, cx, n, pw, px, l });
+      off += len + kf;
+    });
+    it.lv = Math.max(1, lvR.length);
+    it.h = (it.prod ? S.lh : 0) + it.lv * (S.ph + S.g) + S.rh + S.rg;
+    out.push(it);
+  });
+  return out;
+}
+function ctRR(ctx, x, y, w, h, r) {
+  r = Math.min(r, h / 2, w / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function ctPaint(ctx, L, S, T, y, from, to) {   // хлысты L[from..to) с высоты y; T - цвета; ответ - высота после них
+  for (let i = from; i < to; i++) {
+    const it = L[i];
+    if (it.prod) {
+      ctx.fillStyle = T.mut; ctx.font = '600 ' + S.fs.toFixed(1) + 'px ' + NS_FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(it.prod, S.x0, y + S.lh * 0.7);
+      y += S.lh;
+    }
+    const ry = y + it.lv * (S.ph + S.g);
+    ctRR(ctx, S.x0, ry, S.W, S.rh, S.rh * 0.2);
+    ctx.fillStyle = T.rod; ctx.fill();
+    ctx.lineWidth = S.lw; ctx.strokeStyle = T.rodL; ctx.stroke();
+    it.pills.forEach(p => {   // кусок: между соседними - щель в линию
+      const g = Math.min(S.lw, p.w * 0.25);
+      ctx.fillStyle = T.pc;
+      ctx.fillRect(p.x + g / 2, ry + S.lw / 2, Math.max(S.lw / 2, p.w - g), S.rh - S.lw);
+      ctx.lineWidth = S.lw; ctx.strokeStyle = T.pcL;
+      ctx.strokeRect(p.x + g / 2, ry + S.lw / 2, Math.max(S.lw / 2, p.w - g), S.rh - S.lw);
+    });
+    ctx.lineWidth = S.lw; ctx.strokeStyle = T.mut;
+    it.pills.forEach(p => {   // капсула выше первого ряда - чёрточка к середине куска
+      if (!p.l) return;
+      ctx.beginPath(); ctx.moveTo(p.cx, ry); ctx.lineTo(p.cx, ry - S.g - p.l * (S.ph + S.g)); ctx.stroke();
+    });
+    ctx.font = '600 ' + S.fs.toFixed(1) + 'px ' + NS_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    it.pills.forEach(p => {
+      const py = ry - S.g - S.ph - p.l * (S.ph + S.g);
+      nsPill(ctx, p.px, py, p.pw, S.ph);
+      ctx.fillStyle = T.pill; ctx.fill();
+      ctx.lineWidth = S.lw * 1.3; ctx.strokeStyle = T.pillL; ctx.stroke();
+      ctx.fillStyle = T.pillT; ctx.fillText(p.n, p.px + p.pw / 2, py + S.ph * 0.54);
+    });
+    y = ry + S.rh + S.rg;
+  }
+  return y;
+}
+const ctSc = k => ({ x0: 16 * k, W: 0, ph: 19 * k, fs: 12.5 * k, rh: 14 * k, g: 4 * k, rg: 17 * k, lh: 21 * k, lw: Math.max(1, k) });
+function ctDraw() {
+  if (!CT || !pnIsOn(ctEl)) return;
+  const cw = ctEl.querySelector('.cw'), cv = cw.querySelector('canvas'), W = cw.clientWidth;
+  if (!(W > 60)) return;
+  const q = Math.min(3, (window.devicePixelRatio || 1) * 1.5), ctx = cv.getContext('2d'), S = ctSc(1);
+  S.W = W - 2 * S.x0;
+  const L = ctLay(ctx, CT.c, CT.rods, S), TH = 46;
+  const H = Math.ceil(L.reduce((a, it) => a + it.h, TH) + 6);
+  cv.width = Math.round(W * q);
+  cv.height = Math.round(H * q);
+  cv.style.width = W + 'px';
+  cv.style.height = H + 'px';
+  ctx.setTransform(q, 0, 0, q, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = CT_DARK.tx; ctx.font = '600 17px ' + NS_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(ctHead(CT.c), W / 2, 26);   // сверху посередине: «Хлыст 2 м (рез 3 мм)»
+  ctPaint(ctx, L, S, CT_DARK, TH, 0, L.length);
+}
+function ctOpen(i) {
+  const r = RPC[i];
+  if (!r || !r.cut) return;
+  const rods = ctRods(r.cut);
+  if (!rods.length) return;
+  CT = { n: r.n, c: r.cut, rods };
+  ctEl.querySelector('.ph b').textContent = r.n;
+  ctEl.querySelector('.ph .cc').textContent = CTU.copy;
+  const cw = ctEl.querySelector('.cw'), cv = cw.querySelector('canvas');
+  if (cv._pz) { cv._pz.s = 1; cv._pz.tx = cv._pz.ty = 0; cv.style.transform = ''; cw.style.overflow = ''; }
+  pnOpen(ctEl);
+  cw.scrollTop = 0;
+  ctDraw();
+}
+function ctClose(now) { pnClose(ctEl, now); }
+// строки текста по ширине (длинное слово, адрес - по буквам); не больше max строк
+function ctWrap(ctx, t, w, max) {
+  const out = [];
+  let cur = '';
+  const push = x => { if (out.length < max) out.push(x); };
+  String(t || '').split(/\s+/).filter(Boolean).forEach(wd => {
+    const tr = cur ? cur + ' ' + wd : wd;
+    if (ctx.measureText(tr).width <= w) { cur = tr; return; }
+    if (cur) { push(cur); cur = ''; }
+    while (ctx.measureText(wd).width > w && wd.length > 1) {
+      let k = wd.length - 1;
+      while (k > 1 && ctx.measureText(wd.slice(0, k)).width > w) k--;
+      push(wd.slice(0, k));
+      wd = wd.slice(k);
+    }
+    cur = wd;
+  });
+  if (cur) push(cur);
+  return out;
+}
+// страницы A4 книжные (200 точек на дюйм): шапка - модель, профиль, «Хлыст 2 м (рез 3 мм)»; хлысты - сколько влезет; ответ - холсты
+function ctPages() {
+  const DPI = 200, mm = DPI / 25.4, PW = Math.round(210 * mm), PH = Math.round(297 * mm);
+  const S = { x0: 15 * mm, W: PW - 30 * mm, ph: 6.2 * mm, fs: 4.2 * mm, rh: 5 * mm, g: 1.2 * mm, rg: 6 * mm, lh: 7 * mm, lw: Math.max(1, 0.22 * mm) };
+  const m0 = document.createElement('canvas').getContext('2d');
+  const L = ctLay(m0, CT.c, CT.rods, S);
+  const model = String((K.report && K.report.model) || verName() || '').trim();
+  m0.font = '600 ' + (4.4 * mm).toFixed(1) + 'px ' + NS_FONT;
+  const nl = ctWrap(m0, CT.n, S.W, 3);
+  const top = 14 * mm, bot = PH - 14 * mm;
+  const hH = (model ? 6 * mm : 0) + nl.length * 6.4 * mm + 9 * mm + 3 * mm;   // высота шапки
+  const pg = [];
+  let i = 0;
+  while (i < L.length) {
+    let j = i, h = top + hH;
+    while (j < L.length && (j === i || h + L[j].h <= bot - 6 * mm)) { h += L[j].h; j++; }
+    pg.push([i, j]);
+    i = j;
+  }
+  return pg.map(([a, b], k) => {
+    const cv = document.createElement('canvas');
+    cv.width = PW; cv.height = PH;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, PW, PH);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    let y = top;
+    if (model) { ctx.fillStyle = CT_LITE.mut; ctx.font = '600 ' + (3.4 * mm).toFixed(1) + 'px ' + NS_FONT; ctx.fillText(model, PW / 2, y + 3.6 * mm); y += 6 * mm; }
+    ctx.fillStyle = CT_LITE.tx; ctx.font = '600 ' + (4.4 * mm).toFixed(1) + 'px ' + NS_FONT;
+    nl.forEach(t => { ctx.fillText(t, PW / 2, y + 4.8 * mm); y += 6.4 * mm; });
+    ctx.font = '600 ' + (5.2 * mm).toFixed(1) + 'px ' + NS_FONT;
+    ctx.fillText(ctHead(CT.c), PW / 2, y + 6.6 * mm);
+    y += 9 * mm + 3 * mm;
+    ctPaint(ctx, L, S, CT_LITE, y, a, b);
+    if (pg.length > 1) { ctx.fillStyle = CT_LITE.mut; ctx.font = (3 * mm).toFixed(1) + 'px ' + NS_FONT; ctx.textAlign = 'center'; ctx.fillText(CTU.pg + ' ' + (k + 1) + ' / ' + pg.length, PW / 2, PH - 8 * mm); }
+    return cv;
+  });
+}
+// картинка для буфера: те же хлысты светлыми, по ширине 1600 точек, одной картинкой
+function ctPic() {
+  const W = 1600, k = W / 390, S = ctSc(k);
+  S.W = W - 2 * S.x0;
+  const m0 = document.createElement('canvas').getContext('2d');
+  const L = ctLay(m0, CT.c, CT.rods, S), TH = 46 * k;
+  const H = Math.ceil(L.reduce((a, it) => a + it.h, TH) + 6 * k);
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = CT_LITE.tx; ctx.font = '600 ' + (17 * k).toFixed(1) + 'px ' + NS_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(ctHead(CT.c), W / 2, 26 * k);
+  ctPaint(ctx, L, S, CT_LITE, TH, 0, L.length);
+  return cv;
+}
+// PDF из страниц JPEG (DCTDecode): страница A4 - 595,28 × 841,89 пт, картинка - на всю страницу
+function ctPdf(cvs, title) {
+  const enc = new TextEncoder(), parts = [], offs = [];
+  let len = 0;
+  const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, f) => { offs[n] = len; put(n + ' 0 obj\n'); f(); put('\nendobj\n'); };
+  const N = cvs.length, W = '595.28', H = '841.89';
+  put('%PDF-1.4\n');
+  put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obj(1, () => put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => put('<< /Type /Pages /Count ' + N + ' /Kids [' + cvs.map((_, i) => (3 + i * 3) + ' 0 R').join(' ') + '] >>'));
+  cvs.forEach((cv, i) => {
+    const p = 3 + i * 3, b64 = cv.toDataURL('image/jpeg', 0.9).split(',')[1], bin = atob(b64), jb = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) jb[k] = bin.charCodeAt(k);
+    obj(p, () => put('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /XObject << /I' + i + ' ' + (p + 1) + ' 0 R >> >> /Contents ' + (p + 2) + ' 0 R >>'));
+    obj(p + 1, () => { put('<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jb.length + ' >>\nstream\n'); put(jb); put('\nendstream'); });
+    const cs = 'q ' + W + ' 0 0 ' + H + ' 0 0 cm /I' + i + ' Do Q';
+    obj(p + 2, () => put('<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream'));
+  });
+  const ni = 3 + N * 3;
+  let hx = 'FEFF';
+  for (let k = 0; k < title.length; k++) hx += title.charCodeAt(k).toString(16).toUpperCase().padStart(4, '0');
+  obj(ni, () => put('<< /Title <' + hx + '> /Producer (KTNium Viewer) >>'));
+  const xo = len, sz = ni + 1;
+  let xr = 'xref\n0 ' + sz + '\n0000000000 65535 f \n';
+  for (let k = 1; k < sz; k++) xr += String(offs[k]).padStart(10, '0') + ' 00000 n \n';
+  put(xr + 'trailer\n<< /Size ' + sz + ' /Root 1 0 R /Info ' + ni + ' 0 R >>\nstartxref\n' + xo + '\n%%EOF\n');
+  const out = new Uint8Array(len);
+  let o = 0;
+  parts.forEach(b => { out.set(b, o); o += b.length; });
+  return out;
+}
+function ctFile() {
+  let nm = String(CT.n || '').replace(/https?:\/\/\S+/gi, ' ');
+  try { nm = nm.replace(/[^\p{L}\p{N} ._()-]+/gu, ' '); } catch (e) { nm = nm.replace(/[\\/:*?"<>|#&%'`~^]+/g, ' '); }
+  nm = nm.replace(/\s+/g, ' ').trim().slice(0, 60).trim();
+  return CTU.file + ' ' + (nm || 'LED') + '.pdf';
+}
+async function ctCopy() {
+  if (!CT) return;
+  let pdf, name;
+  try { name = ctFile(); pdf = ctPdf(ctPages(), name.replace(/\.pdf$/i, '') + (K.report && K.report.model ? ' - ' + K.report.model : '')); }
+  catch (e) { pnToast(ctEl, CTU.no); return; }
+  let file = null;
+  try { file = new File([pdf], name, { type: 'application/pdf' }); } catch (e) { file = null; }
+  const touch = (navigator.maxTouchPoints || 0) > 0 && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  if (file && touch && navigator.share && navigator.canShare) {   // телефон: меню «Поделиться» - Копировать, Печать, Файлы, WhatsApp…
+    let ok = false;
+    try { ok = navigator.canShare({ files: [file] }); } catch (e) { ok = false; }
+    if (ok) {
+      try { await navigator.share({ files: [file], title: name.replace(/\.pdf$/i, '') }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+  }
+  let pic = false;   // ПК: картинка - в буфер обмена, PDF - скачать
+  try {
+    if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem && window.isSecureContext) {
+      const cv = ctPic();
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': new Promise(res => cv.toBlob(res, 'image/png')) })]);
+      pic = true;
+    }
+  } catch (e) { pic = false; }
+  try {
+    const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' })), a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    pnToast(ctEl, pic ? CTU.okp : CTU.pdf);
+  } catch (e) { pnToast(ctEl, CTU.no); }
+}
+ctEl.querySelector('.ph .cc').addEventListener('click', e => { e.stopPropagation(); ctCopy(); });
+pnTouch(ctEl, { sc: () => ctEl.querySelector('.cw'), zc: () => { const w = ctEl.querySelector('.cw'); return [w, w && w.querySelector('canvas')]; }, close: () => ctClose() });   // как фото: щипок, двойной тап
+pnX(ctEl, () => ctClose());
+window.addEventListener('resize', () => { if (pnIsOn(ctEl)) { ctEl.style.top = ($('bar').getBoundingClientRect().bottom + 8) + 'px'; ctDraw(); } });
+try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (CT && pnIsOn(ctEl)) ctDraw(); }); } catch (e) { /* без шрифта - как есть */ }
+window.__ct = () => (CT && pnIsOn(ctEl) ? { n: CT.n, head: ctHead(CT.c), rods: CT.rods.map(r => r.pc.map(q => q[1] + ':' + q[0])), btn: ctEl.querySelector('.ph .cc').textContent,
+  cv: [ctEl.querySelector('canvas').width, ctEl.querySelector('canvas').height], file: ctFile() } : null);
+window.__ctPdf = () => { const c = ctPages(), b = ctPdf(c, 'test'); let s9 = ''; for (let k = 0; k < b.length; k += 8192) s9 += String.fromCharCode.apply(null, b.subarray(k, k + 8192)); return { pages: c.length, b64: btoa(s9) }; };
+window.__ctPic = () => ctPic().toDataURL('image/png');
 // =====================================================================================================================
 // 1.9.0: РАСКРОЙ (его слова 05.11: «След кнлпка внизу. Раскрой. Открывается окно с листами как в поле раскроя, с названиями и
 // один столбик на экране. Свайп влево, второй материал. Свайп вниз, закрывает.»): карта раскроя — из выгрузки (Phone 1.7.0
@@ -5557,7 +5882,7 @@ nsEl.addEventListener('wheel', e => {   // ПК: колесо / тачпад в�
 }, { passive: false });
 window.addEventListener('resize', () => { if (pnIsOn(nsEl)) { nsEl.style.top = ($('bar').getBoundingClientRect().bottom + 8) + 'px'; nsBuild(); } });
 window.addEventListener('keydown', e => {   // ПК: Esc — закрыть окно, стрелки — другой материал
-  if (e.key === 'Escape') { if (pnIsOn(nsEl)) nsClose(); if (pnIsOn(rpEl)) rpClose(); if (hpOn) hpClose(); }
+  if (e.key === 'Escape') { if (pnIsOn(ctEl)) { ctClose(); return; } if (pnIsOn(nsEl)) nsClose(); if (pnIsOn(rpEl)) rpClose(); if (hpOn) hpClose(); }   // 1.31.59: раскрой профиля - первым
   else if (pnIsOn(nsEl) && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) nsGo(NS.i + (e.key === 'ArrowRight' ? 1 : -1));
 });
 // =====================================================================================================================
@@ -5622,10 +5947,11 @@ function verTitle() {
   titleSet(verName());   // 1.17.0: только имя файла - версия видна в списке (своя - выделена)
 }
 // 1.17.0: строка версии в списке - подпись из окна «Поделиться»; без неё - «Имя (дата)», самая первая - имя
+// 1.31.59 (его 07.12 17:25 «…там, где у нас идут версии файлов, чтобы в скобках было не время, а 1, 2, 3, 4»): в скобках - номер версии
+// по порядку выгрузки (первая - 1, свежая - наибольший), и у подписи из окна «Поделиться» тоже; было - дата, за день несколько - и время
 function verRow(e, i, nm) {
   const n9 = String((e && e.n) || '').trim();
-  if (n9) return n9;
-  return i === VERS.length - 1 ? nm : nm + ' (' + vLabel(e, VERS) + ')';
+  return (n9 || nm) + ' (' + (VERS.length - i) + ')';
 }
 async function verGet(tag) {   // список версий - из файла списка (маленький glb, тем же путём, что модель)
   let r;
@@ -9108,6 +9434,7 @@ function ordBlkOf(cm, off) {
     return (cm.invMod && s9 >= 0) || (cm.invS ? cm.invS.includes(s9) : false);
   };
   const rc = new THREE.Raycaster(), drw = new Set(), hide = new Set();
+  rc.camera = cam;   // 1.31.59: рёбра (LineSegments2) берут из луча камеру - без неё падало («near» у null; К ШКАФ ПРИХ, крупные планы стяжки)
   let xr2 = false;
   for (const p of pts) {
     const v = p.clone().sub(E0), L9 = v.length();
@@ -9617,7 +9944,7 @@ function hwCamAt(e, u, off) {
   }
   if (ks.length && !e.P.cb && e.k === 'mi' && e.pz) e.P.cb = [e.P.pzh[1], e.P.pzh[1] + 0.8];   // 1.31.26: пазл без крепежа - обратно после паузы
   if (!ks.length || !e.P.cb) return;
-  if (e.k === 'mi' && (u < ks[0][0][0] || u > e.P.cb[1])) ordXrAuto(false);   // 1.31.1
+  if ((e.k === 'mi' || e.xrS) && (u < ks[0][0][0] || u > e.P.cb[1])) ordXrAuto(false);   // 1.31.1; 1.31.59: и подпятники
   if (u > e.P.cb[1] && e.camS) {   // 1.18.1: перескок стрелкой - камера оттуда, где была до крупного плана
     place(e.camS.E, e.camS.T, win);
     pivot.copy(e.camS.T);
@@ -9639,7 +9966,7 @@ function hwCamAt(e, u, off) {
   }
   const E = from.E.clone().lerp(to.E, k), T = from.T.clone().lerp(to.T, k);
   ORD.blkW = { from, to, k };   // 1.31.7: заслоны крупного плана - прочь (ordBlkApply после шагов)
-  if (e.k === 'mi') ordXrAuto(ordBlkXr((k < 0.35 ? from : to) || {}));   // 1.31.1: стяжка модулей - рентгеном; 1.31.7: только участниками
+  if (e.k === 'mi' || e.xrS) ordXrAuto(ordBlkXr((k < 0.35 ? from : to) || {}));   // 1.31.1: стяжка модулей - рентгеном; 1.31.7: только участниками; 1.31.59: подпятники
   place(E, T, win);
   pivot.copy(T);
   proj();
@@ -9769,7 +10096,28 @@ function ordProdSteps(P, D) {
   }
   const supHole = o => (o.userData.hk || []).some(k => /^\.\.\.10\.\.\.thh\.\.\.Hole$/i.test(String(k && k[0])));
   const sup = [], hs = L.filter(e => e.k === 'h'), ps = L.filter(e => e.k === 'p');
-  for (const e of hs) e.os = e.os.filter(x => { if (/опор|support|leg/i.test(ordNm(x.o))) { sup.push(x); return false; } return true; });
+  // 1.31.59 (его 07.12 17:22 «…Опоры, подпятники. Наверное, я буду писать опоры. Научи плагин, чтобы он понимал слово опоры. И я
+  // подпятники тоже буду называть опорами… это все в конце ставилось. В конце секции, которая несет эти подпятники… плагин будет
+  // путаться, он будет думать, что подпятник прорезает»): «подпятник» - тоже опора: шагом опор, последним в модуле, до него его нет
+  // (было: подпятник - фурнитура в детали, ехал с ней и резал соседей - ребро GR со своим подпятником под полосой 298)
+  for (const e of hs) e.os = e.os.filter(x => { if (/опор|подпятн|support|leg|glide/i.test(ordNm(x.o))) { sup.push(x); return false; } return true; });
+  // опоры и подпятники, нарисованные в группе детали (рёбра GR), - тоже шагом опор: отцепляются от детали (в изделие), с ней не едут
+  for (const e of ps) for (const x of e.os) {
+    const kz = [];
+    x.o.traverse(z => { if (z !== x.o && !ordIsPart(z) && z.userData && z.userData.nm !== undefined && /опор|подпятн|support|glide/i.test(ordNm(z))) kz.push(z); });
+    for (const z of kz) {
+      let inK = false;
+      for (let q = z.parent; q && q !== x.o; q = q.parent) if (kz.includes(q)) inK = true;
+      if (inK) continue;   // внутри другой такой - едет с ней
+      const y = ordPrep(z);
+      ORD.rep.push([z, z.parent]);
+      z.userData.ordAtt = true;
+      P.attach(z);
+      P.updateMatrixWorld(true);
+      y.pInv = P.matrixWorld.clone().invert();
+      sup.push(y);
+    }
+  }
   for (const e of L) e.fol = [];
   for (const e of hs) e.os = e.os.filter(x => {
     // 1.16.0: магниты - своим шагом, со сноской; 1.30.3 (его 04:03 «Магниты всегда идут уже вклеенные в деталь»): магнит - в своей
@@ -10327,6 +10675,30 @@ function ordCombOrder(L, a9) {
   }
   const pre = S.map(() => new Set());
   for (let a = 0; a < rem.length; a++) for (let b = a + 1; b < rem.length; b++) if (F.has(rem[a] + ',' + rem[b])) pre[rem[a]].add(rem[b]);   // снятая раньше - после
+  // 1.31.59 (его 07.12 17:11 «…в горение, каким образом деталь 2 туда зашла?», 17:14 «…Объясни мне, как деталь 2 туда зашла», 17:22
+  // «Конечно, исправляй»): ШТОК И РАСЧЁСКА. Растекс: шток - в детали A, корпус - в B, ось nw - от A к B; что встаёт позже, садится вдоль
+  // штока: B - на шток (против nw), A - штоком в корпус (по nw). Сцепленную (расчёска) укусы пускают только в свои стороны: если ей по
+  // штоку не сесть, она ставится раньше, а вторая деталь штока - после неё, по штоку. Было: шток в порядке расчёски не считался, у
+  // сцепленной путь по штоку снимался (1.31.57) - полоса 298 MAXIMUM-GR (штоки в торцы рёбер) стояла первой, рёбра 2-7 опускались
+  // сверху сквозь её штоки; теперь рёбра сверху в поперечины, потом 298 сзади - штоками в их торцы
+  {
+    const HH = [];
+    S.forEach((e, i) => e.os.forEach(x => { for (const h of hwHoles(x.o)) if (h.k === 'bolt' || h.k === 'cam') { h.ix9 = i; HH.push(h); } }));
+    const can = (M, v) => DS.some((D9, d) => (M & (1 << d)) && D9.dot(v) < -0.95);   // сесть, двигаясь по v
+    for (const b of HH) {
+      if (b.k !== 'bolt' || HW_TOP.test(b.nm)) continue;
+      let best = null, bl = 0.015;
+      for (const c of HH) {
+        if (c.k !== 'cam' || c.o === b.o) continue;
+        const v = c.cw.clone().sub(b.cw), s9 = v.dot(b.nw), lat = v.addScaledVector(b.nw, -s9).length();
+        if (s9 > 0.006 && s9 < 0.06 && lat < bl) { bl = lat; best = c; }
+      }
+      if (!best || best.ix9 === b.ix9) continue;
+      const i = b.ix9, j = best.ix9, ci = cmb.get(i), cj = cmb.get(j);
+      if (ci && !can(ci.M, b.nw)) pre[j].add(i);   // A позже не сядет штоком - B после A, на шток
+      if (cj && !can(cj.M, b.nw.clone().negate())) pre[i].add(j);   // B позже не сядет на шток - A после B, штоком в корпус
+    }
+  }
   const out = [], done = new Set();
   while (out.length < n) {
     let k = -1;
@@ -12080,12 +12452,18 @@ const ORD_INV = new THREE.MeshBasicMaterial({ visible: false });
 function ordLegs(e, a9) {
   hwInit();
   const up = new V3(0, 1, 0), tg = new V3().crossVectors(up, a9).normalize(), used = new Set(), box = new THREE.Box3();
+  let own9 = 0;   // 1.31.59: опоры своей формы (подпятники) - без отверстия под H27
   const H = (ORD.hwH || []).filter(h => h.k === 'sup').map(h => ({ h, ax: h.cw.clone(), yb: h.nw.y < -0.5 ? h.cw.y : (h.nw.y > 0.5 ? h.cw.y - h.th : h.cw.y), th: h.th }));
   for (const x of e.os) {
     const lb = new THREE.Box3().setFromObject(x.o), c = lb.getCenter(new V3());
     let best = null, bd = 0.25;
     for (const z of H) { if (used.has(z)) continue; const d = Math.hypot(z.ax.x - c.x, z.ax.z - c.z); if (d < bd) { bd = d; best = z; } }
     if (best) used.add(best);
+    if (!best) {   // 1.31.59: отверстия Ø10 под ней нет (подпятник) - своя, как нарисована, встаёт снизу; опора H27 - только в отверстие
+      box.union(lb.clone().expandByPoint(new V3(c.x, lb.min.y - 0.14, c.z)));
+      own9++;
+      continue;
+    }
     const ax = best ? best.ax : c, yb = best ? best.yb : lb.max.y, th = best ? best.th : 0.018, yf = lb.min.y, hh = Math.max(0.008, yb - yf);
     hwPutW(x.o, hwMesh(hwLegParts(hh, th)), new V3(ax.x, yf, ax.z)).userData.tip = hwTipClean(ordNm(x.o)) || (RU ? 'Опора' : 'Leg');   // 1.24.0: тап - название
     const hide = m => {
@@ -12107,6 +12485,8 @@ function ordLegs(e, a9) {
     if (!best || d < best.d - 0.05) best = { E: f.E, T: f.T, d };
   }
   e.camIns = { E: best.E, T: best.T };
+  e.xrS = own9 === e.os.length && own9 > 0;   // 1.31.59: все - подпятники (под низом модуля, сверху не видно) - модуль рентгеном
+  if (e.xrS) e.camIns.xr = true;
 }
 // 1.18.0 (его 18:27 «…отверстия… сквозные или глухие… видно глубину… внутри материал ДСП/МДФ, как в реальности»): в сборке
 // модуля отверстия деталей - настоящие: грань в круге отверстия (до его глубины) не рисуется, стенки и дно - срезом материала
