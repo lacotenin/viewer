@@ -1006,6 +1006,13 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.68 (07.12): САМОРЕЗЫ СКВОЗЬ ДВП; ФАСАДЫ ПО ПЕТЛЯМ. Его 21:32 «В Камхран не показано, как задняя стенка… из ДВП-4…
+// как вкручиваются саморезы через нее в полки и стойки. Еще надо разделить шаги на фасадах… ставить фасады с определенными петлями…
+// появляются только фасады с накладными петлями. И на них написано… петли НК. Мы их ставим, потом петли ПНК… потом… ВК… И потом…
+// все остальные… 155 градусов…». 1) Метка самореза Ø3 × 3 (Resp) у задней стенки КАМ. ХРАН. - на пласти, что прилегает к стойкам
+// (саморез считался с этой пласти сквозь деталь наружу - соседа там нет, саморезов не было): прилегает к соседу - головка на другой
+// пласти, саморез сквозь деталь в соседа. 2) Фасады (чашки петель в присадке) - группами по петлям: НК, ПНК, ВК, остальные (155° и
+// прочие), каждая группа - разом, одним шагом; сверху - «Петли НК» и т. д.
 // KTNium Viewer 1.31.67 (07.12): РАСТЕКС ЗАКРУЧИВАЕТСЯ ПО ЧАСОВОЙ. Его 21:28 «Растексы должны крутиться только по часовой стрелке, когда
 // закручиваются. Когда откручиваются, против часовой». Эксцентрик крутится вокруг своей оси (наружу из пласти) на «минус» угол - по
 // часовой, если смотреть на пласть; но у зеркальной детали (клон-зеркало, отрицательный масштаб) поворот в ней виден отражённым - против
@@ -6255,7 +6262,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.67', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.68', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -7241,7 +7248,8 @@ function ordTopTxt(e) {
       if (!nm) nm = ordCapNm(z.k === 'd' && z.s && z.s.f !== undefined ? (ordFind(x.o, z.s.f) || x.o) : x.o);
     }
   }
-  const u = [...new Set(ns)];
+  const u = [...new Set(ns)], hc9 = (e.bat ? e.bat.lead : e).hc;
+  if (hc9) nm = hc9.cap;   // 1.31.68 (его 21:32): фасады - «Петли НК» и т. д.
   return { n: u.length > 4 ? u.slice(0, 4).join(' ') + ' …' : u.join(' '), nm };
 }
 let ordTopEl = null;
@@ -8832,7 +8840,11 @@ function hwBuild(roots, a9) {
     if (f.k !== 'conf' && f.k !== 'scr' && f.k !== 'scrm') continue;
     if (f.keku) continue;   // 1.31.3: шуруп Keku
     const sm9 = f.k === 'scrm';   // 1.30.4: метка самореза - головка здесь, саморез сквозь деталь в соседа
-    const pr = sm9 ? f.cw.clone().addScaledVector(f.nw, -(f.th + 0.006)) : f.cw.clone().addScaledVector(f.nw, 0.006), q = pbx.find(z => z.o !== f.o && !z.lb.isEmpty() && z.lb.containsPoint(pr.clone().applyMatrix4(z.inv)) && (!hwIrr(z.o) || hwSolidIn(z.o, pr, sol9)));   // 1.31.63: у рамки - материалом
+    const pr = sm9 ? f.cw.clone().addScaledVector(f.nw, -(f.th + 0.006)) : f.cw.clone().addScaledVector(f.nw, 0.006), qIn = p9 => z => z.o !== f.o && !z.lb.isEmpty() && z.lb.containsPoint(p9.clone().applyMatrix4(z.inv)) && (!hwIrr(z.o) || hwSolidIn(z.o, p9, sol9));   // 1.31.63: у рамки - материалом
+    let q = pbx.find(qIn(pr)), fr9 = false;
+    // 1.31.68 (его 21:32): метка - на пласти, что прилегает к соседу (ДВП КАМ. ХРАН. - к стойкам): головка на другой пласти, саморез
+    // сквозь деталь в соседа
+    if (!q && sm9) { q = pbx.find(qIn(f.cw.clone().addScaledVector(f.nw, 0.006))) || null; fr9 = !!q; }
     if (!q) continue;   // эта пласть ни к чему не прилегает - головка здесь, пара - с другой стороны
     if (f.k === 'conf' && hwBare(q.o)) continue;   // 1.31.12 (его 16:08): деталь без присадки (крышка 112) - просто лежит
     if (q.o.userData.fixOns && !f.o.userData.fixOns) continue;   // 1.31.33: к планке на саморезах - только её саморезы (сквозной конфирмата дна над ней - не в неё)
@@ -8840,11 +8852,11 @@ function hwBuild(roots, a9) {
     if (f.s === -2 && qs9 === -2) continue;   // 1.30.4: между соседями - уже стоит
     // 1.31.3 (его 12:00, 12:14): сквозное Ø4 «...4...thh...Hole» - стяжка с соседним модулем; внутри модуля - не саморез
     if (f.k === 'scr' && /\.\.\.4\.\.\.thh\.\.\.Hole$/i.test(String(f.nm || '')) && f.s !== -2 && qs9 !== -2) continue;
-    const pr3 = sm9 ? f.cw.clone().addScaledVector(f.nw, -(f.th + 0.003)) : f.cw.clone().addScaledVector(f.nw, 0.003);
+    const pr3 = sm9 && !fr9 ? f.cw.clone().addScaledVector(f.nw, -(f.th + 0.003)) : f.cw.clone().addScaledVector(f.nw, 0.003);   // 1.31.68: fr9 - сосед у этой пласти
     if (!q.lb.containsPoint(pr3.clone().applyMatrix4(q.inv)) || (hwIrr(q.o) && !hwSolidIn(q.o, pr3, sol9))) continue;   // 1.31.3: сосед - вплотную (до 3 мм), не через зазор; 1.31.63: у рамки - материалом
-    const u = sm9 ? f.nw.clone().negate() : f.nw.clone();
-    if ((f.s === -2 || hwStepOf(q.o) === -2) && !hwCrossOk(f, q.o, H, u, sm9 ? f.cw.clone().addScaledVector(u, f.th) : f.cw)) continue;   // 1.31.1: к соседу - с ответкой
-    let Hd = sm9 ? f.cw.clone() : f.cw.clone().addScaledVector(u, -f.th), pass = f.th;   // в материал соседа; головка - на наружной пласти
+    const u = sm9 && !fr9 ? f.nw.clone().negate() : f.nw.clone();
+    if ((f.s === -2 || hwStepOf(q.o) === -2) && !hwCrossOk(f, q.o, H, u, sm9 && !fr9 ? f.cw.clone().addScaledVector(u, f.th) : f.cw)) continue;   // 1.31.1: к соседу - с ответкой
+    let Hd = sm9 && !fr9 ? f.cw.clone() : f.cw.clone().addScaledVector(u, -f.th), pass = f.th;   // в материал соседа; головка - на наружной пласти (1.31.68: fr9 - на другой)
     if (f.k !== 'conf') {   // 1.30.4: пара сквозных в двух деталях - один саморез, головка - в большей детали (тумба - добор: из тумбы)
       const ax9 = sdn.find(z => Math.abs(z.u.dot(u)) > 0.95 && z.Hd.clone().sub(Hd).addScaledVector(u, -z.Hd.clone().sub(Hd).dot(u)).length() < 0.003 && z.Hd.distanceTo(Hd) < 0.08);
       if (ax9) {
@@ -11747,12 +11759,17 @@ function ordPhysOrder(L, a9, D) {
   for (const it of F.it) {
     if (it.k !== 'p' || !it.e || !it.e.os[0]) continue;
     const U = it.bx.reduce((a, b) => a.union(b), new THREE.Box3());
+    it.hc = ordHinge(it.e.os[0].o);   // 1.31.68 (его 21:32): фасады - группами по петлям, каждая - разом
+    if (it.hc) { it.fam = 'h:' + it.hc.k; continue; }
     if (!it.strip && U.getSize(new V3()).y > 0.5 * MH) continue;   // 1.31.18 (его 16:57): планки и рейки (до 100 мм) - и высокие разом
     it.fam = 'p:' + ordCapNm(it.e.os[0].o) + ':' + it.e.os[0].dims.map(v => Math.round(v * 2000)).join('x');
   }
   const famGroup = L9 => { const out = [], seen = new Set(); for (const it of L9) { if (!it.fam) { out.push(it); continue; } if (seen.has(it.fam)) continue; seen.add(it.fam); out.push(...L9.filter(z => z.fam === it.fam)); } return out; };
   const P0 = famGroup(F.it.filter(it => it.k === 'p' && !it.strip).sort((a, b) => li(a) - li(b)))
     .concat(G, famGroup(F.it.filter(it => it.strip).sort((a, b) => li(a) - li(b))));
+  { const fi = []; P0.forEach((it, i) => { if (it.hc) fi.push(i); });   // 1.31.68: фасады между собой - НК, ПНК, ВК, остальные (на своих местах очереди)
+    const fs = fi.map(i => P0[i]).sort((a, b) => a.hc.r - b.hc.r);
+    fi.forEach((i, j) => { P0[i] = fs[j]; }); }
   let order = null;
   const memo = ORD.phys || (ORD.phys = new Map()), mk = String(D && D.pid), ids = P0.map(it => it.id).sort().join(',');
   const m0 = memo.get(mk);
@@ -11793,7 +11810,7 @@ function ordPhysOrder(L, a9, D) {
   // шаги: склейка - своим шагом, как деталь (к камере пластью, на место по штокам; подпись - её номера)
   const ps = [];
   for (const it of order) {
-    if (it.k === 'p') { it.e.fam = it.fam || ''; it.e.fpl = it.fpl || null; it.e.fD = it.fD || null; ps.push(it.e); continue; }   // 1.30.0: семья одинаковых; 1.30.5: путь с поворотом; 1.31.56: прямой заход телами
+    if (it.k === 'p') { it.e.fam = it.fam || ''; it.e.fpl = it.fpl || null; it.e.fD = it.fD || null; it.e.hc = it.hc || null; ps.push(it.e); continue; }   // 1.30.0: семья одинаковых; 1.30.5: путь с поворотом; 1.31.56: прямой заход телами; 1.31.68: петли фасада
     const x = it.x, lb = ordLocalBox(x.o), z = lb.getSize(new V3()), k = z.x <= z.y && z.x <= z.z ? 0 : (z.y <= z.z ? 1 : 2), bL = [0, 0, 0];
     bL[k] = 1;
     ordPart(x, bL);
@@ -11812,6 +11829,25 @@ function ordPhysOrder(L, a9, D) {
   const rest = L.filter(e => e.k !== 'p' && e !== legs && !(e.k === 'h' && !e.os.length));
   L.splice(0, L.length, ...ps, ...rest);
   return true;
+}
+// 1.31.68 (его 21:32): фасад - по чашкам петель в присадке: НК (накладные), ПНК (полунакладные), ВК (вкладные), остальные (155° и
+// прочие); ответ - {k, r (очередь), cap (подпись сверху)}; не фасад - null
+function ordHinge(o) {
+  const hk = o && o.userData && Array.isArray(o.userData.hk) ? o.userData.hk : [];
+  for (const h of hk) {
+    const nm = String((Array.isArray(h) ? h[0] : h) || '');
+    if (!/CLIP|HTH\s*SNS|петл|hinge/i.test(nm) || /\bplate\b/i.test(nm)) continue;
+    const am = /(\d{2,3})\s*°/.exec(nm), a = am ? +am[1] : 0;
+    let k = 'other';
+    if (a < 150) {
+      if (/ПНК|\bDU\b|HALF/i.test(nm)) k = 'du';
+      else if (/(^|[^П])ВК|\bBC\s*IN\b|\bIN\b/.test(nm)) k = 'in';
+      else if (/(^|[^П])НК|\bOL\b/.test(nm)) k = 'ol';
+    }
+    const R = { ol: 0, du: 1, in: 2, other: 3 }, C = RU ? { ol: 'Петли НК', du: 'Петли ПНК', in: 'Петли ВК' } : { ol: 'Hinges OL', du: 'Hinges DU', in: 'Hinges IN' };
+    return { k: k === 'other' ? 'other' + a : k, r: R[k] * 1000 + (k === 'other' ? a : 0), cap: C[k] || ((RU ? 'Петли' : 'Hinges') + (a ? ' ' + a + '°' : '')) };
+  }
+  return null;
 }
 // ===== 1.21.0: ХОД ВПЕРЁД, КАК В ШАХМАТАХ (его 04.12 12:57, 13:01) =====
 // Встала X при стоящих S (H - и висящие; повисла сама - тоже на месте, мешает так же): соберётся ли после неё остальное. Сначала - прямо: кто-то из будущих с ней уже не
