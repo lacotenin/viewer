@@ -271,6 +271,16 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
 .pn .pk.on { opacity: 1; }
 /* Отчёт: таблица — как в окне Report (только отмеченное), шапка и изделия — на месте при листании */
 #rp .rw { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: 0 6px; }
+/* 1.31.72: связки - строка «имя: капсулы номеров», строка листается вбок */
+#bd .rw { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: 0 6px 10px; }
+#bd .br { display: flex; align-items: center; gap: 6px; overflow-x: auto; overflow-y: hidden; white-space: nowrap; padding: 8px 10px;
+  border-bottom: 1px solid rgba(0,0,0,.08); -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x pan-y; }
+#bd .br::-webkit-scrollbar { display: none; }
+#bd .br b { flex: none; font-weight: 600; font-size: 15px; margin-right: 4px; }
+#bd .br i { flex: none; font-style: normal; min-width: 36px; height: 30px; line-height: 30px; padding: 0 10px; box-sizing: border-box; border-radius: 15px;
+  text-align: center; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: #000;
+  background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(238,238,241,.85)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.09), 0 1px 3px rgba(0,0,0,.1); }
+#bd .re { padding: 18px 14px; color: rgba(0,0,0,.5); }
 #rp table { border-collapse: separate; border-spacing: 0; font-size: 13px; line-height: 1.25; font-variant-numeric: tabular-nums; }
 #rp th, #rp td { padding: 6px 8px; border-bottom: 1px solid rgba(0,0,0,.08); white-space: nowrap; text-align: right; background: rgba(255,255,255,.97); }
 #rp thead th { position: sticky; top: 0; z-index: 2; font-weight: 600; background: rgba(244,244,246,.98); }
@@ -939,12 +949,15 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="pw"></div>
 <div id="fc" class="gl"></div>
 <div id="sh"></div>
+<div id="bd" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
 <div id="rp" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div><div class="rb"><button type="button" class="fz" data-z="1" aria-label="A+"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button><button type="button" class="fz" data-z="-1" aria-label="A-"><svg viewBox="0 0 24 24"><path d="M5.5 12h13"/></svg></button><button type="button" data-w="list"></button></div><div class="pk"></div></div>
 <div id="ct" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="cc" type="button"></button><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="cw"><canvas></canvas></div><div class="pk"></div></div>
 <div id="ns" class="pn"><div class="ph"><i class="gr"></i><i class="tx"></i><b></b><span></span><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="dt"></div><div class="nv"><div class="nr"></div></div></div>
 <div id="cmt" class="gl"></div>
 <button id="cmb" class="fb" type="button" aria-label="Comment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10.5H11l-4.5 3.5V16H4z"/><path d="M8 9.5h8M8 12.5h5.5"/></svg></button>
+<button id="bdb" class="fb" type="button" aria-label="Bundles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+  stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="4" rx="1.3"/><rect x="4" y="10" width="16" height="4" rx="1.3"/><rect x="4" y="15.5" width="16" height="4" rx="1.3"/></svg></button>
 <button id="rpb" class="fb" type="button" aria-label="Report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="2.6"/><path d="M8.2 8.3h7.6M8.2 12h7.6M8.2 15.7h4.6"/></svg></button>
 <button id="pwb" class="fb" type="button" aria-label="Part numbers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -1006,6 +1019,11 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.72 (08.12): СВЯЗКИ. Его 00:02 «…в мини-модели была кнопка в лифте слева… будет выходить плашка, как со списком,
+// и там будет список наших связок… которые имеют в себе много деталей, от 2 и выше. И если связка как-то названа… будет её имя, а
+// напротив… двоеточие… и дальше будут идти капсулы с номерами, какие детали в этой связке. И каждая строчка должна быть как лифт
+// горизонтальный… влево-вправо… в одну строчку». Кнопка в столбике слева (есть связки), плашка «Связки»: строка - имя: капсулы
+// номеров её деталей (и вложенных связок; вложенная - своей строкой ниже, с отступом); строка листается вбок пальцем.
 // KTNium Viewer 1.31.71 (07.12): ЗАКОНЫ СБОРКИ ДЛЯ ЭЛЕМЕНТОВ НА РАСТЕКСАХ. Его 23:44 «…в горении опять две верхние задние стенки прошли
 // сквозь штоки Rastex'а. Почему у тебя не стоит блокировка на такие моменты?», 23:52 «…на средней стойке внизу нет никакого крепления…
 // Крепление задних стенок к подиуму тоже отсутствует. И крепление к полке… Специально для того, чтобы это можно было собрать… задай…
@@ -3054,7 +3072,7 @@ function begin(e) {
 // сцен, капсулы, карточка — свои (в 1.7.0 эта строка выпала при переделке жестов — вернул)
 // 1.31.65 (его 19:41 «Плашка с раскроем профилей не листается вниз»): и плашка раскроя (#ct) - листается пальцем (страница гасила её
 // прокрутку, как у модели: #ct не было в списке)
-document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #ns, #ct, #dm, #hp, #ofl, #ofl2, #bgp') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // 1.31.44: состав детали - не листается (свайп вверх-вниз - закрыть);   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
+document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #bd, #ns, #ct, #dm, #hp, #ofl, #ofl2, #bgp') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // 1.31.44: состав детали - не листается (свайп вверх-вниз - закрыть);   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
 // 1.9.4: касание модели, ленты сцен, капсул, карточки раскроя и ручки куба — себе целиком (preventDefault на touchstart):
 // системной лупе, выделению и увеличению iOS не достаётся (жесты — на pointer-событиях, им это не мешает)
 for (const el9 of [canvas, $('scenes'), $('pw'), $('sh'), $('hdm')]) if (el9) el9.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
@@ -3216,7 +3234,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
   const hasR = !!(K && K.report && Array.isArray(K.report.products));
   const hasN = !!(K && K.nest && ((K.nest.cols || []).length || (K.nest.addons || []).length));
   const hasF = facList().length > 0;   // 1.18.0: кнопка фасадов - если они есть
-  const all = [[hlBtn, !!root], [zwBtn, true], [msEl, true], [piBtn, true], [scEl, true], [lkEl, true], [fcBtn, hasF], [cmBtn, hasC], [rpBtn, hasR], [nsBtn, hasN], [$('vnb'), true], [$('bgb'), true]];   // 1.31.30: фон и цвета   // 1.31.27: голосовое замечание   // 1.31.16 (его 16:39): «?» - первой в столбике
+  const all = [[hlBtn, !!root], [zwBtn, true], [msEl, true], [piBtn, true], [scEl, true], [lkEl, true], [fcBtn, hasF], [cmBtn, hasC], [$('bdb'), bdList().length > 0], [rpBtn, hasR], [nsBtn, hasN], [$('vnb'), true], [$('bgb'), true]];   // 1.31.30: фон и цвета   // 1.31.27: голосовое замечание   // 1.31.16 (его 16:39): «?» - первой в столбике
   const vis = all.filter(x => x[1]).map(x => x[0]), n = vis.length, av = window.innerWidth - 20;
   // 1.9.12: альбомный — кнопки слева двумя столбиками над лентой сцен (по порядку слева направо, сверху вниз), нижний ряд —
   // «+» и «−»; кнопка списка номеров — справа над лентой
@@ -5307,6 +5325,7 @@ function rpRender() {   // строки списка: квадратик, имя
 function rpOpen() {
   if (!K || !K.report) return;
   if (typeof nsClose === 'function') nsClose(true);
+  if (typeof bdClose === 'function') bdClose(true);   // 1.31.72
   RST = rpLoadST(K.report.edits);
   RPX = rpExport();
   rpEl.querySelector('.ph b').textContent = RPU.title + (K.report.model ? ' · ' + K.report.model : '');
@@ -5332,6 +5351,50 @@ async function rpCopy(what) {
   pnToast(rpEl, (await clipPut(txt)) ? RPU.ok : RPU.no);
 }
 rpBtn.addEventListener('click', () => { if (pnIsOn(rpEl)) rpClose(); else rpOpen(); });
+// 1.31.72 (его 08.12 00:02): связки - узлы (не детали), в которых 2 детали и больше; номера - деталей внутри (и вложенных связок),
+// вложенная связка - своей строкой ниже, с отступом; узел всей модели (все детали) - не связка
+const bdEl = $('bd'), bdBtn = $('bdb');
+let BD = null;
+function bdList() {
+  if (BD && BD.root === root) return BD.list;
+  const list = [];
+  if (!root) return list;
+  let allN = 0;
+  root.traverse(z => { if (ordIsPart(z)) allN++; });
+  const partsIn = o => { const r = []; const w = n => { for (const c of n.children) { if (!c.isObject3D || (c.userData && (c.userData.hw || c.userData.hws || c.userData.ordLab || c.userData.hole))) continue; if (ordIsPart(c)) r.push(c); else w(c); } }; w(o); return r; };
+  const walk = (o, dep) => {
+    for (const c of o.children) {
+      if (!c.isObject3D || c.isMesh || ordIsPart(c) || (c.userData && (c.userData.hw || c.userData.hws || c.userData.ordLab || c.userData.hole))) continue;
+      const ps = partsIn(c);
+      const bnd = ps.length >= 2 && !(dep === 0 && ps.length === allN && allN > 2 && o === root);   // вся модель - не связка
+      if (bnd) {
+        const nums = ps.map(q => q.userData.num).filter(v => v !== undefined && v !== null && String(v) !== '').map(String);
+        nums.sort((a, b) => (parseFloat(a) - parseFloat(b)) || a.localeCompare(b, 'ru', { numeric: true }));
+        const nm = ordNm(c).split(String.fromCharCode(92)).pop().replace(/#\d+$/, '').trim() || (RU ? 'Связка' : 'Bundle');
+        list.push({ nm, nums, dep, o: c });
+      }
+      walk(c, bnd ? dep + 1 : dep);
+    }
+  };
+  walk(root, 0);
+  BD = { root, list };
+  return list;
+}
+function bdOpen() {
+  rpClose(true);
+  if (typeof nsClose === 'function') nsClose(true);
+  const L = bdList(), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  bdEl.querySelector('.ph b').textContent = (RU ? 'Связки' : 'Bundles') + ' · ' + L.length;
+  bdEl.querySelector('.rw').innerHTML = L.length ? L.map(r => '<div class="br" style="padding-left:' + (10 + r.dep * 16) + 'px"><b>' + esc(r.nm) + ':</b>' + r.nums.map(n => '<i>' + esc(n) + '</i>').join('') + '</div>').join('')
+    : '<div class="re">' + (RU ? 'Связок (2 детали и больше) нет' : 'No bundles (2+ parts)') + '</div>';
+  pnOpen(bdEl);
+  bdBtn.classList.add('on');
+  bdEl.querySelector('.rw').scrollTop = 0;
+}
+function bdClose(now) { pnClose(bdEl, now); bdBtn.classList.remove('on'); }
+bdBtn.addEventListener('click', () => { if (pnIsOn(bdEl)) bdClose(); else bdOpen(); });
+bdEl.querySelector('.px').addEventListener('click', () => bdClose());
+pnTouch(bdEl, { sc: () => bdEl.querySelector('.rw'), close: () => bdClose() });
 rpEl.querySelectorAll('.rb button[data-w]').forEach(b => b.addEventListener('click', () => rpCopy(b.getAttribute('data-w'))));
 // 1.31.46 (его 06.12 01:28 «На плашке Список сд слева от кнопки копировать плюс и минус для увеличения стиля текста. При этом он должен
 // переноситься и вмещаться в плашку»): «+» / «−» - шрифт списка крупнее / мельче (ступени ×0,8…×2,4, помнится на телефоне); строки
@@ -6092,6 +6155,7 @@ function nsLabel(ctx, p, fc, X, Y, sc) {
 function nsOpen() {
   if (!K || !K.nest) return;
   rpClose(true);
+  if (typeof bdClose === 'function') bdClose(true);   // 1.31.72
   NS.cols = [];
   (K.nest.cols || []).forEach(c => NS.cols.push({ c, add: null }));
   (K.nest.addons || []).forEach(b => (b.cols || []).forEach(c => NS.cols.push({ c, add: b.k })));
@@ -6288,7 +6352,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.71', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.72', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
