@@ -760,7 +760,7 @@ body.ordon .fb, body.ordon #scenes, body.ordon #pw, body.ordon #zm, body.ordon #
 /* 1.31.61 (его 07.12 18:08 «Сделай, чтобы кружочек рефреша был и в режиме сборки. Если есть обновление, чтобы он был красный»): Refresh -
    и в сборке, под кружком названия; шкала шагов и линия у края слева - ниже него */
 body.ordon #rfb { display: flex !important; }
-body.ordon #ordbar, body.ordon #ordedge { top: calc(118px + env(safe-area-inset-top)); }
+body.ordon #ordbar, body.ordon #ordedge { display: none !important; }   /* 1.31.62: шкала шагов - в капсуле этапа внизу */
 /* 1.18.0: сборка модуля - выбор модуля (подпись и выход), шкала шагов над стрелками; шар и «+ / −» - на виду */
 body.ordpick #ordp, body.ordpick #ordm, body.ordpick #ordn { display: none !important; }
 /* 1.31.8 (его 14:09 «…шар, орбита, в режиме сборки находился точно там же, где он находится в обычном режиме. Шкала прогресса сборки,
@@ -826,6 +826,19 @@ body.ordmod.ordsgon #ordst, body.ordfree #ordsg { display: none !important; }   
 #ordsg .c { position: absolute; top: 0; width: 40px; height: 40px; border-radius: 20px; display: flex; align-items: center; justify-content: center;
   font-size: 17px; line-height: 1; color: var(--nf); background: var(--lgf); box-shadow: var(--lgs); cursor: pointer; }
 #ordsg .c.on { color: #fff; background: var(--lgo); box-shadow: var(--lgso); }
+/* 1.31.62 (его 07.12 18:15): этап развёрнут - кружок (акцент, номер) слева, за ним капсула без обводки со шкалой шагов: заливка по ходу,
+   риски на границах шагов, номера шагов посередине; сворачивается и разворачивается - плавно */
+#ordsg .c i { position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 20px; display: flex; align-items: center;
+  justify-content: center; font-style: normal; }
+#ordsg .c.x { background: transparent; box-shadow: none; }
+#ordsg .c.x i { color: #fff; background: var(--lgo); box-shadow: var(--lgso); }
+#ordsg .c .tr { display: none; }
+#ordsg .c.x .tr { display: block; position: absolute; left: 44px; right: 0; top: 0; height: 40px; border-radius: 20px; background: var(--lgf); overflow: hidden; }
+#ordsg .tr .f { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--na, #6c98a3); opacity: .55; }
+#ordsg .tr .k { position: absolute; top: 9px; bottom: 9px; width: 1px; margin-left: -.5px; border-radius: .5px; background: rgba(255,255,255,.92); }
+#ordsg .tr .n { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; color: var(--nf); line-height: 1; }
+#ordsg .sg.an { transition: transform .3s cubic-bezier(.2,.8,.3,1); }
+#ordsg .sg.an .c { transition: left .3s cubic-bezier(.2,.8,.3,1), width .3s cubic-bezier(.2,.8,.3,1); }
 /* 1.31.35 (его 23:35 «Оставь шкалу, просто внутри вместо капсул сплошная заливка с белыми рисочками не доходящими до краев шкалы»):
    внутри капсулы - сплошная заливка акцентом (полупрозрачно) снизу до места ролика, на границах шагов - белые риски (до краёв не
    доходят), номера шагов - посередине своих отрезков */
@@ -958,6 +971,18 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.62 (07.12): ШКАЛА ШАГОВ - В КАПСУЛЕ ЭТАПА ВНИЗУ. Его 18:15 «Давай уберем с левой стороны эту шкалу шагов и сделаем
+// по-другому… внизу кружочки с этапами. Вот когда начинается новый этап… этот кружочек расширяется вправо и становится как капсула. И вот
+// так как выглядит сейчас шкала слева, она должна выглядеть также вот снизу, в этой капсуле… слева… акцентный цвет останется круглым, а
+// после акцентного цвета начнется тоже полукруглая капсула, но без обводки. И дальше… засечки и номер 1, 2, 3, 4… Если делаем свайп
+// влево по этой капсуле, то эта капсула сжимается в кружочек. А если… тапом на шаги, то мы переключаемся между шагами… свайп для
+// переключения между шагами не должен работать… когда мы сворачиваем этап, он у нас запоминается, на каком шаге он остановился. И если мы
+// нажимаем на другой этап, то он разворачивается на всю ширину. Первый кружочек уходит влево за экран, третий вправо за экран… Тянем как
+// лифт строку с кружками»: шкалы слева и линии у края больше нет. Этап начался - его кружок (акцент, номер) разворачивается вправо в
+// капсулу на всю строку: за кружком - капсула без обводки, в ней шкала шагов (заливка по ходу, риски, номера шагов); прежние кружки -
+// влево за экран, следующие - вправо. Тап по шагу - этот шаг; тап по кружку этапа - этап с нуля; мах вбок по капсуле - свернуть в
+// кружок (шаг помнится). Свёрнуто - строка кружков листается лифтом; тап по своему - развернуть, по другому - тот этап (развёрнут; был
+// там - с того же шага).
 // KTNium Viewer 1.31.61 (07.12): REFRESH И В СБОРКЕ. Его 18:08 «Сделай, чтобы кружочек рефреша был и в режиме сборки. Если есть
 // обновление, чтобы он был красный»: в сборке кнопки столбика прячутся (body.ordon .fb) - Refresh был с ними; теперь он на виду и в
 // сборке, на своём месте под кружком названия, красный - так же (модель выложена заново или новая мини-модель); шкала шагов слева и
@@ -6026,7 +6051,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.61', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.62', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -11160,6 +11185,7 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   // сборка»): начал сам - модуль целиком ждёт маха вверх; 1,4 с и дальше сам - только следующий после вставшего на место (ordChainStep)
   ORD.preT = ch && ORD.autoGo ? performance.now() + 1400 : 0;   // 1.30.0: всё изделие - модуль целиком 1,4 с, дальше сам
   ORD.autoGo = false;
+  SGX.an = true;   // 1.31.62: этап начался - его кружок разворачивается в капсулу со шкалой шагов
   ORD.zf = ORD.zt = 1;
   ORD.mf = 0;
   ordMinSet(0);
@@ -12689,21 +12715,11 @@ const ordBar = $('ordbar'), ordBarSg = ordBar.querySelector('.sg');
 // 1.31.35 (его 23:35): шкала - сплошная заливка, белые риски на границах шагов, номера - посередине отрезков; палец по шкале - ведёт
 // ролик, отпустил - на остановку шага под пальцем (как в 1.31.32)
 function ordBarWs() { return ordWs().slice().sort((a, b) => a - b); }
-function ordBarBuild() {
+function ordBarBuild() {   // 1.31.62: шкала шагов - в капсуле этапа внизу (ordSgTrack); слева её нет
   ordBarSg.innerHTML = '';
   ordStageUi();
+  if (ORD.on && ORD.dur > 0) ORD.bws = ordBarWs();
   ordSgBuild();   // 1.31.41: кружки этапов
-  if (!ORD.on || !(ORD.dur > 0)) return;
-  const ws = ordBarWs(), N = ws.length;
-  ORD.bws = ws;
-  if (!N) return;
-  const H = Math.max(40, ordBarSg.getBoundingClientRect().height || (window.innerHeight - 140)), sh = H / N;
-  const fs = Math.max(9, Math.min(16, Math.round(sh * 0.42)));
-  let h9 = '<div class="f"></div>';
-  for (let k = 1; k < N; k++) h9 += '<div class="k" style="bottom:' + (k / N * 100).toFixed(3) + '%"></div>';
-  if (sh >= 13) for (let k = 0; k < N; k++) h9 += '<div class="n" style="bottom:' + (k / N * 100).toFixed(3) + '%;height:' + (100 / N).toFixed(3) + '%;font-size:' + fs + 'px">' + (k + 1) + '</div>';
-  ordBarSg.innerHTML = h9;
-  ordBarSet();
 }
 function ordBarPos(t) {   // время -> место на шкале (0..N): шаг k (с нуля) - от остановки k-1 (или начала) до остановки k
   const ws = ORD.bws || [], N = ws.length;
@@ -12714,19 +12730,17 @@ function ordBarPos(t) {   // время -> место на шкале (0..N): ш
   const p0 = k ? ws[k - 1] : 0, p1 = ws[k];
   return k + Math.max(0, Math.min(1, (t - p0) / Math.max(1e-3, p1 - p0)));
 }
-function ordBarSet() {
+function ordBarSet() {   // 1.31.62: заливка шкалы в капсуле этапа - по ходу ролика
   if (!ORD.on || !(ORD.dur > 0)) return;
-  const N = (ORD.bws || []).length, f = ordBarSg.firstChild;
+  const N = (ORD.bws || []).length, f = ordSgSg.querySelector('.tr .f');
   if (!N || !f) return;
-  const h9 = (ordBarPos(ORD.t) / N * 100).toFixed(2) + '%';
-  f.style.height = h9;
-  ordEdgeU.style.height = h9;   // 1.31.36: линия по краю - так же
+  f.style.width = (ordBarPos(ORD.t) / N * 100).toFixed(2) + '%';
 }
 // 1.31.36 (его 23:46): шкала - по свайпу от левого края экрана вправо; тап или палец по экрану (не по шкале) - прячется
-const ordEdgeU = $('ordedge').firstChild, EDG = { d: null };
+const ordEdgeU = $('ordedge').firstChild, EDG = { d: null }, ORD_BAR_OFF = true;   // 1.31.62: шкала шагов слева и свайп от края - выключены
 function ordBarOpen(on) { document.body.classList.toggle('ordbaron', !!on); if (on) ordBarSet(); }
 document.addEventListener('pointerdown', e => {
-  if (!ORD.on || !ORD.mod || ORD.free) return;
+  if (!ORD.on || !ORD.mod || ORD.free || ORD_BAR_OFF) return;   // 1.31.62: шкалы слева нет
   const open = document.body.classList.contains('ordbaron');
   if (open) { if (!ordBar.contains(e.target)) ordBarOpen(false); return; }
   const r = ordBar.getBoundingClientRect();
@@ -12754,35 +12768,87 @@ function ordBarT(y, snap) {   // место пальца -> время; отпу
 window.addEventListener('resize', () => { if (ORD.on && ORD.mod) ordBarBuild(); });
 // 1.31.41 (его 00:43, 00:45): внизу - кружки этапов (модуль, связка, деталь отдельно - по порядку «Всё изделие»), текущий горит; не
 // влезают - лифт пальцем влево-вправо, у концов - упор (резинка); тап - этот этап с начала (текущий - с нуля, как номер этапа)
-const ordSgEl = $('ordsg'), ordSgSg = ordSgEl.querySelector('.sg'), SG = { s: 0, max: 0, off: 0, n: 0, d: null, raf: 0 }, SG_P = 48;
-function ordSgList() { const L9 = ORD.chain || ORD.stg; return L9 && L9.L && L9.L.length > 1 ? L9 : null; }
-function ordSgLay() { ordSgSg.style.transform = 'translate3d(' + (SG.off - SG.s).toFixed(1) + 'px,0,0)'; }
+const ordSgEl = $('ordsg'), ordSgSg = ordSgEl.querySelector('.sg'), SG = { s: 0, max: 0, off: 0, n: 0, d: null, raf: 0, cur: 0, W: 0 }, SG_P = 48;
+// 1.31.62: x - этап развёрнут в капсулу со шкалой шагов; fold - сворачивается (кружок ещё капсулой до конца хода); an - войти развёрнутым
+const SGX = { x: true, fold: false, an: false, tm: 0 };
+const SGM = new Map();   // 1.31.62: этап (модуль) - время, на котором с него ушли (вернулся - с того же шага)
+function ordSgList() { const L9 = ORD.chain || ORD.stg; return L9 && L9.L && L9.L.length ? L9 : null; }
+function ordSgLay() {
+  const x = SGX.x && SG.n > 0;
+  ordSgSg.style.transform = x ? 'translate3d(0,0,0)' : 'translate3d(' + (SG.off - SG.s).toFixed(1) + 'px,0,0)';
+  for (const c of ordSgSg.children) {
+    const k = +c.dataset.k, on = k === SG.cur;
+    let L = k * SG_P, w = 40;
+    if (x) { if (k < SG.cur) L = (k - SG.cur) * SG_P - 24; else if (k > SG.cur) L = SG.W + 24 + (k - SG.cur - 1) * SG_P; else { L = 0; w = SG.W; } }   // прежние - влево за экран, следующие - вправо
+    c.style.left = L.toFixed(1) + 'px';
+    c.style.width = w.toFixed(1) + 'px';
+    c.classList.toggle('on', on);
+    c.classList.toggle('x', on && (x || SGX.fold));
+  }
+}
+function ordSgTrack() {   // 1.31.62: шкала шагов в капсуле текущего этапа (как была слева): заливка, риски, номера шагов
+  for (const t9 of [...ordSgSg.querySelectorAll('.tr')]) t9.remove();
+  const c = ordSgSg.children[SG.cur];
+  if (!c || !ORD.on || !(ORD.dur > 0)) return;
+  const ws = ORD.bws || (ORD.bws = ordBarWs()), N = ws.length, Wt = Math.max(40, (SG.W || 300) - 44), sw = N ? Wt / N : Wt;
+  const fs = Math.max(9, Math.min(15, Math.round(sw * 0.5)));
+  let h9 = '<span class="f"></span>';
+  for (let k = 1; k < N; k++) h9 += '<span class="k" style="left:' + (k / N * 100).toFixed(3) + '%"></span>';
+  if (sw >= 14) for (let k = 0; k < N; k++) h9 += '<span class="n" style="left:' + (k / N * 100).toFixed(3) + '%;width:' + (100 / N).toFixed(3) + '%;font-size:' + fs + 'px">' + (k + 1) + '</span>';
+  const tr = document.createElement('span');
+  tr.className = 'tr';
+  tr.innerHTML = h9;
+  c.appendChild(tr);
+  ordBarSet();
+}
+function ordSgFold(fold) {   // 1.31.62: свернуть капсулу в кружок / развернуть (плавно)
+  SGX.x = !fold;
+  SGX.fold = !!fold;
+  ordSgSg.classList.add('an');
+  clearTimeout(SGX.tm);
+  SGX.tm = setTimeout(() => { ordSgSg.classList.remove('an'); SGX.fold = false; ordSgLay(); }, 320);
+  if (fold) SG.s = Math.max(0, Math.min(SG.max, SG.cur * SG_P + 20 - (SG.W || 300) / 2));   // свёрнут - к середине
+  ordSgLay();
+}
 function ordSgBuild() {
-  const L9 = ORD.on && ORD.mod && !ORD.free ? ordSgList() : null;
+  const on = !!(ORD.on && ORD.mod && !ORD.free), L9 = on ? ordSgList() : null;
   const sg0 = document.body.classList.contains('ordsgon');
-  document.body.classList.toggle('ordsgon', !!L9);
-  if (sg0 !== !!L9 && ZMP.one && K && root) zmPlace();   // 1.31.57: нет сцен - «+ / −» над кружками этапов
-  if (!L9) { ordSgSg.innerHTML = ''; SG.n = 0; return; }
-  const N = L9.L.length;
-  if (SG.n !== N) {
+  document.body.classList.toggle('ordsgon', on);   // 1.31.62: строка - и у одного этапа (шкала шагов - в его капсуле)
+  if (sg0 !== on && ZMP.one && K && root) zmPlace();   // 1.31.57: нет сцен - «+ / −» над кружками этапов
+  if (!on) { ordSgSg.innerHTML = ''; SG.n = 0; return; }
+  const N = L9 ? L9.L.length : 1;
+  if (SG.n !== N || ordSgSg.children.length !== N) {
     let h9 = '';
-    for (let k = 0; k < N; k++) h9 += '<b class="c" data-k="' + k + '" style="left:' + k * SG_P + 'px">' + (k + 1) + '</b>';
+    for (let k = 0; k < N; k++) h9 += '<b class="c" data-k="' + k + '" style="left:' + k * SG_P + 'px"><i>' + (k + 1) + '</i></b>';
     ordSgSg.innerHTML = h9;
     SG.n = N;
   }
-  for (const c of ordSgSg.children) c.classList.toggle('on', +c.dataset.k === L9.i);
+  SG.cur = L9 ? Math.max(0, Math.min(N - 1, L9.i)) : 0;
   const W = ordSgEl.getBoundingClientRect().width || (window.innerWidth - 20), Wt = N * SG_P - 8;
+  SG.W = W;
   SG.max = Math.max(0, Wt - W);
   SG.off = SG.max > 0 ? 0 : (W - Wt) / 2;   // влезают - посередине
-  SG.s = Math.max(0, Math.min(SG.max, L9.i * SG_P + 20 - W / 2));   // текущий - к середине
+  SG.s = Math.max(0, Math.min(SG.max, SG.cur * SG_P + 20 - W / 2));   // текущий - к середине
+  ordSgTrack();
+  if (SGX.an) {   // этап начался - кружок разворачивается вправо в капсулу
+    SGX.an = false;
+    SGX.x = false;
+    SGX.fold = false;
+    ordSgSg.classList.remove('an');
+    ordSgLay();
+    void ordSgSg.offsetWidth;
+    requestAnimationFrame(() => { if (ORD.on && ORD.mod) ordSgFold(false); });
+    return;
+  }
   ordSgLay();
 }
-function ordStageJump(j) {   // этап j - с начала; тот же - с нуля
+function ordStageJump(j) {   // этап j - с начала; тот же - с нуля; 1.31.62: был там - с того же шага
   if (!ORD.on || !ORD.mod || ORD.stgBusy) return false;
   const ch = ORD.chain, L9 = ch || ORD.stg;
   if (!L9 || !L9.L || j < 0 || j >= L9.L.length) return false;
   if (j === L9.i) { ordStageRestart(); return true; }
   const dir = j > L9.i ? 1 : -1, i0 = L9.i;
+  if (ORD.mdD && !ORD.pre && ORD.t > 0.05) SGM.set(ORD.mdD.pid, ORD.t);   // 1.31.62: шаг этого этапа - помнится
   ORD.stgBusy = true;
   const out = dir > 0 ? 'sl-l' : 'sl-r', inn = dir > 0 ? 'sl-r' : 'sl-l';
   ordBar.classList.add(out);
@@ -12798,6 +12864,8 @@ function ordStageJump(j) {   // этап j - с начала; тот же - с �
         for (let j9 = j; j9 >= 0 && j9 < L9.L.length && !ok; j9 += dir) ok = ordEnterMod(L9.L[j9]);
         if (!ok) ordEnterMod(L9.L[i0]);
       }
+      const m9 = ORD.on && ORD.mdD ? SGM.get(ORD.mdD.pid) : undefined;   // 1.31.62: уже был на этом этапе - с того же шага
+      if (m9 !== undefined && ORD.dur > 0) { ORD.pre = false; ORD.preT = 0; ORD.paused = false; ORD.t = ORD.goal = Math.min(m9, Math.max(0, ORD.dur - 0.02)); ordSet(ORD.t); ORD.cmv = null; ORD.last = performance.now(); ordIco(); ordBarSet(); }
     } catch (e) { /* этап не вошёл - как было */ }
     ordBar.classList.add('nt'); ordBar.classList.remove(out); ordBar.classList.add(inn);
     requestAnimationFrame(() => requestAnimationFrame(() => { ordBar.classList.remove('nt', inn); ORD.stgBusy = false; }));
@@ -12808,23 +12876,43 @@ const sgRb = d => 30 * (1 - 1 / (d * 0.55 / 30 + 1));
 ordSgEl.addEventListener('pointerdown', e => {
   e.stopPropagation(); e.preventDefault();
   try { ordSgEl.setPointerCapture(e.pointerId); } catch (_) {}
-  const c = e.target && e.target.closest ? e.target.closest('.c') : null;
-  SG.d = { id: e.pointerId, x0: e.clientX, s0: SG.s, moved: false, k: c ? +c.dataset.k : -1 };
+  const c = e.target && e.target.closest ? e.target.closest('.c') : null, tr = e.target && e.target.closest ? e.target.closest('.tr') : null;
+  SG.d = { id: e.pointerId, x0: e.clientX, y0: e.clientY, s0: SG.s, moved: false, k: c ? +c.dataset.k : -1, tr: !!tr, x: !!(SGX.x && SG.n) };
 });
 ordSgEl.addEventListener('pointermove', e => {
   const d = SG.d;
   if (!d || d.id !== e.pointerId) return;
   const dx = d.x0 - e.clientX;
   if (!d.moved) { if (Math.abs(dx) < 7) return; d.moved = true; }
+  if (d.x) return;   // 1.31.62: капсула этапа - мах вбок сворачивает её (по отпусканию), шаги махом не листаются
   const r = d.s0 + dx;
   SG.s = r < 0 ? -sgRb(-r) : r > SG.max ? SG.max + sgRb(r - SG.max) : r;
   ordSgLay();
 });
+function ordSgStep(x) {   // 1.31.62: тап по шагу в капсуле - этот шаг (как отпускание на шкале слева)
+  const tr = ordSgSg.querySelector('.c.x .tr'), ws = ORD.bws || [], N = ws.length;
+  if (!tr || !N || !ORD.on) return;
+  const r = tr.getBoundingClientRect(), k = Math.max(0, Math.min(N - 1, Math.floor((x - r.left) / Math.max(1, r.width) * N)));
+  ordCamHome();
+  ordBarGo(ws[k]);
+  ordBarSet();
+}
 const ordSgUp = e => {
   const d = SG.d;
   if (!d || d.id !== e.pointerId) return;
   SG.d = null;
-  if (!d.moved) { if (e.type === 'pointerup' && d.k >= 0) ordStageJump(d.k); return; }
+  if (d.x) {   // 1.31.62: развёрнутая капсула этапа
+    if (e.type !== 'pointerup') return;
+    const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+    if (d.moved) { if (Math.abs(dx) > 24 && Math.abs(dx) > 1.2 * Math.abs(dy)) ordSgFold(true); return; }   // мах вбок - свернуть (шаг помнится)
+    if (d.tr) ordSgStep(e.clientX);   // тап по шагу - этот шаг
+    else if (d.k === SG.cur) ordStageRestart();   // тап по кружку этапа - этап с нуля (1.31.36)
+    return;
+  }
+  if (!d.moved) {
+    if (e.type === 'pointerup' && d.k >= 0) { if (d.k === SG.cur) ordSgFold(false); else ordStageJump(d.k); }   // 1.31.62: свой - развернуть (шаг тот же), другой - туда
+    return;
+  }
   const go = () => {   // за упором - к нему
     const to = Math.max(0, Math.min(SG.max, SG.s));
     SG.s += (to - SG.s) * 0.28;
@@ -12838,7 +12926,7 @@ ordSgEl.addEventListener('pointerup', ordSgUp);
 ordSgEl.addEventListener('pointercancel', ordSgUp);
 for (const ev of ['touchstart', 'mousedown', 'wheel']) ordSgEl.addEventListener(ev, e => e.stopPropagation(), { passive: true });
 function ordStageUi() {   // номер этапа: модуль, связка, деталь отдельно - по порядку «Всё изделие»
-  const el = $('ordst'), L9 = ORD.chain || ORD.stg;
+  const el = $('ordst'), L9 = ORD.chain || ORD.stg;   // 1.31.62: в сборке модуля - не на виду (строка этапов есть всегда)
   el.textContent = L9 && L9.L ? String(L9.i + 1) : '';
   el.style.visibility = el.textContent ? 'visible' : 'hidden';
 }
@@ -14760,6 +14848,7 @@ function ordChainStart() {
   if (typeof foc !== 'undefined' && foc) focOff();
   ORD.mem = null;
   ORD.chain = { L: r.L, i: 0, a9: r.a9, top: r.top, pz: r.pz, errs: r.errs, arr: r.arr, c0: ordCamNow() };   // 1.31.26: и пазл; 1.31.27: ошибки; 1.31.56: сцепки
+  SGM.clear();   // 1.31.62: шаги этапов - с нуля
   ordChainNext();
 }
 function ordChainNext() {
