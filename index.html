@@ -564,6 +564,41 @@ html, body { color: var(--nf); }
   font: inherit; font-size: calc(13px * var(--rpk, 1)); font-weight: 600; color: #fff; background: var(--lgo); cursor: pointer;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 #rp .rl .r .ctb:active { transform: scale(.95); }
+/* 1.31.66 (его 07.12 20:59): квадратик «заказано» у строки списка; галочка - строка серая; подстрока из другого проекта; кнопка «Найти
+   в текущих проектах»; плашка «Отмена» / «Добавить» */
+#rp .rl .r .ck { flex: none; align-self: center; width: calc(22px * var(--rpk, 1)); height: calc(22px * var(--rpk, 1)); margin: -4px 0;
+  border-radius: calc(6px * var(--rpk, 1)); box-shadow: inset 0 0 0 2px var(--nf, #f8f2ec); opacity: .75; position: relative; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; }
+#rp .rl .r .ck::before { content: ''; position: absolute; inset: calc(-10px * var(--rpk, 1)); }
+#rp .rl .r.ok .ck { background: var(--nf, #f8f2ec); }
+#rp .rl .r.ok .ck::after { content: ''; position: absolute; left: 30%; top: 12%; width: 28%; height: 52%; border: solid var(--np, #262626);
+  border-width: 0 calc(2.6px * var(--rpk, 1)) calc(2.6px * var(--rpk, 1)) 0; transform: rotate(45deg); }
+#rp .rl .r.ok { opacity: .42; }
+#rp .rl .r.ok .ck { opacity: 1; }
+#rp .rl .r .rr { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px calc(12px * var(--rpk, 1)); }
+#rp .rl .r .rr span { flex: 1 1 60%; min-width: 0; overflow-wrap: anywhere; }
+#rp .rl .r .rr b { flex: none; max-width: 50%; margin-left: auto; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#rp .rl .r .rr .mv { flex: 1 0 100%; font-size: .8em; color: var(--nm, #a4a09d); }
+#rp .rl .r .rr .fx { flex: none; margin-left: auto; height: calc(27px * var(--rpk, 1)); padding: 0 calc(12px * var(--rpk, 1)); border: 0;
+  border-radius: 999px; font: inherit; font-size: calc(13px * var(--rpk, 1)); font-weight: 600; color: #fff; background: var(--lgo);
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#rp .rl .r .rr .fx:active { transform: scale(.95); }
+#rp .rl .r.sub { padding-top: 4px; border-bottom-style: dashed; }
+#rp .rl .r.sub .ck { visibility: hidden; }
+#rp .rl .r.sub .rr span { color: var(--nm, #a4a09d); }
+#rp .op { position: absolute; inset: 0; z-index: 3; display: none; align-items: center; justify-content: center; padding: 18px;
+  background: rgba(0,0,0,.45); }
+#rp .op.on { display: flex; }
+#rp .op .oc { width: 100%; max-width: 420px; max-height: 100%; overflow: auto; border-radius: 18px; padding: 16px 16px 12px;
+  background: var(--np, #262626); box-shadow: inset 0 0 0 1px var(--nl), 0 14px 40px rgba(0,0,0,.55); color: var(--nf, #f8f2ec); }
+#rp .op .oh { font-size: 13px; font-weight: 600; color: var(--nm, #a4a09d); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+#rp .op .oi { padding: 8px 0; border-bottom: 1px solid var(--nl); font-size: 15px; line-height: 1.3; }
+#rp .op .oi i { display: block; font-style: normal; font-weight: 600; }
+#rp .op .oi span { display: flex; gap: 12px; } #rp .op .oi span em { flex: 1; font-style: normal; } #rp .op .oi span b { flex: none; }
+#rp .op .ob { display: flex; gap: 8px; margin-top: 14px; }
+#rp .op .ob button { flex: 1; height: 42px; border: 0; border-radius: 21px; font: inherit; font-size: 15px; font-weight: 600; color: #fff;
+  background: var(--lgo); cursor: pointer; touch-action: manipulation; }
+#rp .op .ob button.no { background: var(--lgf); box-shadow: inset 0 0 0 1px var(--nl); }
 #ct.pn { z-index: 7; background: var(--np); box-shadow: inset 0 0 0 1px var(--nl), 0 18px 44px rgba(0,0,0,.55); }
 #ct .ph .cc { flex: none; height: 32px; margin: -6px 0; padding: 0 15px; border: 0; border-radius: 16px; font: inherit; font-size: 14px;
   font-weight: 600; color: #fff; background: var(--lgo); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -971,6 +1006,17 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.66 (07.12): ЗАКАЗАНО И «НАЙТИ В ТЕКУЩИХ ПРОЕКТАХ». Его 20:59 «…когда мы заходим в список… напротив каждой
+// фурнитуры пускай стоит квадратик… Нажали. И галочка, и квадратик, и вся строчка становятся серыми. Это будет означать, что это
+// заказано. А… в конце… кнопка… Найти в текущих проектах… появляется тогда, когда в текущих проектах есть такая же фурнитура. И она
+// стоит без галочки… выскакивает плашка, и там написан проект, и написана эта фурнитура. И там кнопка «Отмена» и «Добавить». Если мы
+// добавляем, то та фурнитура в том проекте… ставится автоматически галочка… И там будет еще подсказка: перенесена в такой-то проект. А
+// тут она добавляется… под фурнитурой данного проекта еще одной строчкой. С пометкой название проекта…», 21:17 «обновленные сегодня»,
+// «Начиная с ...». В списке у каждой строки - квадратик; галочка - строка серая. Галочки общие для всех телефонов - у скрипта Google
+// (Код.gs: a=ord, ordset, ordmove, ordrep; файл «KTNium orders.json» в папке KTNium Viewer); пока скрипт старый - галочки только на этом
+// телефоне. Текущие проекты - ссылки, обновлённые с 07.12.26 (у скрипта). У строки, которая есть в текущем проекте без галочки, - кнопка
+// «Найти в текущих проектах»; плашка - проект, строка, количество; «Добавить» - подстрока «+ проект» под строкой здесь, там - галочка и
+// «перенесена в …». Сняли галочку перенесённой строки там - подстрока здесь уходит. «Копировать» - и подстроки.
 // KTNium Viewer 1.31.65 (07.12): СКВОЗНОЙ ДЮБЕЛЬ VB35 В СТОЙКЕ. Его 19:36 «Ты издеваешься надо мной? Сборка начинается с висящих в воздухе
 // полок» (KVARTAL КАМ. ХРАН., Связка-2): у стоек 19, 20 под полки - сквозное Ø5 «...5...thh...Resp VB35» (дюбель на обе полки), его
 // не узнавали (дюбелем было только «Resp VB35» с начала имени): у средних полок 23, 24 не было стыков ни с чем, и порядок по стыкам
@@ -2381,7 +2427,7 @@ let dirty = true, anim = null, root = null, K = null, size = 5;
 // 1.11.13: пол и потолок — по камере: [{ o, k: 'floor' | 'ceil', low, h }]; земля — ноль модели в мире
 // 1.11.14: стена — { o, k: 'wall', P, N, low: 0, h }: лицо в мире (точка и нормаль крашеной стороны)
 let COV = [], covGround = 0;
-let VERS = null, NAME0 = '', FIXN = 0;   // 1.12.0: версии мини-модели (свежая первой) и имя из файла
+let VERS = null, NAME0 = '', FIXN = 0, FILE0 = '';   // 1.31.66: FILE0 - имя файла мини-модели (метка - для галочек «заказано»)   // 1.12.0: версии мини-модели (свежая первой) и имя из файла
 function covInit() {
   COV = [];
   if (!root) return;
@@ -4769,7 +4815,8 @@ function pnTouch(el, opt) {
     if (g.pp) { const q9 = g; g = null; if (!q9.mv && ct && now9 - q9.t0 < 300) dtap(ct.clientX, ct.clientY, now9); return; }
     const q = g;
     g = null;
-    if (!q.m && ct && now9 - q.t0 < 300) dtap(ct.clientX, ct.clientY, now9);   // 1.30.0: тап - может, двойной
+    const tg9 = e && e.target && e.target.closest ? e.target.closest('button, .ck') : null;   // 1.31.66: кнопка, квадратик - не увеличение
+    if (!q.m && ct && now9 - q.t0 < 300 && !tg9) dtap(ct.clientX, ct.clientY, now9);   // 1.30.0: тап - может, двойной
     if (!q.m || q.m === 'scroll') return;
     const a = q.h[0], z = q.h[q.h.length - 1], dt = a && z ? z[0] - a[0] : 0;
     const vx = dt > 0 ? (z[1] - a[1]) / dt : 0, vy = dt > 0 ? (z[2] - a[2]) / dt : 0;   // точек в мс
@@ -5069,11 +5116,155 @@ function rpLines() {
   const M = rpListModel();
   let out = [];
   ['m', 'f'].forEach(b => {
-    const ls = M[b].filter(r => r.on && (r.n || r.d)).map(r => '- ' + rpJoin(b, r.n, r.d));
+    const ls = [];
+    ordKeyed(M[b].filter(r => r.on && (r.n || r.d)), b).forEach(r => {
+      ls.push('- ' + rpJoin(b, r.n, r.d));
+      ordAdds(r.k).forEach(a => ls.push('  + ' + rpJoin(b, a.o, a.d)));   // 1.31.66: подстроки из текущих проектов
+    });
     if (ls.length && out.length) out.push('');
     out = out.concat(ls);
   });
   return out;
+}
+// ===== 1.31.66: ЗАКАЗАНО (его 07.12 20:59, 21:17) - галочки у строк списка, общие (скрипт Google), и «Найти в текущих проектах» =====
+const ORDU = RU ? { fx: 'Найти в текущих проектах', no: 'Отмена', add: 'Добавить', mv: 'перенесена в', fail: 'Не сохранилось - нет связи',
+  taken: 'Там уже заказано', added: 'Добавлено', local: 'Галочки пока только на этом телефоне' }
+  : { fx: 'Find in current projects', no: 'Cancel', add: 'Add', mv: 'moved to', fail: 'Not saved - no connection', taken: 'Already ordered there',
+  added: 'Added', local: 'Ticks are on this phone only for now' };
+const ORDS = { on: false, ask: 0, me: '', st: { it: {}, add: {} }, cur: [], rows: {}, busy: 0, M: null };
+const ordTok = () => { const m = / phone ([0-9a-f]{12})\.glb$/i.exec(FILE0); return m ? m[1] : ''; };
+const ordNorm = t => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+function ordKeyed(rs, b) {   // ключ строки: раздел + имя (повтор имени - #2…)
+  const seen = {};
+  return rs.map(r => { let k = b + ':' + ordNorm(r.n); seen[k] = (seen[k] || 0) + 1; if (seen[k] > 1) k += '#' + seen[k]; return Object.assign({}, r, { b, k }); });
+}
+const ordIt = k => (ORDS.st.it && ORDS.st.it[k]) || null;
+const ordAdds = k => (ORDS.st.add && ORDS.st.add[k]) || [];
+function ordLocalKey() { return 'ktnOrd:' + (ORDS.me || NAME0 || ''); }
+function ordLocalLoad() { try { const v = JSON.parse(localStorage.getItem(ordLocalKey()) || 'null'); if (v && v.it) ORDS.st = { it: v.it, add: v.add || {} }; } catch (e) { /* без памяти */ } }
+function ordLocalSave() { try { localStorage.setItem(ordLocalKey(), JSON.stringify(ORDS.st)); } catch (e) { /* без памяти */ } }
+async function ordReq(q) {   // GET к скрипту Google; не тот ответ (скрипт старый) - null
+  if (GS || !cfg.exec) return null;
+  const u = cfg.exec + '?' + Object.keys(q).map(k => k + '=' + encodeURIComponent(q[k])).join('&') + '&t=' + Date.now();
+  const resp = await fetch(u, { credentials: 'omit', cache: 'no-store' });
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  let j = null;
+  try { j = await resp.json(); } catch (e) { j = null; }
+  return j && j.ord ? j : null;
+}
+function ordTake(j) {   // ответ скрипта: свои галочки и текущие проекты
+  if (!j || j.error || !j.me) return false;
+  ORDS.on = true;
+  ORDS.me = String(j.me.nm || '');
+  ORDS.st = { it: (j.me.st && j.me.st.it) || {}, add: (j.me.st && j.me.st.add) || {} };
+  ORDS.cur = Array.isArray(j.cur) ? j.cur.map(c => ({ nm: String(c.nm || ''), t: +c.t || 0, st: { it: (c.st && c.st.it) || {}, add: (c.st && c.st.add) || {} } })) : [];
+  return true;
+}
+function ordRowsOf(rep) {   // строки списка чужого проекта - тем же расчётом, что свой список
+  const k0 = K.report, r0 = RST;
+  try {
+    K.report = rep;
+    RST = rpLoadST(rep.edits);
+    const M = rpListModel(), out = [];
+    ['m', 'f'].forEach(b => ordKeyed(M[b].filter(r => r.on && (r.n || r.d)), b).forEach(r => out.push({ k: r.k, b, n: r.n, d: r.d })));
+    return out;
+  } finally { K.report = k0; RST = r0; }
+}
+async function ordLoad() {   // при открытии списка: галочки и строки текущих проектов
+  const tok = ordTok(), ask = ++ORDS.ask;
+  if (!tok) { ordLocalLoad(); return; }
+  let j = null;
+  try { j = await ordReq({ a: 'ord', m: tok }); } catch (e) { j = null; }
+  if (ask !== ORDS.ask) return;
+  if (!ordTake(j)) { ORDS.on = false; ordLocalLoad(); rpRender(); return; }
+  rpRender();
+  for (const c of ORDS.cur) {
+    const ck = 'ktnOrdRows:' + c.nm + ':' + c.t;
+    let rows = ORDS.rows[c.nm] && ORDS.rows[c.nm].t === c.t ? ORDS.rows[c.nm].rows : null;
+    if (!rows) { try { rows = JSON.parse(sessionStorage.getItem(ck) || 'null'); } catch (e) { rows = null; } }
+    if (!rows) {
+      let r9 = null;
+      try { r9 = await ordReq({ a: 'ordrep', m: tok, o: c.nm }); } catch (e) { r9 = null; }
+      if (ask !== ORDS.ask) return;
+      rows = r9 && r9.rep ? ordRowsOf(r9.rep) : [];
+      try { sessionStorage.setItem(ck, JSON.stringify(rows)); } catch (e) { /* без памяти */ }
+    }
+    ORDS.rows[c.nm] = { t: c.t, rows };
+  }
+  rpRender();
+}
+function ordFinds(k) {   // где ещё есть эта строка без галочки (и ещё не перенесена сюда)
+  const mine = ordAdds(k).map(a => a.o), out = [];
+  if (!ORDS.on) return out;
+  ORDS.cur.forEach(c => {
+    const R = ORDS.rows[c.nm];
+    if (!R || mine.includes(c.nm)) return;
+    const it = c.st.it[k];
+    if (it && it.ok) return;
+    const r = R.rows.find(x => x.k === k);
+    if (r) out.push({ o: c.nm, n: r.n, d: r.d });
+  });
+  return out;
+}
+async function ordToggle(k) {
+  const was = ordIt(k), on = !(was && was.ok);
+  if (on) ORDS.st.it[k] = { ok: 1 }; else delete ORDS.st.it[k];
+  rpRender();
+  if (!ORDS.on) { ordLocalSave(); return; }
+  let j = null;
+  try { j = await ordReq({ a: 'ordset', m: ordTok(), k, v: on ? 1 : 0 }); } catch (e) { j = null; }
+  if (!ordTake(j)) { if (was) ORDS.st.it[k] = was; else delete ORDS.st.it[k]; pnToast(rpEl, ORDU.fail); }
+  rpRender();
+}
+const ordpEl = document.createElement('div');
+ordpEl.className = 'op';
+rpEl.appendChild(ordpEl);
+function ordAsk(k) {   // плашка: проект, строка, количество; «Отмена» / «Добавить»
+  const L = ordFinds(k);
+  if (!L.length) return;
+  ordpEl.innerHTML = '<div class="oc"><div class="oh">' + htm(ORDU.fx) + '</div>' + L.map(x => '<div class="oi"><i>' + htm(x.o) + '</i><span><em>' + htm(x.n) + '</em><b>' + htm(x.d) + '</b></span></div>').join('') +
+    '<div class="ob"><button type="button" class="no">' + htm(ORDU.no) + '</button><button type="button" class="ok">' + htm(ORDU.add) + '</button></div></div>';
+  ordpEl.classList.add('on');
+  ordpEl.querySelector('.no').addEventListener('click', () => ordpEl.classList.remove('on'));
+  ordpEl.addEventListener('click', e => { if (e.target === ordpEl) ordpEl.classList.remove('on'); }, { once: true });
+  ordpEl.querySelector('.ok').addEventListener('click', async () => {
+    ordpEl.classList.remove('on');
+    let bad = 0, taken = 0;
+    for (const x of L) {
+      let j = null;
+      try { j = await ordReq({ a: 'ordmove', m: ordTok(), o: x.o, k, n: x.n, d: x.d }); } catch (e) { j = null; }
+      if (j && j.error === 'taken') taken++;
+      else if (!ordTake(j)) bad++;
+    }
+    try { ordTake(await ordReq({ a: 'ord', m: ordTok() })); } catch (e) { /* как есть */ }
+    rpRender();
+    pnToast(rpEl, bad ? ORDU.fail : (taken ? ORDU.taken : ORDU.added));
+  });
+}
+function rpRender() {   // строки списка: квадратик, имя (перенесена в …), количество, «Раскрой», «Найти в текущих проектах»; подстроки
+  const M = ORDS.M;
+  if (!M || !pnIsOn(rpEl)) return;
+  const w = rpEl.querySelector('.rw'), st0 = w ? w.scrollTop : 0;
+  let h = '';
+  RPC = [];   // 1.31.59: строки с раскроем LED профиля
+  [['m', RU ? 'Материалы' : 'Materials'], ['f', RU ? 'Комплектующие' : 'Fittings']].forEach(([b, t]) => {
+    const rs = ordKeyed(M[b].filter(r => r.on && (r.n || r.d)), b);
+    if (!rs.length) return;
+    h += '<h5>' + htm(t) + '</h5>' + rs.map(r => {
+      let cb = '';
+      if (r.cut && ctRods(r.cut).length) { RPC.push({ n: r.n, cut: r.cut }); cb = '<button class="ctb" type="button" data-c="' + (RPC.length - 1) + '">' + htm(CTU.btn) + '</button>'; }
+      const it = ordIt(r.k), ok = !!(it && it.ok);
+      const mv = ok && it.to ? '<em class="mv">' + htm(ORDU.mv + ' ' + it.to) + '</em>' : '';
+      const fx = !ok && ordFinds(r.k).length ? '<button class="fx" type="button">' + htm(ORDU.fx) + '</button>' : '';
+      const sub = ordAdds(r.k).map(a => '<div class="r sub' + (ok ? ' ok' : '') + '"><i class="ck"></i><div class="rr"><span>+ ' + htm(a.o) + '</span><b>' + htm(a.d) + '</b></div></div>').join('');
+      return '<div class="r' + (ok ? ' ok' : '') + '" data-k="' + htm(r.k) + '"><i class="ck"></i><div class="rr"><span>' + htm(r.n) + '</span><b>' + htm(r.d) + '</b>' + cb + fx + mv + '</div></div>' + sub;
+    }).join('');
+  });
+  w.innerHTML = h ? '<div class="rl">' + h + '</div>' : '<div class="re">' + htm(RPU.empty) + '</div>';
+  w.querySelectorAll('.rl .ctb').forEach(b9 => b9.addEventListener('click', e9 => { e9.stopPropagation(); ctOpen(+b9.getAttribute('data-c')); }));
+  w.querySelectorAll('.rl .r[data-k] > .ck').forEach(c9 => c9.addEventListener('click', e9 => { e9.stopPropagation(); ordToggle(c9.parentNode.getAttribute('data-k')); }));
+  w.querySelectorAll('.rl .r[data-k] .fx').forEach(b9 => b9.addEventListener('click', e9 => { e9.stopPropagation(); ordAsk(b9.closest('.r').getAttribute('data-k')); }));
+  w.scrollTop = st0;
 }
 function rpOpen() {
   if (!K || !K.report) return;
@@ -5082,24 +5273,15 @@ function rpOpen() {
   RPX = rpExport();
   rpEl.querySelector('.ph b').textContent = RPU.title + (K.report.model ? ' · ' + K.report.model : '');
   // 1.9.2: сразу список (таблицы нет): разделы, как в окне List отчёта, — отмеченные строки, имя — слева, данные — справа
-  const M = rpListModel();
-  let h = '';
-  RPC = [];   // 1.31.59: строки с раскроем LED профиля
-  [['m', RU ? 'Материалы' : 'Materials'], ['f', RU ? 'Комплектующие' : 'Fittings']].forEach(([b, t]) => {
-    const rs = M[b].filter(r => r.on && (r.n || r.d));
-    if (!rs.length) return;
-    h += '<h5>' + htm(t) + '</h5>' + rs.map(r => {
-      let cb = '';
-      if (r.cut && ctRods(r.cut).length) { RPC.push({ n: r.n, cut: r.cut }); cb = '<button class="ctb" type="button" data-c="' + (RPC.length - 1) + '">' + htm(CTU.btn) + '</button>'; }
-      return '<div class="r"><span>' + htm(r.n) + '</span><b>' + htm(r.d) + '</b>' + cb + '</div>';
-    }).join('');
-  });
-  rpEl.querySelector('.rw').innerHTML = h ? '<div class="rl">' + h + '</div>' : '<div class="re">' + htm(RPU.empty) + '</div>';
-  rpEl.querySelectorAll('.rl .ctb').forEach(b9 => b9.addEventListener('click', e9 => { e9.stopPropagation(); ctOpen(+b9.getAttribute('data-c')); }));
+  ORDS.M = rpListModel();   // 1.31.66: строки - rpRender (квадратики «заказано», подстроки, «Найти в текущих проектах»)
+  ordpEl.classList.remove('on');
   rpEl.querySelector('.rb button[data-w]').textContent = RU ? 'Копировать' : 'Copy';
   rpFsSet(rpFs);
   pnOpen(rpEl);
   rpBtn.classList.add('on');
+  rpEl.querySelector('.rw').scrollTop = 0;
+  rpRender();
+  ordLoad();
 }
 function rpClose(now) { if (pnIsOn(ctEl)) ctClose(now); pnClose(rpEl, now); rpBtn.classList.remove('on'); }   // 1.31.59: и раскрой профиля
 async function rpCopy(what) {
@@ -6068,7 +6250,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.65', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.66', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -15831,6 +16013,7 @@ async function open(id) {
       }
     }
     NAME0 = nice(r.name);   // 1.12.0
+    FILE0 = String(r.name || '');   // 1.31.66
     titleSet(NAME0);   // 1.9.3: кружок — первая буква, развёрнутое — название
     document.title = nice(r.name);
     const bin = Uint8Array.from(atob(r.data), ch => ch.charCodeAt(0));
