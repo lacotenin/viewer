@@ -1019,6 +1019,10 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.74 (08.12): КАМЕРА В НАЧАЛЕ МОДУЛЯ. Его 01:02 «С самого начала квартал стоит боком и близко». Вид в начале модуля
+// («как смотрел») брался от модуля, уже выдвинутого вперёд на 3 м (всё изделие): камера, что смотрела на изделие спереди слева, оказывалась
+// сбоку от выдвинутого - модуль боком, во весь экран вплотную. Теперь направление - от модуля на его месте (как смотрел на изделие), сбоку -
+// не больше 45° от переда; камера на 20 % дальше - модуль между кнопками по краям.
 // KTNium Viewer 1.31.73 (08.12): КОРОБ КРЕПИТСЯ К ЗАДНИМ СТЕНКАМ. Его 00:35 «Что за сквозные отверстия, в которых ничего нет?», 00:38 «А что,
 // короба никак не крепятся к уже собранному?». В 1.31.71 сквозное Ø8 «...thh...Resp Rastex» к эксцентрику другого изделия стало просто
 // отверстием - заодно с подиумом (к нему задние стенки не крепятся, его 23:52) и короба GR перестали крепиться к задним стенкам. Теперь закон
@@ -6359,7 +6363,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.73', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.74', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -11685,10 +11689,21 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   ordSet(mi.t0 - 0.1);   // 1.18.1: модуль целиком - как собран (крепёж на местах, конфирматы вкручены)
   ORD.goal = ORD.t = 0;
   // камера: модуль посередине, во весь экран; направление - как смотрел (если спереди), иначе - спереди сверху
-  const bD = md.bbD.clone(), cD = bD.getCenter(new V3());
-  let w = cam.position.clone().sub(cD).normalize();
+  // 1.31.74 (его 01:02 «С самого начала квартал стоит боком и близко»): как смотрел - на модуль на его месте (было - на модуль, выдвинутый
+  // вперёд на 3 м: камера, что смотрела на изделие спереди слева, оказывалась сбоку от выдвинутого - вид сбоку, вплотную); сбоку - не
+  // больше 45° от переда
+  const bD = md.bbD.clone();
+  let w = cam.position.clone().sub(C).normalize();
   if (w.dot(a9) < 0.25 || Math.abs(w.y) > 0.85) w = D9.clone();
+  else {
+    const h9 = new V3(w.x, 0, w.z), hl = h9.length();
+    if (hl > 1e-6 && h9.clone().normalize().dot(a9) < Math.SQRT1_2) {   // сбоку больше 45° - к 45°
+      const sd9 = Math.sign(h9.dot(tg)) || 1;
+      w = a9.clone().multiplyScalar(Math.SQRT1_2).addScaledVector(tg, sd9 * Math.SQRT1_2).multiplyScalar(hl).setY(w.y).normalize();
+    }
+  }
   const ck = ordFrame(bD, w, true);
+  ck.E = ck.T.clone().add(ck.E.clone().sub(ck.T).multiplyScalar(1.2));   // 1.31.74: не вплотную - модуль между кнопками по краям
   ORD.ck0 = ck;   // 1.27.0: исходная точка камеры сборки
   nearFor(ck.E.distanceTo(ck.T));
   nearP = Math.min(nearP, 0.02);
