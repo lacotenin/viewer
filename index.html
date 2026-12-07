@@ -1006,6 +1006,11 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.67 (07.12): РАСТЕКС ЗАКРУЧИВАЕТСЯ ПО ЧАСОВОЙ. Его 21:28 «Растексы должны крутиться только по часовой стрелке, когда
+// закручиваются. Когда откручиваются, против часовой». Эксцентрик крутится вокруг своей оси (наружу из пласти) на «минус» угол - по
+// часовой, если смотреть на пласть; но у зеркальной детали (клон-зеркало, отрицательный масштаб) поворот в ней виден отражённым - против
+// часовой. Теперь знак угла - с учётом зеркала детали (hwTw): затяжка - по часовой у всех, назад по шкале - против. Так же конфирматы и
+// саморезы при вкручивании и штоки, вкручиваемые в деталь до прилёта.
 // KTNium Viewer 1.31.66 (07.12): ЗАКАЗАНО И «НАЙТИ В ТЕКУЩИХ ПРОЕКТАХ». Его 20:59 «…когда мы заходим в список… напротив каждой
 // фурнитуры пускай стоит квадратик… Нажали. И галочка, и квадратик, и вся строчка становятся серыми. Это будет означать, что это
 // заказано. А… в конце… кнопка… Найти в текущих проектах… появляется тогда, когда в текущих проектах есть такая же фурнитура. И она
@@ -6250,7 +6255,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.66', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.67', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -7608,7 +7613,7 @@ function ordSet(t) {
       if (u < e.P.fit[0]) { f.g.visible = false; continue; }
       if (f.cam) f.g.visible = true;
       f.g.position.copy(f.g.userData.p0).addScaledVector(f.nl, 0.06 * (1 - k));
-      if (f.spin) f.g.quaternion.copy(f.g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), (1 - k) * Math.PI * 6));
+      if (f.spin) f.g.quaternion.copy(f.g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), (1 - k) * Math.PI * 6 * hwTw(f.g)));   // 1.31.67: по часовой и у зеркальной
     }
   }
   { const mi9 = ORD.mod && ORD.mods[0] && ORD.mods[0].e; if (mi9 && mi9.P && (mi9.P.dpo || mi9.P.fin || mi9.P.dro)) ordDrwAt(mi9, t); if (mi9 && mi9.zones) ordZoneAt(mi9, t); }   // 1.31.4: ящики - прочь / обратно; стяжка - полка прочь
@@ -9980,6 +9985,8 @@ function ordDrwAt(e, t) {
   }
 }
 const hwK = (u, r) => (r ? Math.max(0, Math.min(1, (u - r[0]) / (r[1] - r[0]))) : 0);
+// 1.31.67 (его 21:28): у зеркальной детали поворот в ней виден отражённым - знак угла (-1), чтобы и там было по часовой
+const hwTw = g => (g && g.parent && g.parent.matrixWorld.determinant() < 0 ? -1 : 1);
 // крепёж шага на время u (от начала «на место»): растексы повёрнуты, конфирматы вкручены
 function hwAt(e, u) {
   const end = u >= e.T[2];   // 1.16.0: шаг прошёл - шканты и штоки внутри стыка, не рисовать
@@ -9987,17 +9994,17 @@ function hwAt(e, u) {
   for (const p of e.pins || []) if (p.b.g && !/MAORI/i.test(p.b.nm)) p.b.g.visible = !end;   // 1.30.0: кронштейн MAORI - на виду и после (лапка под полкой)
   if (e.lks) for (const L of e.lks) {   // 1.23.0: каждый вид - в своё время
     const a = Math.PI * ordEIO(L.r ? hwK(u, L.r) : (u > 0 ? 1 : 0));
-    for (const g of L.g) g.quaternion.copy(g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), -a));   // 1.30.0 (его 02:22): по часовой
+    for (const g of L.g) g.quaternion.copy(g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), -a * hwTw(g)));   // 1.30.0 (его 02:22): по часовой; 1.31.67: и у зеркальной
   }
   else if (e.lkS && e.lkS.some(S => S.gs.length)) {   // 1.28.0: каждый шов - в своё время
     for (const S of e.lkS) {
       const a = Math.PI * ordEIO(S.r ? hwK(u, S.r) : (u > 0 ? 1 : 0));
-      for (const g of S.gs) g.quaternion.copy(g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), -a));   // 1.30.0 (его 02:22): по часовой
+      for (const g of S.gs) g.quaternion.copy(g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), -a * hwTw(g)));   // 1.30.0 (его 02:22): по часовой; 1.31.67: и у зеркальной
     }
   }
   else if (e.locks && e.locks.length) {
     const a = Math.PI * ordEIO(e.P && e.P.lock ? hwK(u, e.P.lock) : (u > 0 ? 1 : 0));
-    for (const g of e.locks) g.quaternion.copy(g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), -a));   // 1.30.0 (его 02:22): по часовой
+    for (const g of e.locks) g.quaternion.copy(g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), -a * hwTw(g)));   // 1.30.0 (его 02:22): по часовой; 1.31.67: и у зеркальной
   }
   for (const g of e.grp || []) {
     for (const c of g.it) {
@@ -10005,7 +10012,7 @@ function hwAt(e, u) {
       const r = c.r || g.scr, k = ordEIO(hwK(u, r));   // 1.23.0: модуль - время своего вида
       c.g.visible = u >= (c.v0 !== undefined ? c.v0 : (r ? r[0] : 1e9));   // 1.24.0: виден с плашки - у входа в отверстие
       c.g.position.copy(c.g.userData.p0).addScaledVector(c.ul, -(c.len || 0.05) * (1 - k));
-      c.g.quaternion.copy(c.g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), -k * Math.PI * 2 * 7));
+      c.g.quaternion.copy(c.g.userData.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), -k * Math.PI * 2 * 7 * hwTw(c.g)));   // 1.31.67: вкручивается по часовой и у зеркальной
     }
   }
 }
