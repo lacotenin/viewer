@@ -942,6 +942,12 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.56 (07.12): СБОРКА ПОНИМАЕТ «РАСЧЁСКУ» - ДЕТАЛИ РАЗНЫХ МОДУЛЕЙ, ЧТО ЗАХОДЯТ ДРУГ В ДРУГА. Его 13:29-13:30 «…научи
+// плагин к системе расческа. Посмотри в горенье, и там есть склейка 1 и склейка 2. Они друг в друга заходят как пазл. Плагин должен это
+// понимать и уметь»: «Всё изделие» (и один модуль - его этап) проверяет телами деталей, куда каждая сцепленная уходит от другой
+// (ordInterlocks: паз в паз, шип в гнездо, дно в пазы), и ставит их как разборку наоборот (ordIlPlan): MAXIMUM-GR-1122 - дно, перегородка
+// (=1), полка (=2) спереди по пазу перегородки, боковины - вбок на шипы полки и в пазы дна; было - боковины первыми, полка сверху сквозь
+// перегородку и боковины. Что стоит на пути сцепленной - после неё; не разбирается - как было.
 // KTNium Viewer 1.31.55 (07.12): ЗЕМЛЯ И НЕБО ИЗ-ПОД ЗЕМЛИ - КАК СВЕРХУ; ЗЕМЛЯ БЕЗ ПРОЗРАЧНОСТИ; ФОН И ЗЕМЛЯ ПО УМОЛЧАНИЮ - ОДИН ОТТЕНОК. Его 01:33
 // «Стч при уходе камеры под землю, цвета земли и неба не менялись. Убери прозрачность, ее не будет, но из под земли будет видно. Цвет земли
 // выбранный в палитре должен соответствовать в модели. Сейчас мне нравится тот что по умолчанию с 50% прозрачностью - сд этот оттенок по
@@ -8985,6 +8991,7 @@ function hwPlan(e) {
     P.ver = md && md.ver.lengthSq() < 1e-8 ? null : [u, u += 0.8];
     if (md && md.top) P.up = [u, u += 0.8];   // 1.30.0: всё изделие - сверху: вверх, назад, вниз
     P.bk = [u, u += 1.1];
+    if (md && md.side) P.sd = [u, u += 1.0];   // 1.31.56: сцепка сбоку - вбок на место
     if (md && md.top && e.pz) P.pzc = [u, u += 1.0];   // 1.31.26: пазл - камера к стыку
     if (md && md.top) P.dn = [u, u += e.pz ? 1.2 : 0.8];
     if (md && md.top && e.pz) P.pzh = [u, u += 1.0];
@@ -10017,12 +10024,13 @@ function ordCamTick(now) {
 // смещение изделия (перед нишей) на время t: вбок, вверх, назад, вдоль штоков (на магниты - защёлкивается)
 function ordModOff(md, t) {
   const e = md.e, P = e && e.P;
-  if (!P || e.t0 === undefined || t < e.t0) return md.lat.clone().add(md.ver).add(md.fwd).add(md.pre);
+  if (!P || e.t0 === undefined || t < e.t0) { const o0 = md.lat.clone().add(md.ver).add(md.fwd).add(md.pre); if (md.side) o0.add(md.side); return o0; }
   const u = t - e.t0, kb = hwK(u, P.bk);
   const k1 = ordEIO(hwK(u, P.lat)), k2 = ordEIO(hwK(u, P.ver)), k3 = md.snap ? kb * kb : ordEIO(kb), k4 = P.ins ? ordEIO(hwK(u, P.ins)) : 1;
   const o9 = md.lat.clone().multiplyScalar(1 - k1).addScaledVector(md.ver, 1 - k2).addScaledVector(md.fwd, 1 - k3).addScaledVector(md.pre, 1 - k4);
   if (md.top && P.up) o9.addScaledVector(md.top, ordEIO(hwK(u, P.up)) - ordEIO(hwK(u, P.dn)));   // 1.30.0: сверху
   if (md.gap && P.gapR) o9.addScaledVector(md.gap, 1 - ordEIO(hwK(u, P.gapR)));   // 1.31.4: стяжка секций - стягивает
+  if (md.side) o9.addScaledVector(md.side, P.sd ? 1 - ordEIO(hwK(u, P.sd)) : 0);   // 1.31.56: сцепка сбоку - заходит вбок
   return o9;
 }
 // 1.31.26: пазл - камера сбоку к краю стыка (с той стороны, где она в комнате), смотрит на край верха детали, за которую заходит;
@@ -10301,7 +10309,11 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
     } }
   ORD.cam0 = { E: cam.position.clone(), F: fwd(), win: { ...win }, par, zoomZ, zoomT, piv: pivot.clone(), pok: pivotOk, nearP };
   // 1.30.0: всё изделие - перед изделия; 1.30.2: в цепочке - всегда перед изделия (планка за ручкой торцом к боковой стене - не перед)
-  const a9 = ch && ch.a9 ? ch.a9.clone() : (fr9 ? fr9.clone() : new V3(cam.position.x - C.x, 0, cam.position.z - C.z).normalize());
+  // 1.31.56: нет стены - перед изделия (этап «Всё изделие»: стена или камера по ближней оси), иначе - по ближней оси от камеры (изделие
+  // стоит по осям); было - прямо на камеру, наискось: у TV-стенки HS TV 1122 полка (=4) шла в заднюю стенку наискось и наклонялась, а у
+  // крайнего модуля «перед» выходил сбоку
+  const cv9 = new V3(cam.position.x - C.x, 0, cam.position.z - C.z);
+  const a9 = ch && ch.a9 ? ch.a9.clone() : (fr9 ? fr9.clone() : (stg && stg.a9 ? stg.a9.clone() : (Math.abs(cv9.x) > Math.abs(cv9.z) ? new V3(Math.sign(cv9.x) || 1, 0, 0) : new V3(0, 0, Math.sign(cv9.z) || 1))));
   ORD.a9 = a9;
   ORD.camA = ORD.cam0;   // 1.26.0: вид входа - от него сторона модуля и порядок шагов (память этапа)
   if (ch && ch.c0) ORD.cam0 = ch.c0;   // 1.30.0: «Закрыть» - к виду до «Всё изделие»
@@ -10335,7 +10347,12 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
     if (tp9 < 0.002) tp9 = 0;
   }
   const pz9 = tp9 > 0 && (ch || stg) && (ch || stg).pz && !wrapEl ? ((ch || stg).pz.find(z => z[0] === D.pid) || [0, null])[1] : null;   // 1.31.26: пазл
+  const ar9 = (ch || stg) && (ch || stg).arr ? ((ch || stg).arr.find(z => z[0] === D.pid) || null) : null;   // 1.31.56: сцепка - откуда заходит
+  if (ar9 && wrapEl && L[0]) L[0].frc = { D: [a9, a9.clone().negate(), tg, tg.clone().negate(), new V3(0, 1, 0), new V3(0, -1, 0)][ar9[1]], L: ar9[2] };   // элемент - деталью с той стороны
   const md = { pr, P, nm: pr.nm, bb, top: tp9 > 0 ? new V3(0, tp9, 0) : null, fwd: free || wrapEl ? new V3() : a9.clone().multiplyScalar(ch ? ORD_CH_FWD : dep + 0.35), lat: new V3(), ver: new V3(), pre: new V3(), off: new V3(), el: wrapEl };   // 1.29.0: элемент - сразу на место
+  // 1.31.56: сцепка сбоку (боковина на шипы полки, в пазы дна) - модуль приходит к месту, сдвинутым вбок на глубину захода + 3 см, и
+  // заходит вбок
+  md.side = ar9 && !wrapEl && !free && (ar9[1] === 2 || ar9[1] === 3) ? tg.clone().multiplyScalar((ar9[1] === 2 ? 1 : -1) * (ar9[2] + 0.03)) : null;
   pr.bb = bb;
   for (const e of L) { e.mod = md; e.pn = pr.nm; e.prB = bb; e.ck = null; }
   const mi = { s: { k: 'mi' }, k: 'mi', T: [0, 0, 2.7], os: [], fol: [], mod: null, md, pr: D, pn: pr.nm };
@@ -10346,7 +10363,7 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
     for (const m9 of L9.slice(0, Math.max(0, me9))) { const n9 = (byPid.get(m9.pid) || [])[0]; if (n9) bxs.push(new THREE.Box3().setFromObject(n9)); }
     mi.pz = ordPzCam(pz9, md, bxs);
   }
-  md.bbD = bb.clone().translate(md.fwd);
+  md.bbD = bb.clone().translate(md.side ? md.fwd.clone().add(md.side) : md.fwd);
   // 1.31.4 (его 12:02 «Ты ставишь тумбу сначала, потом ящики вытаскиваешь и оставляешь их в стороне, на 3 метра в сторону. Убираешь их и
   // все. И тумба остается пустая. Потом центральная, потом правая, все то же самое», 11:15 «…поставить их в конце вместе с фасадами»):
   // всё изделие - тумба встала на место (и стяжки к соседям), потом её ящики - вперёд из корпуса и прочь, на 3 м вперёд, на пол (сбоку
@@ -10878,18 +10895,18 @@ function ordPhysOrder(L, a9, D) {
     ORD.free = F;
     try {
       const S9 = [], H9 = [];
-      for (const it of order) { const pl = ordFreePlan(it, S9, H9, OF_LA_TILT); it.fpl = pl && pl.rot && !pl.bad ? pl : null; S9.push(it); H9.push(it); }
+      for (const it of order) { const pl = ordFreePlan(it, S9, H9, OF_LA_TILT); it.fpl = pl && pl.rot && !pl.bad ? pl : null; it.fD = pl && !pl.rot && pl.full && !pl.bad ? pl.D.clone() : null; S9.push(it); H9.push(it); }   // 1.31.56: fD - прямой заход телами
     } finally { ORD.free = prev9; }
   } catch (er) { ORD.physLog = Object.assign(ORD.physLog || {}, { tiltErr: String(er && er.message || er) }); }
   // шаги: склейка - своим шагом, как деталь (к камере пластью, на место по штокам; подпись - её номера)
   const ps = [];
   for (const it of order) {
-    if (it.k === 'p') { it.e.fam = it.fam || ''; it.e.fpl = it.fpl || null; ps.push(it.e); continue; }   // 1.30.0: семья одинаковых; 1.30.5: путь с поворотом
+    if (it.k === 'p') { it.e.fam = it.fam || ''; it.e.fpl = it.fpl || null; it.e.fD = it.fD || null; ps.push(it.e); continue; }   // 1.30.0: семья одинаковых; 1.30.5: путь с поворотом; 1.31.56: прямой заход телами
     const x = it.x, lb = ordLocalBox(x.o), z = lb.getSize(new V3()), k = z.x <= z.y && z.x <= z.z ? 0 : (z.y <= z.z ? 1 : 2), bL = [0, 0, 0];
     bL[k] = 1;
     ordPart(x, bL);
     it.e.os = it.e.os.filter(w => w !== x);
-    ps.push({ s: { k: 'p', p: [x.o.userData.pid], n: it.lab }, k: 'p', T: ORD_T.p, os: [x], fol: [], pr: it.e.pr, glue: true, fam: it.fam, fpl: it.fpl || null });
+    ps.push({ s: { k: 'p', p: [x.o.userData.pid], n: it.lab }, k: 'p', T: ORD_T.p, os: [x], fol: [], pr: it.e.pr, glue: true, fam: it.fam, fpl: it.fpl || null, fD: it.fD || null });
   }
   for (let i = 0; i < ps.length;) {   // 1.24.0: одинаковые склейки подряд - разом (камера, крупные планы, плашки - у первой)
     const e = ps[i];
@@ -11150,7 +11167,17 @@ function ofShrink(B) {
   const r = ofMake(T);
   r.ex = B.ex;
   r.src = B;
+  r.shk = true;   // 1.31.56: уменьшено к середине (ofHit2)
   return (B.sh = r);
+}
+// 1.31.56: удар уменьшенного тела p о помеху o засчитан, только если и уменьшенная помеха, идущая навстречу, задевает само тело: тело,
+// уменьшенное к своей середине, сдвигает свои пазы и гнёзда (у краёв - до OF_SH), и паз в паз («расчёска»), шип в гнездо, полка сквозь
+// заднюю стенку без зазора задевали; удар, который видят обе проверки, - дальний из двух
+function ofHit2(p, off, d, L, o) {
+  const s = ofHitBody(p, off, d, L, o);
+  if (!(s < L) || !p.shk || !p.src) return s;
+  const r = ofHitBody(ofShrink(o), off.clone().negate(), d.clone().negate(), L, p.src);
+  return r === Infinity ? Infinity : Math.max(s, r);
 }
 // точка внутри тела (луч - чётность пересечений; у точной коробки - коробка)
 function ofInside(pt, B) {
@@ -11272,7 +11299,7 @@ function ofHitAt(bs, obs, off) {
 function ofRun(bs, obs, ownB, off, d, L, wo) {
   let s = L;
   for (const p of bs) {
-    for (const o of obs) s = Math.min(s, ofHitBody(p, off, d, s, o));
+    for (const o of obs) s = Math.min(s, ofHit2(p, off, d, s, o));   // 1.31.56: в обе стороны
     if (wo) for (const o of ownB) s = Math.min(s, ofHitBody(p, off, d, s, o));
   }
   return s;
@@ -11390,7 +11417,7 @@ function ordFreePlan(P, S, H, tms, nop) {   // 1.21.0: tms - предел пои
   const run = (off, d, L, wo) => {   // wo - и штыри, на которые садится (по пути к началу посадки)
     let s = L;
     for (const p of mb) {
-      for (const o of obs) s = Math.min(s, ofHitBody(p, off, d, s, o));
+      for (const o of obs) s = Math.min(s, ofHit2(p, off, d, s, o));   // 1.31.56: в обе стороны
       if (wo) for (const o of ownB) s = Math.min(s, ofHitBody(p, off, d, s, o));
     }
     return s;
@@ -11722,6 +11749,12 @@ function ordOcc(a9) {
     for (const y of e.os) if (y.lb && !y.lb.isEmpty()) e.pvB.union(y.lb.clone().applyMatrix4(y.o.matrixWorld));
     if (e.dir) B0.translate(e.dir.clone().multiplyScalar(-(e.clr || 0.048)));
     const S = B0.getSize(new V3()), ai = S.x <= S.y && S.x <= S.z ? 0 : (S.y <= S.z ? 1 : 2);
+    if (e.frc) {   // 1.31.56: сцепка (всё изделие) - заход с той стороны, куда от сцепленных свободно, на всю деталь + 12 см
+      x.D = e.frc.D.clone();
+      x.L = Math.abs(S.x * x.D.x) + Math.abs(S.y * x.D.y) + Math.abs(S.z * x.D.z) + 0.12;
+      x.A = x.C.clone().addScaledVector(x.D, x.L);
+      return;
+    }
     // 1.30.4 (его 04:05 «Пч деталь сначала взмывает вверх а потом опускается? Пусть сразу летит на место»): и вертикальная - сначала
     // спереди (было: сверху - боковина взлетала на свою высоту над местом и опускалась); сверху - если спереди занято
     const pref = e.k === 'd' ? [a9] : [a9, up, tg, tg.clone().negate()];
@@ -11746,6 +11779,13 @@ function ordOcc(a9) {
       }
       if (v < bv) { bv = v; best = { D: D.clone(), L }; }
       if (v === 0) break;
+    }
+    // 1.31.56: коробками занято, а телами прямо проходит (паз в паз, полка сквозь паз задней стенки) - заход, найденный телами (ordPhysOrder)
+    if (bv > 0 && e.fD) {
+      const D = e.fD;
+      let L = Math.abs(S.x * D.x) + Math.abs(S.y * D.y) + Math.abs(S.z * D.z) + 0.12;
+      if (ORD.mod && ORD.pbb) { const r0 = ordRng(B0, D), rM = ordRng(ORD.pbb, D); L = Math.max(L, rM[1] - r0[0] + 0.08); }
+      best = { D: D.clone(), L };
     }
     x.D = best.D;
     x.L = best.L;
@@ -12429,7 +12469,7 @@ function ordMemSave(keepCam) {
   const end = ORD.t >= ORD.dur - 1e-4 && ORD.goal >= ORD.dur - 1e-4;
   if (keepCam || end || !ORD.mod || ORD.free || !ORD.mdD || !ORD.camA || !ORD.st.length) { ORD.mem = null; return; }   // собран до конца - памяти нет
   const pu = ORD.pu, i9 = pu && pu.e ? ORD.st.indexOf(pu.e) : -1;
-  const ch9 = ORD.chain ? { L: ORD.chain.L, i: ORD.chain.i, a9: ORD.chain.a9.clone(), top: ORD.chain.top, park: ORD.chain.park || null } : null;   // 1.30.0: всё изделие - и модуль цепочки; 1.31.4: и отложенные ящики
+  const ch9 = ORD.chain ? { L: ORD.chain.L, i: ORD.chain.i, a9: ORD.chain.a9.clone(), top: ORD.chain.top, park: ORD.chain.park || null, arr: ORD.chain.arr || null } : null;   // 1.30.0: всё изделие - и модуль цепочки; 1.31.4: и отложенные ящики
   ORD.mem = { K, D: ORD.mdD, c0: ORD.camA, cam: ordCamNow(), pre: !!ORD.pre, t: ORD.pre ? 0 : ORD.goal, mt: ORD.mt, zt: ORD.zt, ch: ch9,
     pu: i9 >= 0 ? { i: i9, q: pu.q.clone(), yw: pu.yw, pt: pu.pt, x: pu.x, y: pu.y, k: pu.k } : null };
 }
@@ -12437,7 +12477,7 @@ function ordResume(M) {
   if (!M || M.K !== K || ORD.on || ORD.pick || !root || !(byPid.get(M.D.pid) || [])[0]) return false;
   const c0 = ordCamNow();   // вид до нажатия - к нему вернёт «Закрыть»
   ordCamPut(M.c0);          // вид первого входа - та же сторона модуля и те же шаги
-  const ch = M.ch ? { L: M.ch.L, i: M.ch.i, a9: M.ch.a9, top: M.ch.top, park: M.ch.park || null, c0 } : null;   // 1.30.0: всё изделие - дальше по цепочке; 1.31.4: отложенные ящики
+  const ch = M.ch ? { L: M.ch.L, i: M.ch.i, a9: M.ch.a9, top: M.ch.top, park: M.ch.park || null, arr: M.ch.arr || null, c0 } : null;   // 1.30.0: всё изделие - дальше по цепочке; 1.31.4: отложенные ящики
   ORD.chain = ch;
   if (!ordEnterMod(M.D, false, ch)) { ORD.chain = null; ordCamPut(c0); return false; }
   ORD.cam0 = c0;
@@ -12468,6 +12508,90 @@ $('ordqm').addEventListener('click', e => { e.stopPropagation(); ordQShow(false)
 for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'wheel']) ordQ.addEventListener(ev, e => e.stopPropagation(), { passive: true });
 document.addEventListener('pointerdown', e => { if (ordQ.style.display === 'flex' && !ordQ.contains(e.target) && !ordBtn.contains(e.target)) ordQShow(false); }, true);
 const ORD_CH_FWD = 3.0;   // модуль собирается в 3 м перед своим местом
+// 1.31.56 (его 07.12 13:29-13:30 «…научи плагин к системе расческа. Посмотри в горенье, и там есть склейка 1 и склейка 2. Они друг в
+// друга заходят как пазл. Плагин должен это понимать и уметь»): СЦЕПКИ. Детали разных модулей (элементов), что заходят друг в друга -
+// коробки деталей пересекаются на 3 мм и больше по всем трём осям: «расчёска» (паз в паз: перегородка (=1) с пазом спереди, полка (=2)
+// с пазом сзади), шип в гнездо (концы полки - насквозь в боковины), дно в пазы боковин. Для пары - куда одна уходит от другой, не задевая:
+// тела деталей (треугольники на месте, ordBody), путь - на глубину захода + 1 см (ofHitBody), тело уменьшено на 0,3 мм, проверка в обе
+// стороны (уменьшение сужает своё гнездо - тогда двигается другое тело). Пересеклись на месте и никуда не уходят - так нарисовано, не
+// сцепка. Ответ помнится на модель. Направления: 0 - вперёд (a9), 1 - назад, 2 - вправо (tg), 3 - влево, 4 - вверх, 5 - вниз
+const IL_MIN = 0.003, IL_SH = 0.0003, IL_ARR = [0, 4, 3, 2];   // заход: спереди, сверху, слева, справа - по предпочтению
+let ILM = null;
+function ordInterlocks(its, a9, tg) {
+  const key = its.map(z => z.D.pid).join(',') + '|' + a9.toArray().map(v => v.toFixed(3)).join(',');
+  if (ILM && ILM.K === K && ILM.key === key) return ILM.r;
+  const up = new V3(0, 1, 0), DS = [a9, a9.clone().negate(), tg, tg.clone().negate(), up, up.clone().negate()], Z = new V3();
+  const bod = new Map(), body = o => { if (!bod.has(o)) bod.set(o, ordBody(o)); return bod.get(o); };
+  const F = new Map(), dep = new Map(), t0 = performance.now();
+  for (let i = 0; i < its.length; i++) for (let j = i + 1; j < its.length; j++) {
+    const A = its[i], B = its[j];
+    if (!A.bb.intersectsBox(B.bb)) continue;
+    let m = 63, any = false;
+    const dp = [0, 0, 0, 0, 0, 0];
+    for (let a = 0; a < A.bx.length; a++) for (let b = 0; b < B.bx.length; b++) {
+      const I = A.bx[a].clone().intersect(B.bx[b]);
+      if (I.isEmpty()) continue;
+      const sz = I.getSize(new V3());
+      if (Math.min(sz.x, sz.y, sz.z) < IL_MIN) continue;
+      const qa = body(A.bo[a]), qb = body(B.bo[b]);
+      if (!qa || !qb) continue;
+      const ln = D => Math.abs(sz.x * D.x) + Math.abs(sz.y * D.y) + Math.abs(sz.z * D.z);
+      let f = 0;
+      for (let d = 0; d < 6; d++) {
+        const L = ln(DS[d]) + 0.01;
+        if (ofHitBody(ofShrinkBy(qa, IL_SH), Z, DS[d], L, qb) === Infinity || ofHitBody(ofShrinkBy(qb, IL_SH), Z, DS[d ^ 1], L, qa) === Infinity) f |= 1 << d;
+      }
+      if (!f) continue;   // так нарисовано - не сцепка
+      m &= f;
+      any = true;
+      for (let d = 0; d < 6; d++) dp[d] = Math.max(dp[d], ln(DS[d]));
+    }
+    if (!any) continue;
+    let mj = 0;
+    for (let d = 0; d < 6; d++) if (m & (1 << d)) mj |= 1 << (d ^ 1);
+    F.set(i + ',' + j, m);    // i уходит от j по d
+    F.set(j + ',' + i, mj);   // j от i - наоборот
+    dep.set(i + ',' + j, dp);
+    dep.set(j + ',' + i, dp);
+  }
+  ILM = { K, key, r: { F, dep, DS, ms: Math.round(performance.now() - t0) } };
+  return ILM.r;
+}
+// порядок сцепленных - как разборка наоборот: снимается тот, кто уходит от оставшихся сцепленных свободно (спереди, сверху, слева,
+// справа) и на ком никто из них не стоит; при равных - тот, что ставится позже (выше, правее), спереди - лучше. Снятый раньше - ставится
+// позже, заходит туда, откуда снят (its[x].arr - направление, arrL - глубина захода); спереди, слева, справа - своим ходом, без подъёма
+// над поставленными (noLift: что на пути - после него). Не разбирается - дальше без условий, как было
+function ordIlPlan(its, a9, tg, sup) {
+  const IL = ordInterlocks(its, a9, tg), pre = [];
+  for (const z of its) { z.arr = -1; z.arrL = 0; z.noLift = false; }
+  if (!IL.F.size) return { pre, IL };
+  const R = new Set();
+  for (const k9 of IL.F.keys()) for (const v of k9.split(',')) R.add(+v);
+  const rem = [];
+  while (R.size) {
+    let best = null;
+    for (const x of R) {
+      if ([...R].some(y => y !== x && sup.has(y + ',' + x))) continue;   // на нём стоят - позже
+      let m = 63, nb = 0;
+      for (const y of R) { const f = y !== x ? IL.F.get(x + ',' + y) : undefined; if (f !== undefined) { m &= f; nb++; } }
+      const d = IL_ARR.find(b => m & (1 << b));
+      if (d === undefined) continue;
+      const z = its[x], k = [Math.round(z.bb.min.y / 0.03), z.t[0], -IL_ARR.indexOf(d)];
+      if (!best || k[0] > best.k[0] || (k[0] === best.k[0] && (k[1] > best.k[1] + 1e-4 || (Math.abs(k[1] - best.k[1]) <= 1e-4 && k[2] > best.k[2])))) best = { x, d: nb ? d : -1, k };
+    }
+    if (!best) break;
+    R.delete(best.x);
+    if (best.d >= 0) {
+      const z = its[best.x];
+      z.arr = best.d;
+      for (const y of R) { const dp = IL.dep.get(best.x + ',' + y); if (dp && IL.F.has(best.x + ',' + y)) z.arrL = Math.max(z.arrL, dp[best.d]); }
+      z.noLift = best.d !== 4;
+    }
+    rem.push(best.x);
+  }
+  for (let a = 0; a < rem.length; a++) for (let b = a + 1; b < rem.length; b++) if (IL.F.has(rem[a] + ',' + rem[b])) pre.push([rem[a], rem[b]]);   // снятый раньше - после
+  return { pre, IL };
+}
 // порядок: снизу (низ модуля, ряд - 3 см), слева направо; раньше - то, на чём модуль стоит (верх под его низом, в плане вместе), и тот,
 // чей путь на место (спереди, вдоль a9, 3 м) прошёл бы сквозь другой (коробки деталей и прочих сеток); круг - снизу, слева
 function ordChainOrder() {
@@ -12514,7 +12638,7 @@ function ordChainOrder() {
   const up = new V3(0, 1, 0), tg = new V3().crossVectors(up, a9).normalize(), n = its.length;
   for (const z of its) { z.t = ordRng(z.bb, tg); z.f = ordRng(z.bb, a9); z.r = z.bx.map(b => ({ t: ordRng(b, tg), f: ordRng(b, a9), y: [b.min.y, b.max.y] })); }
   const ov = (a, b) => Math.min(a[1], b[1]) - Math.max(a[0], b[0]), pre = its.map(() => new Set());
-  const fy = Math.min(...its.map(z => z.bb.min.y)), fl = z => !z.wrap && z.bb.min.y <= fy + 0.05;   // с пола - только спереди (не поднять), выше и склейка (деталь) - и сверху
+  const fy = Math.min(...its.map(z => z.bb.min.y)), fl = z => (!z.wrap && z.bb.min.y <= fy + 0.05) || z.noLift;   // с пола - только спереди (не поднять), выше и склейка (деталь) - и сверху; 1.31.56: сцепка - своим ходом
   const front = (B, A) => {   // путь B на место спереди (3 м) - сквозь A
     if (ov(A.t, B.t) <= 0.003 || ov([A.bb.min.y, A.bb.max.y], [B.bb.min.y, B.bb.max.y]) <= 0.003 || A.f[1] <= B.f[0] + 0.003) return false;
     for (const b of B.r) for (const a of A.r) if (ov(a.t, b.t) > 0.003 && ov(a.y, b.y) > 0.003 && a.f[0] >= b.f[1] - 0.003 && a.f[0] < b.f[1] + ORD_CH_FWD) return true;
@@ -12525,10 +12649,17 @@ function ordChainOrder() {
     for (const b of B.r) for (const a of A.r) if (ov(a.t, b.t) > 0.003 && ov(a.f, b.f) > 0.003 && a.y[0] >= b.y[1] - 0.003) return true;
     return false;
   };
+  const sup = new Set();   // 1.31.56: «стоит на» - и для разборки сцепок
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     if (i === j) continue;
     const A = its[i], B = its[j];
-    if (Math.abs(A.bb.max.y - B.bb.min.y) < 0.006 && ov(A.t, B.t) > 0.01 && ov(A.f, B.f) > 0.01) pre[j].add(i);   // B стоит на A
+    if (Math.abs(A.bb.max.y - B.bb.min.y) < 0.006 && ov(A.t, B.t) > 0.01 && ov(A.f, B.f) > 0.01) { pre[j].add(i); sup.add(j + ',' + i); }   // B стоит на A
+  }
+  const ILP = ordIlPlan(its, a9, tg, sup);   // 1.31.56: сцепки - кто раньше, откуда заходит
+  for (const [x, y] of ILP.pre) pre[x].add(y);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    if (i === j) continue;
+    const A = its[i], B = its[j];
     if (front(B, A) && (fl(B) || top(B, A))) pre[i].add(j);   // B иначе не встанет: B раньше
   }
   // круги (A раньше B и B раньше A: деталь одного модуля заходит в другой) - внутри круга ограничений нет: снизу, слева направо
@@ -12541,6 +12672,7 @@ function ordChainOrder() {
   };
   for (let v = 0; v < n; v++) if (idx[v] < 0) tj(v);
   for (let v = 0; v < n; v++) for (const w of [...pre[v]]) if (scc[w] === scc[v]) pre[v].delete(w);
+  for (const [x, y] of ILP.pre) pre[x].add(y);   // 1.31.56: сцепка - как есть (иначе не собрать)
   for (let v = 0; v < n; v++) if (!its[v].dob) for (const w of [...pre[v]]) if (its[w].dob) pre[v].delete(w);   // 1.30.1: модуль добора не ждёт
   const out = [], done = new Set();
   while (out.length < n) {
@@ -12584,7 +12716,7 @@ function ordChainOrder() {
       const B = its.find(z => z.D === D), pb = [], Lf = lift(B, pl9, pb), cap = ceY !== undefined ? ceY - B.top : Infinity;
       // 1.31.37 (его 05.12 23:58 «Пч красная плашка на карнизе? Там на магнитах - поднятие по высоте не требуется»): на магнитах (карниз,
       // фальш-планки) - не поднимается, ставится, как есть: ошибки подъёма нет (порядок во вьюере - как был)
-      if (Lf.h > cap + 0.002 && !B.mag) {
+      if (Lf.h > cap + 0.002 && !B.mag && !B.noLift) {
         const by = new Map();
         for (const [A, o9, h9] of pb) if (h9 > cap + 0.002) { const k9 = A.D.pid; const r9 = by.get(k9) || { A, h: 0, parts: new Map() }; r9.h = Math.max(r9.h, h9); r9.parts.set(o9, Math.max(r9.parts.get(o9) || 0, h9)); by.set(k9, r9); }
         errs.push({ pid: D.pid, nm: String(D.nm || ''), cap, by: [...by.values()] });
@@ -12614,7 +12746,9 @@ function ordChainOrder() {
   const tops = [], put = [], pzs = [];
   for (const D of ord9) {
     const B = its.find(z => z.D === D), cap = ceY !== undefined ? ceY - B.top : Infinity, pb = [];
+    if (B.noLift) { put.push(B); continue; }   // 1.31.56: сцепка - своим ходом (что на пути - после него)
     let Lf = lift(B, put, pb);
+    if (B.arr === 4 && Lf.h < B.arrL + 0.03) Lf = { h: B.arrL + 0.03, by: Lf.by, pz: null };   // 1.31.56: сцепка сверху - на глубину захода
     if (Lf.h > cap + 0.002) {   // мешает деталь, что просто лежит, - её после этого модуля
       let n9 = 0;
       for (const [A, o9, h9] of pb) if (h9 > cap + 0.002 && !dSkip.has(o9) && hwBare(o9)) { dSkip.add(o9); dfs.push([o9, A.D.pid, D.pid]); n9++; }
@@ -12637,7 +12771,7 @@ function ordChainOrder() {
       r9.fix = iA > iB ? 'mod' : (ps.length && ps.every(o9 => dfs.some(z => z[0] === o9 && z[2] === er.pid)) ? 'part' : null);
     }
   }
-  return { L: ord9, a9, top: tops, pz: pzs, ceY, dfs, errs };
+  return { L: ord9, a9, top: tops, pz: pzs, ceY, dfs, errs, arr: its.filter(z => z.arr >= 0).map(z => [z.D.pid, z.arr, z.arrL]), ilMs: ILP.IL.ms };   // 1.31.56: сцепки
 }
 // 1.30.1 (его 03:13 «…Все доборы всегда в конце», «То что на магнитах всегда в конце»): добор и то, что на магнитах, - все детали
 // полосы (меньшая сторона пласти до 150 мм) и есть торец ПП (TF) или магнит; модуль с магнитами под фальш-планки (Секция) - не добор
@@ -13893,7 +14027,7 @@ function ordStageOf(D) {
   const r = ordChainOrder();
   if (!r || !r.L) return null;
   const i = r.L.findIndex(m => m.pid === D.pid);
-  return i < 0 ? null : { L: r.L, i, a9: r.a9, top: r.top, pz: r.pz, errs: r.errs };   // 1.31.26: и пазл; 1.31.27: ошибки
+  return i < 0 ? null : { L: r.L, i, a9: r.a9, top: r.top, pz: r.pz, errs: r.errs, arr: r.arr };   // 1.31.26: и пазл; 1.31.27: ошибки; 1.31.56: сцепки
 }
 // 1.31.19: модуль (из списка модулей), в котором узел o
 function ordModOfObj(o) {
@@ -13917,7 +14051,7 @@ function ordChainStart() {
   setTool(null);
   if (typeof foc !== 'undefined' && foc) focOff();
   ORD.mem = null;
-  ORD.chain = { L: r.L, i: 0, a9: r.a9, top: r.top, pz: r.pz, errs: r.errs, c0: ordCamNow() };   // 1.31.26: и пазл; 1.31.27: ошибки
+  ORD.chain = { L: r.L, i: 0, a9: r.a9, top: r.top, pz: r.pz, errs: r.errs, arr: r.arr, c0: ordCamNow() };   // 1.31.26: и пазл; 1.31.27: ошибки; 1.31.56: сцепки
   ordChainNext();
 }
 function ordChainNext() {
