@@ -757,6 +757,10 @@ body:not(.ordon) #ordtc, body.ordfree #ordtc { display: none !important; }
 #ordco i:after, #hwtip i:after { content: ''; position: absolute; left: -8px; bottom: -9px; width: 14px; height: 14px; border-radius: 9px; border: 2px solid var(--nf);
   box-shadow: 0 0 0 1px rgba(0,0,0,.3), inset 0 0 0 1px rgba(0,0,0,.3); }
 body.ordon .fb, body.ordon #scenes, body.ordon #pw, body.ordon #zm, body.ordon #asm, body.ordon #asmc, body.ordon #vl, body.ordon #orb { display: none !important; }
+/* 1.31.61 (его 07.12 18:08 «Сделай, чтобы кружочек рефреша был и в режиме сборки. Если есть обновление, чтобы он был красный»): Refresh -
+   и в сборке, под кружком названия; шкала шагов и линия у края слева - ниже него */
+body.ordon #rfb { display: flex !important; }
+body.ordon #ordbar, body.ordon #ordedge { top: calc(118px + env(safe-area-inset-top)); }
 /* 1.18.0: сборка модуля - выбор модуля (подпись и выход), шкала шагов над стрелками; шар и «+ / −» - на виду */
 body.ordpick #ordp, body.ordpick #ordm, body.ordpick #ordn { display: none !important; }
 /* 1.31.8 (его 14:09 «…шар, орбита, в режиме сборки находился точно там же, где он находится в обычном режиме. Шкала прогресса сборки,
@@ -954,6 +958,15 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.61 (07.12): REFRESH И В СБОРКЕ. Его 18:08 «Сделай, чтобы кружочек рефреша был и в режиме сборки. Если есть
+// обновление, чтобы он был красный»: в сборке кнопки столбика прячутся (body.ordon .fb) - Refresh был с ними; теперь он на виду и в
+// сборке, на своём месте под кружком названия, красный - так же (модель выложена заново или новая мини-модель); шкала шагов слева и
+// линия у края - ниже него. Его 18:09 «Когда я начинаю режим сборки всего изделия, либо любого модуля или элемента… показываешь его в
+// начале, как он выглядит, буквально там секунда-полторы, он исчезает и начинается сборка. Сделай так, чтобы он появлялся, и чтобы я
+// мог его покрутить, посмотреть, а потом, когда я смахну вверх, уже начинается сборка»: начал сам (вход в сборку «Всё изделие», тап по
+// кружку этапа, возврат из «Закрыть») - модуль целиком стоит, крутится, ждёт маха вверх (было: 1,4 с - и дальше сам); дальше сам -
+// только следующий модуль после того, как предыдущий встал на место (его 05.12 01:29 «После первого модуля автоматически начинается
+// второй»).
 // KTNium Viewer 1.31.60 (07.12): РАСКРОЙ - ДЛИНЫ И ОСТАТОК; REFRESH КРАСНЫЙ И ОТ НОВОЙ МИНИ-МОДЕЛИ. Его 17:56 «Да» (на «Подписать на кусках
 // длину, а на хлысте остаток?»): на куске - его длина, мм, на хлысте - остаток («ост. 131,2»); не влезает - под хлыстом, у своего места.
 // Его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»: Refresh горел только от нового «Поделиться»
@@ -6013,7 +6026,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.60', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.61', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -11143,7 +11156,10 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   ORD.on = true;
   ORD.pre = true;   // модуль целиком - пока не нажата «вперёд»
   ORD.paused = false;   // 1.29.0
-  ORD.preT = ch ? performance.now() + 1400 : 0;   // 1.30.0: всё изделие - модуль целиком 1,4 с, дальше сам
+  // 1.31.61 (его 18:09 «…чтобы он появлялся, и чтобы я мог его покрутить, посмотреть, а потом, когда я смахну вверх, уже начинается
+  // сборка»): начал сам - модуль целиком ждёт маха вверх; 1,4 с и дальше сам - только следующий после вставшего на место (ordChainStep)
+  ORD.preT = ch && ORD.autoGo ? performance.now() + 1400 : 0;   // 1.30.0: всё изделие - модуль целиком 1,4 с, дальше сам
+  ORD.autoGo = false;
   ORD.zf = ORD.zt = 1;
   ORD.mf = 0;
   ordMinSet(0);
@@ -14784,7 +14800,9 @@ function ordChainStep() {   // модуль встал - следующий (к�
   ch.i++;
   ordExit(true, true);
   ORD.chain = ch;
+  ORD.autoGo = true;   // 1.31.61: следующий - сам (1,4 с целиком)
   if (ch.i < ch.L.length) ordChainNext(); else { ORD.chain = null; ordInit(); }
+  ORD.autoGo = false;
 }
 let ordLp = 0, ordLong = false;   // удержание кнопки сборки - выбор модуля заново
 ordBtn.addEventListener('pointerdown', () => { ordLong = false; clearTimeout(ordLp); ordLp = setTimeout(() => { if (ORD.on || ORD.pick) return; ordLong = true; ORD.mem = null; ordGo(); }, 600); });
