@@ -1006,6 +1006,18 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.71 (07.12): ЗАКОНЫ СБОРКИ ДЛЯ ЭЛЕМЕНТОВ НА РАСТЕКСАХ. Его 23:44 «…в горении опять две верхние задние стенки прошли
+// сквозь штоки Rastex'а. Почему у тебя не стоит блокировка на такие моменты?», 23:52 «…на средней стойке внизу нет никакого крепления…
+// Крепление задних стенок к подиуму тоже отсутствует. И крепление к полке… Специально для того, чтобы это можно было собрать… задай…
+// законы… физические законы… Ошибку выдавать может только тогда, когда вообще никак не получается». Законы (элемент - отдельная деталь
+// или склейка; модуль с модулем - как было):
+// 1) шток в другом изделии - только в глухом отверстии: сквозное Ø8 («...thh...Resp Rastex», подиум, короб) - просто отверстие (как
+//    его 1.18.0 «это просто holes D8 насквозь»); пары с ним нет;
+// 2) элемент садится на штоки вдоль их оси; штоки одного направления (большинство) - стоят до него, другого - ставятся после (их деталь
+//    заходит своими штоками сама); у двух элементов - деталь со штоками раньше (перегородка - до задних стенок); элемент с модулем - как
+//    в изделии (кто позже, заходит вдоль штоков на своём шаге);
+// 3) путь элемента вдоль оси (со стороны, откуда он заходит, на его ширину) свободен: что там стоит, - после него;
+// законы 2, 3 - жёсткие (как сцепки 1.31.56: и в круге ограничений).
 // KTNium Viewer 1.31.70 (07.12): РАСТЕКСЫ ЗАДНИХ СТЕНОК GR. Его 22:05 «…ставишь задние стенки в горение, показываешь мне их с
 // растексами, потом ставишь, и как закручиваются растексы, ты не показываешь. И растексы просто исчезают в итоге… Почему ты так
 // сделал?». Задняя стенка - отдельная деталь, свой элемент сборки (1.31.64); эксцентрики - в ней, штоки - в деталях модулей, что уже
@@ -6276,7 +6288,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.70', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.71', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -7615,7 +7627,7 @@ function ordSet(t) {
     // если я оставил изделие в каком-то положении… оно должно в таком положении и остаться»): у камеры - всегда от камеры, где она
     // сейчас (деталь - отдельным экраном: крутится сама, камера не двигается; свёрнута - крутят модуль); на место - от того места,
     // где деталь была в миг «вперёд» (pS); камеру больше не возвращает - она там, где её оставили
-    if (ORD.mod && t < t2) { e.pS = null; e.pW = undefined; e.camB = null; e.camU = false; e.camEnd = false; if (!e.shw || !ORD.scrub) e.shw = ordShwSnap(); }
+    if (ORD.mod && t < t2) { e.pS = null; e.pW = undefined; e.pF = undefined; e.camB = null; e.camU = false; e.camEnd = false; if (!e.shw || !ORD.scrub) e.shw = ordShwSnap(); }
     if (t < t2) cur = e.bat ? e.bat.lead : e;   // 1.24.0: у камеры (одинаковые - первая)
     const x = e.os[0];
     let S0;
@@ -8767,7 +8779,7 @@ function hwBuild(roots, a9) {
     const vb9 = HW_VB.test(b.nm);   // 1.31.9: дюбель VB - корпус полки в 10 мм от пласти, ось - в 8-9,5 мм над её нижней пластью
     let best = null, bl = 0.015, bs = 0;
     for (const c of H) {
-      if (c.k !== 'cam' || c.o === b.o || (rOf(c.o) !== rOf(b.o) && !elR(rOf(c.o)) && !elR(rOf(b.o)))) continue;   // 1.31.70: элемент - и с соседом
+      if (c.k !== 'cam' || c.o === b.o || (rOf(c.o) !== rOf(b.o) && ((!elR(rOf(c.o)) && !elR(rOf(b.o))) || /thh/i.test(String(b.nm || ''))))) continue;   // 1.31.70: элемент - и с соседом; 1.31.71: шток соседа - в глухом (сквозное Ø8 - просто отверстие)
       const v = c.cw.clone().sub(b.cw), s = v.dot(b.nw), lat = v.addScaledVector(b.nw, -s).length();
       if (s > (mo ? 0.002 : 0.006) && s < 0.06 && lat < bl) { bl = lat; best = c; bs = s; }
     }
@@ -10339,14 +10351,15 @@ function hwCamAt(e, u, off) {
 }
 // 1.24.0 (его 22:10 «…она летит в ту деталь, которая стоит, и пронизывает ее»): дуга от камеры к началу захода прошла бы сквозь
 // модуль (середина детали внутри его коробки) - перегиб над модулем (дуга проходит над ним); null - и так не сквозь
-function hwPathAround(C0, Q, A1) {
+function hwPathAround(C0, Q, A1, obs, hs) {   // 1.31.71: obs - коробки поставленных модулей, hs - полгабарита детали (элемент на штоках)
   const M = ORD.pbb;
   if (!M) return null;
   const Mi = M.clone().expandByScalar(-0.02), at = (q9, k) => C0.clone().multiplyScalar((1 - k) * (1 - k)).addScaledVector(q9, 2 * k * (1 - k)).addScaledVector(A1, k * k);
-  const hits = q9 => { for (let i = 1; i < 16; i++) if (Mi.containsPoint(at(q9, i / 16))) return true; return false; };
+  const Os = (obs || []).map(b => b.clone().expandByVector(hs || new V3()).expandByScalar(-0.02));   // деталь целиком - мимо них
+  const hits = q9 => { for (let i = 1; i < 16; i++) { const p9 = at(q9, i / 16); if (Mi.containsPoint(p9) || Os.some(b => b.containsPoint(p9))) return true; } return false; };
   if (!hits(Q)) return null;
   const W = C0.clone().lerp(A1, 0.5);
-  W.y = Math.max(C0.y, A1.y, M.max.y + 0.25);
+  W.y = Math.max(C0.y, A1.y, M.max.y + 0.25, ...(obs || []).map(b => b.max.y + 0.25 + (hs ? hs.y : 0)));   // 1.31.71: над поставленными - всей деталью
   return W.multiplyScalar(2).sub(C0.clone().add(A1).multiplyScalar(0.5));   // дуга проходит через W
 }
 // путь детали шага на время u: { c - середина, q, k - масштаб, w - доля «не сквозь комнату» }
@@ -10366,14 +10379,28 @@ function hwPath(e, x, S, u) {
   if (u < P.go[1]) {
     const k = ordEIO(hwK(u, P.go));
     let c = S.Cc.clone().lerp(A1, k);
-    if (ORD.mod && x.D) {   // 1.18.0: к началу захода - дугой, со стороны захода
+    const fr9 = !!(ORD.mod && e.mod && e.mod.el && e.dir && ORD.a9 && ORD.nbAllB && ORD.nbAllB.length);   // 1.31.71: элемент на штоках во всём изделии - к нише спереди (ниже)
+    if (ORD.mod && x.D && !fr9) {   // 1.18.0: к началу захода - дугой, со стороны захода
       let Q = A1.clone().addScaledVector(x.D, 0.45 * x.L);
-      if (e.pW === undefined) e.pW = hwPathAround(S.Cc, Q, A1);   // 1.24.0: дуга сквозь модуль - через верх
+      if (e.pW === undefined) e.pW = hwPathAround(S.Cc, Q, A1, e.mod && e.mod.el && e.dir ? ORD.nbAllB : null, x.S ? x.S.clone().multiplyScalar(0.5) : null);   // 1.24.0: дуга сквозь модуль - через верх; 1.31.71: элемент на штоках - и мимо поставленных
       if (e.pW) Q = e.pW;
       const a = (1 - k) * (1 - k), b = 2 * k * (1 - k), d = k * k;
       c = S.Cc.clone().multiplyScalar(a).addScaledVector(Q, b).addScaledVector(A1, d);
     }
-    return { c, q: S.q.clone().slerp(x.qf, k), k: S.k + (1 - S.k) * k, w: 1 };
+    // 1.31.71 (его 23:44, 23:52): элемент на штоках (задняя стенка) во всём изделии - к нише спереди (точка перед изделием напротив
+    // начала захода, F), потом прямо в нишу; повёрнут - к точке F (углом не задевает подиум и перегородку)
+    if (fr9) {
+      if (e.pF === undefined) {
+        const a9 = ORD.a9;
+        let d9 = 0;
+        for (const b of ORD.nbAllB) for (const f of ORD_CN) d9 = Math.max(d9, new V3(f[0] ? b.max.x : b.min.x, f[1] ? b.max.y : b.min.y, f[2] ? b.max.z : b.min.z).sub(A1).dot(a9));
+        e.pF = A1.clone().addScaledVector(a9, d9 + Math.abs((x.S || new V3()).dot(a9)) / 2 + 0.25);
+      }
+      const k1 = 0.62;
+      c = k < k1 ? S.Cc.clone().lerp(e.pF, ordEIO(k / k1)) : e.pF.clone().lerp(A1, ordEIO((k - k1) / (1 - k1)));
+    }
+    const kr = fr9 ? Math.min(1, k / 0.6) : (e.mod && e.mod.el && e.dir ? Math.min(1, k / 0.7) : k);   // 1.31.71: элемент на штоках (задняя стенка) - повёрнут заранее: углом не заходит в подиум у места
+    return { c, q: S.q.clone().slerp(x.qf, kr), k: S.k + (1 - S.k) * k, w: 1 };
   }
   if (u < P.in1[1]) { const k = ordEIO(hwK(u, P.in1)); return { c: A1.clone().lerp(A2, k), q: x.qf, k: 1, w: e.dir ? 1 : 1 - k }; }
   if (P.ins && u < P.ins[1]) { const k = ordEIO(hwK(u, P.ins)); return { c: A2.clone().lerp(x.C, k), q: x.qf, k: 1, w: 0 }; }
@@ -11393,6 +11420,7 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   // всё изделие - и крепёж к поставленным соседям (рядом с модулем, до 3 см): саморезы, конфирматы - когда модуль встал на место
   ORD.nbR = null;
   ORD.nbAll = ch || stg ? ordChainDone(ch || stg).filter(o => o !== P) : null;   // 1.31.19: все поставленные - заслоны ракурса снизу
+  ORD.nbAllB = (ORD.nbAll || []).map(o => new THREE.Box3().setFromObject(o)).filter(b => !b.isEmpty());   // 1.31.71: путь элемента - мимо них
   if (ch || stg) {   // 1.31.19: и один модуль - поставленные раньше него
     const bE = bb.clone().expandByScalar(0.03);
     ORD.nbR = ordChainDone(ch || stg).filter(o => o !== P && !ordModFacs(P).includes(o) && new THREE.Box3().setFromObject(o).intersectsBox(bE));
@@ -13779,8 +13807,57 @@ function ordChainOrder() {
   }
   const ILP = ordIlPlan(its, a9, tg, sup);   // 1.31.56: сцепки - кто раньше, откуда заходит
   for (const [x, y] of ILP.pre) pre[x].add(y);
+  // 1.31.71 (его 23:52): законы элемента на растексах (шапка): штоки одного направления - до него, другого - после; что на его пути
+  // (вдоль оси штоков, со стороны захода, на его ширину) - после; жёсткие (hard9 - и после кругов)
+  const rx9 = new Set(), hard9 = [];
+  {
+    const el9 = its.map(z => ordIsPart(z.P) || z.wrap);
+    if (el9.some(Boolean)) {
+      const H9 = [], own9 = [];
+      its.forEach((z, k) => { for (const h of hwHoles(z.P)) if (h.k === 'cam' || (h.k === 'bolt' && !/thh/i.test(String(h.nm || '')))) { H9.push(h); own9.push(k); } });
+      const dirs = new Map();   // элемент -> Map(ключ направления захода -> { m, ks: Set соседей, n })
+      const addD = (ke, km, m) => {
+        const key = m.toArray().map(v => Math.round(v * 2)).join(',');
+        if (!dirs.has(ke)) dirs.set(ke, new Map());
+        const g = dirs.get(ke).get(key) || { m: m.clone().normalize(), ks: new Set(), n: 0 };
+        g.ks.add(km); g.n++;
+        dirs.get(ke).set(key, g);
+      };
+      for (let i = 0; i < H9.length; i++) {
+        const b = H9[i];
+        if (b.k !== 'bolt') continue;
+        let best = -1, bl = 0.015;
+        for (let j = 0; j < H9.length; j++) {
+          const c9 = H9[j];
+          if (c9.k !== 'cam' || own9[j] === own9[i] || c9.o === b.o) continue;
+          const v = c9.cw.clone().sub(b.cw), s9 = v.dot(b.nw), lat = v.addScaledVector(b.nw, -s9).length();
+          if (s9 > 0.006 && s9 < 0.06 && lat < bl) { bl = lat; best = j; }
+        }
+        if (best < 0) continue;
+        const kb = own9[i], kc = own9[best];
+        // оба элемента: эксцентрик - к штоку, деталь со штоками раньше; элемент с модулем - как в изделии (кто позже - заходит вдоль
+        // штоков на своём шаге: модуль - когда встаёт, 1.31.70); модуль с модулем - не пара (1.18.0)
+        if (el9[kb] && el9[kc]) addD(kc, kb, b.nw.clone().negate());
+      }
+      const ovl = (a, b) => Math.min(a.max.x, b.max.x) - Math.max(a.min.x, b.min.x) > 0.002 && Math.min(a.max.y, b.max.y) - Math.max(a.min.y, b.min.y) > 0.002 && Math.min(a.max.z, b.max.z) - Math.max(a.min.z, b.min.z) > 0.002;
+      for (const [ke, gm] of dirs) {
+        const gs = [...gm.values()].sort((g1, g2) => g2.n - g1.n || g2.m.y - g1.m.y * -1);   // больше штоков; при равенстве - сверху вниз
+        const G = gs[0];
+        for (const km of G.ks) hard9.push([ke, km]);   // на штоки - после них
+        for (const g of gs.slice(1)) for (const km of g.ks) if (!G.ks.has(km)) hard9.push([km, ke]);   // другого направления - после него
+        const E = its[ke], m = G.m, sz = Math.abs(E.bb.getSize(new V3()).dot(m));
+        const sw = E.bb.clone().translate(m.clone().multiplyScalar(-0.02)).union(E.bb.clone().translate(m.clone().multiplyScalar(-(sz + 0.05))));
+        for (let k = 0; k < n; k++) {
+          if (k === ke || G.ks.has(k)) continue;
+          if (its[k].bx.some(b => ovl(b, sw))) hard9.push([k, ke]);   // на пути - после него
+        }
+        rx9.add(ke);
+      }
+    }
+  }
+  for (const [x, y] of hard9) pre[x].add(y);
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-    if (i === j) continue;
+    if (i === j || rx9.has(j)) continue;   // 1.31.71: элемент на растексах - не спереди, вдоль штоков
     const A = its[i], B = its[j];
     if (front(B, A) && (fl(B) || top(B, A))) pre[i].add(j);   // B иначе не встанет: B раньше
   }
@@ -13795,6 +13872,7 @@ function ordChainOrder() {
   for (let v = 0; v < n; v++) if (idx[v] < 0) tj(v);
   for (let v = 0; v < n; v++) for (const w of [...pre[v]]) if (scc[w] === scc[v]) pre[v].delete(w);
   for (const [x, y] of ILP.pre) pre[x].add(y);   // 1.31.56: сцепка - как есть (иначе не собрать)
+  for (const [x, y] of hard9) pre[x].add(y);   // 1.31.71: законы элемента на растексах - тоже
   for (let v = 0; v < n; v++) if (!its[v].dob) for (const w of [...pre[v]]) if (its[w].dob) pre[v].delete(w);   // 1.30.1: модуль добора не ждёт
   const out = [], done = new Set();
   while (out.length < n) {
