@@ -1065,6 +1065,9 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.83 (08.12): его 14:08 «почему в шкаф-прихожей в мини-модели я нажимаю «Убрать фасады», а убираются только верхние,
+// а фасады ящиков не убираются?»: кнопка искала только «(ф)»/«(f)», а фасады ящиков в ПРИХ - «(фя)». Теперь фасад - как в плагинах
+// (FACADE_RE): «(ф)», «(f)», «(фя)», «(fdr)», пробелы в скобках допустимы.
 // KTNium Viewer 1.31.82 (08.12): его 13:28 «Там, где написано пин-код списка, напиши там «Сменить пин-код». А то непонятно, что это надо
 // что-то сменить пин-код»: в смене кода (текущий, новый, ещё раз новый) заголовок плашки - «Сменить пин-код»; при входе в список - «Пин-код
 // списка», как был.
@@ -3528,12 +3531,13 @@ for (const ev9 of ['pointerdown', 'pointerup', 'touchstart', 'wheel']) vnEl.addE
 // 1.18.0 (его 18:27 «…кнопку слева, которая прячет фасады»): фасады - детали «(ф)» (и фасады ящиков); нажал - спрятаны, кнопка
 // горит; ещё раз - на месте
 const fcBtn = $('fcb'), FAC = { root: null, list: [], hid: null };
+const FAC_RE = /\(\s*(?:f|ф|fdr|фя)\s*\)/i;   // 1.31.83: как FACADE_RE в плагинах - и фасады ящиков «(фя)»
 function facList() {
   if (FAC.root !== root) {
     FAC.root = root;
     FAC.hid = null;
     FAC.list = [];
-    if (root) root.traverse(o => { if (o !== root && o.userData && o.userData.sheet && /\((ф|f)\)/i.test(String(o.userData.nm || o.name || ''))) FAC.list.push(o); });
+    if (root) root.traverse(o => { if (o !== root && o.userData && o.userData.sheet && FAC_RE.test(String(o.userData.nm || o.name || ''))) FAC.list.push(o); });
     fcBtn.classList.add('on');   // 1.31.25 (его 19:10): фасады на виду - кнопка горит
   }
   return FAC.list;
@@ -6617,7 +6621,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.82', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.83', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
