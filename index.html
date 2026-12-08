@@ -287,6 +287,19 @@ body.spson #scenes { display: none !important; }
 .pn .pk.on { opacity: 1; }
 /* Отчёт: таблица — как в окне Report (только отмеченное), шапка и изделия — на месте при листании */
 #rp .rw { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: 0 6px; }
+/* 1.31.94: шаги электрика - нижняя плашка (модель видна над ней), строка шага; выбранная - с описанием */
+#el { top: auto !important; height: 38vh; min-height: 240px; }
+#el .rw { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: 0 6px 10px; }
+#el .lg { padding: 2px 12px 8px; font-size: 12.5px; line-height: 1.35; opacity: .75; }
+#el .lg u { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 4px 0 8px; vertical-align: -1px; text-decoration: none; }
+#el .er { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,.07); cursor: pointer; }
+#el .er b { font-weight: 600; font-size: 15px; }
+#el .er i { display: inline-block; font-style: normal; min-width: 26px; height: 26px; line-height: 26px; margin-right: 8px; border-radius: 13px; text-align: center;
+  font-size: 14px; font-weight: 700; color: var(--nf, #f8f2ec); background: var(--nh, #333333); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+#el .er p { display: none; margin: 8px 0 2px; font-size: 14px; line-height: 1.4; white-space: normal; }
+#el .er.on { background: rgba(108,152,163,.2); }
+#el .er.on i { background: var(--na, #6c98a3); }
+#el .er.on p { display: block; }
 /* 1.31.72: связки - строка «имя: капсулы номеров», строка листается вбок */
 #bd .rw { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: 0 6px 10px; }
 #bd .br { display: flex; align-items: center; gap: 6px; overflow-x: auto; overflow-y: hidden; white-space: nowrap; padding: 8px 10px;
@@ -1044,6 +1057,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="pw"></div>
 <div id="fc" class="gl"></div>
 <div id="sh"></div>
+<div id="el" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
 <div id="bd" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
 <div id="chg" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
 <div id="rp" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="pl9" type="button" aria-label="PIN"><svg viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></button><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div><div class="rb"><button type="button" class="fz" data-z="1" aria-label="A+"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button><button type="button" class="fz" data-z="-1" aria-label="A-"><svg viewBox="0 0 24 24"><path d="M5.5 12h13"/></svg></button><button type="button" class="sx" aria-label="Clear selection" style="display:none"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button><button type="button" data-w="list"></button></div><div class="pk"></div></div>
@@ -1052,6 +1066,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="cmt" class="gl"></div>
 <button id="cmb" class="fb" type="button" aria-label="Comment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10.5H11l-4.5 3.5V16H4z"/><path d="M8 9.5h8M8 12.5h5.5"/></svg></button>
+<button id="elb" class="fb" type="button" aria-label="Electrics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5L5.5 13.5h5.5l-1 8 8.5-11.5h-5.5z"/></svg></button>
 <button id="bdb" class="fb" type="button" aria-label="Bundles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="4" rx="1.3"/><rect x="4" y="10" width="16" height="4" rx="1.3"/><rect x="4" y="15.5" width="16" height="4" rx="1.3"/></svg></button>
 <button id="rpb" class="fb" type="button" aria-label="Report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -1120,7 +1135,8 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
-// KTNium Viewer 1.31.93 (09.12): отступ фона плашки логотипа меньше - 30 из 600 (его 00:28 «Много. Чуть меньше»).
+// KTNium Viewer 1.31.94 (09.12): шаги электрика (кнопка-молния): ленты, провода, датчики, блок питания по шагам - для моделей с записью в viewer/el.json.
+// 1.31.93 (09.12): отступ фона плашки логотипа меньше - 30 из 600 (его 00:28 «Много. Чуть меньше»).
 // 1.31.92 (09.12): фон плашки логотипа при загрузке - эквидистантой, на 15% шире (его 00:21).
 // 1.31.91 (08.12): 1) его 21:09 «Почему текстура среза просвечивает в 3D срезе, в 3D сечении?»: заливка среза считалась
 // не чаще раза в 110 мс (и реже - по цене счёта), а плоскость шла за бегунком и камерой каждый кадр: между пересчётами детали у
@@ -3569,7 +3585,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
   const hasR = !!(K && K.report && Array.isArray(K.report.products));
   const hasN = !!(K && K.nest && ((K.nest.cols || []).length || (K.nest.addons || []).length));
   const hasF = facList().length > 0;   // 1.18.0: кнопка фасадов - если они есть
-  const all = [[hlBtn, !!root], [zwBtn, true], [msEl, true], [piBtn, true], [scEl, true], [spEl, true], [lkEl, true], [fcBtn, hasF], [cmBtn, hasC], [$('bdb'), bdList().length > 0], [rpBtn, hasR], [nsBtn, hasN], [$('vnb'), true], [$('bgb'), true]];   // 1.31.30: фон и цвета   // 1.31.27: голосовое замечание   // 1.31.16 (его 16:39): «?» - первой в столбике
+  const all = [[hlBtn, !!root], [zwBtn, true], [msEl, true], [piBtn, true], [scEl, true], [spEl, true], [lkEl, true], [fcBtn, hasF], [cmBtn, hasC], [$('bdb'), bdList().length > 0], [$('elb'), (() => { try { return !!(EL && EL.steps && EL.steps.length); } catch (e) { return false; } })()], [rpBtn, hasR], [nsBtn, hasN], [$('vnb'), true], [$('bgb'), true]];   // 1.31.30: фон и цвета   // 1.31.27: голосовое замечание   // 1.31.16 (его 16:39): «?» - первой в столбике
   const vis = all.filter(x => x[1]).map(x => x[0]), n = vis.length, av = window.innerWidth - 20;
   // 1.9.12: альбомный — кнопки слева двумя столбиками над лентой сцен (по порядку слева направо, сверху вниз), нижний ряд —
   // «+» и «−»; кнопка списка номеров — справа над лентой
@@ -6407,6 +6423,99 @@ function bdClose(now) { pnClose(bdEl, now); bdBtn.classList.remove('on'); }
 bdBtn.addEventListener('click', () => { if (pnIsOn(bdEl)) bdClose(); else bdOpen(); });
 bdEl.querySelector('.px').addEventListener('click', () => bdClose());
 pnTouch(bdEl, { sc: () => bdEl.querySelector('.rw'), close: () => bdClose() });
+// ===== 1.31.94 (его 09.12 00:40-00:57): ШАГИ ЭЛЕКТРИКА. «Сможешь развести проводку для подсветки в К прих и К спальня? И сделать этапы
+// для электрика?», «Шаги в мм». Шаги лежат на сайте (viewer/el.json: [{k: [имена модели], steps: [{t, d, hl, ln, mk}]}], точки - мм
+// модели SketchUp); модель без записи - кнопки нет. Кнопка-молния в столбике слева - плашка внизу: строки шагов; тап по шагу - его
+// описание, в модели: жёлтым - ленты шага (hl - коробки), красным - провода (ln - ломаные), шары - блок питания (оранжевый), датчики
+// (зелёные), включатель / усилитель (синие), ввод 220 В (красный); всё видно сквозь детали; камера - к шагу. Тап по шагу ещё раз - снять
+const VIEWER_EL_URL = 'https://lacotenin.github.io/viewer/el.json';
+const elEl = $('el'), elBtn = $('elb');
+let EL = null, ELG = null, ELI = -1;
+const elP = p => new V3(p[0] / 1000, p[2] / 1000, -p[1] / 1000);   // мм SketchUp -> сцена (м, Y вверх)
+async function elLoad() {
+  EL = null;
+  try {
+    const r = await fetch(VIEWER_EL_URL + '?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' });
+    if (r.ok) {
+      const j = await r.json(), nm = (String(FILE0 || '') + ' ' + String(NAME0 || '')).toUpperCase();
+      if (Array.isArray(j)) EL = j.find(e => e && Array.isArray(e.k) && Array.isArray(e.steps) && e.k.some(k => nm.includes(String(k).toUpperCase()))) || null;
+    }
+  } catch (e) { /* нет сети или записи - кнопки нет */ }
+  try { fbPlace(); } catch (e) { /* столбик ещё не готов */ }
+}
+function elClear() {
+  if (ELG) { scene.remove(ELG); ELG.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); ELG = null; }
+  dirty = true;
+}
+function elShow(i) {
+  elClear();
+  ELI = i;
+  const st = EL && EL.steps[i];
+  if (!st) return;
+  const g = new THREE.Group(), box = new THREE.Box3();
+  const mat = (c, op) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthTest: false, depthWrite: false });
+  const add = (m, ro) => { m.renderOrder = ro; m.userData.el = 1; g.add(m); };
+  for (const b of st.hl || []) {
+    const a = elP([b[0], b[1], b[2]]), c = elP([b[3], b[4], b[5]]), mn = a.clone().min(c), mx = a.clone().max(c), sz = mx.clone().sub(mn).addScalar(0.012);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(sz.x, sz.y, sz.z), mat(0xffd400, 0.92));
+    m.position.copy(mn).add(mx).multiplyScalar(0.5);
+    add(m, 9990); box.expandByPoint(mn); box.expandByPoint(mx);
+  }
+  for (const l of st.ln || []) for (let k = 0; k + 1 < l.length; k++) {
+    const a = elP(l[k]), c = elP(l[k + 1]), d = c.clone().sub(a), len = d.length();
+    if (len < 1e-4) continue;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, len, 8), mat(0xff2a2a, 0.95));
+    m.position.copy(a).add(c).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(new V3(0, 1, 0), d.multiplyScalar(1 / len));
+    add(m, 9991); box.expandByPoint(a); box.expandByPoint(c);
+  }
+  const col = { p: 0xff8a00, s: 0x19c37d, k: 0x2a7fff, i: 0xff2a2a };
+  for (const q of st.mk || []) {
+    const c = elP(q), m = new THREE.Mesh(new THREE.SphereGeometry(q[3] === 'p' ? 0.045 : 0.03, 18, 12), mat(col[q[3]] || 0xffffff, 1));
+    m.position.copy(c);
+    add(m, 9992); box.expandByPoint(c);
+  }
+  ELG = g;
+  scene.add(g);
+  dirty = true;
+  if (!box.isEmpty()) {
+    const c = box.getCenter(new V3()), sz = box.getSize(new V3());
+    const d9 = Math.max(sz.x, sz.y, sz.z) * 1.35 + 1.2;
+    if (pnIsOn(elEl)) c.y -= d9 * Math.tan((cam.fov || 40) * Math.PI / 360) * 0.36;   // плашка внизу: шаг - в видимой части над ней
+    flyTo(c, d9);
+  }
+}
+function elRender() {
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const L = (EL && EL.steps) || [];
+  elEl.querySelector('.ph b').textContent = (RU ? 'Электрика' : 'Electrics') + ' · ' + L.length;
+  elEl.querySelector('.rw').innerHTML = '<div class="lg">' + (RU
+    ? '<u style="background:#ffd400;margin-left:0"></u>лента<u style="background:#ff2a2a"></u>провод, ввод 220 В<u style="background:#ff8a00"></u>блок питания<u style="background:#19c37d"></u>датчик<u style="background:#2a7fff"></u>включатель, усилитель'
+    : '<u style="background:#ffd400;margin-left:0"></u>tape<u style="background:#ff2a2a"></u>wire, mains<u style="background:#ff8a00"></u>power supply<u style="background:#19c37d"></u>sensor<u style="background:#2a7fff"></u>switch, amplifier') + '</div>'
+    + L.map((r, i) => '<div class="er' + (i === ELI ? ' on' : '') + '" data-i="' + i + '"><i>' + (i + 1) + '</i><b>' + esc(r.t) + '</b><p>' + esc(r.d) + '</p></div>').join('');
+}
+function elOpen() {
+  rpClose(true);
+  if (typeof nsClose === 'function') nsClose(true);
+  if (typeof chgClose === 'function') chgClose(true);
+  bdClose(true);
+  elRender();
+  pnOpen(elEl);
+  elBtn.classList.add('on');
+}
+function elClose(now) { pnClose(elEl, now); elBtn.classList.toggle('on', ELI >= 0); }
+elBtn.addEventListener('click', () => { if (pnIsOn(elEl)) elClose(); else elOpen(); });
+elEl.querySelector('.px').addEventListener('click', () => elClose());
+elEl.querySelector('.rw').addEventListener('click', e => {
+  const r = e.target && e.target.closest && e.target.closest('.er');
+  if (!r) return;
+  const i = +r.getAttribute('data-i');
+  if (i === ELI) { ELI = -1; elClear(); } else elShow(i);
+  elRender();
+  const on = elEl.querySelector('.er.on');
+  if (on) on.scrollIntoView({ block: 'nearest' });
+});
+pnTouch(elEl, { sc: () => elEl.querySelector('.rw'), close: () => elClose() });
 rpEl.querySelectorAll('.rb button[data-w]').forEach(b => b.addEventListener('click', () => rpCopy(b.getAttribute('data-w'))));
 // 1.31.80 (его 08.12 13:03 «чтобы в мини-модели в списке можно было выбирать определенные позиции и копировать именно их»): тап по строке
 // (не по квадратику и кнопкам) - выбрана / снята, подстрока - за свою строку; выбор - через 0,33 с: второй тап рядом за это время -
@@ -7492,7 +7601,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.93', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.94', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -7533,7 +7642,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'Плашка логотипа при загрузке: тёмный фон шире на 10%, отступ равный со всех сторон', en: 'Loading logo plate: dark background 10% wider, equal margin on all sides' };
+const VIEWER_NOTE = { ru: 'Шаги электрика (кнопка-молния слева): по шагам — ленты, провода, датчики, блок питания; пока в К ШКАФ СПАЛЬНЯ и К ШКАФ ПРИХ', en: 'Electrician steps (lightning button): tapes, wires, sensors, power supply step by step' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
@@ -17708,6 +17817,7 @@ async function open(id) {
     FILE0 = String(r.name || '');   // 1.31.66
     titleSet(NAME0);   // 1.9.3: кружок — первая буква, развёрнутое — название
     document.title = nice(r.name);
+    ELI = -1; elClear(); elLoad();   // 1.31.94: шаги электрика этой модели (если есть на сайте)
     const bin = Uint8Array.from(atob(r.data), ch => ch.charCodeAt(0));
     const g = await new Promise((ok, no) => new GLTFLoader().parse(bin.buffer, '', ok, no));
     root = g.scene;
