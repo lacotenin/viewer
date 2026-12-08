@@ -617,6 +617,30 @@ html, body { color: var(--nf); }
 #rp .rb button.sx { flex: none; width: 42px; padding: 0; display: flex; align-items: center; justify-content: center; touch-action: manipulation;
   background: var(--lgf); box-shadow: inset 0 0 0 1px var(--nl); }
 #rp .rb button.sx svg { width: 20px; height: 20px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
+/* 1.31.81 (его 08.12 13:03-13:12): пин-код кнопки «Список» - плашка с 3 точками и своей клавиатурой; «Сменить»; замок в шапке списка */
+#pinp { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(0,0,0,.45); }
+#pinp.on { display: flex; }
+#pinp .pc { position: relative; width: 100%; max-width: 300px; border-radius: 22px; padding: 18px 18px 14px; text-align: center;
+  background: var(--np, #262626); box-shadow: inset 0 0 0 1px var(--nl, #404040), 0 14px 40px rgba(0,0,0,.55); color: var(--nf, #f8f2ec); }
+#pinp .ph9 { font-size: 13px; font-weight: 600; color: var(--nm, #a4a09d); text-transform: uppercase; letter-spacing: .04em; }
+#pinp .pt { margin-top: 6px; font-size: 17px; font-weight: 600; }
+#pinp .pd { display: flex; justify-content: center; gap: 18px; margin: 16px 0 6px; }
+#pinp .pd i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--nf, #f8f2ec); }
+#pinp .pd i.on { background: var(--nf, #f8f2ec); }
+#pinp .pd.bad { animation: pinShake .35s; }
+@keyframes pinShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-9px); } 75% { transform: translateX(9px); } }
+#pinp .pm { min-height: 18px; font-size: 13px; color: #e8907e; }
+#pinp .pk9 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+#pinp .pk9 button { height: 54px; border: 0; border-radius: 27px; font: inherit; font-size: 22px; font-weight: 600; color: var(--nf, #f8f2ec);
+  background: var(--lgf); box-shadow: inset 0 0 0 1px var(--nl, #404040); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#pinp .pk9 button:active { transform: scale(.95); }
+#pinp .pk9 button.tx { font-size: 14px; }
+#pinp .px9 { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: var(--nf, #f8f2ec); background: rgba(255,255,255,.08); }
+#pinp .px9 svg { width: 15px; height: 15px; display: block; }
+.pn .pl9 { flex: none; width: 32px; height: 32px; margin: -6px 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: var(--nf); background: rgba(255,255,255,.08); }
+.pn .pl9 svg { width: 16px; height: 16px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #rp .op { position: absolute; inset: 0; z-index: 3; display: none; align-items: center; justify-content: center; padding: 18px;
   background: rgba(0,0,0,.45); }
 #rp .op.on { display: flex; }
@@ -971,7 +995,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="fc" class="gl"></div>
 <div id="sh"></div>
 <div id="bd" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
-<div id="rp" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div><div class="rb"><button type="button" class="fz" data-z="1" aria-label="A+"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button><button type="button" class="fz" data-z="-1" aria-label="A-"><svg viewBox="0 0 24 24"><path d="M5.5 12h13"/></svg></button><button type="button" class="sx" aria-label="Clear selection" style="display:none"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button><button type="button" data-w="list"></button></div><div class="pk"></div></div>
+<div id="rp" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="pl9" type="button" aria-label="PIN"><svg viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></button><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div><div class="rb"><button type="button" class="fz" data-z="1" aria-label="A+"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button><button type="button" class="fz" data-z="-1" aria-label="A-"><svg viewBox="0 0 24 24"><path d="M5.5 12h13"/></svg></button><button type="button" class="sx" aria-label="Clear selection" style="display:none"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button><button type="button" data-w="list"></button></div><div class="pk"></div></div>
 <div id="ct" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="cc" type="button"></button><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="cw"><canvas></canvas></div><div class="pk"></div></div>
 <div id="ns" class="pn"><div class="ph"><i class="gr"></i><i class="tx"></i><b></b><span></span><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="dt"></div><div class="nv"><div class="nr"></div></div></div>
 <div id="cmt" class="gl"></div>
@@ -1041,6 +1065,14 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.81 (08.12): ПИН-КОД КНОПКИ «СПИСОК». Его 13:03 «…чтобы кнопка списка была под пин-кодом?», 13:11 «…первый вариант
+// будет нормальный… чтобы только 1-2 человека знали пин-код и заходили и делали там заказы… чтобы сборщики не могли случайно зайти и
+// нажать там галочки», «Только давай не 4, а 3», «…чтобы можно было поменять… сменить… ввести текущий… и потом новый», 13:12 «…пускай
+// будет 885»: кнопка «Список» - плашка «Пин-код списка», 3 цифры своей клавиатурой (и цифрами клавиатуры ПК); верный - телефон помнит
+// (пока код не сменят), список открывается; неверный - точки трясутся, «Неверный код». «Сменить» (на плашке и замком в шапке списка) -
+// текущий, новый, ещё раз новый; новый - скрипту Google (a=ordpinset), код один на все ссылки. Код у скрипта (a=ordpin); у скрипта кода
+// нет, скрипт старый или нет связи - 885. Простой вариант: защита от случайного входа (данные списка в ссылке есть и без кода);
+// клиентская ссылка - без списка, как была.
 // KTNium Viewer 1.31.80 (08.12): ВЫБОР СТРОК СПИСКА ДЛЯ «КОПИРОВАТЬ». Его 13:03 «Сделай, пожалуйста, чтобы в мини-модели в списке можно
 // было выбирать определенные позиции и копировать именно их»: тап по строке списка - строка выбрана (подсветка цветом акцента, с её
 // подстроками), ещё тап - снята; есть выбранные - кнопка «Копировать (N)» копирует только их (имя модели, разделы, подстроки - как
@@ -5453,7 +5485,7 @@ async function rpCopy(what) {
   if (!txt) { pnToast(rpEl, RPU.none); return; }
   pnToast(rpEl, (await clipPut(txt)) ? RPU.ok + (what !== 'table' && RPSEL.size ? ' (' + RPSEL.size + ')' : '') : RPU.no);
 }
-rpBtn.addEventListener('click', () => { if (pnIsOn(rpEl)) rpClose(); else rpOpen(); });
+rpBtn.addEventListener('click', () => { if (pnIsOn(rpEl)) rpClose(); else rpGate(); });   // 1.31.81: через пин-код
 // 1.31.72 (его 08.12 00:02): связки - узлы (не детали), в которых 2 детали и больше; номера - деталей внутри (и вложенных связок),
 // вложенная связка - своей строкой ниже, с отступом; узел всей модели (все детали) - не связка
 const bdEl = $('bd'), bdBtn = $('bdb');
@@ -5522,6 +5554,109 @@ rpEl.querySelector('.rw').addEventListener('click', e => {
   rpSelT = setTimeout(() => { rpSelT = 0; if (RPSEL.has(k)) RPSEL.delete(k); else RPSEL.add(k); rpRender(); rpSelUi(); }, 330);
 });
 rpEl.querySelector('.rb button.sx').addEventListener('click', () => { RPSEL.clear(); clearTimeout(rpSelT); rpSelT = 0; rpRender(); rpSelUi(); });
+// ===== 1.31.81 (его 08.12 13:03-13:12): ПИН-КОД КНОПКИ «СПИСОК» - 3 цифры; телефон помнит верный код (отпечаток), пока код не сменят;
+// код у скрипта (a=ordpin), нет - 885; «Сменить» - текущий, новый, ещё раз новый -> скрипту (a=ordpinset, старый отпечаток - проверка)
+const PINU = RU ? { t: 'Пин-код списка', in: 'Введите код', cur: 'Текущий код', nw: 'Новый код', rep: 'Ещё раз новый код', bad: 'Неверный код',
+  mis: 'Коды не совпали', chg: 'Сменить', ok: 'Код изменён', fail: 'Не сохранилось - нет связи', cl: 'Закрыть', del: 'Стереть' }
+  : { t: 'List PIN', in: 'Enter the PIN', cur: 'Current PIN', nw: 'New PIN', rep: 'New PIN again', bad: 'Wrong PIN', mis: 'PINs do not match',
+  chg: 'Change', ok: 'PIN changed', fail: 'Not saved - no connection', cl: 'Close', del: 'Delete' };
+const PIN_DEF_H = '5c8c74cb9f7e2a84', PIN_OK_KEY = 'ktnListPinOk';   // отпечаток кода 885
+const PIN = { h: PIN_DEF_H, got: 0, mode: 'in', buf: '', nw: '', then: null, busy: 0 };
+function pinHash(p) {   // отпечаток кода (не криптография - защита от случайного входа): два FNV-1a по 32 бита
+  let h1 = 0x811c9dc5, h2 = 0x01000193 ^ 0x5bd1e995;
+  const t = 'ktn:list:' + p;
+  for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = Math.imul(h2 ^ c, 2246822519) >>> 0; }
+  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+}
+async function pinLoad(force) {   // код у скрипта: есть - его отпечаток, нет (старый скрипт, нет связи) - 885
+  if (PIN.got && !force) return PIN.got;
+  const tok = ordTok();
+  if (!tok) { PIN.got = 1; return PIN.got; }
+  let j = null;
+  try { j = await ordReq({ a: 'ordpin', m: tok }); } catch (e) { j = null; }
+  if (j && !j.error && typeof j.pin === 'string') PIN.h = /^[0-9a-f]{16}$/.test(j.pin) ? j.pin : PIN_DEF_H;
+  PIN.got = 1;
+  return PIN.got;
+}
+function pinKnown() { try { return localStorage.getItem(PIN_OK_KEY) === PIN.h; } catch (e) { return false; } }
+function pinRemember() { try { localStorage.setItem(PIN_OK_KEY, PIN.h); } catch (e) { /* без памяти - спросит снова */ } }
+async function rpGate() {   // кнопка «Список»: код этот телефон знает - сразу список, нет - плашка кода
+  if (!K || !K.report) return;
+  if (!PIN.got) await Promise.race([pinLoad(), new Promise(r => setTimeout(r, 2500))]);
+  if (pinKnown()) { rpOpen(); return; }
+  pinShow('in', () => rpOpen());
+}
+const pinEl = document.createElement('div');
+pinEl.id = 'pinp';
+pinEl.innerHTML = '<div class="pc"><button class="px9" type="button" aria-label="' + htm(PINU.cl) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' +
+  '<div class="ph9">' + htm(PINU.t) + '</div><div class="pt"></div><div class="pd"><i></i><i></i><i></i></div><div class="pm"></div><div class="pk9">' +
+  [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => '<button type="button" data-n="' + n + '">' + n + '</button>').join('') +
+  '<button type="button" class="tx" data-a="chg">' + htm(PINU.chg) + '</button><button type="button" data-n="0">0</button><button type="button" class="tx" data-a="del" aria-label="' + htm(PINU.del) + '">\u232B</button></div></div>';
+document.body.appendChild(pinEl);
+function pinUi(msg, bad) {
+  pinEl.querySelector('.pt').textContent = { in: PINU.in, cur: PINU.cur, nw: PINU.nw, rep: PINU.rep }[PIN.mode] || '';
+  pinEl.querySelectorAll('.pd i').forEach((d, i) => d.classList.toggle('on', i < PIN.buf.length));
+  pinEl.querySelector('.pm').textContent = msg || '';
+  pinEl.querySelector('[data-a="chg"]').style.visibility = PIN.mode === 'in' ? '' : 'hidden';
+  if (bad) { const pd = pinEl.querySelector('.pd'); pd.classList.remove('bad'); void pd.offsetWidth; pd.classList.add('bad'); }
+}
+function pinShow(mode, then) { PIN.mode = mode; PIN.buf = ''; PIN.nw = ''; PIN.then = then || null; pinUi(''); pinEl.classList.add('on'); }
+function pinHide() { pinEl.classList.remove('on'); PIN.buf = ''; PIN.nw = ''; PIN.then = null; }
+function pinOn() { return pinEl.classList.contains('on'); }
+async function pinDone() {   // набраны 3 цифры
+  const p = PIN.buf;
+  PIN.buf = '';
+  if (PIN.mode === 'in' || PIN.mode === 'cur') {
+    if (pinHash(p) !== PIN.h) { pinUi(PINU.bad, true); return; }
+    pinRemember();
+    if (PIN.mode === 'in') { const f = PIN.then; pinHide(); if (f) f(); return; }
+    PIN.mode = 'nw';
+    pinUi('');
+    return;
+  }
+  if (PIN.mode === 'nw') { PIN.nw = p; PIN.mode = 'rep'; pinUi(''); return; }
+  if (PIN.mode !== 'rep') return;
+  if (p !== PIN.nw) { PIN.mode = 'nw'; PIN.nw = ''; pinUi(PINU.mis, true); return; }
+  const h = pinHash(p), f = PIN.then;
+  let j = null;
+  PIN.busy = 1;
+  try { j = await ordReq({ a: 'ordpinset', m: ordTok(), o: PIN.h, h }); } catch (e) { j = null; }
+  PIN.busy = 0;
+  if (j && !j.error && j.pin === h) {
+    PIN.h = h;
+    pinRemember();
+    pinHide();
+    if (f) f();
+    if (pnIsOn(rpEl)) pnToast(rpEl, PINU.ok);
+  } else { PIN.mode = 'cur'; PIN.nw = ''; pinUi(PINU.fail, true); }
+}
+function pinKey(n) {
+  if (PIN.busy || PIN.buf.length >= 3) return;
+  PIN.buf += n;
+  pinUi('');
+  if (PIN.buf.length === 3) setTimeout(pinDone, 140);
+}
+pinEl.addEventListener('click', e => {
+  if (e.target === pinEl) { pinHide(); return; }
+  const b = e.target.closest && e.target.closest('button');
+  if (!b) return;
+  if (b.classList.contains('px9')) { pinHide(); return; }
+  const a = b.getAttribute('data-a'), n = b.getAttribute('data-n');
+  if (a === 'del') { PIN.buf = PIN.buf.slice(0, -1); pinUi(''); }
+  else if (a === 'chg') { PIN.mode = 'cur'; PIN.buf = ''; pinUi(''); }
+  else if (n !== null) pinKey(n);
+});
+window.addEventListener('keydown', e => {   // ПК: цифры, Backspace, Esc - только плашке кода
+  if (!pinOn()) return;
+  if (/^[0-9]$/.test(e.key)) pinKey(e.key);
+  else if (e.key === 'Backspace') { PIN.buf = PIN.buf.slice(0, -1); pinUi(''); }
+  else if (e.key === 'Escape') pinHide();
+  else return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
+rpEl.querySelector('.ph .pl9').addEventListener('click', e => { e.stopPropagation(); pinShow('cur', null); });   // замок в шапке списка - сменить код
+rpEl.querySelector('.ph .pl9').title = PINU.chg;
 // 1.31.46 (его 06.12 01:28 «На плашке Список сд слева от кнопки копировать плюс и минус для увеличения стиля текста. При этом он должен
 // переноситься и вмещаться в плашку»): «+» / «−» - шрифт списка крупнее / мельче (ступени ×0,8…×2,4, помнится на телефоне); строки
 // переносятся по ширине плашки (вбок не листается); увеличение щипком (как фото) при этом - обратно в 1
@@ -6478,7 +6613,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.80', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.81', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -16593,6 +16728,7 @@ async function open(id) {
     ordInit();   // 1.13.0: кнопка сборки по порядку
     ordLinkInit();   // 1.19.0: ссылка на модуль
     mtInit();   // 1.31.45: материалы - правки этой модели (телефон)
+    if (K && K.report) pinLoad();   // 1.31.81: пин-код списка - заранее
     msg('');
     $('ldp').classList.add('off');   // 1.31.75: модель открылась - плашки нет
     window.__ready = true;
