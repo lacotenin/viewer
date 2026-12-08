@@ -176,7 +176,24 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
   background: linear-gradient(180deg, rgba(255,255,255,.66), rgba(255,255,255,.34));
   -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.55), 0 8px 20px rgba(0,0,0,.16), 0 1px 3px rgba(0,0,0,.12); }
-#mlab { left: 0; top: 0; transform: translate(-50%, -135%); padding: 6px 12px; font-weight: 600; white-space: nowrap; }
+/* 1.31.90 (его 08.12 19:24): размер рулетки - как в SketchUp: число синим (без плашки) на размерной линии; удержание - тянется */
+#mlab { position: fixed; z-index: 2; display: none; left: 0; top: 0; transform: translate(-50%, -50%); padding: 3px 6px; white-space: nowrap;
+  font-size: 26px; line-height: 30px; color: rgb(0, 0, 255); pointer-events: auto;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; cursor: grab; }
+#mlab.dr { cursor: grabbing; }
+/* 1.31.90 (его 08.12 19:17, 19:27): СЕЧЕНИЕ ПАРАЛЛЕЛЬНО ЭКРАНУ - капсула-бегунок внизу (как шкала сборки): заливка акцентом до бегунка,
+   риски через 10%, бегунок - палочка, посередине - глубина в процентах; шар - над капсулой, сцены прячутся */
+#sps { position: fixed; left: calc(64px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom));
+  height: 40px; z-index: 5; display: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+body.spson #sps { display: block; }
+#sps .tr { position: absolute; inset: 0; border-radius: 20px; background: var(--lgf); box-shadow: var(--lgs); overflow: hidden; }
+#sps .f { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--na, #6c98a3); opacity: .55; }
+#sps .k { position: absolute; top: 9px; bottom: 9px; width: 1px; margin-left: -.5px; border-radius: .5px; background: rgba(255,255,255,.92); }
+#sps .n { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--nf); font-size: 16px; line-height: 1; pointer-events: none; }
+#sps .h { position: absolute; top: 5px; bottom: 5px; width: 4px; margin-left: -2px; border-radius: 2px; background: #fff;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.2), 0 1px 4px rgba(0,0,0,.3); pointer-events: none; }
+body.spson #orb { bottom: calc(62px + env(safe-area-inset-bottom)) !important; }
+body.spson #scenes { display: none !important; }
 #pic { left: 10px; top: 60px; max-width: calc(100vw - 84px); padding: 9px 14px; border-radius: 18px; }
 /* 1.31.27: голосовое замечание - плашка внизу; ошибка сборки - плашка сверху */
 #vn { position: fixed; left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom));
@@ -1000,6 +1017,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="scenes"></div>
 <div id="asmc"><span></span></div>
 <div id="asm"><button id="asmb" type="button" aria-label="Play"></button><input id="asmr" type="range" min="0" max="1000" value="0" step="1" aria-label="Time"></div>
+<div id="sps" aria-label="Section depth"><div class="tr"><div class="f"></div><div class="ks"></div><div class="n">0%</div><div class="h"></div></div></div>
 <div id="ordc"><span></span></div>
 <div id="ordk"><b></b></div>
 <div id="ordtc"><canvas class="n"></canvas><span class="m"></span></div><div id="ordpp"></div>
@@ -1043,7 +1061,7 @@ body.ordmod #ord button { pointer-events: auto; }
   stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 12.5h8.5v8M12 3.5v9M12 8.5h8.5M16 8.5v12"/></svg></button>
 <div id="ring"></div>
 <svg id="mo"></svg>
-<div id="mlab" class="gl"></div>
+<div id="mlab"></div>
 <div id="pic" class="gl"></div>
 <div id="hm" class="gl"></div>
 <div id="lpf"><b></b></div>
@@ -1059,7 +1077,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <button id="scb" class="fb" type="button" aria-label="Section box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
   stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.1L20.14 7.8V17.2L12 21.9L3.86 17.2V7.8Z"/><path d="M12 7.6L16.24 10.05V14.95L12 17.4L7.76 14.95V10.05Z"/>
   <path d="M7.76 10.05L3.86 7.8M16.24 10.05L20.14 7.8M12 17.4V21.9M12 7.6V12.5L7.76 14.95M12 12.5L16.24 14.95"/></svg></button>
-<button id="spb" class="fb" type="button" aria-label="Section planes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.6 10 L16.4 14.4 L2.4 14.4 L7.6 10Z"/><path d="M19 5.2 L19 19.2 L5 19.2 L5 5.2Z"/><path d="M14.6 3 L14.6 17 L9.4 21.4 L9.4 7.4Z"/></svg></button>
+<button id="spb" class="fb" type="button" aria-label="Section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="3" width="13" height="11" rx="1.6"/><path d="M8.5 6.5 L15.5 6.5 M8.5 10.5 L13 10.5"/><path d="M3.5 19 L20.5 19"/><path d="M11 16.4 L11 21.6"/></svg></button>
 <button id="lkb" class="fb" type="button" aria-label="Textures / colors / monochrome" data-k="tex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="lk-tex"><rect x="4" y="4" width="16" height="16" rx="3"/>
   <path d="M4.5 12.5l8-8M4.8 18.2L18.2 4.8M11.5 19.5l8-8"/></g><g class="lk-col"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".45"/></g>
@@ -1091,6 +1109,12 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.90 (08.12): 1) его 19:27 «…давай у нас будет кнопка. И когда мы нажимаем эту кнопку, то появляется этот бегунок
+// снизу. И неважно, в каком находимся мы ракурсе, параллельная проекция или перспектива, плоскость сечения ставится параллельно экрану…
+// задевая первую точку изделия… И сделать так, чтобы плоскость сечения на самом сечении не показывалась…» (и 19:17, 19:22): СЕЧЕНИЕ
+// ПАРАЛЛЕЛЬНО ЭКРАНУ (SPS) - кнопка вместо трёх плоскостей, внизу капсула-бегунок (0-100% от первой до последней точки изделия).
+// 2) его 19:24 «…вместо точек и толстой линии в размерной линии, сделай засечки и тонкую линию, как в скетчапе… синий цвет… удерживаешь
+// число… прилипает к пальцу… потянуть в сторону вместе с размерной линией…»: РАЗМЕР РУЛЕТКИ - КАК В SKETCHUP, число тянется.
 // KTNium Viewer 1.31.89 (08.12): его 18:44 «Некрасивое сечение. Во-первых, не видно деталей, только фасады имеют очертания, а все
 // остальное как будто бы слиплось. Должен быть красивый чертежный рисунок. И текстуры, посмотри, какие-то растянутые. Должна быть
 // правильная текстура среза»: СЕЧЕНИЕ ЧЕРТЕЖОМ. 1) Контур каждой детали: линии разреза лежали в 0,4 мм за плоскостью (в оставшейся
@@ -3000,6 +3024,7 @@ renderer.setAnimationLoop(() => {
     orbCube();   // 1.11.8: кубик в шаре — по повороту камеры
     if (COV.length) covTick();   // 1.11.13: пол и потолок — по камере
     if (secP) secTick();   // 1.7.0: грани угла — к камере
+    if (SPS.on) spsTick();   // 1.31.90: сечение бегунком - параллельно экрану
     if (DIMS.length) dimTick();   // 1.9.29: цифры размеров — одного роста на экране
     if (composer && !xray && !ORD.free && !ppNoAO && !camOrtho) {   // 1.7.0: в рентгене — без затенения; 1.19.0: и в свободной сборке (фантом); 1.31.0: и в сече; 1.31.8: и в параллельнойнии сверла
       try { composer.render(); if (!aoChecked && root) aoCheck(); } catch (e) { aoOff(e && e.message); }
@@ -3860,7 +3885,7 @@ function setTool(t) {
   piBtn.classList.toggle('on', t === 'info');
   scEl.classList.toggle('on', t === 'sec');
   scEl.classList.toggle('has', !!secP && !SPL.st);
-  spEl.classList.toggle('on', t === 'spl');   // 1.31.84
+  spEl.classList.toggle('on', t === 'spl' || SPS.on);   // 1.31.84; 1.31.90: и сечение бегунком
   spEl.classList.toggle('has', !!SPL.st);
   measDraw();
   secDraw();
@@ -3870,6 +3895,9 @@ function setTool(t) {
 // вырезано там, где «внутри» у всех трёх); три грани угла всегда смотрят на камеру
 const scEl = $('scb'), hdm = $('hdm');
 const spEl = $('spb'), SPL = { st: null, i: -1, side: 0, P: null, B: null, m: null, l: null, cap: null, lin: null };   // 1.31.84: сечение плоскостями
+// 1.31.90: сечение параллельно экрану: v - бегунок 0..1, pl - плоскость (нормаль - от камеры), d0 / d1 - первая и последняя точки изделия по
+// взгляду, cn - углы коробок сеток изделия (мир), cap / lin - заливка и линии разреза, T / last / cost - пересчёт заливки не чаще
+const SPS = { on: false, v: 0, pl: new THREE.Plane(new V3(0, 0, -1), 0), d0: 0, d1: 1, cn: null, key: '', cap: null, lin: null, T: 0, last: 0, cost: 0, drag: null, el: $('sps') };
 const splMat = new THREE.MeshBasicMaterial({ color: 0x6c98a3, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
 let secP = null, secSg = null, secS = 0, secCutObj = null, secCutT = 0, secVis = null;
 const SCP = [0, 1, 2].map(() => new THREE.Plane());
@@ -3887,6 +3915,7 @@ function secPlanes() {   // нормаль — от камеры: со стор�
 }
 const secIn = p => !!secP && secSg[0] * (p.x - secP.x) > 0 && secSg[1] * (p.y - secP.y) > 0 && secSg[2] * (p.z - secP.z) > 0;
 function secSet(P) {   // P — угол (мир) или null
+  if (P && SPS.on) spsOff();   // 1.31.90: сечение одно
   const was = !!secP;
   secP = P ? P.clone() : null;
   if (secP) { secSg = secSigns(); secPlanes(); }
@@ -4356,12 +4385,144 @@ hdm.addEventListener('pointercancel', hdUp);
 // изделие, сечения нет; тап по изделию - 'cut': остаётся та часть, по которую тапнули, заливка и линии разреза, камера - в
 // параллельную проекцию лицом к разрезу; тап по разрезу - снова 'p1' (вторая часть на месте); тап по плоскости в 'p1' - снова 'p3'.
 // Под пальцем ближе плоскость - тап по плоскости, ближе изделие - по изделию. Кнопка ещё раз (и другой инструмент) - сечения нет.
-spEl.addEventListener('click', () => {
-  if (tool === 'spl') { setTool(null); return; }
+// 1.31.90 (его 08.12 19:27 «…давай у нас будет кнопка. И когда мы нажимаем эту кнопку, то появляется этот бегунок снизу. И неважно, в
+// каком находимся мы ракурсе, параллельная проекция или перспектива, плоскость сечения ставится параллельно экрану… но задевая первую
+// точку изделия… И сделать так, чтобы плоскость сечения на самом сечении не показывалась…»; 19:17 - капсула, как шкала сборки, бегунок -
+// палочка; 19:22 «Да» - 0% слева, вправо - плоскость уходит от камеры, 100% - конец изделия, посередине - глубина): СЕЧЕНИЕ ПАРАЛЛЕЛЬНО
+// ЭКРАНУ (SPS). Кнопка (была - три плоскости) включает капсулу внизу; плоскость - всегда параллельно экрану (крутишь - идёт за
+// камерой), 0% - касается ближней к камере точки изделия (угол коробки детали; земля, пол, потолок и стены - не изделие), 100% - дальней;
+// плоскость не рисуется (была бледная грань - темнила); заливка и линии разреза - как у сечения сцены, пересчёт - не чаще 110 мс (на
+// медленном телефоне - реже, по времени пересчёта). Кубик и сечение сцены на это время - прочь; кнопка ещё раз - как было
+spEl.addEventListener('click', () => { if (SPS.on) spsOff(); else spsOn(); });
+function spsCorners() {   // углы коробок видимых сеток изделия, мир (без земли, пола, потолка и стен)
+  const out = [], cov = new Set(), q = new V3();
+  for (const c of COV) c.o.traverse(x => cov.add(x));
+  if (root) {
+    root.updateMatrixWorld(true);
+    root.traverse(o => {
+      if (!o.isMesh || o.isLineSegments2 || !shown(o) || cov.has(o) || (o.userData && (o.userData.gnd || o.userData.cap || o.userData.hole))) return;
+      const g = o.geometry;
+      if (!g || !g.attributes || !g.attributes.position) return;
+      if (!g.boundingBox) g.computeBoundingBox();
+      const B = g.boundingBox;
+      if (!B || B.isEmpty()) return;
+      for (let i = 0; i < 8; i++) { q.set(i & 1 ? B.max.x : B.min.x, i & 2 ? B.max.y : B.min.y, i & 4 ? B.max.z : B.min.z).applyMatrix4(o.matrixWorld); out.push(q.x, q.y, q.z); }
+    });
+  }
+  return new Float32Array(out);
+}
+function spsClip() {   // плоскость бегунка - вместо сечения сцены
+  if (cutObj) { scene.remove(cutObj); cutObj = null; }
+  capDrop(capScene);
+  capScene = null;
+  renderer.clippingPlanes = [SPS.pl];
+  SPS.cn = spsCorners();
+  SPS.key = '';
+  dirty = true;
+}
+function spsOn() {
+  if (!root || ORD.on || AS.on) return;
+  if (tool === 'sec' || tool === 'spl') setTool(null);
   if (secP) secSet(null);   // кубик - прочь: сечение одно
-  setTool('spl');
-  splStart();
+  if (SPL.st) splOff();
+  SPS.on = true;
+  SPS.v = 0;
+  spsClip();
+  document.body.classList.add('spson');
+  spEl.classList.add('on');
+  if (!SPS.el.querySelector('.k')) {
+    const ks = SPS.el.querySelector('.ks');
+    for (let k = 1; k < 10; k++) { const d = document.createElement('div'); d.className = 'k'; d.style.left = 'calc(16px + (100% - 32px) * ' + (k / 10) + ')'; ks.appendChild(d); }
+  }
+  spsUi();
+  dirty = true;
+}
+function spsOff() {
+  if (!SPS.on) return;
+  SPS.on = false;
+  SPS.drag = null;
+  if (SPS.T) { clearTimeout(SPS.T); SPS.T = 0; }
+  spsCutDrop();
+  document.body.classList.remove('spson');
+  spEl.classList.remove('on');
+  setClip(K && K.scenes ? K.scenes[actIdx] : null);   // сечение сцены - как было
+  dirty = true;
+}
+function spsUi() {
+  const x = 'calc(16px + (100% - 32px) * ' + SPS.v.toFixed(4) + ')', n = SPS.el.querySelector('.n');
+  SPS.el.querySelector('.f').style.width = x;
+  SPS.el.querySelector('.h').style.left = x;
+  n.textContent = Math.round(SPS.v * 100) + '%';
+  const W = SPS.el.clientWidth || 300, dx = 16 + (W - 32) * SPS.v - W / 2, gap = 30;   // бегунок у середины - число в сторону от него
+  n.style.transform = Math.abs(dx) < gap ? 'translateX(' + ((dx > 0 ? -1 : 1) * (gap - Math.abs(dx))).toFixed(1) + 'px)' : '';
+}
+function spsSet(v) {
+  SPS.v = Math.max(0, Math.min(1, v));
+  SPS.key = '';
+  spsUi();
+  dirty = true;
+}
+function spsFromX(x) {
+  const r = SPS.el.getBoundingClientRect();
+  spsSet((x - r.left - 16) / Math.max(1, r.width - 32));
+}
+SPS.el.addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  e.preventDefault();
+  try { SPS.el.setPointerCapture(e.pointerId); } catch (_) {}
+  SPS.drag = e.pointerId;
+  spsFromX(e.clientX);
 });
+SPS.el.addEventListener('pointermove', e => { if (SPS.drag !== e.pointerId) return; e.stopPropagation(); spsFromX(e.clientX); });
+for (const ev of ['pointerup', 'pointercancel']) SPS.el.addEventListener(ev, e => { if (SPS.drag !== e.pointerId) return; SPS.drag = null; e.stopPropagation(); });
+for (const ev of ['touchstart', 'mousedown', 'wheel']) SPS.el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+function spsCutDrop() {
+  if (SPS.cap) { capDrop(SPS.cap); SPS.cap = null; }
+  if (SPS.lin) { scene.remove(SPS.lin); SPS.lin.geometry.dispose(); SPS.lin = null; }
+}
+function spsCut(now) {   // заливка и линии разреза по плоскости бегунка
+  if (SPS.T) { clearTimeout(SPS.T); SPS.T = 0; }
+  if (!now) {
+    SPS.T = setTimeout(() => { SPS.T = 0; spsCut(true); }, Math.max(0, Math.max(110, SPS.cost * 2.5) - (performance.now() - SPS.last)));
+    return;
+  }
+  const t0 = performance.now();
+  SPS.last = t0;
+  spsCutDrop();
+  if (!SPS.on || !root || SPS.v <= 0) { dirty = true; return; }
+  const pl = SPS.pl, nn = pl.normal.clone().normalize(), e1 = Math.abs(nn.y) < 0.9 ? new V3(0, 1, 0).cross(nn).normalize() : new V3(1, 0, 0).cross(nn).normalize();
+  capStat = [];
+  try {
+    SPS.cap = capsFor(pl, e1, nn.clone().cross(e1).normalize(), nn.clone().multiplyScalar(-pl.constant), null, null);
+    scene.add(SPS.cap);
+  } catch (e) { SPS.cap = null; }
+  const pos = cutLines(pl);
+  if (pos.length) {
+    SPS.lin = new LineSegments2(new LineSegmentsGeometry().setPositions(pos), cutMat);
+    SPS.lin.raycast = () => {};
+    scene.add(SPS.lin);
+  }
+  SPS.cost = performance.now() - t0;
+  dirty = true;
+}
+function spsTick() {   // каждый кадр: плоскость - параллельно экрану, на глубине бегунка между первой и последней точками изделия
+  if (!SPS.on) return;
+  if (ORD.on || AS.on) { spsOff(); return; }
+  const E = cam.position, q = cam.quaternion, k = [E.x, E.y, E.z, q.x, q.y, q.z, q.w, SPS.v].map(x => x.toFixed(5)).join(',');
+  if (k === SPS.key) return;
+  SPS.key = k;
+  const f = fwd(), C = SPS.cn;
+  let lo = Infinity, hi = -Infinity;
+  if (C) for (let i = 0; i < C.length; i += 3) { const d = (C[i] - E.x) * f.x + (C[i + 1] - E.y) * f.y + (C[i + 2] - E.z) * f.z; if (d < lo) lo = d; if (d > hi) hi = d; }
+  if (!(hi > lo)) { lo = 0; hi = 1; }
+  SPS.d0 = lo;
+  SPS.d1 = hi;
+  const d = SPS.v <= 0 ? lo - 0.001 : lo + (hi - lo) * SPS.v;   // 0% - касается первой точки (ничего не срезано)
+  SPS.pl.normal.copy(f);
+  SPS.pl.constant = -(E.dot(f) + d);
+  if (renderer.clippingPlanes[0] !== SPS.pl) renderer.clippingPlanes = [SPS.pl];
+  spsCut(false);
+}
 function splBox() {   // изделие - видимые сетки (без земли)
   const b = new THREE.Box3();
   if (root) root.traverse(o => { if (o.isMesh && !o.isLineSegments2 && shown(o) && !(o.userData && o.userData.gnd)) b.expandByObject(o); });
@@ -4607,7 +4768,7 @@ msEl.addEventListener('click', () => setTool(tool === 'meas' ? null : 'meas'));
 zwBtn.addEventListener('click', () => setTool(tool === 'zoom' ? null : 'zoom'));   // 1.9.0: Область зума
 function measPut(p) {
   if (!meas || !p) return;
-  if (!meas.a || meas.b) { meas.a = p; meas.b = null; } else meas.b = p;
+  if (!meas.a || meas.b) { meas.a = p; meas.b = null; meas.off = null; meas.lt = 0.5; } else meas.b = p;   // 1.31.90: новый замер - размер на месте
   measDraw();
 }
 // 1.9.0: рёбра, что рисуются у сетки o: свои и — у части детали (сетка без имени) — у соседних сеток той же детали
@@ -4623,7 +4784,7 @@ function edgesOf(o) {
 function measTap(x, y) {
   if (!meas || !root) return;
   const p = snapPt(x, y);
-  if ((meas.a && meas.b && (!p || p.snap === 'f')) || (meas.a && !meas.b && !p)) { meas.a = meas.b = null; measDraw(); return; }
+  if ((meas.a && meas.b && (!p || p.snap === 'f')) || (meas.a && !meas.b && !p)) { meas.a = meas.b = null; meas.off = null; meas.lt = 0.5; measDraw(); return; }
   measPut(p);
 }
 const toScr = v => { const q = v.clone().project(cam); return q.z > -1 && q.z < 1 ? [(q.x + 1) / 2 * window.innerWidth, (1 - q.y) / 2 * window.innerHeight] : null; };
@@ -4684,6 +4845,22 @@ function measLen(a, b) {
 }
 window.__ms = () => ({ a: meas && meas.a ? meas.a.toArray() : null, b: meas && meas.b ? meas.b.toArray() : null, flat: !!measFlat(), f: fwd().toArray(), lab: mlab.style.display === 'none' ? '' : mlab.textContent });
 window.__ml = (a, b) => measLen(new V3().fromArray(a), new V3().fromArray(b));
+// 1.31.90 (его 08.12 19:24 «…вместо точек и толстой линии в размерной линии, сделай засечки и тонкую линию, как в скетчапе. Как у меня в
+// скетчапе и синий цвет. И сделай так, что когда… удерживаешь число, то оно прилипает к пальцу, и ты можешь его потянуть в сторону вместе с
+// размерной линией от измеряемого размера»): РАЗМЕР РУЛЕТКИ - КАК В SKETCHUP. Синий (как размеры в его модели), линия в 1 точку, на концах -
+// косые засечки, число - синим на размерной линии (линия под ним разорвана; короткий размер - без линии, как у размеров модели); точек и
+// толстой линии нет. Удержание числа (или повёл его) - число на пальце, размерная линия идёт за ним в сторону от замера, к точкам замера -
+// выносные (за размерную на 5 точек); отступ - в мире (крутишь - стоит), новый замер - снова на месте. Одна точка - крестик
+const MS_C = 'rgb(0,0,255)', MS_FONT = "26px 'KTNium Stroke', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", MS_W = new Map();   // шрифт - как у всего на экране
+let msCtx = null;
+function msTextW(t) {
+  if (MS_W.has(t)) return MS_W.get(t);
+  if (!msCtx) msCtx = document.createElement('canvas').getContext('2d');
+  msCtx.font = MS_FONT;
+  const w = msCtx.measureText(t).width;
+  MS_W.set(t, w);
+  return w;
+}
 function measDraw() {
   let h = '', lab = null;
   const b3 = meas && (meas.b || (lp && meas.a && !meas.b ? lp.p : null));   // лупа — вторая точка вживую
@@ -4692,16 +4869,98 @@ function measDraw() {
     const A3 = meas.a && meas.b && lp ? (lp.p || null) : null;   // лупа после готового замера — новый замер: только точка
     const pa = A3 ? toScr(A3) : toScr(a3), pb = A3 ? null : (b3 && a3 !== b3 ? toScr(b3) : null);
     const f = v => v.toFixed(1);
-    if (pa && pb) h += '<line x1="' + f(pa[0]) + '" y1="' + f(pa[1]) + '" x2="' + f(pb[0]) + '" y2="' + f(pb[1]) + '" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' +
-      '<line x1="' + f(pa[0]) + '" y1="' + f(pa[1]) + '" x2="' + f(pb[0]) + '" y2="' + f(pb[1]) + '" stroke="#6c98a3" stroke-width="2.2" stroke-linecap="round"/>';
-    for (const q of [pa, pb]) if (q) h += '<circle cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" r="5.5" fill="#fff" stroke="#6c98a3" stroke-width="2.2"/>';
-    if (pa && pb && !A3) lab = { x: (pa[0] + pb[0]) / 2, y: (pa[1] + pb[1]) / 2, t: Math.round(measLen(a3, b3) * 1000) + (RU ? ' мм' : ' mm') };
+    const ln = (p, q) => '<line x1="' + f(p[0]) + '" y1="' + f(p[1]) + '" x2="' + f(q[0]) + '" y2="' + f(q[1]) + '" stroke="' + MS_C + '" stroke-width="1"/>';
+    if (pa && pb && !A3) {
+      const off = meas.b && !lp && meas.off && meas.off.lengthSq() > 1e-12 ? meas.off : null;
+      let p2 = pa, q2 = pb, ex = null;
+      if (off) {
+        const s1 = toScr(a3.clone().add(off)), s2 = toScr(b3.clone().add(off));
+        if (s1 && s2) {
+          p2 = s1;
+          q2 = s2;
+          const el = Math.hypot(s1[0] - pa[0], s1[1] - pa[1]);
+          if (el > 0.5) {
+            ex = [(s1[0] - pa[0]) / el, (s1[1] - pa[1]) / el];
+            h += ln(pa, [s1[0] + ex[0] * 5, s1[1] + ex[1] * 5]) + ln(pb, [s2[0] + ex[0] * 5, s2[1] + ex[1] * 5]);
+          }
+        }
+      }
+      const t9 = String(Math.round(measLen(a3, b3) * 1000)), dx = q2[0] - p2[0], dy = q2[1] - p2[1], dl = Math.hypot(dx, dy);
+      const lt = !meas.b || lp || meas.lt === undefined ? 0.5 : meas.lt, cx = p2[0] + dx * lt, cy = p2[1] + dy * lt, tw = msTextW(t9);
+      if (dl > 0.5) {
+        const ux = dx / dl, uy = dy / dl;
+        if (dl > tw * 1.25) {   // под числом - разрыв
+          const hw = tw / 2 + 4, hh = 13;
+          let t0 = -Infinity, t1 = Infinity;
+          for (const [o, dd, hl] of [[p2[0] - cx, ux, hw], [p2[1] - cy, uy, hh]]) {
+            if (Math.abs(dd) < 1e-9) { if (Math.abs(o) > hl) { t0 = 1; t1 = 0; } continue; }
+            let a = (-hl - o) / dd, b = (hl - o) / dd;
+            if (a > b) { const x = a; a = b; b = x; }
+            if (a > t0) t0 = a;
+            if (b < t1) t1 = b;
+          }
+          if (t1 > t0 && t1 > 0 && t0 < dl) {
+            if (t0 > 0) h += ln(p2, [p2[0] + ux * t0, p2[1] + uy * t0]);
+            if (t1 < dl) h += ln([p2[0] + ux * t1, p2[1] + uy * t1], q2);
+          } else h += ln(p2, q2);
+        }
+        const nx = ex ? ex[0] : -uy, ny = ex ? ex[1] : ux, kl = Math.hypot(ux + nx, uy + ny) || 1, kx = (ux + nx) / kl * 6, ky = (uy + ny) / kl * 6;   // засечка - 12 точек, под 45°
+        for (const q of [p2, q2]) h += ln([q[0] - kx, q[1] - ky], [q[0] + kx, q[1] + ky]);
+      }
+      lab = { x: cx, y: cy, t: t9 };
+    } else if (pa) h += ln([pa[0] - 6, pa[1]], [pa[0] + 6, pa[1]]) + ln([pa[0], pa[1] - 6], [pa[0], pa[1] + 6]);   // одна точка - крестик
   }
   if (moEl.__h !== h) { moEl.innerHTML = h; moEl.__h = h; }
   if (lab) { mlab.textContent = lab.t; mlab.style.left = lab.x + 'px'; mlab.style.top = lab.y + 'px'; mlab.style.display = 'block'; }
   else mlab.style.display = 'none';
 }
-// лупа: кусок под пальцем в LP_Z раз крупнее — в окошке над пальцем (тот же холст: второй проход в своё окно)
+// число держат (MS_HOLD) или повели - оно на пальце, размерная линия - за ним; быстрый тап - как тап рулетки
+const MS_HOLD = 300;
+let msD = null;
+function msDragTo(x, y) {
+  const A = meas && meas.a, B = meas && meas.b;
+  if (!A || !B) return;
+  const u = B.clone().sub(A), L = u.length();
+  if (L < 1e-6) return;
+  u.divideScalar(L);
+  const F = fwd(), n = F.clone().addScaledVector(u, -F.dot(u));   // плоскость замера, что смотрит на камеру
+  if (n.lengthSq() < 1e-8) return;
+  n.normalize();
+  ray.setFromCamera(ndc(x, y), cam);
+  const P = ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n, A), new V3());
+  if (!P) return;
+  const v = P.sub(A), s9 = v.dot(u);
+  meas.off = v.addScaledVector(u, -s9);   // отступ - поперёк замера
+  meas.lt = Math.max(0, Math.min(1, s9 / L));
+  measDraw();
+  dirty = true;
+}
+mlab.addEventListener('pointerdown', e => {
+  if (!meas || !meas.b || lp) return;
+  e.stopPropagation();
+  e.preventDefault();
+  try { mlab.setPointerCapture(e.pointerId); } catch (_) {}
+  tapCancel();
+  msD = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, T: setTimeout(() => { if (msD) { msD.on = true; mlab.classList.add('dr'); msDragTo(msD.x, msD.y); } }, MS_HOLD), x: e.clientX, y: e.clientY };
+});
+mlab.addEventListener('pointermove', e => {
+  if (!msD || msD.id !== e.pointerId) return;
+  e.stopPropagation();
+  msD.x = e.clientX;
+  msD.y = e.clientY;
+  if (!msD.on && Math.hypot(e.clientX - msD.x0, e.clientY - msD.y0) > 6) { clearTimeout(msD.T); msD.on = true; mlab.classList.add('dr'); }
+  if (msD.on) msDragTo(e.clientX, e.clientY);
+});
+for (const ev of ['pointerup', 'pointercancel']) mlab.addEventListener(ev, e => {
+  if (!msD || msD.id !== e.pointerId) return;
+  e.stopPropagation();
+  clearTimeout(msD.T);
+  const tapd = !msD.on && ev === 'pointerup';
+  msD = null;
+  mlab.classList.remove('dr');
+  if (tapd) tapLater(e.clientX, e.clientY);   // быстрый тап по числу - как тап рулетки
+});
+for (const ev of ['touchstart', 'mousedown', 'wheel']) mlab.addEventListener(ev, e => e.stopPropagation(), { passive: true });// лупа: кусок под пальцем в LP_Z раз крупнее — в окошке над пальцем (тот же холст: второй проход в своё окно)
 const LP_S = 124, LP_Z = 3, LP_HOLD = 200;
 let lp = null, lpT = 0;
 const lpEl = $('lpf'), lpDot = lpEl.querySelector('b'), lcam = new THREE.PerspectiveCamera();
@@ -7101,7 +7360,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.89', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.90', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -7142,7 +7401,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'Сечение чертежом: контур у каждой детали, текстура среза — как торец плиты, без растяжки', en: 'Section like a drawing: outline on every part, cut texture like the board edge, not stretched' };
+const VIEWER_NOTE = { ru: 'Сечение бегунком: плоскость параллельно экрану, 0–100% по глубине изделия; размер рулетки — как в SketchUp, число тянется', en: 'Section slider: plane parallel to the screen, 0–100% through the model; tape dimension like SketchUp, drag the number' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
@@ -16779,6 +17038,7 @@ function show(i, instant) {
   if (FAC.list.length || FAC.root !== root) hmFacBtn();   // 1.31.26: кнопка фасадов - по тому, видны ли они в этой сцене
   if (PW.pool.length) pwBuild();   // 1.7.0: капсулы — деталей этой сцены
   setClip(s);
+  if (SPS.on) spsClip();   // 1.31.90: сечение бегунком - вместо сечения сцены
   if (SPL.st === 'cut') splCutApply();   // 1.31.84: разрез плоскостью - вместо сечения сцены
   if (secP) { if (cutObj) { scene.remove(cutObj); cutObj = null; } capDrop(capScene); capScene = null; renderer.clippingPlanes = []; secCut(true); }   // 1.7.0: угол — вместо сечения сцены
   goTo(s, instant);
