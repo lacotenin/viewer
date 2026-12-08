@@ -1091,6 +1091,14 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.89 (08.12): его 18:44 «Некрасивое сечение. Во-первых, не видно деталей, только фасады имеют очертания, а все
+// остальное как будто бы слиплось. Должен быть красивый чертежный рисунок. И текстуры, посмотри, какие-то растянутые. Должна быть
+// правильная текстура среза»: СЕЧЕНИЕ ЧЕРТЕЖОМ. 1) Контур каждой детали: линии разреза лежали в 0,4 мм за плоскостью (в оставшейся
+// части), заливка - на самой плоскости: глядя на разрез, линии были за заливкой и на телефоне прятались (видно было только там, где
+// заливки нет). Теперь заливка - в 0,5 мм за плоскостью, линии - в 0,15 мм: линии всегда поверх заливки. 2) Текстура среза: размер
+// плитки брался один на обе оси (средний), а у торцевой текстуры («Edge MFC» 512х31 - 297х18 мм) оси разные: поперёк плиты 18 мм
+// растягивались на пару точек картинки - полосы. Теперь у каждой оси свой размер (capTexUV), и раскладка - по детали: тонкая ось
+// текстуры - поперёк плиты (от её пласти), длинная - вдоль: срез выглядит как торец этой плиты, у каждой детали свой.
 // KTNium Viewer 1.31.88 (08.12): его 18:39 «Почему вокруг капсулы названия какая-то тень квадратная?»: КАПСУЛА БЕЗ КВАДРАТНОЙ ТЕНИ.
 // Капсула номера и имени - картинка на плоскости в 0,6 мм над пластью (прозрачная, глубину не пишет). Затенение углов (GTAO) рисует
 // свой кадр глубины всей сценой - и эту плоскость тоже, как сплошную пластинку: у её краёв на пласти выходила тень, квадрат вокруг
@@ -3982,6 +3990,75 @@ function capTexSize(src) {
   capTS.set(k, v > 1e-4 && v < 100 ? v : 0.3);
   return capTS.get(k);
 }
+// 1.31.89 (его 18:44 «…текстуры… какие-то растянутые. Должна быть правильная текстура среза»): размер плитки текстуры по осям u и v
+// (м на единицу UV) - по треугольникам сеток с этим материалом (производные точки по u и v); у торцевой текстуры оси разные
+const capTUV = new Map();
+function capTexUV(src) {
+  const d0 = capTexSize(src);
+  if (!src || !src.map) return { su: d0, sv: d0 };
+  const k = src.name || src.uuid;
+  if (capTUV.has(k)) return capTUV.get(k);
+  const ru = [], rv = [], a = new V3(), b = new V3(), c = new V3(), A = new THREE.Vector2(), B = new THREE.Vector2(), C = new THREE.Vector2();
+  const f1 = new V3(), f2 = new V3(), du = new V3(), dv = new V3();
+  if (root) root.traverse(m => {
+    if (ru.length > 60 || !m.isMesh || m.isLineSegments2) return;
+    const ms = [].concat(m.material), same = x => x && (x === src || (x.name && x.name === src.name));
+    if (!ms.some(same)) return;
+    const g = m.geometry, P = g.attributes.position, U = g.attributes.uv, I = g.index;
+    if (!P || !U) return;
+    const cnt = I ? I.count : P.count;
+    const grs = Array.isArray(m.material) && g.groups.length ? g.groups.filter(gr => same(m.material[gr.materialIndex])) : [{ start: 0, count: cnt }];
+    const s9 = new V3().setFromMatrixScale(m.matrixWorld), sc9 = (Math.abs(s9.x) + Math.abs(s9.y) + Math.abs(s9.z)) / 3;
+    for (const gr of grs) {
+      const end = Math.min(gr.start + gr.count, cnt, gr.start + 900);
+      for (let i = gr.start; i + 2 < end && ru.length <= 60; i += 3) {
+        const i0 = I ? I.getX(i) : i, i1 = I ? I.getX(i + 1) : i + 1, i2 = I ? I.getX(i + 2) : i + 2;
+        a.fromBufferAttribute(P, i0); b.fromBufferAttribute(P, i1); c.fromBufferAttribute(P, i2);
+        A.fromBufferAttribute(U, i0); B.fromBufferAttribute(U, i1); C.fromBufferAttribute(U, i2);
+        f1.subVectors(b, a); f2.subVectors(c, a);
+        const u1 = B.x - A.x, v1 = B.y - A.y, u2 = C.x - A.x, v2 = C.y - A.y, det = u1 * v2 - u2 * v1;
+        if (Math.abs(det) < 1e-12) continue;
+        du.copy(f1).multiplyScalar(v2).addScaledVector(f2, -v1).multiplyScalar(1 / det);
+        dv.copy(f2).multiplyScalar(u1).addScaledVector(f1, -u2).multiplyScalar(1 / det);
+        const lu = du.length() * sc9, lv = dv.length() * sc9;
+        if (lu > 1e-5 && lu < 100 && lv > 1e-5 && lv < 100) { ru.push(lu); rv.push(lv); }
+      }
+    }
+  });
+  const med = r => { r.sort((x, y) => x - y); return r[Math.floor(r.length / 2)]; };
+  const v = ru.length ? { su: med(ru), sv: med(rv) } : { su: d0, sv: d0 };
+  capTUV.set(k, v);
+  return v;
+}
+// 1.31.89: раскладка текстуры среза одной детали: плита (толщина - явно самый малый размер) - тонкая ось текстуры поперёк плиты от её
+// пласти, длинная - вдоль среза; не плита или срез вдоль пласти - по осям плоскости; размер - свой у каждой оси (capTexUV)
+function capUV(acc, pk, src, e1, e2, o, nrm, out) {
+  const S = capTexUV(src), q = new V3(), n = acc.length / 2;
+  let T = null;
+  try {
+    const lb = ordLocalBox(pk);
+    if (!lb.isEmpty()) {
+      const ex = [lb.max.x - lb.min.x, lb.max.y - lb.min.y, lb.max.z - lb.min.z], srt = ex.slice().sort((x, y) => x - y);
+      if (srt[0] < srt[1] * 0.6) {
+        const t = new V3().setFromMatrixColumn(pk.matrixWorld, ex.indexOf(srt[0])).normalize();
+        t.addScaledVector(nrm, -t.dot(nrm));
+        if (t.length() > 0.3) T = t.normalize();
+      }
+    }
+  } catch (e) { T = null; }
+  if (T) {
+    const L = new V3().crossVectors(nrm, T).normalize(), thinV = S.sv <= S.su;
+    let t0 = Infinity;
+    for (let i = 0; i < n; i++) { q.copy(o).addScaledVector(e1, acc[2 * i]).addScaledVector(e2, acc[2 * i + 1]); t0 = Math.min(t0, q.dot(T)); }
+    for (let i = 0; i < n; i++) {
+      q.copy(o).addScaledVector(e1, acc[2 * i]).addScaledVector(e2, acc[2 * i + 1]);
+      const a = q.dot(L), b = q.dot(T) - t0;
+      if (thinV) out.push(a / S.su, b / S.sv); else out.push(b / S.su, a / S.sv);
+    }
+  } else {
+    for (let i = 0; i < n; i++) { q.copy(o).addScaledVector(e1, acc[2 * i]).addScaledVector(e2, acc[2 * i + 1]); out.push(q.dot(e1) / S.su, q.dot(e2) / S.sv); }
+  }
+}
 function capMat(src) {   // свой материал заливки: двусторонний, чуть глубже линий разреза; текстура — по осям плоскости
   if (!src) return new THREE.MeshStandardMaterial({ color: 0xb5a98f, side: THREE.DoubleSide });
   const ud = src.userData;
@@ -4089,8 +4166,8 @@ function capsFor(pl, e1, e2, o, clip2, only) {
     capStat.push([pk.userData.nm || '', rec.ms.map(m => [].concat(m.material).map(x => x && x.name).join('+')).join(' / '), rec.segs.length / 2, loops.length]);
     if (!loops.length) continue;
     const src = capSrc(rec.ms), id = src ? src.uuid : 'none';
-    if (!byMat.has(id)) byMat.set(id, { src, pos: [] });
-    const acc = byMat.get(id).pos;
+    if (!byMat.has(id)) byMat.set(id, { src, pos: [], uv: [] });
+    const accM = byMat.get(id), acc = [];   // 1.31.89: точки этой детали - с её раскладкой текстуры (capUV)
     const clip = lp0 => {   // только грань угла: полуплоскости
       let lp = lp0;
       for (const [ca, cb, cc] of clip2 || []) {
@@ -4120,21 +4197,27 @@ function capsFor(pl, e1, e2, o, clip2, only) {
       const all = v2.concat(...h2);
       for (const t of tris) for (const k of t) if (all[k]) acc.push(all[k].x, all[k].y);
     }
+    if (acc.length) {
+      for (let i = 0; i < acc.length; i++) accM.pos.push(acc[i]);
+      capUV(acc, pk, src, e1, e2, o, pl.normal.clone().normalize(), accM.uv);
+    }
   }
   const nrm = pl.normal.clone();
-  for (const { src, pos } of byMat.values()) {
+  // 1.31.89 (его 18:44 «…не видно деталей, только фасады имеют очертания…»): заливка - в 0,5 мм за плоскостью (в оставшейся части),
+  // линии разреза - в 0,15 мм: линии всегда поверх заливки (было: заливка на плоскости, линии за ней - на телефоне прятались)
+  grp.position.copy(nrm).normalize().multiplyScalar(0.0005);
+  for (const { src, pos, uv } of byMat.values()) {
     if (!pos.length) continue;
     // 1.30.5 (его 04:15 «Стч сечения при квадрате сечения не искажались и были твердотельными. А то текстура плывет…»): текстура
     // заливки - от начала модели (мировые координаты по осям плоскости), не от угла сечения (угол ведёшь - рисунок стоит), и её
     // размер - как у этого материала на деталях (capTexSize), не 0,3 м
-    const n = pos.length / 2, P3 = new Float32Array(n * 3), N3 = new Float32Array(n * 3), UV = new Float32Array(n * 2), q = new V3(), ts9 = capTexSize(src);
+    const n = pos.length / 2, P3 = new Float32Array(n * 3), N3 = new Float32Array(n * 3), UV = new Float32Array(uv.length === n * 2 ? uv : n * 2), q = new V3();
     for (let i = 0; i < n; i++) {
       const u = pos[2 * i], v = pos[2 * i + 1];
       q.copy(o).addScaledVector(e1, u).addScaledVector(e2, v);
       P3.set([q.x, q.y, q.z], 3 * i);
       N3.set([-nrm.x, -nrm.y, -nrm.z], 3 * i);   // к стороне, где срезано (к глазу)
-      UV.set([q.dot(e1) / ts9, q.dot(e2) / ts9], 2 * i);
-    }
+    }   // 1.31.89: UV - по детали (capUV), было - по осям плоскости одним размером
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(P3, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(N3, 3));
@@ -7018,7 +7101,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.88', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.89', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -7059,7 +7142,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'Капсула номера и имени — без квадратной тени вокруг', en: 'Part number tag — no square shadow around it' };
+const VIEWER_NOTE = { ru: 'Сечение чертежом: контур у каждой детали, текстура среза — как торец плиты, без растяжки', en: 'Section like a drawing: outline on every part, cut texture like the board edge, not stretched' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
@@ -16628,7 +16711,7 @@ let cutObj = null;
 const cutCache = new Map();
 function cutLines(pl) {
   const pos = [];
-  const a = new V3(), b = new V3(), c = new V3(), off = pl.normal.clone().multiplyScalar(0.0004);
+  const a = new V3(), b = new V3(), c = new V3(), off = pl.normal.clone().normalize().multiplyScalar(0.00015);   // 1.31.89: перед заливкой (она - в 0,5 мм)
   root.updateMatrixWorld(true);
   root.traverse(o => {
     if (!o.isMesh || o.isLineSegments2 || o.userData.hole || o.userData.hws || !shown(o) || glass(o.material)) return;
