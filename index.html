@@ -1065,6 +1065,9 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.82 (08.12): его 13:28 «Там, где написано пин-код списка, напиши там «Сменить пин-код». А то непонятно, что это надо
+// что-то сменить пин-код»: в смене кода (текущий, новый, ещё раз новый) заголовок плашки - «Сменить пин-код»; при входе в список - «Пин-код
+// списка», как был.
 // KTNium Viewer 1.31.81 (08.12): ПИН-КОД КНОПКИ «СПИСОК». Его 13:03 «…чтобы кнопка списка была под пин-кодом?», 13:11 «…первый вариант
 // будет нормальный… чтобы только 1-2 человека знали пин-код и заходили и делали там заказы… чтобы сборщики не могли случайно зайти и
 // нажать там галочки», «Только давай не 4, а 3», «…чтобы можно было поменять… сменить… ввести текущий… и потом новый», 13:12 «…пускай
@@ -5556,9 +5559,9 @@ rpEl.querySelector('.rw').addEventListener('click', e => {
 rpEl.querySelector('.rb button.sx').addEventListener('click', () => { RPSEL.clear(); clearTimeout(rpSelT); rpSelT = 0; rpRender(); rpSelUi(); });
 // ===== 1.31.81 (его 08.12 13:03-13:12): ПИН-КОД КНОПКИ «СПИСОК» - 3 цифры; телефон помнит верный код (отпечаток), пока код не сменят;
 // код у скрипта (a=ordpin), нет - 885; «Сменить» - текущий, новый, ещё раз новый -> скрипту (a=ordpinset, старый отпечаток - проверка)
-const PINU = RU ? { t: 'Пин-код списка', in: 'Введите код', cur: 'Текущий код', nw: 'Новый код', rep: 'Ещё раз новый код', bad: 'Неверный код',
+const PINU = RU ? { t: 'Пин-код списка', ct: 'Сменить пин-код', in: 'Введите код', cur: 'Текущий код', nw: 'Новый код', rep: 'Ещё раз новый код', bad: 'Неверный код',
   mis: 'Коды не совпали', chg: 'Сменить', ok: 'Код изменён', fail: 'Не сохранилось - нет связи', cl: 'Закрыть', del: 'Стереть' }
-  : { t: 'List PIN', in: 'Enter the PIN', cur: 'Current PIN', nw: 'New PIN', rep: 'New PIN again', bad: 'Wrong PIN', mis: 'PINs do not match',
+  : { t: 'List PIN', ct: 'Change PIN', in: 'Enter the PIN', cur: 'Current PIN', nw: 'New PIN', rep: 'New PIN again', bad: 'Wrong PIN', mis: 'PINs do not match',
   chg: 'Change', ok: 'PIN changed', fail: 'Not saved - no connection', cl: 'Close', del: 'Delete' };
 const PIN_DEF_H = '5c8c74cb9f7e2a84', PIN_OK_KEY = 'ktnListPinOk';   // отпечаток кода 885
 const PIN = { h: PIN_DEF_H, got: 0, mode: 'in', buf: '', nw: '', then: null, busy: 0 };
@@ -5594,6 +5597,7 @@ pinEl.innerHTML = '<div class="pc"><button class="px9" type="button" aria-label=
   '<button type="button" class="tx" data-a="chg">' + htm(PINU.chg) + '</button><button type="button" data-n="0">0</button><button type="button" class="tx" data-a="del" aria-label="' + htm(PINU.del) + '">\u232B</button></div></div>';
 document.body.appendChild(pinEl);
 function pinUi(msg, bad) {
+  pinEl.querySelector('.ph9').textContent = PIN.mode === 'in' ? PINU.t : PINU.ct;   // 1.31.82: смена кода - «Сменить пин-код»
   pinEl.querySelector('.pt').textContent = { in: PINU.in, cur: PINU.cur, nw: PINU.nw, rep: PINU.rep }[PIN.mode] || '';
   pinEl.querySelectorAll('.pd i').forEach((d, i) => d.classList.toggle('on', i < PIN.buf.length));
   pinEl.querySelector('.pm').textContent = msg || '';
@@ -6613,7 +6617,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.81', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.82', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
