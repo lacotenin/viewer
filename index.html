@@ -1034,6 +1034,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <button id="scb" class="fb" type="button" aria-label="Section box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
   stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.1L20.14 7.8V17.2L12 21.9L3.86 17.2V7.8Z"/><path d="M12 7.6L16.24 10.05V14.95L12 17.4L7.76 14.95V10.05Z"/>
   <path d="M7.76 10.05L3.86 7.8M16.24 10.05L20.14 7.8M12 17.4V21.9M12 7.6V12.5L7.76 14.95M12 12.5L16.24 14.95"/></svg></button>
+<button id="spb" class="fb" type="button" aria-label="Section planes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.6 10 L16.4 14.4 L2.4 14.4 L7.6 10Z"/><path d="M19 5.2 L19 19.2 L5 19.2 L5 5.2Z"/><path d="M14.6 3 L14.6 17 L9.4 21.4 L9.4 7.4Z"/></svg></button>
 <button id="lkb" class="fb" type="button" aria-label="Textures / colors / monochrome" data-k="tex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="lk-tex"><rect x="4" y="4" width="16" height="16" rx="3"/>
   <path d="M4.5 12.5l8-8M4.8 18.2L18.2 4.8M11.5 19.5l8-8"/></g><g class="lk-col"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity=".45"/></g>
@@ -1065,6 +1066,12 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.84 (08.12): 1) его 05.12 19:17 (повтор 08.12 14:34) «…надо добавить с левой стороны в наш лифт еще одну кнопку…
+// это будет кнопка сечения… появляется 3 плоскости… точка захвата… нажимаем на одну из этих плоскостей… остается только она…
+// нажимаем либо с одной стороны от этой плоскости, либо с другой… та часть изделия остается на экране, и камера автоматически
+// поворачивается в параллельную проекцию и показывает нам сечение…»: СЕЧЕНИЕ ТРЕМЯ ПЛОСКОСТЯМИ (кнопка #spb, SPL, spl*). 2) его 08.12
+// 14:18 «Да, конечно» (на вопрос, считать ли «(фя)» фасадом и в остальных местах): «(фя)» / «(fdr)» - фасад и при входе в модуль,
+// в окошке ящика, в сборке и заказах (FAC_RE вместо «(ф)»/«(f)»).
 // KTNium Viewer 1.31.83 (08.12): его 14:08 «почему в шкаф-прихожей в мини-модели я нажимаю «Убрать фасады», а убираются только верхние,
 // а фасады ящиков не убираются?»: кнопка искала только «(ф)»/«(f)», а фасады ящиков в ПРИХ - «(фя)». Теперь фасад - как в плагинах
 // (FACADE_RE): «(ф)», «(f)», «(фя)», «(fdr)», пробелы в скобках допустимы.
@@ -3038,7 +3045,7 @@ function hmFacBtn() { if (typeof fcBtn !== 'undefined') fcBtn.classList.toggle('
 function hmEnter(m) {
   const hid = new Set();
   hmHideOut(m, hid);
-  m.traverse(o => { if (o !== m && o.visible && o.userData && o.userData.sheet && /\((ф|f)\)/i.test(String(o.userData.nm || o.name || ''))) { o.visible = false; hid.add(o); } });   // фасады - не модуль
+  m.traverse(o => { if (o !== m && o.visible && o.userData && o.userData.sheet && FAC_RE.test(String(o.userData.nm || o.name || ''))) { o.visible = false; hid.add(o); } });   // фасады - не модуль
   HM.es.push({ m, hid, n0: HM.ops.length });   // 1.31.40: стопкой - модуль, в нём склейка
   HM.ent = HM.es[HM.es.length - 1];
 }
@@ -3330,7 +3337,7 @@ function tapZoom(x, y, f) {
     if (k >= 1) anim = null;
   };
 }
-function tapLater(x, y) { tapCancel(); tapT = setTimeout(() => { tapT = 0; if (tool === 'meas') measTap(x, y); else if (tool === 'info') infoTap(x, y); else if (tool === 'sec') secTap(x, y); else if (foc) focOff(); }, DT_MS); }
+function tapLater(x, y) { tapCancel(); tapT = setTimeout(() => { tapT = 0; if (tool === 'meas') measTap(x, y); else if (tool === 'info') infoTap(x, y); else if (tool === 'sec') secTap(x, y); else if (tool === 'spl') splTap(x, y); else if (foc) focOff(); }, DT_MS); }
 function fbPlace() {   // кнопки — над полосой сцен и «+»; 1.9.22: без сцен (книжный) — у низа, «+» над ними
   const one = !(K && K.scenes && K.scenes.length > 1);
   const b = one ? 'calc(14px + env(safe-area-inset-bottom))' : 'calc(72px + env(safe-area-inset-bottom))';
@@ -3340,7 +3347,7 @@ function fbPlace() {   // кнопки — над полосой сцен и «+
   const hasR = !!(K && K.report && Array.isArray(K.report.products));
   const hasN = !!(K && K.nest && ((K.nest.cols || []).length || (K.nest.addons || []).length));
   const hasF = facList().length > 0;   // 1.18.0: кнопка фасадов - если они есть
-  const all = [[hlBtn, !!root], [zwBtn, true], [msEl, true], [piBtn, true], [scEl, true], [lkEl, true], [fcBtn, hasF], [cmBtn, hasC], [$('bdb'), bdList().length > 0], [rpBtn, hasR], [nsBtn, hasN], [$('vnb'), true], [$('bgb'), true]];   // 1.31.30: фон и цвета   // 1.31.27: голосовое замечание   // 1.31.16 (его 16:39): «?» - первой в столбике
+  const all = [[hlBtn, !!root], [zwBtn, true], [msEl, true], [piBtn, true], [scEl, true], [spEl, true], [lkEl, true], [fcBtn, hasF], [cmBtn, hasC], [$('bdb'), bdList().length > 0], [rpBtn, hasR], [nsBtn, hasN], [$('vnb'), true], [$('bgb'), true]];   // 1.31.30: фон и цвета   // 1.31.27: голосовое замечание   // 1.31.16 (его 16:39): «?» - первой в столбике
   const vis = all.filter(x => x[1]).map(x => x[0]), n = vis.length, av = window.innerWidth - 20;
   // 1.9.12: альбомный — кнопки слева двумя столбиками над лентой сцен (по порядку слева направо, сверху вниз), нижний ряд —
   // «+» и «−»; кнопка списка номеров — справа над лентой
@@ -3669,6 +3676,7 @@ let tool = null, meas = null, pinfo = null;
 const PIL = { ms: null, root: null };   // 1.31.13: капсулы номеров кнопки «i»
 function setTool(t) {
   tapCancel();
+  if (t !== 'spl' && SPL.st) splOff();   // 1.31.84: другой инструмент (и сборка) - сечения плоскостями нет
   if (lp) lpEnd(false);
   if (tool === 'info') infoSel(null);
   tool = t;
@@ -3680,7 +3688,9 @@ function setTool(t) {
   if (t !== 'zoom') zrHide();
   piBtn.classList.toggle('on', t === 'info');
   scEl.classList.toggle('on', t === 'sec');
-  scEl.classList.toggle('has', !!secP);
+  scEl.classList.toggle('has', !!secP && !SPL.st);
+  spEl.classList.toggle('on', t === 'spl');   // 1.31.84
+  spEl.classList.toggle('has', !!SPL.st);
   measDraw();
   secDraw();
   dirty = true;
@@ -3688,6 +3698,8 @@ function setTool(t) {
 // сечение — угол куба со стороны камеры: от точки P вырезано всё, что ближе к камере по всем трём осям (три плоскости,
 // вырезано там, где «внутри» у всех трёх); три грани угла всегда смотрят на камеру
 const scEl = $('scb'), hdm = $('hdm');
+const spEl = $('spb'), SPL = { st: null, i: -1, side: 0, P: null, B: null, m: null, l: null, cap: null, lin: null };   // 1.31.84: сечение плоскостями
+const splMat = new THREE.MeshBasicMaterial({ color: 0x6c98a3, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
 let secP = null, secSg = null, secS = 0, secCutObj = null, secCutT = 0, secVis = null;
 const SCP = [0, 1, 2].map(() => new THREE.Plane());
 const faceMat = new THREE.MeshBasicMaterial({ color: 0x6c98a3, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide });
@@ -3714,7 +3726,7 @@ function secSet(P) {   // P — угол (мир) или null
     if (secP) { renderer.clippingPlanes = []; capDrop(capScene); capScene = null; }   // угол — вместо сечения сцены
     else setClip(K && K.scenes ? K.scenes[actIdx] : null);
   }
-  scEl.classList.toggle('has', !!secP);
+  scEl.classList.toggle('has', !!secP && !SPL.st);   // 1.31.84: угол плоскостей - не кубик
   secVisUpd();
   secCut(true);
   secDraw();
@@ -3723,7 +3735,7 @@ function secSet(P) {   // P — угол (мир) или null
 function secTick() {   // камера ушла на другую сторону — грани угла поворачиваются к ней
   if (!secP) return;
   const sg = secSigns();
-  if (sg[0] !== secSg[0] || sg[1] !== secSg[1] || sg[2] !== secSg[2]) { secSg = sg; secPlanes(); secVisUpd(); secCut(false); }
+  if (sg[0] !== secSg[0] || sg[1] !== secSg[1] || sg[2] !== secSg[2]) { secSg = sg; secPlanes(); secVisUpd(); secCut(false); if (SPL.st === 'p3') splVis(); }
 }
 // три грани угла — бледно-синие, с каёмкой (видны, пока нажата кнопка)
 function secVisUpd() {
@@ -4056,7 +4068,7 @@ function secTap(x, y) {
 // ручка ✥ — в углу P
 function secDraw() {
   if (secVis) { const on = !!(secP && tool === 'sec'); secVis.m.visible = on; secVis.l.visible = on; }
-  const q = secP && tool === 'sec' ? toScr(secP) : null;
+  const q = secP && (tool === 'sec' || (tool === 'spl' && SPL.st === 'p3')) ? toScr(secP) : null;   // 1.31.84: и у трёх плоскостей
   if (q) { hdm.style.left = q[0].toFixed(1) + 'px'; hdm.style.top = q[1].toFixed(1) + 'px'; hdm.style.display = 'flex'; }
   else hdm.style.display = 'none';
 }
@@ -4080,11 +4092,230 @@ hdm.addEventListener('pointermove', e => {   // вести угол — в пл�
   secVisUpd();
   secDraw();
   secCut(false);
+  if (tool === 'spl') splVis();   // 1.31.84
   dirty = true;
 });
 const hdUp = e => { if (hdD && e.pointerId === hdD.id) { hdD = null; hdm.classList.remove('on'); secCut(true); } };
 hdm.addEventListener('pointerup', hdUp);
 hdm.addEventListener('pointercancel', hdUp);
+// 1.31.84 (его 05.12 19:17, повтор 08.12 14:34): СЕЧЕНИЕ ТРЕМЯ ПЛОСКОСТЯМИ - кнопка в лифте слева (после кубика). «Нажали кнопку. У нас
+// появляется как кубик сечения, такого же принципа появляется 3 плоскости. И они делают сечение на все изделие. Ближе к нам есть точка
+// захвата, как в квадратике у нас. И эти плоскости такие полупрозрачные. Мы их ведем, ставим куда нам надо. И потом нажимаем на одну
+// из этих плоскостей. Когда мы на нее нажимаем, то остается только она. И после этого мы нажимаем либо с одной стороны от этой
+// плоскости, либо с другой. И вот с какой стороны мы нажали, значит, та часть изделия остается на экране, и камера автоматически
+// поворачивается в параллельную проекцию и показывает нам сечение. Повернули камеру, нажали еще раз на область, на плоскость сечения,
+// появилась обратно вторая часть изделия. Нажали еще раз на область сечения, появились остальные 2 сечения.»
+// Шаги (SPL.st): 'p3' - угол, как у кубика (вырезано всё, что от точки ближе к камере по трём осям), грани угла - полупрозрачные
+// плоскости до края изделия, ручка ✥ - в точке угла (ведётся, как у кубика); тап по плоскости - 'p1': остаётся она одна во всё
+// изделие, сечения нет; тап по изделию - 'cut': остаётся та часть, по которую тапнули, заливка и линии разреза, камера - в
+// параллельную проекцию лицом к разрезу; тап по разрезу - снова 'p1' (вторая часть на месте); тап по плоскости в 'p1' - снова 'p3'.
+// Под пальцем ближе плоскость - тап по плоскости, ближе изделие - по изделию. Кнопка ещё раз (и другой инструмент) - сечения нет.
+spEl.addEventListener('click', () => {
+  if (tool === 'spl') { setTool(null); return; }
+  if (secP) secSet(null);   // кубик - прочь: сечение одно
+  setTool('spl');
+  splStart();
+});
+function splBox() {   // изделие - видимые сетки (без земли)
+  const b = new THREE.Box3();
+  if (root) root.traverse(o => { if (o.isMesh && !o.isLineSegments2 && shown(o) && !(o.userData && o.userData.gnd)) b.expandByObject(o); });
+  return b.isEmpty() && root ? new THREE.Box3().setFromObject(root) : b;
+}
+function splQuads(st) {   // [[ось, 4 угла]] плоскостей шага st
+  const B = SPL.B, P = SPL.P, out = [];
+  if (!B || !P || B.isEmpty()) return out;
+  const mg = B.getSize(new V3()).length() * 0.04, lo = B.min.clone().subScalar(mg), hi = B.max.clone().addScalar(mg);
+  const quad = (i, ja, jb, ha, hb) => {
+    const j = (i + 1) % 3, h = (i + 2) % 3;
+    const q = (a, b) => { const v = P.clone(); v.setComponent(j, a); v.setComponent(h, b); return v; };
+    return [i, [q(ja, ha), q(jb, ha), q(jb, hb), q(ja, hb)]];
+  };
+  if (st === 'p3' && secSg) {
+    for (let i = 0; i < 3; i++) {
+      const j = (i + 1) % 3, h = (i + 2) % 3;
+      out.push(quad(i, P.getComponent(j), secSg[j] > 0 ? hi.getComponent(j) : lo.getComponent(j), P.getComponent(h), secSg[h] > 0 ? hi.getComponent(h) : lo.getComponent(h)));
+    }
+  } else if ((st === 'p1' || st === 'cut') && SPL.i >= 0) {
+    const i = SPL.i, j = (i + 1) % 3, h = (i + 2) % 3;
+    out.push(quad(i, lo.getComponent(j), hi.getComponent(j), lo.getComponent(h), hi.getComponent(h)));
+  }
+  return out;
+}
+function splVis() {   // полупрозрачные плоскости с каёмкой - видны, пока нажата кнопка (у разреза - нет)
+  if (!SPL.m) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(54), 3));
+    SPL.m = new THREE.Mesh(g, splMat);
+    SPL.m.raycast = () => {};
+    SPL.m.renderOrder = 6;
+    SPL.m.frustumCulled = false;
+    SPL.l = new LineSegments2(new LineSegmentsGeometry(), wireMat);
+    SPL.l.raycast = () => {};
+    SPL.l.frustumCulled = false;
+    scene.add(SPL.m);
+    scene.add(SPL.l);
+  }
+  const qs = tool === 'spl' && SPL.st !== 'cut' ? splQuads(SPL.st) : [], on = qs.length > 0;
+  SPL.m.visible = on;
+  SPL.l.visible = on;
+  dirty = true;
+  if (!on) return;
+  const pos = SPL.m.geometry.attributes.position, seg = [];
+  let k = 0;
+  for (const [, c] of qs) {
+    for (const t of [0, 1, 2, 0, 2, 3]) pos.setXYZ(k++, c[t].x, c[t].y, c[t].z);
+    for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 0]]) seg.push(...c[a].toArray(), ...c[b].toArray());
+  }
+  pos.needsUpdate = true;
+  SPL.m.geometry.setDrawRange(0, k);
+  SPL.l.geometry.dispose();
+  SPL.l.geometry = new LineSegmentsGeometry().setPositions(seg);
+}
+function splHitQuad(x, y, st) {   // ближняя плоскость под пальцем: [ось, расстояние] или null
+  ray.setFromCamera(ndc(x, y), cam);
+  let best = null;
+  for (const [i, c] of splQuads(st)) {
+    const n = new V3();
+    n.setComponent(i, 1);
+    const p = ray.ray.intersectPlane(new THREE.Plane(n, -c[0].getComponent(i)), new V3());
+    if (!p) continue;
+    const j = (i + 1) % 3, h = (i + 2) % 3, inR = (k, v) => { const a = c[0].getComponent(k), b = c[2].getComponent(k); return v >= Math.min(a, b) - 1e-6 && v <= Math.max(a, b) + 1e-6; };
+    if (!inR(j, p.getComponent(j)) || !inR(h, p.getComponent(h))) continue;
+    const t = p.distanceTo(ray.ray.origin);
+    if (!best || t < best[1]) best = [i, t];
+  }
+  return best;
+}
+function splTap(x, y) {
+  if (!root || !SPL.st) return;
+  const q = splHitQuad(x, y, SPL.st === 'cut' ? 'p1' : SPL.st);
+  const mp = pick(x, y), mt = mp ? mp.distanceTo(ray.ray.origin) : null;   // pick - тот же луч; с учётом сечения
+  const onPl = !!q && (mt === null || q[1] <= mt + 1e-4);
+  if (SPL.st === 'p3') { if (onPl) splOne(q[0]); return; }
+  if (SPL.st === 'p1') {
+    if (onPl) { splThree(); return; }
+    if (mp) { const d = mp.getComponent(SPL.i) - SPL.P.getComponent(SPL.i); if (Math.abs(d) > 1e-5) splCut(d > 0 ? 1 : -1); }
+    return;
+  }
+  if (SPL.st === 'cut' && onPl) splUncut();   // тап по разрезу - вторая часть на месте
+}
+function splStart() {
+  SPL.B = splBox();
+  if (SPL.B.isEmpty()) return;
+  SPL.st = 'p3';
+  SPL.i = -1;
+  SPL.side = 0;
+  secSet(SPL.B.getCenter(new V3()));
+  SPL.P = secP;   // ручка ведёт secP - плоскости за ней
+  splVis();
+  secDraw();
+  setTool('spl');
+}
+function splOne(i) {   // остаётся одна плоскость, во всё изделие; сечения нет
+  SPL.P = (secP || SPL.P).clone();
+  SPL.i = i;
+  SPL.st = 'p1';
+  secSet(null);
+  splVis();
+  secDraw();
+  spEl.classList.add('has');
+}
+function splThree() {   // снова три плоскости - угол в той же точке
+  SPL.st = 'p3';
+  SPL.i = -1;
+  secSet(SPL.P);
+  SPL.P = secP;
+  splVis();
+  secDraw();
+  scEl.classList.remove('has');
+}
+function splCutDrop() {
+  if (SPL.cap) { capDrop(SPL.cap); SPL.cap = null; }
+  if (SPL.lin) { scene.remove(SPL.lin); SPL.lin.geometry.dispose(); SPL.lin = null; }
+}
+function splCutApply() {   // разрез плоскостью: остаётся сторона SPL.side, заливка и линии - как у сечения сцены
+  splCutDrop();
+  const i = SPL.i, sd = SPL.side, n = new V3();
+  n.setComponent(i, sd);
+  const pl = new THREE.Plane(n, -sd * SPL.P.getComponent(i));
+  if (cutObj) { scene.remove(cutObj); cutObj = null; }
+  capDrop(capScene);
+  capScene = null;
+  renderer.clippingPlanes = [pl];
+  try {
+    const nn = pl.normal.clone().normalize(), e1 = Math.abs(nn.y) < 0.9 ? new V3(0, 1, 0).cross(nn).normalize() : new V3(1, 0, 0).cross(nn).normalize();
+    SPL.cap = capsFor(pl, e1, nn.clone().cross(e1).normalize(), nn.clone().multiplyScalar(-pl.constant), null, null);
+    scene.add(SPL.cap);
+  } catch (e) { SPL.cap = null; }
+  const pos = cutLines(pl);
+  if (pos.length) {
+    SPL.lin = new LineSegments2(new LineSegmentsGeometry().setPositions(pos), cutMat);
+    SPL.lin.raycast = () => {};
+    scene.add(SPL.lin);
+  }
+  dirty = true;
+}
+function splCut(sd) {
+  SPL.side = sd;
+  SPL.st = 'cut';
+  splCutApply();
+  splVis();
+  secDraw();
+  const F = new V3();
+  F.setComponent(SPL.i, sd);   // взгляд - со стороны отрезанной части на разрез
+  const C = SPL.B.getCenter(new V3());
+  C.setComponent(SPL.i, SPL.P.getComponent(SPL.i));
+  splLook(F, C);
+}
+function splUncut() {
+  splCutDrop();
+  setClip(K && K.scenes ? K.scenes[actIdx] : null);   // сечение сцены - как было
+  SPL.st = 'p1';
+  SPL.side = 0;
+  splVis();
+  secDraw();
+}
+function splOff() {
+  const st = SPL.st;
+  SPL.st = null;
+  if (st === 'cut') { splCutDrop(); setClip(K && K.scenes ? K.scenes[actIdx] : null); }
+  if (st === 'p3' && secP) secSet(null);
+  SPL.i = -1;
+  SPL.side = 0;
+  splVis();
+  secDraw();
+  spEl.classList.remove('has');
+}
+// камера смотрит по F на точку P (в середине экрана), параллельная проекция (как ровный вид шаром), изделие по разрезу - в кадре
+function splLook(F, P) {
+  if (!root) return;
+  if (typeof ordUserCam === 'function') ordUserCam();
+  untouched = false;
+  const U0 = new V3(0, 1, 0).applyQuaternion(cam.quaternion);
+  let U = UP.clone();
+  if (Math.abs(F.y) > 0.5) {   // сверху и снизу: верх экрана - ближайшая сторона к прежнему верху
+    let bU = -2;
+    for (const a of [new V3(1, 0, 0), new V3(-1, 0, 0), new V3(0, 0, 1), new V3(0, 0, -1)]) { const d = a.dot(U0); if (d > bU) { bU = d; U = a; } }
+  }
+  const R = F.clone().cross(U).normalize(), qT = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(R, U, F.clone().negate()));
+  const S = SPL.B.getSize(new V3()), eU = Math.abs(S.dot(U)), eR = Math.abs(S.dot(R));
+  const hh = Math.max(eU / 2, eR / 2 / Math.max(0.3, cam.aspect)) * 1.18;   // полувысота кадра у разреза, м
+  const C0 = orbAxis(), A0 = depthTo(C0) * win.h, A1 = hh * zoomZ;
+  const q0 = cam.quaternion.clone(), h0 = win.h, cx0 = win.cx, cy0 = win.cy, t0 = performance.now();
+  pivot.copy(P);
+  pivotOk = true;
+  par = true;
+  parB = true;
+  anim = () => {
+    const k = ss(Math.min(1, (performance.now() - t0) / 600));
+    const h = h0 * Math.pow(PAR_H / h0, k), D = (A0 + (A1 - A0) * k) / h;
+    win.h = h; win.cx = cx0 * (1 - k); win.cy = cy0 * (1 - k);
+    cam.quaternion.slerpQuaternions(q0, qT, k);
+    cam.position.copy(C0.clone().lerp(P, k)).addScaledVector(new V3(win.cx, win.cy, -1).applyQuaternion(cam.quaternion), -D);
+    nearFor(D);
+    if (k >= 1) anim = null;
+  };
+}
 // вид: текстуры → цвет без текстур → монохром → текстуры
 let look = 'tex';
 const lkEl = $('lkb');
@@ -6621,7 +6852,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.83', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.84', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -7768,7 +7999,7 @@ function ppHtml(p) {
 function ppDrwHtml(e) {   // ящик целиком
   const o = e.os[0].o, sh = [], kids = [];
   o.traverse(z => { if (z !== o && z.userData && z.userData.sheet) sh.push(z); });
-  const isF = z => /\((ф|f)\)/i.test(String(z.userData.nm || ''));
+  const isF = z => FAC_RE.test(String(z.userData.nm || ''));   // 1.31.84: и «(фя)»
   const fac = sh.filter(isF), box = sh.filter(z => !isF(z));
   const inO = z => { for (let a = z; a; a = a.parent) if (a === o) return true; return false; };
   for (const [r9, par] of ORD.rep || []) if (par && inO(par) && !inO(r9) && r9.userData && r9.userData.nm !== undefined) kids.push(r9);   // направляющие - на боковинах тумбы
@@ -11629,7 +11860,7 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   // фасады модуля (детали «(ф)» рядом с ним, больше половины - в его коробке с запасом 6 см) - на виду, когда он на месте
   const PA = P.parent, pbE = bb.clone().expandByScalar(0.06);
   for (const c of PA.children) {
-    if (wrapEl || c === P || !c.userData || !c.userData.sheet || !/\((ф|f)\)/i.test(ordNm(c))) continue;
+    if (wrapEl || c === P || !c.userData || !c.userData.sheet || !FAC_RE.test(ordNm(c))) continue;
     const fb = new THREE.Box3().setFromObject(c), fs = fb.getSize(new V3()), v0 = fs.x * fs.y * fs.z, i9 = fb.clone().intersect(pbE);
     if (v0 > 0 && !i9.isEmpty()) { const s9 = i9.getSize(new V3()); if (s9.x * s9.y * s9.z > 0.5 * v0) ORD.mfac.push(c); }
   }
@@ -13840,7 +14071,7 @@ function ordEnter() {
   const PA = prods[0].P.parent, facs = [], pbs = prods.map(pr => new THREE.Box3().setFromObject(pr.P).expandByScalar(0.06));
   for (const c of PA.children) {   // фасад изделия из сборки: больше половины его - у изделия (с запасом 6 см)
     if (prods.some(pr => pr.P === c) || !c.userData || !c.userData.sheet) continue;
-    if (!/\((ф|f)\)/i.test(ordNm(c))) continue;
+    if (!FAC_RE.test(ordNm(c))) continue;
     const fb = new THREE.Box3().setFromObject(c), fs = fb.getSize(new V3()), v0 = fs.x * fs.y * fs.z;
     if (v0 > 0 && pbs.some(b => { const i = fb.clone().intersect(b); if (i.isEmpty()) return false; const s9 = i.getSize(new V3()); return s9.x * s9.y * s9.z > 0.5 * v0; })) facs.push(c);
   }
@@ -14243,7 +14474,7 @@ function ordChainOrder0() {
     const walk = o => {
       for (const c of o.children) {
         if (c.userData && (c.userData.hw || c.userData.ordLab)) continue;
-        if (ordIsPart(c) && /\((ф|f)\)/i.test(String(c.userData.nm || c.name || ''))) continue;   // 1.31.26: фасады - в конце всего изделия, не помеха
+        if (ordIsPart(c) && FAC_RE.test(String(c.userData.nm || c.name || ''))) continue;   // 1.31.26: фасады - в конце всего изделия, не помеха
         if (ordIsPart(c) || (c.isMesh && !c.isLineSegments2)) { const b = geoBox(c); if (!b.isEmpty()) { bx.push(b); bo.push(c); } }
         else walk(c);
       }
@@ -15660,7 +15891,7 @@ function ordFacOnly(P) {
     for (const c of o.children) {
       if (bad) return;
       if (c.userData && (c.userData.hw || c.userData.ordLab)) continue;
-      if (ordIsPart(c)) { if (/\((ф|f)\)/i.test(ordNm(c)) || ordHinge(c)) n++; else bad = true; }
+      if (ordIsPart(c)) { if (FAC_RE.test(ordNm(c)) || ordHinge(c)) n++; else bad = true; }
       else walk(c);
     }
   };
@@ -15672,7 +15903,7 @@ function ordModFacs(P) {
   if (!PA) return out;
   const pbE = new THREE.Box3().setFromObject(P).expandByScalar(0.06);
   for (const c of PA.children) {
-    if (c === P || !c.userData || !c.userData.sheet || !/\((ф|f)\)/i.test(ordNm(c))) continue;
+    if (c === P || !c.userData || !c.userData.sheet || !FAC_RE.test(ordNm(c))) continue;
     const fb = new THREE.Box3().setFromObject(c), fs = fb.getSize(new V3()), v0 = fs.x * fs.y * fs.z, i9 = fb.clone().intersect(pbE);
     if (v0 > 0 && !i9.isEmpty()) { const s9 = i9.getSize(new V3()); if (s9.x * s9.y * s9.z > 0.5 * v0) out.push(c); }
   }
@@ -16182,6 +16413,7 @@ function show(i, instant) {
   if (FAC.list.length || FAC.root !== root) hmFacBtn();   // 1.31.26: кнопка фасадов - по тому, видны ли они в этой сцене
   if (PW.pool.length) pwBuild();   // 1.7.0: капсулы — деталей этой сцены
   setClip(s);
+  if (SPL.st === 'cut') splCutApply();   // 1.31.84: разрез плоскостью - вместо сечения сцены
   if (secP) { if (cutObj) { scene.remove(cutObj); cutObj = null; } capDrop(capScene); capScene = null; renderer.clippingPlanes = []; secCut(true); }   // 1.7.0: угол — вместо сечения сцены
   goTo(s, instant);
   if (instant) return;
