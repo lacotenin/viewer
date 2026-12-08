@@ -1032,6 +1032,10 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.77 (08.12): НА ФАСАДЕ - НК; ФАСАД У КАМЕРЫ - КАК ВИСИТ. Его 01:45 «Не надо писать накладные. Пиши НК»: наложение на
+// фасаде и сверху - кратко, как у него: НК, ПНК, ВК («HTH SNS 110°+ OL · НК»; было «· накладные»). Его 01:45 «И пч фасады горизонтальные?»:
+// у камеры любая деталь - длинной стороной вверх по экрану (1.31.12); фасады КАМ. ХРАН. шире высоты - лежали на боку, чашки внизу.
+// Теперь фасад - как висит: верх вверх, петли сбоку, во весь экран по ширине и высоте.
 // KTNium Viewer 1.31.76 (08.12): ФАСАДЫ ПО ОДНОМУ, ДЕТАЛЬ 201, УДЕРЖАНИЕ С PART INFO.
 // - Его 01:29 «Фасады в квартале после показа перемешиваются и непонятно какой номер куда встает. Давай фасады будем показывать отдельным
 //   шагом по очереди. Прямо на фасаде пиши название петель и тип наложения»: фасады (по чашкам петель) - каждый своим шагом (было с 1.31.68 -
@@ -6392,7 +6396,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.76', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.77', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -7015,6 +7019,15 @@ function ordBasis(x, nW, uW) {
 }
 function ordPart(x, bL) {
   const nW = new V3().fromArray(bL || [0, 0, 1]).multiply(x.sf).applyQuaternion(x.qf).normalize();
+  // 1.31.77 (его 01:45 «И пч фасады горизонтальные?»): фасад (чашки петель) у камеры - как висит: верх вверх, сторона петель - своя
+  // (было - длинной стороной вверх, как любая деталь: у КАМ. ХРАН. фасады шире высоты - лежали на боку, чашки внизу)
+  if (ordHinge(x.o) && Math.abs(nW.y) < 0.5) {
+    x.B = ordBasis(x, nW, new V3(0, 1, 0));
+    const h9 = x.S.y, w9 = Math.abs(nW.x) > Math.abs(nW.z) ? x.S.z : x.S.x;
+    x.fcUW = [h9, w9];   // по экрану: вверх, вбок
+    return;
+  }
+  x.fcUW = null;
   const ax = [new V3(1, 0, 0), new V3(0, 1, 0), new V3(0, 0, 1)], ex = [x.S.x, x.S.y, x.S.z];
   let bi = -1;
   for (let i = 0; i < 3; i++) if (Math.abs(ax[i].dot(nW)) < 0.5 && (bi < 0 || ex[i] > ex[bi])) bi = i;
@@ -7284,6 +7297,7 @@ function ordShow(x, kind, fix, e) {
     dB = G.d;
   }
   const dP = bt ? Math.max(nearP * 6, dB) : kind === 'd' ? Math.max(nearP * 6, x.dims[0] / (2 * lh * 0.6), x.dims[1] / (2 * sh * 0.6))
+    : x.fcUW ? Math.max(nearP * 6, x.fcUW[0] / (2 * hy * 0.8), x.fcUW[1] / (2 * hx * 0.92))   // 1.31.77: фасад - как висит
     : Math.max(nearP * 6, x.dims[0] / (2 * hy * 0.8), x.dims[1] / (2 * hx * 0.92));   // 1.31.12: длинной стороной вверх по экрану и в альбомном
   const dL = x.aL ? Math.max(ORD.lw / (2 * hx * 0.96), ORD.lh / (2 * hy * 0.8)) : dP;
   let d = dL * Math.pow(dP / dL, z);
@@ -12130,7 +12144,7 @@ function ordHingeTxt(o) {
     if (/CLIP|HTH\s*SNS|петл|hinge/i.test(n) && !/\bplate\b/i.test(n)) { nm = n; break; }
   }
   nm = nm.replace(/^\s*\((с|c)\)\s*/i, '').replace(/\s+/g, ' ').trim();
-  const T = RU ? { ol: 'накладные', du: 'полунакладные', in: 'вкладные' } : { ol: 'full overlay', du: 'half overlay', in: 'inset' };
+  const T = RU ? { ol: 'НК', du: 'ПНК', in: 'ВК' } : { ol: 'OL', du: 'DU', in: 'IN' };   // 1.31.77 (его 01:45 «Не надо писать накладные. Пиши НК»)
   return [nm, T[H.k] || ''].filter(Boolean).join(' · ');
 }
 // 1.31.68 (его 21:32): фасад - по чашкам петель в присадке: НК (накладные), ПНК (полунакладные), ВК (вкладные), остальные (155° и
