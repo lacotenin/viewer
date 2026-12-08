@@ -732,6 +732,20 @@ html, body { color: var(--nf); }
 /* 1.31.34: Refresh - есть свежее «Поделиться» (розово-красный) / страница свежая (пастельно-зелёный с синевой) */
 #rfb.rfn { color: #fff; background: linear-gradient(180deg, rgba(238,120,140,.95), rgba(204,66,92,.9)); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.28), 0 6px 18px rgba(204,66,92,.45); }
 #rfb.rfn svg { filter: none; }
+/* 1.31.85 (его 16:14): поиск обновления - лупа ходит по кругу (rfS); свежего нет - рисуется толстая зелёная галочка и гаснет (rfK) */
+#rfb .rfs, #rfb .rfk { display: none; }
+#rfb.rfS .rfi, #rfb.rfK .rfi { display: none; }
+#rfb.rfS .rfs, #rfb.rfK .rfk { display: block; }
+#rfb .rfi { animation: rfIn .3s ease-out; }
+#rfb .rfs .rt { opacity: .32; }
+#rfb .rfs .ro { transform-box: view-box; transform-origin: 12px 12px; animation: rfOrb 1.15s linear infinite; }
+#rfb .rfs .rl { transform-box: view-box; transform-origin: 12px 5.8px; animation: rfOrb 1.15s linear infinite reverse; }
+#rfb svg.rfk path { vector-effect: none; stroke-width: 3.1px; stroke: #2fbe58; stroke-dasharray: 17; stroke-dashoffset: 17;
+  animation: rfDraw .4s cubic-bezier(.3,.7,.4,1) .05s forwards, rfOut .35s ease-in 1.2s forwards; }
+@keyframes rfOrb { to { transform: rotate(360deg); } }
+@keyframes rfDraw { to { stroke-dashoffset: 0; } }
+@keyframes rfOut { to { opacity: 0; } }
+@keyframes rfIn { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
 #orb .op rect, #orb .op path { fill: rgba(255,255,255,.93); stroke: rgba(52,55,58,.9); stroke-width: .8px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 body.ordmod.ordpp #orb #ocg { display: none; }
 body.ordmod.ordpp #orb #opz, body.ordmod.ordps #orb #opy { display: inline; }
@@ -1007,8 +1021,11 @@ body.ordmod #ord button { pointer-events: auto; }
   stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="2.6"/><path d="M8.2 8.3h7.6M8.2 12h7.6M8.2 15.7h4.6"/></svg></button>
 <button id="pwb" class="fb" type="button" aria-label="Part numbers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3.6" width="12" height="4.6" rx="2.3"/><rect x="6" y="9.7" width="12" height="4.6" rx="2.3"/><rect x="6" y="15.8" width="12" height="4.6" rx="2.3"/></svg></button>
-<button id="rfb" class="fb" type="button" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-  stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 12.2a7.6 7.6 0 1 1-2.25-5.6l2.25 2.2"/><path d="M19.6 4.3v4.5h-4.5"/></svg></button>
+<button id="rfb" class="fb" type="button" aria-label="Refresh"><svg class="rfi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+  stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 12.2a7.6 7.6 0 1 1-2.25-5.6l2.25 2.2"/><path d="M19.6 4.3v4.5h-4.5"/></svg><svg class="rfs" viewBox="0 0 24 24"
+  fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle class="rt" cx="12" cy="12" r="6.2"/><g class="ro"><g class="rl"><circle
+  cx="12" cy="5.8" r="3.4"/><path d="M14.4 8.2L16.9 10.7"/></g></g></svg><svg class="rfk" viewBox="0 0 24 24" fill="none" stroke-linecap="round"
+  stroke-linejoin="round"><path d="M6.4 12.6L10.3 16.4L17.8 8.5"/></svg></button>
 <div id="ordq"><button id="ordqa" type="button"></button><button id="ordqm" type="button"></button></div>
 <div id="ordxq"><button id="ordxm" type="button"></button><button id="ordxc" type="button"></button></div>
 <button id="ordb" class="fb" type="button" aria-label="Assembly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -1066,6 +1083,16 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.85 (08.12): 1) его 16:14 «…когда мы открываем ссылку любую, и вообще, когда в браузере переходим снова на страницу
+// во вкладку с мини-моделью, в этой кнопке, которая Refresh, пускай там будет что-то по кругу… динамический значок, чтобы было видно,
+// что идет поиск обновления. И когда поиск заканчивается, и если нету новой версии, появляется… толстая зеленая галочка. И потом она
+// исчезает, и остается только кнопка Refresh. А если… находим обновление, то показывает красным»: ПОИСК ОБНОВЛЕНИЯ НА REFRESH -
+// открыл ссылку или вернулся во вкладку: на кнопке лупа ходит по кругу (идёт проверка модели и программы, не меньше 0,9 с); свежего
+// нет - рисуется толстая зелёная галочка, через секунду гаснет, остаётся Refresh; свежее есть - кнопка красная, как было; проверить не
+// удалось (нет сети) - просто Refresh. Проверка раз в 2 минуты - как была, без значка. 2) его 16:15 «…чтобы при вращении, при
+// перемещении, сдвиге и на сечениях, чтобы не мелькала текстура, чтобы это была как фотография…», 16:28 «Ну давай попробуем»:
+// СГЛАЖИВАНИЕ «КАК ФОТО» (SS*) - кадр рисуется в 1,5 раза крупнее по стороне (с MSAA) и сжимается мягким фильтром; затенение углов -
+// по сжатому кадру (нагрузка у него прежняя); телефон не тянет - сжатие само снижается до 1,25, потом выключается (как было).
 // KTNium Viewer 1.31.84 (08.12): 1) его 05.12 19:17 (повтор 08.12 14:34) «…надо добавить с левой стороны в наш лифт еще одну кнопку…
 // это будет кнопка сечения… появляется 3 плоскости… точка захвата… нажимаем на одну из этих плоскостей… остается только она…
 // нажимаем либо с одной стороны от этой плоскости, либо с другой… та часть изделия остается на экране, и камера автоматически
@@ -2556,6 +2583,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { Pass } from 'three/addons/postprocessing/Pass.js';   // 1.31.85: проход сглаживания (SSPass)
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
@@ -2674,14 +2702,124 @@ function nearFor(d) { nearP = Math.min(0.05, Math.max(0.002, d * 0.02)); proj();
 let composer = null, gtao = null;
 const glass = m => m && (Array.isArray(m) ? m.some(glass) : (m.userData && m.userData.x0 ? m.userData.x0[0] && m.userData.x0[1] < 0.97 : m.transparent && m.opacity < 0.97));   // 1.7.0: в рентгене — как было до него
 const QS = new URLSearchParams(location.search);
+// 1.31.85 (его 08.12 16:15 «…чтобы при вращении, при перемещении, сдвиге и на сечениях, чтобы не мелькала текстура, чтобы это была
+// как фотография…», 16:28 «Ну давай попробуем»): СГЛАЖИВАНИЕ «КАК ФОТО». Мелькали частые тонкие края (рейки, ламели, рёбра деталей,
+// мелкий рисунок): на экране они тоньше точки и при движении то попадают в точку, то нет - рябь (муар). Теперь кадр рисуется в 1,5
+// раза крупнее по стороне (свой кадр SS.rt с MSAA, цвет sRGB) и сжимается в экран мягким фильтром (4 выборки по четверти точки -
+// край и линия ложатся долей точки, как на фото). Затенение углов (GTAO) считается по сжатому кадру - его нагрузка прежняя. Предел
+// кадра - 4,3 Мп; телефон не тянет (в движении кадр дольше 26 мс подряд) - сжатие само снижается до 1,25, потом выключается (как было).
+// ?ss=1 - без сглаживания (сравнить), ?ss=2 - вдвое (без подстройки)
+const SS = { on: false, kw: 1.5, k: 1, rt: null, mat: null, sc: null, oc: null, w: 0, h: 0, chk: false, ft: [], lt: 0, t0: 0, slow: 0, rto: 0 };
+const ssQ = () => { const q = QS.get('ss'); return q !== null && q !== '' && isFinite(+q) ? Math.max(1, Math.min(2, +q)) : null; };
+function ssFit() {   // множитель и размер своего кадра по кадру экрана
+  const s = renderer.getDrawingBufferSize(new THREE.Vector2());
+  let k = ssQ() || SS.kw;
+  if (s.x * s.y * k * k > 4.3e6) k = Math.sqrt(4.3e6 / Math.max(1, s.x * s.y));
+  const gl = renderer.getContext(), mx = (gl && gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)) || 4096;
+  k = Math.max(1, Math.min(k, mx / Math.max(1, s.x, s.y)));
+  return { k, w: Math.max(1, Math.round(s.x * k)), h: Math.max(1, Math.round(s.y * k)), bw: Math.max(1, s.x), bh: Math.max(1, s.y) };
+}
+function ssSetup() {
+  try {
+    if (!renderer.capabilities.isWebGL2 || (ssQ() || SS.kw) <= 1.01) return;
+    const z = ssFit();
+    SS.rt = new THREE.WebGLRenderTarget(z.w, z.h, { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace, samples: Math.min(4, renderer.capabilities.maxSamples || 4) });
+    SS.rt.texture.generateMipmaps = false;
+    SS.rt.texture.minFilter = SS.rt.texture.magFilter = THREE.LinearFilter;
+    SS.mat = new THREE.ShaderMaterial({
+      uniforms: { tMap: { value: SS.rt.texture }, dU: { value: new THREE.Vector2() } },
+      vertexShader: 'varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: 'uniform sampler2D tMap;\nuniform vec2 dU;\nvarying vec2 vUv;\nvoid main() {\n' +
+        '  gl_FragColor = 0.25 * (texture2D(tMap, vUv - dU) + texture2D(tMap, vUv + dU) + texture2D(tMap, vUv + vec2(dU.x, -dU.y)) + texture2D(tMap, vUv + vec2(-dU.x, dU.y)));\n' +
+        '  #include <colorspace_fragment>\n}',
+      depthTest: false, depthWrite: false, toneMapped: false });
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), SS.mat);
+    q.frustumCulled = false;
+    SS.sc = new THREE.Scene();
+    SS.sc.add(q);
+    SS.oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    SS.on = true;
+    SS.t0 = performance.now() + 4000;   // первые секунды (загрузка, сборка шейдеров) - не мерим
+    ssSize();
+  } catch (e) { ssOff(e && e.message); }
+}
+function ssSize() {
+  if (!SS.on) return;
+  const z = ssFit();
+  SS.k = z.k;
+  if (z.w !== SS.w || z.h !== SS.h) { SS.rt.setSize(z.w, z.h); SS.w = z.w; SS.h = z.h; }
+  SS.mat.uniforms.dU.value.set(0.25 / z.bw, 0.25 / z.bh);   // выборки - по четверти точки экрана от середины
+}
+function ssDraw(target) {   // сцена - в свой кадр, сжатие - в target (null - экран; кадр прохода затенения)
+  renderer.setRenderTarget(SS.rt);
+  renderer.render(scene, cam);
+  renderer.setRenderTarget(target);
+  renderer.render(SS.sc, SS.oc);
+  if (!SS.chk) ssCheck();
+}
+function ssCheck() {   // первый кадр: кадр сглаживания цел, иначе - как было
+  SS.chk = true;
+  try {
+    const gl = renderer.getContext(), st = renderer.state, p = renderer.properties.get(SS.rt), bad = [];
+    for (const fb of [p.__webglFramebuffer, p.__webglMultisampledFramebuffer]) {
+      if (!fb || Array.isArray(fb)) continue;
+      st.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      const r = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+      if (r !== gl.FRAMEBUFFER_COMPLETE) bad.push('fb' + r);
+    }
+    st.bindFramebuffer(gl.FRAMEBUFFER, null);
+    renderer.setRenderTarget(null);
+    if (QS.get('ssfail') === '1') bad.push('test');
+    if (bad.length) ssOff('gl ' + bad.join(','));
+  } catch (e) { ssOff(e && e.message); }
+}
+function ssOff(why) {   // без сглаживания: сцена - прямо в экран, затенение - с прежним кадром (MSAA)
+  window.__ssOff = String(why || '').slice(0, 120);
+  if (!SS.on && !SS.rt) return;
+  SS.on = false;
+  try { if (SS.rt) SS.rt.dispose(); } catch (e) { /* уже нет */ }
+  SS.rt = null;
+  if (composer) {
+    try { composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); if (gtao) gtao.dispose(); } catch (e) { /* уже нет */ }
+    composer = null; gtao = null;
+    setupAO();
+    if (composer) { composer.setSize(window.innerWidth, window.innerHeight); aoChecked = false; }
+  }
+  dirty = true;
+}
+function ssTime() {   // кадры подряд (движение): медиана дольше 26 мс - сжатие ниже (1,5 -> 1,25 -> выкл.)
+  if (!SS.on || ssQ()) return;
+  const t = performance.now(), d = t - SS.lt;
+  SS.lt = t;
+  if (d > 120 || t < SS.t0) { SS.ft.length = 0; return; }
+  SS.ft.push(d);
+  if (SS.ft.length < 45) return;
+  const a = SS.ft.slice().sort((x, y) => x - y), med = a[a.length >> 1];
+  SS.ft.length = 0;
+  if (med <= 26) return;
+  SS.slow++;
+  window.__ssSlow = +med.toFixed(1);
+  SS.kw = SS.kw > 1.3 ? 1.25 : 1;
+  clearTimeout(SS.rto);
+  SS.rto = setTimeout(() => { if (SS.kw <= 1.01) ssOff('slow ' + med.toFixed(1)); else { ssSize(); dirty = true; } }, 400);
+}
+function sceneDraw() {   // кадр без прохода затенения
+  if (SS.on) { try { ssDraw(null); return; } catch (e) { ssOff(e && e.message); } }
+  renderer.render(scene, cam);
+}
+class SSPass extends Pass {   // в проходе затенения - вместо RenderPass: сжатый кадр - в кадр затенения
+  constructor() { super(); this.needsSwap = false; }
+  render(r, writeBuffer, readBuffer) { ssDraw(this.renderToScreen ? null : readBuffer); }
+}
+window.__ss = () => ({ on: SS.on, k: +SS.k.toFixed(3), kw: SS.kw, w: SS.w, h: SS.h, slow: SS.slow, off: window.__ssOff || '' });
 function setupAO() {
   try {
     if (!renderer.capabilities.isWebGL2 || QS.get('ao') === '0') return;
     if (!renderer.extensions.has('EXT_color_buffer_float')) return;   // 1.3.1: кадры HalfFloat не умеет — без затенения
     const s = renderer.getDrawingBufferSize(new THREE.Vector2());
-    const rt = new THREE.WebGLRenderTarget(s.x, s.y, { type: THREE.HalfFloatType, samples: 4 });
+    const rt = new THREE.WebGLRenderTarget(s.x, s.y, SS.on ? { type: THREE.HalfFloatType, samples: 0, depthBuffer: false } : { type: THREE.HalfFloatType, samples: 4 });   // 1.31.85: со сглаживанием сцена - в своём кадре
     composer = new EffectComposer(renderer, rt);
-    composer.addPass(new RenderPass(scene, cam));
+    composer.addPass(SS.on ? new SSPass() : new RenderPass(scene, cam));
     gtao = new GTAOPass(scene, cam, s.x, s.y);
     gtao.normalMaterial.flatShading = true;   // в выгрузке нормалей нет — нормали граней по производным
     gtao.overrideVisibility = function () {
@@ -2700,6 +2838,7 @@ function setupAO() {
     composer = null; gtao = null;
   }
 }
+ssSetup();   // 1.31.85
 setupAO();
 // 1.9.6: линии — с двух сторон (side: DoubleSide): у группы, отражённой в SketchUp, three.js разворачивает лицо сеток, и
 // полоски рёбер (LineSegments2 — сетка) отбрасывались как изнанка
@@ -2780,6 +2919,7 @@ function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h, false);
   if (composer) composer.setSize(w, h);
+  ssSize();   // 1.31.85
   cutMat.resolution.set(w, h);
   edgeMat.resolution.set(w, h);
   selMat.resolution.set(w, h);
@@ -2826,14 +2966,15 @@ renderer.setAnimationLoop(() => {
   if (HWT.on) hwTipTick();   // 1.24.0: плашка тапа - за точкой
   if (dirty) {
     dirty = false;
+    ssTime();   // 1.31.85: телефон тянет ли сглаживание
     orbCube();   // 1.11.8: кубик в шаре — по повороту камеры
     if (COV.length) covTick();   // 1.11.13: пол и потолок — по камере
     if (secP) secTick();   // 1.7.0: грани угла — к камере
     if (DIMS.length) dimTick();   // 1.9.29: цифры размеров — одного роста на экране
     if (composer && !xray && !ORD.free && !ppNoAO && !camOrtho) {   // 1.7.0: в рентгене — без затенения; 1.19.0: и в свободной сборке (фантом); 1.31.0: и в сече; 1.31.8: и в параллельнойнии сверла
       try { composer.render(); if (!aoChecked && root) aoCheck(); } catch (e) { aoOff(e && e.message); }
-      if (!composer) renderer.render(scene, cam);
-    } else renderer.render(scene, cam);
+      if (!composer) sceneDraw();
+    } else sceneDraw();   // 1.31.85: сглаживание
     if (meas) measDraw();   // 1.7.0: рулетка — за камерой
     if (secP) secDraw();    // 1.7.0: ручка угла — за камерой
     if (lp) lpRender();     // 1.7.0: лупа — вторым проходом в своё окошко
@@ -3412,8 +3553,7 @@ function rfPlace() {
   rfBtn.style.top = ((tr.height ? tr.top : 8) + 54) + 'px';
   rfBtn.style.width = rfBtn.style.height = '44px';
   rfBtn.style.borderRadius = '22px';
-  const sv = rfBtn.querySelector('svg');
-  if (sv) sv.style.width = sv.style.height = '26px';
+  rfBtn.querySelectorAll('svg').forEach(sv => { sv.style.width = sv.style.height = '26px'; });   // 1.31.85: и лупа, и галочка
   rfBtn.style.display = 'flex';
 }
 function fbTop(land) {   // верх лифта слева - под Refresh
@@ -6852,16 +6992,41 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.84', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.85', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
-async function rfApp() {
+async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
   try {
     const r = await fetch(VIEWER_VER_URL + '?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' });
-    if (!r.ok) return;
+    if (!r.ok) return false;
     const v = (await r.text()).trim();
-    if (/^\d+(?:\.\d+){1,3}$/.test(v)) { RF.app = rfVerGt(v, VIEWER_V); rfSet(null); }
+    if (/^\d+(?:\.\d+){1,3}$/.test(v)) { RF.app = rfVerGt(v, VIEWER_V); rfSet(null); return true; }
   } catch (e) { /* нет сети - как было */ }
+  return false;
+}
+// 1.31.85 (его 16:14 «…когда мы открываем ссылку любую, и вообще, когда в браузере переходим снова на страницу во вкладку с
+// мини-моделью, в этой кнопке, которая Refresh, пускай там будет что-то по кругу… И когда поиск заканчивается, и если нету новой
+// версии, появляется… толстая зеленая галочка. И потом она исчезает… А если… находим обновление, то показывает красным»): идёт
+// проверка - на кнопке лупа ходит по кругу (rfS, не меньше 0,9 с - чтобы было видно); проверено и свежего нет - зелёная галочка
+// рисуется и гаснет (rfK, 1,6 с); свежее есть - красная (rfn, как было); проверить не удалось - просто Refresh
+const RFA = { on: false, t0: 0, to: 0, kto: 0 };
+function rfAnimOn() {
+  clearTimeout(RFA.to); clearTimeout(RFA.kto);
+  rfBtn.classList.remove('rfK');
+  if (!RFA.on) { RFA.on = true; RFA.t0 = Date.now(); rfBtn.classList.add('rfS'); }
+}
+function rfAnimOff(ok) {
+  if (!RFA.on) return;
+  clearTimeout(RFA.to);
+  RFA.to = setTimeout(() => {
+    RFA.on = false;
+    rfBtn.classList.remove('rfS');
+    if (ok && !(RF.mod || RF.app)) {
+      void rfBtn.offsetWidth;   // рисунок галочки - с начала
+      rfBtn.classList.add('rfK');
+      RFA.kto = setTimeout(() => rfBtn.classList.remove('rfK'), 1600);
+    }
+  }, Math.max(0, 900 - (Date.now() - RFA.t0)));
 }
 function rfNewer(l) {
   if (!K || !K.cur || !Array.isArray(l) || !l.length) return null;
@@ -6876,36 +7041,50 @@ function rfSet(v) {   // v - модель: свежее есть / нет / не
   if (v !== null && v !== undefined) RF.mod = !!v;
   rfBtn.classList.toggle('rfn', RF.mod || RF.app);   // 1.31.38 (его 06.12 00:27 «…зеленый на рефреш убери. Оставим только красный на устаревшую версию»): зелёного нет
 }
-async function rfCheck(force) {
+async function rfCheck(force, anim) {   // 1.31.85: anim - со значком поиска (вернулся во вкладку)
   if (RF.busy || document.hidden) return;
   const now = Date.now();
   if (!force && now - RF.t < 110000) return;
   RF.t = now;
   RF.busy = true;
+  if (anim) rfAnimOn();
+  let ok = true;
   const vi = String((K && K.vi) || '').replace(/[^0-9a-f]/gi, '');
-  try { if (vi) rfSet(rfNewer(await verGet(vi))); } catch (e) { /* нет сети - как было */ }
-  await rfApp();   // 1.31.60
+  try { if (vi) rfSet(rfNewer(await verGet(vi))); } catch (e) { ok = false; /* нет сети - как было */ }
+  if (!(await rfApp())) ok = false;   // 1.31.60
   RF.busy = false;
+  if (anim) rfAnimOff(ok);
 }
 setInterval(() => rfCheck(false), 120000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) rfCheck(true); });
-window.addEventListener('focus', () => rfCheck(true));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) rfCheck(true, true); });
+window.addEventListener('focus', () => rfCheck(true, true));
 window.__rf = () => ({ cls: rfBtn.className, t: RF.t, mod: RF.mod, app: RF.app, v: VIEWER_V });
-window.__rfc = () => rfCheck(true);   // проба
+window.__rfc = a => rfCheck(true, !!a);   // проба (a - со значком)
 async function verInit() {
-  rfApp();   // 1.31.60: новая программа мини-модели - и при открытии
-  VERS = K && Array.isArray(K.versions) ? K.versions.filter(e => e && e.m) : null;
-  verTitle();
-  // метка списка: из модели; у версии, выгруженной до Phone 1.10.0, - из адреса (&vi=) или из памяти вкладки (страница Google)
-  let vi = (K && K.vi) || new URLSearchParams(location.search).get('vi') || '';
-  if (!vi) { try { vi = sessionStorage.getItem('ktnvi:' + cfg.id) || ''; } catch (e) { vi = ''; } }
-  vi = String(vi).replace(/[^0-9a-f]/gi, '');
-  if (!vi) return;
+  rfAnimOn();   // 1.31.85: открыл ссылку - на Refresh идёт поиск
+  RF.busy = true;
+  RF.t = Date.now();
+  let ok = true;
+  const ap = rfApp();   // 1.31.60: новая программа мини-модели - и при открытии
   try {
-    const l = await verGet(vi);
-    if (l && l.length) { VERS = l; verTitle(); if (vlEl.style.display === 'block') vlShow(true); }
-    if (K && K.vi) { RF.t = Date.now(); rfSet(rfNewer(l)); }   // 1.31.34: Refresh - свежая ли ссылка
-  } catch (e) { /* список - из самой модели */ }
+    VERS = K && Array.isArray(K.versions) ? K.versions.filter(e => e && e.m) : null;
+    verTitle();
+    // метка списка: из модели; у версии, выгруженной до Phone 1.10.0, - из адреса (&vi=) или из памяти вкладки (страница Google)
+    let vi = (K && K.vi) || new URLSearchParams(location.search).get('vi') || '';
+    if (!vi) { try { vi = sessionStorage.getItem('ktnvi:' + cfg.id) || ''; } catch (e) { vi = ''; } }
+    vi = String(vi).replace(/[^0-9a-f]/gi, '');
+    if (vi) {
+      try {
+        const l = await verGet(vi);
+        if (l && l.length) { VERS = l; verTitle(); if (vlEl.style.display === 'block') vlShow(true); }
+        if (K && K.vi) { RF.t = Date.now(); rfSet(rfNewer(l)); }   // 1.31.34: Refresh - свежая ли ссылка
+      } catch (e) { ok = false; /* список - из самой модели */ }
+    }
+  } finally {
+    if (!(await ap)) ok = false;
+    RF.busy = false;
+    rfAnimOff(ok);
+  }
 }
 function vlShow(on) {
   if (!on || !VERS || VERS.length < 2) { vlEl.style.display = 'none'; return; }
@@ -17339,7 +17518,7 @@ hpScr.addEventListener('pointerdown', e => { e.preventDefault(); hpClose(); });
 hpScr.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });   // 1.9.23: у «?» — нет (preventDefault на touchstart глушил click — кнопка не нажималась)
 window.__hp = () => ({ on: hpOn, rows: [...hpBody.querySelectorAll('.hr b')].map(b => b.textContent), btn: (() => { const r = hlBtn.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; })(), box: (() => { const r = hpEl.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })() });
 window.__zm = () => ({ z: zoomZ, t: zoomT, minus: zmBtn.style.display, sw: getComputedStyle($('sw') || document.body).marginLeft });
-window.__v = { pos: () => cam.position.toArray().map(x => +x.toFixed(4)), dir: () => fwd().toArray().map(x => +x.toFixed(4)), show: i => show(i, false), tick: () => { if (anim) anim(); if (motion) stepMotion(); if (composer && !xray) composer.render(); else renderer.render(scene, cam); }, look: () => look, sec: () => secP && { p: secP.toArray(), sg: secSg }, cut: () => secCutObj ? secCutObj.geometry.attributes.instanceStart.count : 0, caps: () => { const r = {}; for (const o of [capObj, capScene]) if (o) o.traverse(x => { if (x.isMesh) r[x.material.name] = (r[x.material.name] || 0) + x.geometry.attributes.position.count / 3; }); return r; }, xray: () => xray, meas: () => meas && { a: meas.a && meas.a.toArray(), b: meas.b && meas.b.toArray(), mm: meas.a && meas.b ? Math.round(meas.a.distanceTo(meas.b) * 1000) : null }, sh: () => SH && { i: SH.i, z: SH.z, holes: (SH.sh.holes || []).length, dims: SH.svg.querySelectorAll('text').length, lg: SH.svg.parentNode.querySelector('.lg').innerText }, cm: () => [cmBtn.style.display, cmEl.style.display, cmEl.textContent], pw: () => ({ nb: PW.nb, n: PW.n, w: PW.w, to: PW.to, foc: foc ? foc.o.userData.nm : null, vis: PW.pool.filter(c => c.style.display === 'block').map(c => c.textContent + (c.classList.contains('on') ? '*' : '')) }), info: () => piCard.style.display === 'none' ? null : piCard.innerText, lp: () => lp && { x: lp.x, y: lp.y, p: lp.p && lp.p.toArray() }, sw: () => ({ s: SW.s, max: SW.max, mv: SW.mv, to: SW.to, n: SW.n, X: SW.X, A: SW.A }), iso: () => !!(foc && foc.iso), hid: () => { let n = 0; if (root) root.traverse(o => { if (o.isMesh && !o.isLineSegments2 && !shown(o)) n++; }); return n; }, fb: () => [zwBtn, msEl, piBtn, scEl, lkEl, cmBtn, rpBtn, nsBtn].map(b => b.style.display === 'flex' ? [b.id, Math.round(b.getBoundingClientRect().left), Math.round(b.getBoundingClientRect().width)] : null).filter(Boolean), tool: () => tool, zr: () => zrEl.style.display, pinfo: () => (pinfo && pinfo.o ? pinfo.o.userData.nm : null), pwon: () => [...document.querySelectorAll('#pw .c.on')].map(c => c.textContent), pwh: () => ({ hid: !!PW.hid, open: PW.open, of: PW.of, L: PW.pool.filter(c => c.style.display === 'block').map(c => Math.round(c.getBoundingClientRect().left)), C: PW.pool.filter(c => c.style.display === 'block').map(c => { const r = c.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2), Math.round(r.width)]; }), B: (() => { const r = pwBtn.getBoundingClientRect(); return pwBtn.style.display === 'flex' ? [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2), Math.round(r.width), pwBtn.classList.contains('on')] : null; })(), N: (() => { const r = nsBtn.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; })(), W: window.innerWidth }), top: () => ({ tw: Math.round(titleEl.getBoundingClientRect().width), open: titleEl.classList.contains('open'), hid: titleEl.classList.contains('hid'), tl: titleEl.querySelector('.tl').textContent, tt: titleEl.querySelector('.tt').textContent, dm: dmEl.classList.contains('on') ? dmIn.textContent : null, mat: dmEl.classList.contains('mat'), dmw: Math.round(dmEl.getBoundingClientRect().width), sw: dmIn.scrollWidth, cw: dmIn.clientWidth, pn: pnEl.style.display === 'block' ? pnEl.textContent : null, fc: $('fc').style.display }), capstat: () => capStat, ns: () => (pnIsOn(nsEl) ? { i: NS.i, n: NS.cols.length, title: nsEl.querySelector('.ph b').textContent, cnt: nsEl.querySelector('.ph span').textContent, drawn: NS.cols.map(x => x.cv.filter(S => S.done).length), sheets: NS.cols.map(x => x.cv.length), W: NS.W, tx: (nsEl.querySelector('.nr').style.transform || '') } : null), rp: () => (pnIsOn(rpEl) ? { rows: RPX ? RPX.rows : null, list: rpLines(), shown: [...rpEl.querySelectorAll('.rl .r')].map(r => r.innerText.replace(/\s*\n\s*/g, ' | ')), btns: [...rpEl.querySelectorAll('.rb button')].map(b => b.textContent), h: rpEl.getBoundingClientRect().height } : null), state: () => ({ holes: holeN, edges: edgeN, motion: !!motion, anim: !!anim, n: AN.length, ao: !!composer, aoOff: window.__aoOff || '', clip: renderer.clippingPlanes.length, win: { ...win }, par, parB }) };
+window.__v = { pos: () => cam.position.toArray().map(x => +x.toFixed(4)), dir: () => fwd().toArray().map(x => +x.toFixed(4)), show: i => show(i, false), tick: () => { if (anim) anim(); if (motion) stepMotion(); if (composer && !xray) composer.render(); else sceneDraw(); }, look: () => look, sec: () => secP && { p: secP.toArray(), sg: secSg }, cut: () => secCutObj ? secCutObj.geometry.attributes.instanceStart.count : 0, caps: () => { const r = {}; for (const o of [capObj, capScene]) if (o) o.traverse(x => { if (x.isMesh) r[x.material.name] = (r[x.material.name] || 0) + x.geometry.attributes.position.count / 3; }); return r; }, xray: () => xray, meas: () => meas && { a: meas.a && meas.a.toArray(), b: meas.b && meas.b.toArray(), mm: meas.a && meas.b ? Math.round(meas.a.distanceTo(meas.b) * 1000) : null }, sh: () => SH && { i: SH.i, z: SH.z, holes: (SH.sh.holes || []).length, dims: SH.svg.querySelectorAll('text').length, lg: SH.svg.parentNode.querySelector('.lg').innerText }, cm: () => [cmBtn.style.display, cmEl.style.display, cmEl.textContent], pw: () => ({ nb: PW.nb, n: PW.n, w: PW.w, to: PW.to, foc: foc ? foc.o.userData.nm : null, vis: PW.pool.filter(c => c.style.display === 'block').map(c => c.textContent + (c.classList.contains('on') ? '*' : '')) }), info: () => piCard.style.display === 'none' ? null : piCard.innerText, lp: () => lp && { x: lp.x, y: lp.y, p: lp.p && lp.p.toArray() }, sw: () => ({ s: SW.s, max: SW.max, mv: SW.mv, to: SW.to, n: SW.n, X: SW.X, A: SW.A }), iso: () => !!(foc && foc.iso), hid: () => { let n = 0; if (root) root.traverse(o => { if (o.isMesh && !o.isLineSegments2 && !shown(o)) n++; }); return n; }, fb: () => [zwBtn, msEl, piBtn, scEl, lkEl, cmBtn, rpBtn, nsBtn].map(b => b.style.display === 'flex' ? [b.id, Math.round(b.getBoundingClientRect().left), Math.round(b.getBoundingClientRect().width)] : null).filter(Boolean), tool: () => tool, zr: () => zrEl.style.display, pinfo: () => (pinfo && pinfo.o ? pinfo.o.userData.nm : null), pwon: () => [...document.querySelectorAll('#pw .c.on')].map(c => c.textContent), pwh: () => ({ hid: !!PW.hid, open: PW.open, of: PW.of, L: PW.pool.filter(c => c.style.display === 'block').map(c => Math.round(c.getBoundingClientRect().left)), C: PW.pool.filter(c => c.style.display === 'block').map(c => { const r = c.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2), Math.round(r.width)]; }), B: (() => { const r = pwBtn.getBoundingClientRect(); return pwBtn.style.display === 'flex' ? [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2), Math.round(r.width), pwBtn.classList.contains('on')] : null; })(), N: (() => { const r = nsBtn.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; })(), W: window.innerWidth }), top: () => ({ tw: Math.round(titleEl.getBoundingClientRect().width), open: titleEl.classList.contains('open'), hid: titleEl.classList.contains('hid'), tl: titleEl.querySelector('.tl').textContent, tt: titleEl.querySelector('.tt').textContent, dm: dmEl.classList.contains('on') ? dmIn.textContent : null, mat: dmEl.classList.contains('mat'), dmw: Math.round(dmEl.getBoundingClientRect().width), sw: dmIn.scrollWidth, cw: dmIn.clientWidth, pn: pnEl.style.display === 'block' ? pnEl.textContent : null, fc: $('fc').style.display }), capstat: () => capStat, ns: () => (pnIsOn(nsEl) ? { i: NS.i, n: NS.cols.length, title: nsEl.querySelector('.ph b').textContent, cnt: nsEl.querySelector('.ph span').textContent, drawn: NS.cols.map(x => x.cv.filter(S => S.done).length), sheets: NS.cols.map(x => x.cv.length), W: NS.W, tx: (nsEl.querySelector('.nr').style.transform || '') } : null), rp: () => (pnIsOn(rpEl) ? { rows: RPX ? RPX.rows : null, list: rpLines(), shown: [...rpEl.querySelectorAll('.rl .r')].map(r => r.innerText.replace(/\s*\n\s*/g, ' | ')), btns: [...rpEl.querySelectorAll('.rb button')].map(b => b.textContent), h: rpEl.getBoundingClientRect().height } : null), state: () => ({ holes: holeN, edges: edgeN, motion: !!motion, anim: !!anim, n: AN.length, ao: !!composer, aoOff: window.__aoOff || '', clip: renderer.clippingPlanes.length, win: { ...win }, par, parB }) };
 Object.assign(window.__v, { asm: () => ({ on: AS.on, t: +AS.t.toFixed(3), dur: AS.dur, play: AS.play, n: AS.tr.length, clip: AS.clip, ms: +AS.ms.toFixed(1), capN: AS.capN, err: AS.capErr || '', nm: AS.nm || '', pos: AS.tr.map(e => e.o.position.toArray().map(x => +x.toFixed(4))) }), asmSet: t => asmSet(t), asmPlay: on => asmPlay(on) });   // 1.10.0
 // 1.9.10: открыта по названию на GitHub — в адресе короткая ссылка /НАЗВАНИЕ (без viewer/?m=), страница не перезагружается
 if (cfg.id && !QS.get('asm') && /github\.io$/i.test(location.hostname) && !/^[0-9a-f]{12}$/i.test(cfg.id) && /^[A-Za-z0-9_-]+$/.test(cfg.id)) {
