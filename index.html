@@ -609,6 +609,14 @@ html, body { color: var(--nf); }
 #rp .rl .r.sub .ck { visibility: hidden; }
 #rp .rl .r.sub .rr span { color: var(--nm, #a4a09d); }
 #rp .rl .r.sub.sm .rr span, #rp .rl .r.sub.sm .rr b { color: inherit; font-weight: 700; }   /* 1.31.79: сумма общей фурнитуры */
+/* 1.31.80 (его 08.12 13:03): строка, выбранная тапом для «Копировать», - подсветка цветом акцента (и её подстроки); «×» - снять выбор */
+#rp .rl .r { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#rp .rl .r.sel { --sl: rgba(108,152,163,.36); --sl: color-mix(in srgb, var(--na, #6c98a3) 40%, transparent); background: var(--sl);
+  box-shadow: -8px 0 0 var(--sl), 8px 0 0 var(--sl); }
+#rp .rl .r.sel.ok { opacity: .66; }
+#rp .rb button.sx { flex: none; width: 42px; padding: 0; display: flex; align-items: center; justify-content: center; touch-action: manipulation;
+  background: var(--lgf); box-shadow: inset 0 0 0 1px var(--nl); }
+#rp .rb button.sx svg { width: 20px; height: 20px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
 #rp .op { position: absolute; inset: 0; z-index: 3; display: none; align-items: center; justify-content: center; padding: 18px;
   background: rgba(0,0,0,.45); }
 #rp .op.on { display: flex; }
@@ -963,7 +971,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="fc" class="gl"></div>
 <div id="sh"></div>
 <div id="bd" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
-<div id="rp" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div><div class="rb"><button type="button" class="fz" data-z="1" aria-label="A+"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button><button type="button" class="fz" data-z="-1" aria-label="A-"><svg viewBox="0 0 24 24"><path d="M5.5 12h13"/></svg></button><button type="button" data-w="list"></button></div><div class="pk"></div></div>
+<div id="rp" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div><div class="rb"><button type="button" class="fz" data-z="1" aria-label="A+"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button><button type="button" class="fz" data-z="-1" aria-label="A-"><svg viewBox="0 0 24 24"><path d="M5.5 12h13"/></svg></button><button type="button" class="sx" aria-label="Clear selection" style="display:none"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button><button type="button" data-w="list"></button></div><div class="pk"></div></div>
 <div id="ct" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="cc" type="button"></button><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="cw"><canvas></canvas></div><div class="pk"></div></div>
 <div id="ns" class="pn"><div class="ph"><i class="gr"></i><i class="tx"></i><b></b><span></span><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="dt"></div><div class="nv"><div class="nr"></div></div></div>
 <div id="cmt" class="gl"></div>
@@ -1033,6 +1041,12 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.80 (08.12): ВЫБОР СТРОК СПИСКА ДЛЯ «КОПИРОВАТЬ». Его 13:03 «Сделай, пожалуйста, чтобы в мини-модели в списке можно
+// было выбирать определенные позиции и копировать именно их»: тап по строке списка - строка выбрана (подсветка цветом акцента, с её
+// подстроками), ещё тап - снята; есть выбранные - кнопка «Копировать (N)» копирует только их (имя модели, разделы, подстроки - как
+// обычно), рядом круглая «×» - снять выбор. Двойной тап (увеличение, как фото) выбор не трогает: выбор ставится через 0,33 с после
+// тапа, второй тап в это время - отмена. Квадратик «заказано», «Раскрой», «Найти в текущих проектах» - как были. Открыл список заново -
+// выбора нет.
 // KTNium Viewer 1.31.79 (08.12): ОБЩАЯ ФУРНИТУРА. Его 01:49 «Общая фурнитура показа двумя строками а ниже сумма», 01:53 «1. Все с
 // одинаковой фурнитурой» (Код.gs с a=ord/ordrep развёрнут 08.12 10:24): строка комплектующих, что есть и в других текущих проектах (та же
 // строка - тот же ключ: раздел + имя), - под ней строки по проектам (этот, потом остальные, «заказано» там - серым) и ниже «Сумма» (единицы
@@ -5222,12 +5236,12 @@ function rpListModel() {   // строки списка с правками ок
   });
   return M;
 }
-function rpLines() {
+function rpLines(sel) {   // 1.31.80: sel - ключи выбранных строк (только они), нет - все
   const M = rpListModel();
   let out = [];
   ['m', 'f'].forEach(b => {
     const ls = [];
-    ordKeyed(M[b].filter(r => r.on && (r.n || r.d)), b).forEach(r => {
+    ordKeyed(M[b].filter(r => r.on && (r.n || r.d)), b).filter(r => !sel || sel.has(r.k)).forEach(r => {
       ls.push('- ' + rpJoin(b, r.n, r.d));
       ordAdds(r.k).forEach(a => ls.push('  + ' + rpJoin(b, a.o, a.d)));   // 1.31.66: подстроки из текущих проектов
       (b === 'f' ? ordSharedL(r) || [] : []).forEach(x => ls.push('  ' + (x.sum ? '= ' : '') + rpJoin(b, x.o, x.d)));   // 1.31.79: общая фурнитура
@@ -5380,6 +5394,9 @@ function ordAsk(k) {   // плашка: проект, строка, количе
     pnToast(rpEl, bad ? ORDU.fail : (taken ? ORDU.taken : ORDU.added));
   });
 }
+// 1.31.80 (его 08.12 13:03): ключи строк, выбранных тапом для «Копировать»; таймер тапа (двойной тап - увеличение, не выбор)
+const RPSEL = new Set();
+let rpSelT = 0, rpSelLast = null;
 function rpRender() {   // строки списка: квадратик, имя (перенесена в …), количество, «Раскрой», «Найти в текущих проектах»; подстроки
   const M = ORDS.M;
   if (!M || !pnIsOn(rpEl)) return;
@@ -5392,13 +5409,13 @@ function rpRender() {   // строки списка: квадратик, имя
     h += '<h5>' + htm(t) + '</h5>' + rs.map(r => {
       let cb = '';
       if (r.cut && ctRods(r.cut).length) { RPC.push({ n: r.n, cut: r.cut }); cb = '<button class="ctb" type="button" data-c="' + (RPC.length - 1) + '">' + htm(CTU.btn) + '</button>'; }
-      const it = ordIt(r.k), ok = !!(it && it.ok);
+      const it = ordIt(r.k), ok = !!(it && it.ok), sl = RPSEL.has(r.k) ? ' sel' : '', dp = '" data-p="' + htm(r.k) + '"';   // 1.31.80: выбрана
       const mv = ok && it.to ? '<em class="mv">' + htm(ORDU.mv + ' ' + it.to) + '</em>' : '';
       const fx = !ok && ordFinds(r.k).length ? '<button class="fx" type="button">' + htm(ORDU.fx) + '</button>' : '';
-      const sub = ordAdds(r.k).map(a => '<div class="r sub' + (ok ? ' ok' : '') + '"><i class="ck"></i><div class="rr"><span>+ ' + htm(a.o) + '</span><b>' + htm(a.d) + '</b></div></div>').join('');
+      const sub = ordAdds(r.k).map(a => '<div class="r sub' + (ok ? ' ok' : '') + sl + dp + '><i class="ck"></i><div class="rr"><span>+ ' + htm(a.o) + '</span><b>' + htm(a.d) + '</b></div></div>').join('');
       const shL = b === 'f' ? ordSharedL(r) : null;   // 1.31.79: общая фурнитура - строки по проектам и сумма
-      const sh = shL ? shL.map(x => '<div class="r sub sh' + (x.sum ? ' sm' : '') + (ok || x.ok ? ' ok' : '') + '"><i class="ck"></i><div class="rr"><span>' + htm(x.o) + '</span><b>' + htm(x.d) + '</b></div></div>').join('') : '';
-      return '<div class="r' + (ok ? ' ok' : '') + '" data-k="' + htm(r.k) + '"><i class="ck"></i><div class="rr"><span>' + htm(r.n) + '</span><b>' + htm(r.d) + '</b>' + cb + fx + mv + '</div></div>' + sub + sh;
+      const sh = shL ? shL.map(x => '<div class="r sub sh' + (x.sum ? ' sm' : '') + (ok || x.ok ? ' ok' : '') + sl + dp + '><i class="ck"></i><div class="rr"><span>' + htm(x.o) + '</span><b>' + htm(x.d) + '</b></div></div>').join('') : '';
+      return '<div class="r' + (ok ? ' ok' : '') + sl + '" data-k="' + htm(r.k) + '"><i class="ck"></i><div class="rr"><span>' + htm(r.n) + '</span><b>' + htm(r.d) + '</b>' + cb + fx + mv + '</div></div>' + sub + sh;
     }).join('');
   });
   w.innerHTML = h ? '<div class="rl">' + h + '</div>' : '<div class="re">' + htm(RPU.empty) + '</div>';
@@ -5417,7 +5434,8 @@ function rpOpen() {
   // 1.9.2: сразу список (таблицы нет): разделы, как в окне List отчёта, — отмеченные строки, имя — слева, данные — справа
   ORDS.M = rpListModel();   // 1.31.66: строки - rpRender (квадратики «заказано», подстроки, «Найти в текущих проектах»)
   ordpEl.classList.remove('on');
-  rpEl.querySelector('.rb button[data-w]').textContent = RU ? 'Копировать' : 'Copy';
+  RPSEL.clear(); clearTimeout(rpSelT); rpSelT = 0; rpSelLast = null;   // 1.31.80: открыл заново - выбора нет
+  rpSelUi();
   rpFsSet(rpFs);
   pnOpen(rpEl);
   rpBtn.classList.add('on');
@@ -5431,9 +5449,9 @@ async function rpCopy(what) {
   const title = (K.report && K.report.model) || document.title;
   let txt = '';
   if (what === 'table') txt = RPX ? [title].concat(RPX.rows.map(r => r.map(c => String(c).replace(/[\t\r\n]+/g, ' ')).join('\t'))).join('\n') : '';
-  else { const ls = rpLines(); txt = ls.length ? (title ? title + '\n\n' : '') + ls.join('\n') : ''; }
+  else { const ls = rpLines(RPSEL.size ? RPSEL : null); txt = ls.length ? (title ? title + '\n\n' : '') + ls.join('\n') : ''; }   // 1.31.80: выбранные
   if (!txt) { pnToast(rpEl, RPU.none); return; }
-  pnToast(rpEl, (await clipPut(txt)) ? RPU.ok : RPU.no);
+  pnToast(rpEl, (await clipPut(txt)) ? RPU.ok + (what !== 'table' && RPSEL.size ? ' (' + RPSEL.size + ')' : '') : RPU.no);
 }
 rpBtn.addEventListener('click', () => { if (pnIsOn(rpEl)) rpClose(); else rpOpen(); });
 // 1.31.72 (его 08.12 00:02): связки - узлы (не детали), в которых 2 детали и больше; номера - деталей внутри (и вложенных связок),
@@ -5481,6 +5499,29 @@ bdBtn.addEventListener('click', () => { if (pnIsOn(bdEl)) bdClose(); else bdOpen
 bdEl.querySelector('.px').addEventListener('click', () => bdClose());
 pnTouch(bdEl, { sc: () => bdEl.querySelector('.rw'), close: () => bdClose() });
 rpEl.querySelectorAll('.rb button[data-w]').forEach(b => b.addEventListener('click', () => rpCopy(b.getAttribute('data-w'))));
+// 1.31.80 (его 08.12 13:03 «чтобы в мини-модели в списке можно было выбирать определенные позиции и копировать именно их»): тап по строке
+// (не по квадратику и кнопкам) - выбрана / снята, подстрока - за свою строку; выбор - через 0,33 с: второй тап рядом за это время -
+// двойной (увеличение списка), выбор не меняется. Есть выбранные - «Копировать (N)» и «×» (снять все)
+function rpSelUi() {
+  const n = RPSEL.size, b = rpEl.querySelector('.rb button[data-w]'), x = rpEl.querySelector('.rb button.sx');
+  if (b) b.textContent = (RU ? 'Копировать' : 'Copy') + (n ? ' (' + n + ')' : '');
+  if (x) { x.style.display = n ? '' : 'none'; x.title = RU ? 'Снять выбор' : 'Clear selection'; }
+}
+rpEl.querySelector('.rw').addEventListener('click', e => {
+  const t9 = e.target;
+  if (!t9 || !t9.closest || t9.closest('button, .ck')) return;
+  const r9 = t9.closest('.rl .r'), k = r9 && (r9.getAttribute('data-k') || r9.getAttribute('data-p'));
+  if (!k) return;
+  const now = performance.now();
+  if (rpSelLast && now - rpSelLast.t < 330 && Math.hypot(e.clientX - rpSelLast.x, e.clientY - rpSelLast.y) < 30) {   // двойной тап - увеличение
+    clearTimeout(rpSelT); rpSelT = 0; rpSelLast = null;
+    return;
+  }
+  rpSelLast = { t: now, x: e.clientX, y: e.clientY };
+  clearTimeout(rpSelT);
+  rpSelT = setTimeout(() => { rpSelT = 0; if (RPSEL.has(k)) RPSEL.delete(k); else RPSEL.add(k); rpRender(); rpSelUi(); }, 330);
+});
+rpEl.querySelector('.rb button.sx').addEventListener('click', () => { RPSEL.clear(); clearTimeout(rpSelT); rpSelT = 0; rpRender(); rpSelUi(); });
 // 1.31.46 (его 06.12 01:28 «На плашке Список сд слева от кнопки копировать плюс и минус для увеличения стиля текста. При этом он должен
 // переноситься и вмещаться в плашку»): «+» / «−» - шрифт списка крупнее / мельче (ступени ×0,8…×2,4, помнится на телефоне); строки
 // переносятся по ширине плашки (вбок не листается); увеличение щипком (как фото) при этом - обратно в 1
@@ -6437,7 +6478,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.79', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.80', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
