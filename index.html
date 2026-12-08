@@ -740,7 +740,7 @@ html, body { color: var(--nf); }
 #rfb .rfs .rt { opacity: .32; }
 #rfb .rfs .ro { transform-box: view-box; transform-origin: 12px 12px; animation: rfOrb 1.15s linear infinite; }
 #rfb .rfs .rl { transform-box: view-box; transform-origin: 12px 5.8px; animation: rfOrb 1.15s linear infinite reverse; }
-#rfb svg.rfk path { vector-effect: none; stroke-width: 3.1px; stroke: #2fbe58; stroke-dasharray: 17; stroke-dashoffset: 17;
+#rfb svg.rfk path { vector-effect: none; stroke-width: 3.4px; stroke: var(--na, #6c98a3); stroke-dasharray: 20; stroke-dashoffset: 20;   /* 1.31.86: акцент, крупнее */
   animation: rfDraw .4s cubic-bezier(.3,.7,.4,1) .05s forwards, rfOut .35s ease-in 1.2s forwards; }
 @keyframes rfOrb { to { transform: rotate(360deg); } }
 @keyframes rfDraw { to { stroke-dashoffset: 0; } }
@@ -1025,7 +1025,7 @@ body.ordmod #ord button { pointer-events: auto; }
   stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 12.2a7.6 7.6 0 1 1-2.25-5.6l2.25 2.2"/><path d="M19.6 4.3v4.5h-4.5"/></svg><svg class="rfs" viewBox="0 0 24 24"
   fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle class="rt" cx="12" cy="12" r="6.2"/><g class="ro"><g class="rl"><circle
   cx="12" cy="5.8" r="3.4"/><path d="M14.4 8.2L16.9 10.7"/></g></g></svg><svg class="rfk" viewBox="0 0 24 24" fill="none" stroke-linecap="round"
-  stroke-linejoin="round"><path d="M6.4 12.6L10.3 16.4L17.8 8.5"/></svg></button>
+  stroke-linejoin="round"><path d="M5.4 12.6L10 17.1L18.8 7.8"/></svg></button>
 <div id="ordq"><button id="ordqa" type="button"></button><button id="ordqm" type="button"></button></div>
 <div id="ordxq"><button id="ordxm" type="button"></button><button id="ordxc" type="button"></button></div>
 <button id="ordb" class="fb" type="button" aria-label="Assembly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -1083,6 +1083,8 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.86 (08.12): его 17:12 «А давай поменяем зеленую галочку на наш акцентный цвет и чуть-чуть больше ее сделай»: галочка
+// Refresh (свежего нет) - цветом акцента (--na, как у шара и выбранных кнопок; меняется с акцентом палитры), на 18 % крупнее, линия 3,4.
 // KTNium Viewer 1.31.85 (08.12): 1) его 16:14 «…когда мы открываем ссылку любую, и вообще, когда в браузере переходим снова на страницу
 // во вкладку с мини-моделью, в этой кнопке, которая Refresh, пускай там будет что-то по кругу… динамический значок, чтобы было видно,
 // что идет поиск обновления. И когда поиск заканчивается, и если нету новой версии, появляется… толстая зеленая галочка. И потом она
@@ -6992,7 +6994,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.85', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.86', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
