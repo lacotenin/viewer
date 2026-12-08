@@ -1032,6 +1032,11 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.78 (08.12): ВИД ПЕТЛИ ФАСАДА - КАК В ОТЧЁТЕ. Его 10:04 «Ты говоришь, петли все накладные… Если ты зайдешь в отчет
+// квартала, ты увидишь, что там написано совершенно другое. И визуально… там не все накладные»: вид петли брался из имени чашки в фасаде -
+// у всех 18 чашек КАМ. ХРАН. «(с) HTH SNS 110°+ OL», а отчёт считает вид по ответной планке (Drill ставит его по месту): ПНК 12, НК 6.
+// Теперь вид и имя петли фасада - из extras 'hgk' (Phone 1.19.3, имена, как в отчёте: «SNS 110°+ ПНК»); нет 'hgk' (выгружено раньше) -
+// по имени чашки, как было. КАМ. ХРАН.: 5, 6, 8, 9, 11, 12 - ПНК, 1, 7, 10 - НК.
 // KTNium Viewer 1.31.77 (08.12): НА ФАСАДЕ - НК; ФАСАД У КАМЕРЫ - КАК ВИСИТ. Его 01:45 «Не надо писать накладные. Пиши НК»: наложение на
 // фасаде и сверху - кратко, как у него: НК, ПНК, ВК («HTH SNS 110°+ OL · НК»; было «· накладные»). Его 01:45 «И пч фасады горизонтальные?»:
 // у камеры любая деталь - длинной стороной вверх по экрану (1.31.12); фасады КАМ. ХРАН. шире высоты - лежали на боку, чашки внизу.
@@ -6396,7 +6401,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.77', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.78', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
@@ -12135,9 +12140,12 @@ function ordPhysOrder(L, a9, D) {
 }
 // 1.31.76 (его 01:29 «Прямо на фасаде пиши название петель и тип наложения»): надпись фасада - петли (как в присадке, без «(с)») и
 // наложение; не фасад - ''
+function ordHgk(o) { return o && o.userData && Array.isArray(o.userData.hgk) ? o.userData.hgk.map(v => String(v || '').trim()).filter(Boolean) : []; }   // 1.31.78
 function ordHingeTxt(o) {
   const H = ordHinge(o);
   if (!H) return '';
+  const hg = ordHgk(o);
+  if (hg.length) return hg.join(', ');   // 1.31.78: имя петли, как в отчёте - вид в нём («SNS 110°+ ПНК»)
   let nm = '';
   for (const h of (o.userData && Array.isArray(o.userData.hk) ? o.userData.hk : [])) {
     const n = String((Array.isArray(h) ? h[0] : h) || '');
@@ -12150,10 +12158,12 @@ function ordHingeTxt(o) {
 // 1.31.68 (его 21:32): фасад - по чашкам петель в присадке: НК (накладные), ПНК (полунакладные), ВК (вкладные), остальные (155° и
 // прочие); ответ - {k, r (очередь), cap (подпись сверху)}; не фасад - null
 function ordHinge(o) {
-  const hk = o && o.userData && Array.isArray(o.userData.hk) ? o.userData.hk : [];
+  // 1.31.78 (его 10:04): вид петли - как в отчёте: 'hgk' (Phone 1.19.3) - имена петель фасада по ответной планке («SNS 110°+ ПНК»);
+  // нет - по имени чашки (выгрузка до 1.19.3)
+  const hg = ordHgk(o), hk = hg.length ? hg : (o && o.userData && Array.isArray(o.userData.hk) ? o.userData.hk : []);
   for (const h of hk) {
     const nm = String((Array.isArray(h) ? h[0] : h) || '');
-    if (!/CLIP|HTH\s*SNS|петл|hinge/i.test(nm) || /\bplate\b/i.test(nm)) continue;
+    if (!hg.length && (!/CLIP|HTH\s*SNS|петл|hinge/i.test(nm) || /\bplate\b/i.test(nm))) continue;
     const am = /(\d{2,3})\s*°/.exec(nm), a = am ? +am[1] : 0;
     let k = 'other';
     if (a < 150) {
