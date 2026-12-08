@@ -608,6 +608,7 @@ html, body { color: var(--nf); }
 #rp .rl .r.sub { padding-top: 4px; border-bottom-style: dashed; }
 #rp .rl .r.sub .ck { visibility: hidden; }
 #rp .rl .r.sub .rr span { color: var(--nm, #a4a09d); }
+#rp .rl .r.sub.sm .rr span, #rp .rl .r.sub.sm .rr b { color: inherit; font-weight: 700; }   /* 1.31.79: сумма общей фурнитуры */
 #rp .op { position: absolute; inset: 0; z-index: 3; display: none; align-items: center; justify-content: center; padding: 18px;
   background: rgba(0,0,0,.45); }
 #rp .op.on { display: flex; }
@@ -1032,6 +1033,10 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.79 (08.12): ОБЩАЯ ФУРНИТУРА. Его 01:49 «Общая фурнитура показа двумя строками а ниже сумма», 01:53 «1. Все с
+// одинаковой фурнитурой» (Код.gs с a=ord/ordrep развёрнут 08.12 10:24): строка комплектующих, что есть и в других текущих проектах (та же
+// строка - тот же ключ: раздел + имя), - под ней строки по проектам (этот, потом остальные, «заказано» там - серым) и ниже «Сумма» (единицы
+// у всех одни; разные - без суммы). Перенесённые сюда («+ проект») в сумму входят, второй раз не пишутся. «Копировать» - так же.
 // KTNium Viewer 1.31.78 (08.12): ВИД ПЕТЛИ ФАСАДА - КАК В ОТЧЁТЕ. Его 10:04 «Ты говоришь, петли все накладные… Если ты зайдешь в отчет
 // квартала, ты увидишь, что там написано совершенно другое. И визуально… там не все накладные»: вид петли брался из имени чашки в фасаде -
 // у всех 18 чашек КАМ. ХРАН. «(с) HTH SNS 110°+ OL», а отчёт считает вид по ответной планке (Drill ставит его по месту): ПНК 12, НК 6.
@@ -5225,6 +5230,7 @@ function rpLines() {
     ordKeyed(M[b].filter(r => r.on && (r.n || r.d)), b).forEach(r => {
       ls.push('- ' + rpJoin(b, r.n, r.d));
       ordAdds(r.k).forEach(a => ls.push('  + ' + rpJoin(b, a.o, a.d)));   // 1.31.66: подстроки из текущих проектов
+      (b === 'f' ? ordSharedL(r) || [] : []).forEach(x => ls.push('  ' + (x.sum ? '= ' : '') + rpJoin(b, x.o, x.d)));   // 1.31.79: общая фурнитура
     });
     if (ls.length && out.length) out.push('');
     out = out.concat(ls);
@@ -5311,6 +5317,34 @@ function ordFinds(k) {   // где ещё есть эта строка без г
   });
   return out;
 }
+// 1.31.79 (его 01:49 «Общая фурнитура показа двумя строками а ниже сумма», 01:53 «Все с одинаковой фурнитурой»): строка комплектующих r
+// есть и в других текущих проектах - [{o: проект, d: количество, ok: заказано там}…, {o: «Сумма», d, sum: 1}]: этот проект, остальные,
+// сумма (с перенесёнными сюда; единицы у всех одни - иначе без суммы). Нет в других - null
+const ORD_SUM = RU ? 'Сумма' : 'Total';
+function ordQty(d) {   // «12 шт.» -> {v: 12, u: 'шт'}; число без единицы - u ''; в единице цифры (хлыст «2000 - 12 шт.») - null
+  const m = /^\s*(\d[\d\s\u00a0]*(?:[.,]\d+)?)\s*(\D*?)\s*$/.exec(String(d || ''));
+  return m ? { v: parseFloat(m[1].replace(/[\s\u00a0]/g, '').replace(',', '.')), u: m[2].toLowerCase().replace(/\.$/, '').trim() } : null;
+}
+function ordSharedL(r) {
+  if (!ORDS.on || !r || r.b !== 'f') return null;
+  const ad = ordAdds(r.k), mine = ad.map(a => a.o), oth = [];
+  ORDS.cur.forEach(c => {
+    if (c.nm === ORDS.me || mine.includes(c.nm)) return;
+    const R = ORDS.rows[c.nm], x = R && R.rows.find(y => y.k === r.k);
+    if (!x) return;
+    const it = c.st && c.st.it && c.st.it[r.k];
+    oth.push({ o: c.nm, d: x.d, ok: !!(it && it.ok) });
+  });
+  if (!oth.length) return null;
+  const L = [{ o: ORDS.me || NAME0 || '', d: r.d }].concat(oth);
+  const q = [r.d].concat(ad.map(a => a.d), oth.map(x => x.d)).map(ordQty);
+  if (q.every(z => z && !isNaN(z.v) && z.u === q[0].u)) {
+    const sm = q.reduce((a, z) => a + z.v, 0), t = Math.abs(sm - Math.round(sm)) < 1e-9 ? String(Math.round(sm)) : sm.toFixed(1).replace('.', ',');
+    const u0 = (/^\s*\d[\d\s\u00a0]*(?:[.,]\d+)?\s*(\D*?)\s*$/.exec(String(r.d)) || ['', ''])[1].trim();
+    L.push({ o: ORD_SUM, d: t + (u0 ? ' ' + u0 : ''), sum: 1 });
+  }
+  return L;
+}
 async function ordToggle(k) {
   const was = ordIt(k), on = !(was && was.ok);
   if (on) ORDS.st.it[k] = { ok: 1 }; else delete ORDS.st.it[k];
@@ -5362,7 +5396,9 @@ function rpRender() {   // строки списка: квадратик, имя
       const mv = ok && it.to ? '<em class="mv">' + htm(ORDU.mv + ' ' + it.to) + '</em>' : '';
       const fx = !ok && ordFinds(r.k).length ? '<button class="fx" type="button">' + htm(ORDU.fx) + '</button>' : '';
       const sub = ordAdds(r.k).map(a => '<div class="r sub' + (ok ? ' ok' : '') + '"><i class="ck"></i><div class="rr"><span>+ ' + htm(a.o) + '</span><b>' + htm(a.d) + '</b></div></div>').join('');
-      return '<div class="r' + (ok ? ' ok' : '') + '" data-k="' + htm(r.k) + '"><i class="ck"></i><div class="rr"><span>' + htm(r.n) + '</span><b>' + htm(r.d) + '</b>' + cb + fx + mv + '</div></div>' + sub;
+      const shL = b === 'f' ? ordSharedL(r) : null;   // 1.31.79: общая фурнитура - строки по проектам и сумма
+      const sh = shL ? shL.map(x => '<div class="r sub sh' + (x.sum ? ' sm' : '') + (ok || x.ok ? ' ok' : '') + '"><i class="ck"></i><div class="rr"><span>' + htm(x.o) + '</span><b>' + htm(x.d) + '</b></div></div>').join('') : '';
+      return '<div class="r' + (ok ? ' ok' : '') + '" data-k="' + htm(r.k) + '"><i class="ck"></i><div class="rr"><span>' + htm(r.n) + '</span><b>' + htm(r.d) + '</b>' + cb + fx + mv + '</div></div>' + sub + sh;
     }).join('');
   });
   w.innerHTML = h ? '<div class="rl">' + h + '</div>' : '<div class="re">' + htm(RPU.empty) + '</div>';
@@ -6401,7 +6437,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.78', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.79', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {
