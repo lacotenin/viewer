@@ -1,10 +1,10 @@
 [
  {
-  "v": "1.31.92",
+  "v": "1.31.93",
   "d": "09.12.26",
-  "h": "00:30",
-  "ru": "Плашка логотипа при загрузке: тёмный фон шире на 15%, отступ равный со всех сторон",
-  "en": "Loading logo plate: dark background 15% wider, equal margin on all sides"
+  "h": "00:35",
+  "ru": "Плашка логотипа при загрузке: тёмный фон шире на 10%, отступ равный со всех сторон",
+  "en": "Loading logo plate: dark background 10% wider, equal margin on all sides"
  },
  {
   "v": "1.31.91",
