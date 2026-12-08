@@ -282,6 +282,13 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
   background: var(--nh, #333333); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }   /* 1.31.76 (его 01:39 «Не надо капсулы в составе делать белыми. Слепит.»): в цвет кнопок темы, не белые */
 #bd .br { border-bottom-color: rgba(255,255,255,.07); }
 #bd .re { padding: 18px 14px; color: var(--nm, #a4a09d); }
+/* 1.31.87 (его 17:25): удержание Refresh - что изменилось: «Интерфейс: …», «Проект: …» */
+#chg .rw { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: 0 6px 10px; }
+#chg .ch { padding: 14px 10px 6px; font-size: 13px; color: var(--nm, #a4a09d); }
+#chg .ch.up { color: var(--na, #6c98a3); font-weight: 600; font-size: 14px; }
+#chg .cr { padding: 9px 10px; font-size: 15px; line-height: 1.38; border-bottom: 1px solid rgba(255,255,255,.07); }
+#chg .cr b { font-weight: 600; }
+#chg .cr s { text-decoration: none; color: var(--nm, #a4a09d); font-size: 13px; white-space: nowrap; margin-left: 6px; }
 #rp table { border-collapse: separate; border-spacing: 0; font-size: 13px; line-height: 1.25; font-variant-numeric: tabular-nums; }
 #rp th, #rp td { padding: 6px 8px; border-bottom: 1px solid rgba(0,0,0,.08); white-space: nowrap; text-align: right; background: rgba(255,255,255,.97); }
 #rp thead th { position: sticky; top: 0; z-index: 2; font-weight: 600; background: rgba(244,244,246,.98); }
@@ -1009,6 +1016,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="fc" class="gl"></div>
 <div id="sh"></div>
 <div id="bd" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
+<div id="chg" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
 <div id="rp" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="pl9" type="button" aria-label="PIN"><svg viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></button><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div><div class="rb"><button type="button" class="fz" data-z="1" aria-label="A+"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button><button type="button" class="fz" data-z="-1" aria-label="A-"><svg viewBox="0 0 24 24"><path d="M5.5 12h13"/></svg></button><button type="button" class="sx" aria-label="Clear selection" style="display:none"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button><button type="button" data-w="list"></button></div><div class="pk"></div></div>
 <div id="ct" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="cc" type="button"></button><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="cw"><canvas></canvas></div><div class="pk"></div></div>
 <div id="ns" class="pn"><div class="ph"><i class="gr"></i><i class="tx"></i><b></b><span></span><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="dt"></div><div class="nv"><div class="nr"></div></div></div>
@@ -1083,6 +1091,13 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.87 (08.12): его 17:25 «…когда мы зажимаем эту кнопку, пускай там будет список, что изменилось в этой версии… Хотя
+// нет, пускай реагирует [и на интерфейс], и пускай там будет в списке написано, что изменилось. Допустим, если это интерфейс, там будет
+// писаться интерфейс, двоеточие, изменилось это. Если проект, написано проект, двоеточие, изменилось это»: УДЕРЖАНИЕ REFRESH - ЧТО
+// ИЗМЕНИЛОСЬ (плашка #chg). Красный - как был: и от новой модели, и от новой программы. Удержание 0,5 с - плашка: есть новее - «Есть
+// новее — нажми Refresh»: «Интерфейс: …» (записи новых версий программы с сайта, viewer/news.json) и «Проект: …» (подписи новых версий
+// модели из окна «Поделиться», номер и время); ниже - «В этой версии»: интерфейс (запись этой программы) и проект (подпись этой версии).
+// Тап - обновить, как был.
 // KTNium Viewer 1.31.86 (08.12): его 17:12 «А давай поменяем зеленую галочку на наш акцентный цвет и чуть-чуть больше ее сделай»: галочка
 // Refresh (свежего нет) - цветом акцента (--na, как у шара и выбранных кнопок; меняется с акцентом палитры), на 18 % крупнее, линия 3,4.
 // KTNium Viewer 1.31.85 (08.12): 1) его 16:14 «…когда мы открываем ссылку любую, и вообще, когда в браузере переходим снова на страницу
@@ -3080,6 +3095,7 @@ const zwBtn = $('zwb'), zrEl = $('zr'), rpBtn = $('rpb'), nsBtn = $('nsb'), pwBt
 const rfBtn = $('rfb');   // 1.31.7: Refresh - как «Перезагрузить» в браузере
 const PW_BTN = false;   // 1.31.7: кнопка и список номеров справа не показываются (его 14:06 «Она нам уже не нужна»)
 rfBtn.addEventListener('click', () => {
+  if (RFL.long) { RFL.long = false; return; }   // 1.31.87: было удержание - плашка «что изменилось», не обновление
   rfBtn.classList.add('on');
   setTimeout(() => {   // 1.31.60: новая программа - страница заново мимо кэша (свой адрес с отметкой времени)
     if (RF.app && !GS) { try { const u = new URL(location.href); u.searchParams.set('t', String(Date.now())); location.replace(u.toString()); return; } catch (e) { /* как было */ } }
@@ -5840,6 +5856,7 @@ function rpOpen() {
   if (!K || !K.report) return;
   if (typeof nsClose === 'function') nsClose(true);
   if (typeof bdClose === 'function') bdClose(true);   // 1.31.72
+  if (typeof chgClose === 'function') chgClose(true);   // 1.31.87
   RST = rpLoadST(K.report.edits);
   RPX = rpExport();
   rpEl.querySelector('.ph b').textContent = RPU.title + (K.report.model ? ' · ' + K.report.model : '');
@@ -5898,6 +5915,7 @@ function bdList() {
 function bdOpen() {
   rpClose(true);
   if (typeof nsClose === 'function') nsClose(true);
+  if (typeof chgClose === 'function') chgClose(true);   // 1.31.87
   const L = bdList(), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   bdEl.querySelector('.ph b').textContent = (RU ? 'Связки' : 'Bundles') + ' · ' + L.length;
   bdEl.querySelector('.rw').innerHTML = L.length ? L.map(r => '<div class="br" style="padding-left:' + (10 + r.dep * 16) + 'px"><b>' + esc(r.nm) + ':</b>' + r.nums.map(n => '<i>' + esc(n) + '</i>').join('') + '</div>').join('')
@@ -6798,6 +6816,7 @@ function nsOpen() {
   if (!K || !K.nest) return;
   rpClose(true);
   if (typeof bdClose === 'function') bdClose(true);   // 1.31.72
+  if (typeof chgClose === 'function') chgClose(true);   // 1.31.87
   NS.cols = [];
   (K.nest.cols || []).forEach(c => NS.cols.push({ c, add: null }));
   (K.nest.addons || []).forEach(b => (b.cols || []).forEach(c => NS.cols.push({ c, add: b.k })));
@@ -6994,7 +7013,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.86', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.87', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -7030,6 +7049,84 @@ function rfAnimOff(ok) {
     }
   }, Math.max(0, 900 - (Date.now() - RFA.t0)));
 }
+// 1.31.87 (его 08.12 17:25 «…когда мы зажимаем эту кнопку, пускай там будет список, что изменилось в этой версии… если это интерфейс,
+// там будет писаться интерфейс, двоеточие, изменилось это. Если проект, написано проект, двоеточие, изменилось это»): удержание
+// Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
+// [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
+// (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
+const VIEWER_NOTE = { ru: 'Удержание Refresh — список, что изменилось: интерфейс и проект', en: 'Hold Refresh — list of what changed: interface and project' };
+const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
+const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
+const chgEl = $('chg');
+async function rfNews() {
+  if (RFL.news && Date.now() - RFL.nt < 60000) return RFL.news;
+  try {
+    const r = await fetch(VIEWER_NEWS_URL + '?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' });
+    if (r.ok) { const j = await r.json(); if (Array.isArray(j)) { RFL.news = j.filter(e => e && e.v); RFL.nt = Date.now(); } }
+  } catch (e) { /* нет сети - только эта программа */ }
+  return RFL.news;
+}
+function rfWhen(t) {   // время выгрузки версии: «08.12 16:00»
+  t = +t || 0;
+  if (!t) return '';
+  if (t < 1e11) t *= 1000;
+  const d = new Date(t), p = n => String(n).padStart(2, '0');
+  return p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+const rfWhenE = e => (e && e.d ? String(e.d).slice(0, 5) + (e.h ? ' ' + e.h : '') : rfWhen(e && e.t));   // дата и время версии - как в списке версий (d, h)
+function rfProj() {   // проект: версии новее этой (свежие первыми) и эта
+  const l = (RF.vl && RF.vl.length ? RF.vl : null) || VERS || ((K && K.versions) || []).filter(e => e && e.m);
+  const cur = (K && K.cur) || cfg.id;
+  const my = l.find(e => e && e.m === cur) || ((K && K.versions) || []).find(e => e && e.m === cur) || null;
+  const t0 = my ? +my.t || 0 : 0;
+  const cap = e => { const i = l.indexOf(e); return (String((e && e.n) || '').trim() || verName()) + (i >= 0 ? ' (' + (l.length - i) + ')' : ''); };
+  return { newer: RF.mod && t0 ? l.filter(e => e && (+e.t || 0) > t0 + 1) : [], my, cap };
+}
+function chgRender(nw) {
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const IF = RU ? 'Интерфейс' : 'Interface', PR = RU ? 'Проект' : 'Project';
+  const line = (k, t, s) => '<div class="cr"><b>' + k + ':</b> ' + esc(t) + (s ? '<s>' + esc(s) + '</s>' : '') + '</div>';
+  const P = rfProj(), up = [];
+  if (RF.app) {
+    const ne = (nw || []).filter(e => rfVerGt(e.v, VIEWER_V));
+    if (ne.length) ne.forEach(e => up.push(line(IF, (RU ? e.ru : e.en) || e.ru || e.en || '', e.v)));
+    else up.push(line(IF, nw === undefined ? (RU ? 'загружаю…' : 'loading…') : (RU ? 'новая версия программы' : 'new program version'), ''));
+  }
+  if (RF.mod) {
+    if (P.newer.length) P.newer.forEach(e => up.push(line(PR, P.cap(e), rfWhenE(e))));
+    else up.push(line(PR, RU ? 'выложена новая версия' : 'a new version is out', ''));
+  }
+  const cur = [line(IF, RU ? VIEWER_NOTE.ru : VIEWER_NOTE.en, VIEWER_V)];
+  if (P.my) cur.push(line(PR, P.cap(P.my), rfWhenE(P.my)));
+  let h = '';
+  if (up.length) h += '<div class="ch up">' + (RU ? 'Есть новее — нажми Refresh' : 'Newer available — tap Refresh') + '</div>' + up.join('');
+  h += '<div class="ch">' + (RU ? 'В этой версии' : 'In this version') + '</div>' + cur.join('');
+  chgEl.querySelector('.rw').innerHTML = h;
+}
+async function chgOpen() {
+  rpClose(true);
+  if (typeof nsClose === 'function') nsClose(true);
+  if (typeof bdClose === 'function') bdClose(true);
+  chgEl.querySelector('.ph b').textContent = RU ? 'Что изменилось' : 'What changed';
+  chgRender(RF.app ? (RFL.news || undefined) : null);
+  pnOpen(chgEl);
+  chgEl.querySelector('.rw').scrollTop = 0;
+  if (RF.app) { const nw = await rfNews(); if (pnIsOn(chgEl)) chgRender(nw || null); }
+}
+function chgClose(now) { pnClose(chgEl, now); }
+chgEl.querySelector('.px').addEventListener('click', () => chgClose());
+pnTouch(chgEl, { sc: () => chgEl.querySelector('.rw'), close: () => chgClose() });
+rfBtn.addEventListener('pointerdown', e => {
+  RFL.long = false; RFL.x = e.clientX; RFL.y = e.clientY;
+  clearTimeout(RFL.t);
+  RFL.t = setTimeout(() => { RFL.t = 0; RFL.long = true; chgOpen(); }, 500);
+});
+const rflEnd = () => { clearTimeout(RFL.t); RFL.t = 0; };
+rfBtn.addEventListener('pointerup', rflEnd);
+rfBtn.addEventListener('pointercancel', rflEnd);
+rfBtn.addEventListener('pointermove', e => { if (RFL.t && Math.hypot(e.clientX - RFL.x, e.clientY - RFL.y) > 12) rflEnd(); });
+rfBtn.addEventListener('contextmenu', e => e.preventDefault());
+window.__chg = () => ({ on: pnIsOn(chgEl), txt: chgEl.querySelector('.rw').innerText, long: RFL.long });   // проба
 function rfNewer(l) {
   if (!K || !K.cur || !Array.isArray(l) || !l.length) return null;
   const my = (K.versions || []).find(e => e && e.m === K.cur), t0 = my ? +my.t || 0 : 0;
@@ -7052,7 +7149,7 @@ async function rfCheck(force, anim) {   // 1.31.85: anim - со значком �
   if (anim) rfAnimOn();
   let ok = true;
   const vi = String((K && K.vi) || '').replace(/[^0-9a-f]/gi, '');
-  try { if (vi) rfSet(rfNewer(await verGet(vi))); } catch (e) { ok = false; /* нет сети - как было */ }
+  try { if (vi) { const l9 = await verGet(vi); if (l9 && l9.length) RF.vl = l9; rfSet(rfNewer(l9)); } } catch (e) { ok = false; /* нет сети - как было */ }   // 1.31.87: RF.vl - свежий список (что новее)
   if (!(await rfApp())) ok = false;   // 1.31.60
   RF.busy = false;
   if (anim) rfAnimOff(ok);
@@ -7079,7 +7176,7 @@ async function verInit() {
       try {
         const l = await verGet(vi);
         if (l && l.length) { VERS = l; verTitle(); if (vlEl.style.display === 'block') vlShow(true); }
-        if (K && K.vi) { RF.t = Date.now(); rfSet(rfNewer(l)); }   // 1.31.34: Refresh - свежая ли ссылка
+        if (K && K.vi) { RF.t = Date.now(); if (l && l.length) RF.vl = l; rfSet(rfNewer(l)); }   // 1.31.34: Refresh - свежая ли ссылка
       } catch (e) { ok = false; /* список - из самой модели */ }
     }
   } finally {

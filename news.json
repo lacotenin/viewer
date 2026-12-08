@@ -1,0 +1,20 @@
+[
+ {
+  "v": "1.31.87",
+  "d": "08.12.26",
+  "ru": "Удержание Refresh — список, что изменилось: интерфейс и проект",
+  "en": "Hold Refresh — list of what changed: interface and project"
+ },
+ {
+  "v": "1.31.86",
+  "d": "08.12.26",
+  "ru": "Галочка Refresh — цветом акцента, крупнее",
+  "en": "Refresh check mark in accent color, larger"
+ },
+ {
+  "v": "1.31.85",
+  "d": "08.12.26",
+  "ru": "Refresh: лупа по кругу, пока ищет обновление, галочка — свежего нет; картинка в движении сглажена",
+  "en": "Refresh: magnifier while checking for updates, check mark when up to date; smoother image in motion"
+ }
+]
