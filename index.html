@@ -1091,6 +1091,10 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.88 (08.12): его 18:39 «Почему вокруг капсулы названия какая-то тень квадратная?»: КАПСУЛА БЕЗ КВАДРАТНОЙ ТЕНИ.
+// Капсула номера и имени - картинка на плоскости в 0,6 мм над пластью (прозрачная, глубину не пишет). Затенение углов (GTAO) рисует
+// свой кадр глубины всей сценой - и эту плоскость тоже, как сплошную пластинку: у её краёв на пласти выходила тень, квадрат вокруг
+// капсулы. Теперь в кадр затенения не идут сетки, которые и в обычном кадре глубину не пишут (капсулы, наклейки, красная пелена).
 // KTNium Viewer 1.31.87 (08.12): его 17:25 «…когда мы зажимаем эту кнопку, пускай там будет список, что изменилось в этой версии… Хотя
 // нет, пускай реагирует [и на интерфейс], и пускай там будет в списке написано, что изменилось. Допустим, если это интерфейс, там будет
 // писаться интерфейс, двоеточие, изменилось это. Если проект, написано проект, двоеточие, изменилось это»: УДЕРЖАНИЕ REFRESH - ЧТО
@@ -2839,11 +2843,12 @@ function setupAO() {
     composer.addPass(SS.on ? new SSPass() : new RenderPass(scene, cam));
     gtao = new GTAOPass(scene, cam, s.x, s.y);
     gtao.normalMaterial.flatShading = true;   // в выгрузке нормалей нет — нормали граней по производным
+    const noZ = m => !!m && (Array.isArray(m) ? m.length > 0 && m.every(noZ) : m.depthWrite === false);   // 1.31.88: глубину не пишет (капсула, наклейка)
     gtao.overrideVisibility = function () {
       const c = this._visibilityCache;
       this.scene.traverse(o => {
         c.set(o, o.visible);
-        if (o.isPoints || o.isLine || o.isLineSegments2 || o.isSprite || (o.isMesh && glass(o.material)) || (o.userData && o.userData.gnd)) o.visible = false;   // 1.31.30: и земля
+        if (o.isPoints || o.isLine || o.isLineSegments2 || o.isSprite || (o.isMesh && (glass(o.material) || noZ(o.material))) || (o.userData && o.userData.gnd)) o.visible = false;   // 1.31.30: и земля; 1.31.88: и капсулы - без квадратной тени
       });
     };
     gtao.updateGtaoMaterial({ radius: 0.3, distanceExponent: 1.2, thickness: 1.0, scale: 1.25, samples: 16 });
@@ -7013,7 +7018,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.87', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.88', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -7054,7 +7059,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'Удержание Refresh — список, что изменилось: интерфейс и проект', en: 'Hold Refresh — list of what changed: interface and project' };
+const VIEWER_NOTE = { ru: 'Капсула номера и имени — без квадратной тени вокруг', en: 'Part number tag — no square shadow around it' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
