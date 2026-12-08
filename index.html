@@ -188,7 +188,6 @@ body.land #sw { margin-right: env(safe-area-inset-right); }   /* 1.9.13: сле�
 body.spson #sps { display: block; }
 #sps .tr { position: absolute; inset: 0; border-radius: 20px; background: var(--lgf); box-shadow: var(--lgs); overflow: hidden; }
 #sps .f { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--na, #6c98a3); opacity: .55; }
-#sps .k { position: absolute; top: 9px; bottom: 9px; width: 1px; margin-left: -.5px; border-radius: .5px; background: rgba(255,255,255,.92); }
 #sps .n { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--nf); font-size: 16px; line-height: 1; pointer-events: none; }
 #sps .h { position: absolute; top: 5px; bottom: 5px; width: 4px; margin-left: -2px; border-radius: 2px; background: #fff;
   box-shadow: 0 0 0 .5px rgba(0,0,0,.2), 0 1px 4px rgba(0,0,0,.3); pointer-events: none; }
@@ -303,7 +302,16 @@ body.spson #scenes { display: none !important; }
 #chg .rw { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: 0 6px 10px; }
 #chg .ch { padding: 14px 10px 6px; font-size: 13px; color: var(--nm, #a4a09d); }
 #chg .ch.up { color: var(--na, #6c98a3); font-weight: 600; font-size: 14px; }
-#chg .cr { padding: 9px 10px; font-size: 15px; line-height: 1.38; border-bottom: 1px solid rgba(255,255,255,.07); }
+#chg .cr { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 10px; font-size: 15px; line-height: 1.3; border-bottom: 1px solid rgba(255,255,255,.07); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#chg .cr:active { background: rgba(127,127,127,.14); }
+#chg .cr.nw b { color: var(--na, #6c98a3); }
+#chgd { position: fixed; inset: 0; z-index: 8; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,.45); }
+#chgd.on { display: flex; }
+#chgd .cd { max-width: 340px; width: 100%; box-sizing: border-box; padding: 18px 18px 16px; border-radius: 20px; color: var(--nf, #f8f2ec);
+  background: var(--nh, #333333); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 18px 44px rgba(0,0,0,.45); }
+#chgd .cd b { display: block; font-weight: 600; font-size: 16px; }
+#chgd .cd s { display: block; text-decoration: none; margin-top: 3px; font-size: 13px; color: var(--nm, #a4a09d); }
+#chgd .cd p { margin: 12px 0 0; font-size: 15px; line-height: 1.42; overflow-wrap: anywhere; }
 #chg .cr b { font-weight: 600; }
 #chg .cr s { text-decoration: none; color: var(--nm, #a4a09d); font-size: 13px; white-space: nowrap; margin-left: 6px; }
 #rp table { border-collapse: separate; border-spacing: 0; font-size: 13px; line-height: 1.25; font-variant-numeric: tabular-nums; }
@@ -1017,7 +1025,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="scenes"></div>
 <div id="asmc"><span></span></div>
 <div id="asm"><button id="asmb" type="button" aria-label="Play"></button><input id="asmr" type="range" min="0" max="1000" value="0" step="1" aria-label="Time"></div>
-<div id="sps" aria-label="Section depth"><div class="tr"><div class="f"></div><div class="ks"></div><div class="n">0%</div><div class="h"></div></div></div>
+<div id="sps" aria-label="Section depth"><div class="tr"><div class="f"></div><div class="n">0%</div><div class="h"></div></div></div>
 <div id="ordc"><span></span></div>
 <div id="ordk"><b></b></div>
 <div id="ordtc"><canvas class="n"></canvas><span class="m"></span></div><div id="ordpp"></div>
@@ -1109,6 +1117,18 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.91 (08.12): 1) его 21:09 «Почему текстура среза просвечивает в 3D срезе, в 3D сечении?»: заливка среза считалась
+// не чаще раза в 110 мс (и реже - по цене счёта), а плоскость шла за бегунком и камерой каждый кадр: между пересчётами детали у
+// плоскости были пустыми коробками - сквозь срез видна изнанка пластей и торцов, а старая заливка и линии висели не там. Теперь у
+// деталей в сечении бегунком ИЗНАНКА РИСУЕТСЯ ЗАЛИВКОЙ СРЕЗА (в шейдере материала, spsFill): срез закрыт в каждом кадре; старые
+// заливка с текстурой и линии снимаются сразу, новые ставятся через 0,14 с после остановки. 2) его 21:10 «убери… рисочки с шкалы в
+// сечении»: деления на бегунке убраны. 3) его 21:11 «Там, где я зажимаю refresh… Не надо писать, что изменилось. Напиши обновление.
+// И дальше не надо писать полностью текстом… Просто пиши интерфейс, либо проект… И когда нажимаем на эту строчку, выходит плашка, и
+// там уже написано, что там изменилось. И на первой плашке ты пишешь проект и такое-то время»: плашка «Обновление» - строки
+// «Интерфейс» / «Проект» и время; нажал строку - карточка с текстом (#chgd); ниже - «Раньше»: прежние версии программы и проекта.
+// 4) его 21:14 «В сечении привязка очень плохо работает в параллельной проекции. Она не цепляется за эти линии… чтобы размерная
+// линия цеплялась только за ребра сечений. За точки и за ребра сечений»: в сечении бегунком и в разрезе плоскостью РУЛЕТКА ЦЕПЛЯЕТСЯ
+// ТОЛЬКО ЗА ЛИНИИ РАЗРЕЗА (snapSec): за их углы и за сами линии; за детали позади - нет.
 // KTNium Viewer 1.31.90 (08.12): 1) его 19:27 «…давай у нас будет кнопка. И когда мы нажимаем эту кнопку, то появляется этот бегунок
 // снизу. И неважно, в каком находимся мы ракурсе, параллельная проекция или перспектива, плоскость сечения ставится параллельно экрану…
 // задевая первую точку изделия… И сделать так, чтобы плоскость сечения на самом сечении не показывалась…» (и 19:17, 19:22): СЕЧЕНИЕ
@@ -4411,6 +4431,58 @@ function spsCorners() {   // углы коробок видимых сеток �
   }
   return new Float32Array(out);
 }
+// 1.31.91: изнанка деталей - заливкой среза (пока сечение бегунком включено): срез закрыт в каждом кадре, без счёта
+const SPSU = { on: { value: 0 }, col: { value: new THREE.Color(0xb9ad94) } }, SPSM = new WeakSet();
+function spsFill() {
+  if (!root) return;
+  if (SPSU.root === root) return;
+  SPSU.root = root;
+  const skip = new Set(), use = new Set(), cov = new Set(), parts = new Map(), a = new V3();
+  for (const c of COV) c.o.traverse(x => cov.add(x));
+  root.updateMatrixWorld(true);
+  root.traverse(o => {
+    if (!o.isMesh || o.isLineSegments2) return;
+    const no = cov.has(o) || glass(o.material) || (o.userData && (o.userData.gnd || o.userData.cap || o.userData.hole || o.userData.hws));
+    if (no) { for (const m of [].concat(o.material)) if (m) skip.add(m); return; }
+    const pk = o.userData.nm === undefined && o.parent ? o.parent : o;
+    if (!parts.has(pk)) parts.set(pk, []);
+    parts.get(pk).push(o);
+  });
+  // только замкнутые детали (каждое ребро - у чётного числа треугольников; сетки детали - вместе): у листа без толщины (стена, пол)
+  // изнанка - это его обратная сторона, её не красить
+  for (const ms of parts.values()) {
+    const V = new Map(), E = new Map();
+    let open = false, nt = 0;
+    for (const o of ms) {
+      const g = o.geometry, P = g && g.attributes && g.attributes.position, I = g && g.index;
+      if (!P) continue;
+      const n = I ? I.count : P.count, id = new Int32Array(P.count).fill(-1), mw = o.matrixWorld;
+      const vid = i => { if (id[i] < 0) { a.fromBufferAttribute(P, i).applyMatrix4(mw); const k = Math.round(a.x * 1e5) + ',' + Math.round(a.y * 1e5) + ',' + Math.round(a.z * 1e5); let v = V.get(k); if (v === undefined) { v = V.size; V.set(k, v); } id[i] = v; } return id[i]; };
+      for (let i = 0; i + 2 < n; i += 3) {
+        const t = [vid(I ? I.getX(i) : i), vid(I ? I.getX(i + 1) : i + 1), vid(I ? I.getX(i + 2) : i + 2)];
+        if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) continue;
+        nt++;
+        for (let j = 0; j < 3; j++) { const p = t[j], q = t[(j + 1) % 3], k = p < q ? p * 4194304 + q : q * 4194304 + p; E.set(k, (E.get(k) || 0) + 1); }
+      }
+    }
+    if (!nt) open = true;
+    else for (const c of E.values()) if (c & 1) { open = true; break; }
+    for (const o of ms) for (const m of [].concat(o.material)) if (m && m.isMeshStandardMaterial) (open ? skip : use).add(m);
+  }
+  for (const m of use) {
+    if (skip.has(m) || SPSM.has(m)) continue;
+    SPSM.add(m);
+    const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+    m.onBeforeCompile = function (sh, r) {
+      if (prev) prev.call(this, sh, r);
+      sh.uniforms.uSpsOn = SPSU.on; sh.uniforms.uSpsCol = SPSU.col;
+      sh.fragmentShader = 'uniform float uSpsOn;\nuniform vec3 uSpsCol;\n' + sh.fragmentShader.replace('#include <tonemapping_fragment>',
+        'if (uSpsOn > 0.5 && !gl_FrontFacing) gl_FragColor.rgb = uSpsCol;\n\t#include <tonemapping_fragment>');
+    };
+    m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : '') + '|sps'; };
+    m.needsUpdate = true;
+  }
+}
 function spsClip() {   // плоскость бегунка - вместо сечения сцены
   if (cutObj) { scene.remove(cutObj); cutObj = null; }
   capDrop(capScene);
@@ -4430,10 +4502,8 @@ function spsOn() {
   spsClip();
   document.body.classList.add('spson');
   spEl.classList.add('on');
-  if (!SPS.el.querySelector('.k')) {
-    const ks = SPS.el.querySelector('.ks');
-    for (let k = 1; k < 10; k++) { const d = document.createElement('div'); d.className = 'k'; d.style.left = 'calc(16px + (100% - 32px) * ' + (k / 10) + ')'; ks.appendChild(d); }
-  }
+  spsFill();
+  SPSU.on.value = 1;
   spsUi();
   dirty = true;
 }
@@ -4443,6 +4513,7 @@ function spsOff() {
   SPS.drag = null;
   if (SPS.T) { clearTimeout(SPS.T); SPS.T = 0; }
   spsCutDrop();
+  SPSU.on.value = 0;
   document.body.classList.remove('spson');
   spEl.classList.remove('on');
   setClip(K && K.scenes ? K.scenes[actIdx] : null);   // сечение сцены - как было
@@ -4483,7 +4554,8 @@ function spsCutDrop() {
 function spsCut(now) {   // заливка и линии разреза по плоскости бегунка
   if (SPS.T) { clearTimeout(SPS.T); SPS.T = 0; }
   if (!now) {
-    SPS.T = setTimeout(() => { SPS.T = 0; spsCut(true); }, Math.max(0, Math.max(110, SPS.cost * 2.5) - (performance.now() - SPS.last)));
+    if (SPS.cap || SPS.lin) { spsCutDrop(); dirty = true; }   // 1.31.91: старые заливка и линии - прочь сразу (срез закрыт изнанкой), новые - когда встал
+    SPS.T = setTimeout(() => { SPS.T = 0; spsCut(true); }, 140);
     return;
   }
   const t0 = performance.now();
@@ -4789,8 +4861,63 @@ function measTap(x, y) {
 }
 const toScr = v => { const q = v.clone().project(cam); return q.z > -1 && q.z < 1 ? [(q.x + 1) / 2 * window.innerWidth, (1 - q.y) / 2 * window.innerHeight] : null; };
 // точка модели под пальцем; рядом (16 точек экрана) угол детали — угол, иначе рядом (12 точек) ребро — точка ребра
+const SNL = new WeakMap();
+function secLinesOn() { return [SPS.on ? SPS.lin : null, SPL.st ? SPL.lin : null].filter(o => o && o.parent && o.visible !== false); }
+function secSnapData(l) {   // отрезки линий разреза (мир) и их углы: точка, где линия кончается, ветвится или поворачивает
+  let D = SNL.get(l);
+  if (D) return D;
+  const st = l.geometry.attributes.instanceStart, en = l.geometry.attributes.instanceEnd, n = st.count, seg = new Float32Array(n * 6), V = new Map(), a = new V3(), b = new V3();
+  l.updateMatrixWorld(true);
+  const put = (p, q) => { const k = Math.round(p.x * 1e5) + ',' + Math.round(p.y * 1e5) + ',' + Math.round(p.z * 1e5); let r = V.get(k); if (!r) { r = { p: p.clone(), d: [] }; V.set(k, r); } r.d.push(q.clone().sub(p).normalize()); };
+  for (let i = 0; i < n; i++) {
+    a.set(st.getX(i), st.getY(i), st.getZ(i)).applyMatrix4(l.matrixWorld);
+    b.set(en.getX(i), en.getY(i), en.getZ(i)).applyMatrix4(l.matrixWorld);
+    seg.set([a.x, a.y, a.z, b.x, b.y, b.z], i * 6);
+    if (a.distanceToSquared(b) > 1e-12) { put(a, b); put(b, a); }
+  }
+  const cor = [];
+  for (const r of V.values()) {
+    const d0 = r.d[0];
+    let fw = 0, bk = 0, off = false;
+    for (const d of r.d) { const c = d.dot(d0); if (c > 0.9995) fw++; else if (c < -0.9995) bk++; else off = true; }
+    if (off || !fw || !bk) cor.push(r.p);
+  }
+  D = { seg, cor };
+  SNL.set(l, D);
+  return D;
+}
+function snapSec(x, y, R1, R2, ls) {   // 1.31.91: в сечении - только углы и линии разреза
+  let best = null, bd = R1, edge = null, be = R2;
+  const A = new V3(), B = new V3();
+  for (const l of ls) {
+    const D = secSnapData(l);
+    for (const p of D.cor) { const sp = toScr(p); if (!sp) continue; const d = Math.hypot(sp[0] - x, sp[1] - y); if (d < bd) { bd = d; best = p.clone(); } }
+    if (best) continue;
+    const S = D.seg;
+    for (let i = 0; i < S.length; i += 6) {
+      A.set(S[i], S[i + 1], S[i + 2]); B.set(S[i + 3], S[i + 4], S[i + 5]);
+      const sa = toScr(A), sb = toScr(B);
+      if (!sa || !sb) continue;
+      const vx = sb[0] - sa[0], vy = sb[1] - sa[1], L2 = vx * vx + vy * vy;
+      if (L2 < 1e-6) continue;
+      const t = Math.max(0, Math.min(1, ((x - sa[0]) * vx + (y - sa[1]) * vy) / L2)), d = Math.hypot(sa[0] + vx * t - x, sa[1] + vy * t - y);
+      if (d < be) { be = d; edge = [A.clone(), B.clone()]; }
+    }
+  }
+  if (best) { best.snap = 'c'; return best; }
+  if (edge) {
+    ray.setFromCamera(ndc(x, y), cam);
+    const P = new V3();
+    ray.ray.distanceSqToSegment(edge[0], edge[1], null, P);
+    P.snap = 'e';
+    return P;
+  }
+  return null;
+}
 function snapPt(x, y, R1, R2) {
   R1 = R1 || 16; R2 = R2 || 12;
+  const ls9 = secLinesOn();
+  if (ls9.length) return snapSec(x, y, R1, R2, ls9);
   const objs = new Set(), o3 = Math.round(R1 * 0.9);
   let hit = null;
   for (const [dx, dy] of [[0, 0], [-o3, 0], [o3, 0], [0, -o3], [0, o3]]) {
@@ -7360,7 +7487,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.90', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.91', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -7401,7 +7528,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'Сечение бегунком: плоскость параллельно экрану, 0–100% по глубине изделия; размер рулетки — как в SketchUp, число тянется', en: 'Section slider: plane parallel to the screen, 0–100% through the model; tape dimension like SketchUp, drag the number' };
+const VIEWER_NOTE = { ru: 'Сечение: срез закрыт и в движении, шкала без делений, рулетка цепляется за линии разреза; удержание Refresh — «Обновление» строками', en: 'Section: cut stays filled while moving, plain slider, tape snaps to cut lines; hold Refresh — “Update” as rows' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
@@ -7427,40 +7554,73 @@ function rfProj() {   // проект: версии новее этой (све�
   const my = l.find(e => e && e.m === cur) || ((K && K.versions) || []).find(e => e && e.m === cur) || null;
   const t0 = my ? +my.t || 0 : 0;
   const cap = e => { const i = l.indexOf(e); return (String((e && e.n) || '').trim() || verName()) + (i >= 0 ? ' (' + (l.length - i) + ')' : ''); };
-  return { newer: RF.mod && t0 ? l.filter(e => e && (+e.t || 0) > t0 + 1) : [], my, cap };
+  return { newer: RF.mod && t0 ? l.filter(e => e && (+e.t || 0) > t0 + 1) : [], my, cap, all: l };
+}
+// 1.31.91 (его 21:11): плашка «Обновление» - строки «Интерфейс» / «Проект» и время; нажал строку - карточка с текстом
+const CHG = { it: [] };
+function chgT(e) {   // время записи, мс: проект - t; программа - d «дд.мм.гг» и h «чч:мм»
+  let t = +(e && e.t) || 0;
+  if (t) return t < 1e11 ? t * 1000 : t;
+  const m = /^(\d\d)\.(\d\d)\.(\d\d)/.exec(String((e && e.d) || '')), h = /^(\d\d):(\d\d)/.exec(String((e && e.h) || ''));
+  return m ? new Date(2000 + +m[3], +m[2] - 1, +m[1], h ? +h[1] : 0, h ? +h[2] : 0).getTime() : 0;
 }
 function chgRender(nw) {
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const IF = RU ? 'Интерфейс' : 'Interface', PR = RU ? 'Проект' : 'Project';
-  const line = (k, t, s) => '<div class="cr"><b>' + k + ':</b> ' + esc(t) + (s ? '<s>' + esc(s) + '</s>' : '') + '</div>';
-  const P = rfProj(), up = [];
+  const P = rfProj(), it = [], NW = (nw || []).filter(e => e && e.v);
+  const fI = (e, g) => ({ g, k: IF, w: rfWhenE(e), t: (RU ? e.ru : e.en) || e.ru || e.en || '', v: e.v, T: chgT(e) });
+  const fP = (e, g) => ({ g, k: PR, w: rfWhenE(e), t: P.cap(e), v: '', T: chgT(e) });
   if (RF.app) {
-    const ne = (nw || []).filter(e => rfVerGt(e.v, VIEWER_V));
-    if (ne.length) ne.forEach(e => up.push(line(IF, (RU ? e.ru : e.en) || e.ru || e.en || '', e.v)));
-    else up.push(line(IF, nw === undefined ? (RU ? 'загружаю…' : 'loading…') : (RU ? 'новая версия программы' : 'new program version'), ''));
+    const ne = NW.filter(e => rfVerGt(e.v, VIEWER_V));
+    if (ne.length) ne.forEach(e => it.push(fI(e, 0)));
+    else it.push({ g: 0, k: IF, w: '', t: nw === undefined ? (RU ? 'загружаю…' : 'loading…') : (RU ? 'новая версия программы' : 'new program version'), v: '', T: 0 });
   }
   if (RF.mod) {
-    if (P.newer.length) P.newer.forEach(e => up.push(line(PR, P.cap(e), rfWhenE(e))));
-    else up.push(line(PR, RU ? 'выложена новая версия' : 'a new version is out', ''));
+    if (P.newer.length) P.newer.forEach(e => it.push(fP(e, 0)));
+    else it.push({ g: 0, k: PR, w: '', t: RU ? 'выложена новая версия' : 'a new version is out', v: '', T: 0 });
   }
-  const cur = [line(IF, RU ? VIEWER_NOTE.ru : VIEWER_NOTE.en, VIEWER_V)];
-  if (P.my) cur.push(line(PR, P.cap(P.my), rfWhenE(P.my)));
-  let h = '';
-  if (up.length) h += '<div class="ch up">' + (RU ? 'Есть новее — нажми Refresh' : 'Newer available — tap Refresh') + '</div>' + up.join('');
-  h += '<div class="ch">' + (RU ? 'В этой версии' : 'In this version') + '</div>' + cur.join('');
+  const me = NW.find(e => e.v === VIEWER_V);
+  it.push({ g: 1, k: IF, w: me ? rfWhenE(me) : '', t: RU ? VIEWER_NOTE.ru : VIEWER_NOTE.en, v: VIEWER_V, T: 0 });
+  if (P.my) it.push(fP(P.my, 1));
+  const old = NW.filter(e => rfVerGt(VIEWER_V, e.v)).map(e => fI(e, 2));
+  if (P.my) { const t0 = +P.my.t || 0; for (const e of P.all) if (e && e !== P.my && (+e.t || 0) < t0 - 1) old.push(fP(e, 2)); }
+  old.sort((x, y) => y.T - x.T);
+  for (const o of old) it.push(o);
+  CHG.it = it;
+  const hd = [RU ? 'Есть новее — нажми Refresh' : 'Newer available — tap Refresh', RU ? 'Сейчас' : 'Now', RU ? 'Раньше' : 'Earlier'];
+  let h = '', g = -1;
+  it.forEach((o, i) => {
+    if (o.g !== g) { g = o.g; h += '<div class="ch' + (g ? '' : ' up') + '">' + hd[g] + '</div>'; }
+    h += '<div class="cr' + (o.g ? '' : ' nw') + '" data-i="' + i + '"><b>' + o.k + '</b><s>' + esc(o.w || o.v) + '</s></div>';
+  });
   chgEl.querySelector('.rw').innerHTML = h;
 }
+const chgdEl = document.createElement('div');
+chgdEl.id = 'chgd';
+chgdEl.innerHTML = '<div class="cd"><b></b><s></s><p></p></div>';
+document.body.appendChild(chgdEl);
+function chgCard(o) {
+  if (!o) { chgdEl.classList.remove('on'); return; }
+  chgdEl.querySelector('b').textContent = o.k;
+  chgdEl.querySelector('s').textContent = [o.w, o.v].filter(Boolean).join(' · ');
+  chgdEl.querySelector('p').textContent = o.t;
+  chgdEl.classList.add('on');
+}
+chgdEl.addEventListener('click', () => chgCard(null));
+chgEl.querySelector('.rw').addEventListener('click', e => { const r = e.target.closest('.cr'); if (r) chgCard(CHG.it[+r.dataset.i]); });
 async function chgOpen() {
   rpClose(true);
   if (typeof nsClose === 'function') nsClose(true);
   if (typeof bdClose === 'function') bdClose(true);
-  chgEl.querySelector('.ph b').textContent = RU ? 'Что изменилось' : 'What changed';
-  chgRender(RF.app ? (RFL.news || undefined) : null);
+  chgCard(null);
+  chgEl.querySelector('.ph b').textContent = RU ? 'Обновление' : 'Update';
+  chgRender(RFL.news || undefined);
   pnOpen(chgEl);
   chgEl.querySelector('.rw').scrollTop = 0;
-  if (RF.app) { const nw = await rfNews(); if (pnIsOn(chgEl)) chgRender(nw || null); }
+  const nw = await rfNews();   // 1.31.91: записи программы - всегда (нужны для «Раньше»)
+  if (pnIsOn(chgEl)) chgRender(nw || null);
 }
-function chgClose(now) { pnClose(chgEl, now); }
+function chgClose(now) { chgCard(null); pnClose(chgEl, now); }
 chgEl.querySelector('.px').addEventListener('click', () => chgClose());
 pnTouch(chgEl, { sc: () => chgEl.querySelector('.rw'), close: () => chgClose() });
 rfBtn.addEventListener('pointerdown', e => {
@@ -7473,7 +7633,7 @@ rfBtn.addEventListener('pointerup', rflEnd);
 rfBtn.addEventListener('pointercancel', rflEnd);
 rfBtn.addEventListener('pointermove', e => { if (RFL.t && Math.hypot(e.clientX - RFL.x, e.clientY - RFL.y) > 12) rflEnd(); });
 rfBtn.addEventListener('contextmenu', e => e.preventDefault());
-window.__chg = () => ({ on: pnIsOn(chgEl), txt: chgEl.querySelector('.rw').innerText, long: RFL.long });   // проба
+window.__chg = () => ({ on: pnIsOn(chgEl), ttl: chgEl.querySelector('.ph b').textContent, txt: chgEl.querySelector('.rw').innerText, long: RFL.long, card: chgdEl.classList.contains('on') ? chgdEl.innerText : null });   // проба
 function rfNewer(l) {
   if (!K || !K.cur || !Array.isArray(l) || !l.length) return null;
   const my = (K.versions || []).find(e => e && e.m === K.cur), t0 = my ? +my.t || 0 : 0;
