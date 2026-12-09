@@ -293,20 +293,25 @@ body.spson #scenes { display: none !important; }
 #ely svg { width: 24px; height: 24px; }
 body.elyon #ely { display: flex; }
 body.ordon #ely, body.elvon #ely, body.elmon #ely { display: none !important; }
-#elv { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 8; display: none; padding: 6px 8px; border-radius: 28px;
-  color: var(--nf, #f8f2ec); background: var(--nh, #333333); box-shadow: 0 14px 36px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08); touch-action: none; }
+/* 1.31.99 (его 15:25-15:26 «Шкала один в один, как шкала при сборке… кружочек и дальше шкала… Шар должен быть на своем месте…
+   не надо никаких 1, 2, 3, 4. Просто палочка и акцентный цвет»): ряд на месте строки этапов сборки - кружок плей / пауза (акцент),
+   за ним капсула-шкала: заливка акцентом и палочка; без рисок, номеров и плашки; крестик - кружком справа */
+#elv { position: fixed; left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom));
+  height: 40px; z-index: 5; display: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 body.elvon #elv { display: block; }
-#elv .cp { display: none; }   /* 1.31.98 (его 15:24 «Убери эту плашку. Не надо никаких подсказок»): только плей, шкала и крестик */
-#elv .cp b { display: block; font-weight: 600; font-size: 15px; }
-#elv .rw { display: flex; align-items: center; gap: 10px; }
-#elv button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; padding: 0; color: #fff; background: var(--na, #6c98a3); cursor: pointer; display: flex; align-items: center; justify-content: center; }
-#elv button.xx { background: rgba(255,255,255,.1); font-size: 17px; }
-#elv button svg { width: 20px; height: 20px; }
-#elv .tr { position: relative; flex: 1; height: 44px; cursor: pointer; }
-#elv .tr u { position: absolute; left: 0; right: 0; top: 17px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.14); overflow: hidden; }
-#elv .tr u i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--na, #6c98a3); }
-#elv .tr s { position: absolute; top: 9px; width: 4px; height: 26px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); left: 0; }
-#elv .tr em { position: absolute; top: 17px; width: 1px; height: 10px; background: rgba(255,255,255,.55); }
+body.elvon .fb, body.elvon #scenes, body.elvon #pw, body.elvon #asm, body.elvon #asmc, body.elvon #vl { display: none !important; }   /* как в сборке: столбики кнопок и сцены не мешают */
+body.elvon #orb { bottom: calc(62px + env(safe-area-inset-bottom)) !important; }   /* шар - над шкалой, как в сборке модуля */
+#elv .cp { display: none; }
+#elv .rw { position: absolute; left: 0; right: 0; top: 0; height: 40px; }
+#elv button { position: absolute; top: 0; width: 40px; height: 40px; border: 0; border-radius: 20px; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+#elv button.pp { left: 0; color: #fff; background: var(--lgo); box-shadow: var(--lgso); }
+#elv button.xx { right: 0; color: var(--nf); background: var(--lgf); box-shadow: var(--lgs); font-size: 16px; }
+#elv button svg { width: 18px; height: 18px; }
+#elv .tr { position: absolute; left: 44px; right: 44px; top: 0; height: 40px; border-radius: 20px; background: var(--lgf); overflow: hidden; cursor: pointer; }
+#elv .tr u { position: absolute; left: 0; top: 0; bottom: 0; right: 0; text-decoration: none; }
+#elv .tr u i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--na, #6c98a3); opacity: .55; }
+#elv .tr s { position: absolute; top: 7px; bottom: 7px; width: 3px; margin-left: -1.500px; border-radius: 1.500px; background: rgba(255,255,255,.95); left: 0; text-decoration: none; }
+#elv .tr em { display: none; }
 /* 1.31.96: электрика в сборке - кружок-молния над строкой этапов и плашка шага внизу */
 #elz { position: fixed; right: calc(10px + env(safe-area-inset-right)); bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 5; width: 40px; height: 40px;
   border-radius: 20px; display: none; align-items: center; justify-content: center; padding: 0; border: 0; color: #ffd400; background: var(--lgf); box-shadow: var(--lgs); cursor: pointer; }
@@ -1175,7 +1180,8 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
-// KTNium Viewer 1.31.98 (09.12): ролик электрики - без подсказок, внизу только плей, шкала и крестик (его 15:24).
+// KTNium Viewer 1.31.99 (09.12): ролик электрики - ряд как шкала сборки: кружок плей / пауза и капсула-шкала с палочкой, шар на месте (его 15:25).
+// 1.31.98 (09.12): ролик электрики - без подсказок, внизу только плей, шкала и крестик (его 15:24).
 // 1.31.97 (09.12): электрика роликом (жёлтая молния над кнопкой сборки): плей / пауза, шкала с палочкой; датчик - провод к развязке - ленты - что включает.
 // 1.31.96 (09.12): электрика - этап-молния в сборке модуля (датчики крупно и свайпом на место, провода к узлу, тап по датчику - его ленты); кнопки-молнии в столбике нет.
 // 1.31.95 (09.12): плашка «Электрика» листается пальцем (его 13:15 «Плашка не листается»: её не было в списке листаемых - страница гасила прокрутку).
@@ -8019,7 +8025,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.98', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.99', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -8060,7 +8066,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'Ролик электрики — без подсказок: внизу только плей, шкала и крестик', en: 'Electrics clip without captions: only play, scrubber and close' };
+const VIEWER_NOTE = { ru: 'Ролик электрики: шкала как в сборке — кружок плей / пауза и капсула с палочкой', en: 'Electrics clip: scale like in assembly — play / pause circle and a capsule with a stick' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
