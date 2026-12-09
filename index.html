@@ -209,7 +209,11 @@ body.spson #scenes { display: none !important; }
 #vn .r button:disabled { opacity: .45; pointer-events: none; }
 #vn .r { flex-wrap: nowrap; }
 #vn .r button { padding: 0 12px; white-space: nowrap; }
-#vn .r #vnp { flex: none; width: 38px; padding: 0; margin-right: auto; display: flex; align-items: center; justify-content: center; }
+#vn .r { gap: 6px; }
+#vn .r button { padding: 0 9px; }
+#vn .r #vnsc { flex: none; width: 36px; padding: 0; margin-right: auto; display: flex; align-items: center; justify-content: center; }
+#vn .r #vnsc svg { width: 21px; height: 21px; }
+#vn .r #vnp { flex: none; width: 36px; padding: 0; display: flex; align-items: center; justify-content: center; }
 #vn .r #vnp svg { width: 22px; height: 22px; }
 #vnph { display: flex; gap: 8px; flex-wrap: wrap; }
 #vnph:empty { display: none; }
@@ -1126,7 +1130,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="ofl"></div>
 <div id="ord"><button id="ordp" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5.6M11.2 6.2L5.4 12l5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordm" type="button" aria-label="Minimize"><svg viewBox="0 0 24 24"><path d="M12 5v13.4M6.2 12.8l5.8 5.8 5.8-5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><svg class="pz" viewBox="0 0 24 24"><path d="M8.6 6.2v11.6M15.4 6.2v11.6" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" fill="none"/></svg><svg class="py" viewBox="0 0 24 24"><path d="M8.6 6.4v11.2L17.8 12z" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><b></b></button><button id="ordn" type="button" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M5 12h13.4M12.8 6.2l5.8 5.8-5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button><button id="ordv" type="button" aria-label="Voice note"><svg style="fill:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div>
 <div id="bgp"></div>
-<div id="vn"><div class="h"></div><textarea id="vnt" rows="4"></textarea><div id="vnl" aria-hidden="true"><div class="lp3"><i class="f"></i><i class="b"></i></div></div><div id="vnph"></div><div class="s" id="vns"></div><input id="vnf" type="file" accept="image/*" capture="environment" style="display:none"><div class="r"><button id="vnp" type="button" aria-label="Photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.5-2.5h7L17 8.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button><button id="vnr" type="button"></button><button id="vnc" type="button"></button><button id="vno" type="button"></button></div></div>
+<div id="vn"><div class="h"></div><textarea id="vnt" rows="4"></textarea><div id="vnl" aria-hidden="true"><div class="lp3"><i class="f"></i><i class="b"></i></div></div><div id="vnph"></div><div class="s" id="vns"></div><input id="vnf" type="file" accept="image/*" capture="environment" style="display:none"><div class="r"><button id="vnp" type="button" aria-label="Photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.5-2.5h7L17 8.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button><button id="vnsc" type="button" aria-label="Screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5V5.5A1.5 1.5 0 0 1 5.5 4h3M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3"/><rect x="8.5" y="8.5" width="7" height="7" rx="1"/></svg></button><button id="vnr" type="button"></button><button id="vnc" type="button"></button><button id="vno" type="button"></button></div></div>
 <div id="orde"></div>
 <div id="ofl2"></div><div id="zm"><button class="zb" id="zxr" type="button" aria-label="X-Ray"><svg viewBox="0 0 24 24" style="stroke-width:1.8"><path d="M9 4H20V15H15M9 4V9"/><path d="M9 9V15H15" stroke-opacity=".38"/><rect x="4" y="9" width="11" height="11" rx="0.6"/></svg></button><button class="zb" id="zpl" type="button" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button><button class="zb" id="zmn" type="button" aria-label="−"><svg viewBox="0 0 24 24"><path d="M4.5 12h15"/></svg></button></div>
 <div id="pw"></div>
@@ -1211,6 +1215,7 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.113 (09.12): «Нашли ошибку?» - кнопка снимка: кадр самой мини-модели (без кнопок и плашек) уходит с замечанием.
 // KTNium Viewer 1.31.112 (09.12): РОЛИК ЭЛЕКТРИКИ - СВЕТИТСЯ САМ ПРОФИЛЬ (полоска и ореол с градиентом), свет на деталях и веер убраны;
 // ракурс мигания - как в сборке: углом, в перспективе (сбоку 30-40°, снизу - и ниже пола, или сверху), на светящееся лицо профилей.
 // KTNium Viewer 1.31.111 (09.12): «Нашли ошибку?» - пока замечание уходит, в поле текста крутится маленькая плашка KTNium (как при загрузке).
@@ -3907,6 +3912,24 @@ function vnPhAdd(file) {
   im.onerror = () => { vnS.textContent = VN_L.phbad; URL.revokeObjectURL(url); };
   im.src = url;
 }
+// 1.31.113 (его 09.12 20:33 «Сделай еще кнопку скриншота… в скриншот попадает только экран с моделью. То есть кнопок там нету, плашки с
+// текстом тоже нету, ничего там нету, кроме фотки модели»): кнопка снимка - кадр самой мини-модели (холст 3D, без кнопок и плашек),
+// как она сейчас повёрнута; уходит вместе с замечанием, как фото
+function vnShot() {
+  if (VN.ph.length >= 6) { vnS.textContent = VN_L.phmax; return; }
+  try {
+    if (composer && !xray) composer.render(); else sceneDraw();   // свежий кадр - и сразу снимок холста
+    const w = canvas.width, h = canvas.height, k = Math.min(1, 1600 / Math.max(w, h, 1)), cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+    const g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+    g.drawImage(canvas, 0, 0, cv.width, cv.height);
+    const u = cv.toDataURL('image/jpeg', 0.85);
+    if (u.indexOf('data:image/jpeg;base64,') === 0 && u.length > 4000) { VN.ph.push(u); vnPhDraw(); vnS.textContent = ''; } else vnS.textContent = VN_L.phbad;
+  } catch (e) { vnS.textContent = VN_L.phbad; }
+  dirty = true;
+}
+$('vnsc').addEventListener('click', e => { e.stopPropagation(); vnShot(); });
 $('vnp').addEventListener('click', e => { e.stopPropagation(); if (VN.ph.length >= 6) { vnS.textContent = VN_L.phmax; return; } $('vnf').value = ''; $('vnf').click(); });
 $('vnf').addEventListener('change', e => { for (const f of (e.target.files || [])) vnPhAdd(f); });
 $('vnb').addEventListener('click', e => { e.stopPropagation(); vnOpen(); });
@@ -8474,7 +8497,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.112', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.113', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -8515,7 +8538,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'Ролик электрики: светится сам профиль - яркая полоска с ореолом; камера при мигании - углом, снизу (и ниже пола), на светящиеся профили', en: 'Electrics clip: the profile itself glows - a bright strip with a halo; while it blinks, the camera looks at the glowing profiles at an angle, from below (also below the floor)' };
+const VIEWER_NOTE = { ru: '«Нашли ошибку?»: кнопка снимка - в замечание уходит кадр самой модели, без кнопок и плашек', en: '"Found an error?": a screenshot button - the note takes a picture of the model itself, no buttons or panels' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
