@@ -1228,6 +1228,12 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.116 (09.12): СБОРКА ВСЕГО ИЗДЕЛИЯ - ЗАКОНЫ ПОРЯДКА (его 20:51, К ШКАФ ПРИХ: цоколь первым, фальш-планки вторыми).
+// Причина - у задней стены ПРИХ крашеная сторона смотрит наружу: перёд изделия брался от боковой стены, модули шли боком; и добор,
+// который «не поднять под потолок», переставлял перед собой все модули. Законы (ordChainOrder0, covWallIn): 1) сторона комнаты у стены -
+// где изделие; 2) деталь в воздухе не висит: держится только на доборах - после них; 3) добор, фасад, на магнитах модули не
+// переставляют и не поднимаются; 4) элемент не перелетает через то, к чему крепится; 5) лежит в стороне - после всех; фасад-одиночка
+// «(ф)» - фасад. Спальня, Квартал, GR, HS, HS-TV - порядок, подъёмы и ошибки те же (проба t_ord.py).
 // KTNium Viewer 1.31.115 (09.12): РОЛИК ЭЛЕКТРИКИ - шкала поделена по группам, как шаги сборки (EL1, EL2…; тап - начало группы,
 // бегунок идёт без остановок); камера подлетает к растущему проводу, когда он прошёл половину своей длины.
 // KTNium Viewer 1.31.114 (09.12): РОЛИК ЭЛЕКТРИКИ - профили по одному (крупно у выхода, потом трасса), камера подлетает к голове провода
@@ -2863,6 +2869,19 @@ function covInit() {
     const low = k === 'ceil' ? new THREE.Box3().setFromObject(o).min.y : covGround;
     if (isFinite(low)) COV.push({ o, k, low, h: false });
   });
+  // 1.31.116 (его 09.12 20:51, сборка К ШКАФ ПРИХ «огромный бред»): ЗАКОН - у стены сторона комнаты та, где стоит изделие. Нормаль N -
+  // крашеная сторона (по ней стена прячется от камеры, как было); у задней стены ПРИХ крашеная сторона смотрит наружу - сборка считала,
+  // что комната за стеной: задняя стена «не у изделия», перёд брался от боковой стены, и модули шли боком (порядок, пути, подъёмы -
+  // всё от этого). Ni - нормаль в комнату: в сторону изделия (середина его элементов - медиана, чтобы один отлетевший не увёл); сборка
+  // считает по ней (covWallIn - перед порядком и плоскостями комнаты).
+}
+function covWallIn() {
+  if (!root || !COV.some(c => c.k === 'wall')) return;
+  const xs = [], ys = [], zs = [], b = new THREE.Box3(), c9 = new V3();
+  for (const D of (K && Array.isArray(K.asm2) ? K.asm2 : [])) { const P = D && (byPid.get(D.pid) || [])[0]; if (!P) continue; b.setFromObject(P); if (b.isEmpty()) continue; b.getCenter(c9); xs.push(c9.x); ys.push(c9.y); zs.push(c9.z); }
+  if (!xs.length) return;
+  const md = a => { a.sort((p, q) => p - q); return a[a.length >> 1]; }, C9 = new V3(md(xs), md(ys), md(zs));
+  for (const c of COV) if (c.k === 'wall') { c.Ni = c.N.clone(); if (C9.clone().sub(c.P).dot(c.Ni) < 0) c.Ni.negate(); }
 }
 function covTick() {
   const y = cam.position.y, E = cam.position;
@@ -7150,7 +7169,7 @@ function elvBuild2() {
         if (x.m.material.emissive) x.m.material.emissive.setHex(q.col).multiplyScalar(0.35);
         x.g = elvGhost(pts, q.col); g.add(x.m, x.g);
         x.P9 = pts.map(elP); x.A9 = elvArc(x.P9); x.L = x.A9[x.A9.length - 1];
-        for (const d of w.d || []) {   // 1.31.114: где сверлить
+        for (const d of w.d || []) {   // 1.31.116: где сверлить
           if (!Array.isArray(d.a) || !Array.isArray(d.b)) continue;
           const s9 = { s: elvProj(x.P9, x.A9, elP(d.a)), d, m: elvDrillMesh(d) };
           g.add(s9.m); x.stops.push(s9);
@@ -7245,7 +7264,7 @@ function elvRender2(t, setCam) {
   const sm = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
   t = Math.max(0, Math.min(ELV.T, t));
   let pz = false;
-  if (ELV.play && !ELV.drag) for (const p of ELV.pz || []) if (ELV.t < p - 1e-6 && t >= p) { t = p; pz = true; break; }   // 1.31.114: сверление - пауза
+  if (ELV.play && !ELV.drag) for (const p of ELV.pz || []) if (ELV.t < p - 1e-6 && t >= p) { t = p; pz = true; break; }   // 1.31.116: сверление - пауза
   let si = ELV.segs.findIndex(s9 => t < s9.t1); if (si < 0) si = ELV.segs.length - 1;
   const sg = ELV.segs[si], k = (t - sg.t0) / (sg.t1 - sg.t0), ts = t - sg.t0;
   const fin = sg.k === 'e', hideAll = fin && ts > 0.55;
@@ -7379,7 +7398,7 @@ function elvStop() {
   if (!ELV.on) return;
   ELV.on = false; ELV.play = false; ELV.raf++;
   if (ELV.occ) { for (const o of ELV.occ) o.visible = true; ELV.occ = null; }   // 1.31.106: спрятанные на время отрезка
-  if (root) root.visible = true;   // 1.31.114: финал группы прятал изделие
+  if (root) root.visible = true;   // 1.31.116: финал группы прятал изделие
   try { elvDrillMsg(null); $('elvt').classList.remove('big'); } catch (e) { /* нет плашек */ }
   for (const o of ELV.hid) o.visible = true;
   ELV.hid = [];
@@ -7396,7 +7415,7 @@ elyEl.addEventListener('click', () => elvStart());
   ob.addEventListener('pointerup', e => { const d = d9; d9 = null; if (!ELV.on || !d) return; if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 9 && performance.now() - d.t < 400) elvPlay(!ELV.play); }, true);
 }
 elvEl.querySelector('.pp').addEventListener('click', () => elvPlay(!ELV.play));
-$('elvt').addEventListener('click', e => { e.stopPropagation(); $('elvt').classList.toggle('big'); });   // 1.31.114: имя датчика - крупно, как фото
+$('elvt').addEventListener('click', e => { e.stopPropagation(); $('elvt').classList.toggle('big'); });   // 1.31.116: имя датчика - крупно, как фото
 elvEl.querySelector('.xx').addEventListener('click', () => elvStop());
 $('elvx').addEventListener('click', () => elvStop());
 {
@@ -8726,7 +8745,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.115', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.116', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -8767,7 +8786,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'Ролик электрики: шкала поделена по группам EL1, EL2… (тап - начало группы); камера подлетает к проводу, когда он прошёл половину', en: 'Electrics clip: the bar is split into groups EL1, EL2… (tap - start of the group); the camera flies to the wire when it is halfway' };
+const VIEWER_NOTE = { ru: 'Сборка всего изделия: законы порядка - перёд от стены со стороны изделия, деталь в воздухе не висит, доборы и цоколь на них - в конце, фасады - последними', en: 'Whole-product assembly: order laws - the front is taken from the wall on the product side, no part hangs in the air, filler strips and the plinth on them go last, fronts go at the very end' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
@@ -13928,9 +13947,10 @@ function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сб�
   }
   // плоскости комнаты - для вида «на место» (камера - в комнате), сторона «перед модулем» - от стены, у которой он стоит
   ORD.pl = [];
+  covWallIn();   // 1.31.116
   let fl9 = null, ce9 = null;
   for (const c of COV) {
-    if (c.k === 'wall') { ORD.pl.push({ P: c.P.clone(), N: c.N.clone() }); continue; }
+    if (c.k === 'wall') { ORD.pl.push({ P: c.P.clone(), N: (c.Ni || c.N).clone() }); continue; }   // 1.31.116: нормаль - в комнату
     const b = new THREE.Box3().setFromObject(c.o);
     if (b.isEmpty()) continue;
     const ar = (b.max.x - b.min.x) * (b.max.z - b.min.z);
@@ -16117,9 +16137,10 @@ function ordEnter() {
   for (const a of path) if (!kept.has(a)) for (const c of a.children) if (!path.has(c)) hideBut(c);
   // плоскости комнаты: стены - лицо и нормаль внутрь; пол и потолок - по коробке (у потолка - в её пределах: короб)
   ORD.pl = [];
+  covWallIn();   // 1.31.116
   let fl9 = null, ce9 = null;
   for (const c of COV) {
-    if (c.k === 'wall') { ORD.pl.push({ P: c.P.clone(), N: c.N.clone() }); continue; }
+    if (c.k === 'wall') { ORD.pl.push({ P: c.P.clone(), N: (c.Ni || c.N).clone() }); continue; }   // 1.31.116: нормаль - в комнату
     const b = new THREE.Box3().setFromObject(c.o);
     if (b.isEmpty()) continue;
     const ar = (b.max.x - b.min.x) * (b.max.z - b.min.z);
@@ -16485,6 +16506,7 @@ function ordChainOrder() {
 function ordChainOrder0() {
   if (!root) return null;
   root.updateMatrixWorld(true);
+  covWallIn();   // 1.31.116
   const its = [];
   for (const D of ordAll()) {
     const P = (byPid.get(D.pid) || [])[0];
@@ -16506,7 +16528,8 @@ function ordChainOrder0() {
       }
     };
     walk(P);
-    its.push({ D, P, bb, bx, bo, wrap: ordPartWrap(P), dob: ordDob(P), mag: ordMag(P), fac: ordFacOnly(P), top: bx.length ? Math.max(...bx.map(b => b.max.y)) : bb.max.y });
+    its.push({ D, P, bb, bx, bo, wrap: ordPartWrap(P), dob: ordDob(P), mag: ordMag(P), fac: ordFacOnly(P) || (ordIsPart(P) && FAC_RE.test(ordNm(P))),   // 1.31.116: и фасад-одиночка «(ф)»
+       top: bx.length ? Math.max(...bx.map(b => b.max.y)) : bb.max.y });
   }
   if (!its.length) return null;
   const all = new THREE.Box3();
@@ -16515,7 +16538,7 @@ function ordChainOrder0() {
   let a9 = null, fa = 0;
   for (const c of COV) {   // перед - от стены, у которой изделие стоит (как у модуля); нет - от камеры
     if (c.k !== 'wall' || !c.N || !c.P || Math.abs(c.N.y) > 0.5) continue;
-    const n = c.N, gap = Math.min(...ORD_CN.map(f => new V3(f[0] ? all.max.x : all.min.x, f[1] ? all.max.y : all.min.y, f[2] ? all.max.z : all.min.z).sub(c.P).dot(n)));
+    const n = c.Ni || c.N, gap = Math.min(...ORD_CN.map(f => new V3(f[0] ? all.max.x : all.min.x, f[1] ? all.max.y : all.min.y, f[2] ? all.max.z : all.min.z).sub(c.P).dot(n)));
     const ar = Math.abs(n.x) * S.z * S.y + Math.abs(n.z) * S.x * S.y;
     if (gap > -0.05 && gap < 0.2 && ar > fa) { fa = ar; a9 = new V3(n.x, 0, n.z).normalize(); }
   }
@@ -16594,6 +16617,43 @@ function ordChainOrder0() {
     }
   }
   for (const [x, y] of hard9) pre[x].add(y);
+  // 1.31.116 (его 09.12 20:51 «…Начинается с той планки, которая должна вообще в конце становиться… цокольная планка… к чему она крепится?
+  // К воздуху. А где закон о том, что детали в воздухе не висят?… фальш-планки, которые… в конце ставятся, они идут вторым шагом»).
+  // ЗАКОНЫ ПОРЯДКА ВСЕГО ИЗДЕЛИЯ (для любого изделия):
+  //   1) ДЕТАЛЬ В ВОЗДУХЕ НЕ ВИСИТ: лёгкий элемент (одна деталь, склейка) встаёт, когда поставлено то, на чём он держится. Держится - стоит
+  //      на элементе или связан с ним крепежом (отверстие крепежа у стыка с его деталью, с любой из двух сторон). Держится только на
+  //      доборах - встаёт после них (цоколь на VB в нижних фальш-планках - после этих планок, а не первым на пол); держится ещё на чём-то
+  //      (планка на тумбах) - доборов не ждёт, как раньше;
+  //   2) то, что стоит как есть и не поднимается (добор, на магнитах, фасад), модули не переставляет: в перестановке «мешает поднять под
+  //      потолок - тот после этого» добор двигает только доборы, фасад - только фасады (было: добор двигал перед собой все модули);
+  //   3) фасад-одиночка «(ф)» - фасад: после всего (было: шёл как деталь, по высоте низа);
+  //   5) элемент, который ни с чем не связан, не стоит на полу и ничего не касается (лежит в стороне, в воздухе), - после всех, перед
+  //      фасадами;
+  //   4) лёгкий элемент не перелетает через то, к чему крепится или на чём стоит (это его место, а не помеха пути); то, что стоит как
+  //      есть (добор, фасад, на магнитах), выше потолка не поднимается и ошибки «не проходит под потолком» не даёт - встаёт как есть.
+  const light9 = its.map(z => !!(ordIsPart(z.P) || z.wrap || z.dob)), lite9 = [], tie9 = its.map(() => new Set());
+  {
+    const gb9 = its.map(z => z.bx.map(b => b.clone().expandByScalar(0.001))), pp = new V3();
+    its.forEach((z, k) => {
+      for (const h of hwHoles(z.P)) {
+        if (h.k === 'sup' || h.k === 'cup') continue;
+        pp.copy(h.cw).addScaledVector(h.nw, 0.004);   // сразу за пластью с отверстием
+        for (let q = 0; q < n; q++) if (q !== k && gb9[q].some(b => b.containsPoint(pp))) { tie9[k].add(q); tie9[q].add(k); }
+      }
+    });
+    for (const x of sup) { const [j9, i9] = x.split(',').map(Number); tie9[j9].add(i9); }   // стоит на
+    for (let k = 0; k < n; k++) {
+      if (!light9[k] || its[k].dob || its[k].fac) continue;
+      const an = [...tie9[k]].filter(q => !its[q].fac);
+      if (an.length && an.every(q => its[q].dob)) for (const q of an) lite9.push([k, q]);
+    }
+    // закон 5: ни с чем не связан, не стоит на полу и ничего не касается (до ближайшего элемента больше 5 см) - лежит в стороне, в
+    // воздухе: после всех, перед фасадами
+    for (let k = 0; k < n; k++) {
+      const z = its[k], e9 = z.bb.clone().expandByScalar(0.05);
+      z.air = !z.fac && !tie9[k].size && !tie9.some(t9 => t9.has(k)) && z.bb.min.y > fy + 0.05 && !its.some((q, j) => j !== k && q.bb.intersectsBox(e9));
+    }
+  }
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     if (i === j || rx9.has(j)) continue;   // 1.31.71: элемент на растексах - не спереди, вдоль штоков
     const A = its[i], B = its[j];
@@ -16612,11 +16672,13 @@ function ordChainOrder0() {
   for (const [x, y] of ILP.pre) pre[x].add(y);   // 1.31.56: сцепка - как есть (иначе не собрать)
   for (const [x, y] of hard9) pre[x].add(y);   // 1.31.71: законы элемента на растексах - тоже
   for (let v = 0; v < n; v++) if (!its[v].dob) for (const w of [...pre[v]]) if (its[w].dob) pre[v].delete(w);   // 1.30.1: модуль добора не ждёт
+  for (const [x, y] of lite9) { pre[x].add(y); pre[y].delete(x); }   // 1.31.116: закон 1 - держится только на доборах: после них (и добор его не ждёт)
   const out = [], done = new Set();
   while (out.length < n) {
     let av = its.filter((z, k) => !done.has(k) && [...pre[k]].every(q => done.has(q)));
     if (!av.length) av = its.filter((z, k) => !done.has(k));
     if (av.some(z => !z.fac)) av = av.filter(z => !z.fac);   // 1.31.69: модули из одних фасадов - после всех
+    if (av.some(z => !z.air)) av = av.filter(z => !z.air);   // 1.31.116: закон 5 - висящее в воздухе - после всех
     if (av.some(z => !z.dob)) av = av.filter(z => !z.dob);   // 1.30.1 (его 03:13): доборы и то, что на магнитах, - в конце
     const y0 = Math.min(...av.map(z => z.bb.min.y));
     const z = av.filter(q => q.bb.min.y <= y0 + 0.03).sort((p9, q9) => p9.t[0] - q9.t[0])[0];
@@ -16632,8 +16694,10 @@ function ordChainOrder0() {
   const lift = (B, placed, pb) => {
     let h = 0, pz = null;
     const by = new Map();
+    const kB9 = its.indexOf(B), lt9 = light9[kB9] ? tie9[kB9] : null;
     for (const A of placed) {
       if (ov(A.t, B.t) <= 0.003 || A.f[1] <= B.f[0] + 0.003) continue;
+      if (lt9 && lt9.has(its.indexOf(A))) continue;   // 1.31.116: закон 4 - к чему крепится, то не помеха
       for (let i = 0; i < B.r.length; i++) {
         const b = B.r[i];
         for (let j = 0; j < A.r.length; j++) {
@@ -16655,7 +16719,7 @@ function ordChainOrder0() {
       const B = its.find(z => z.D === D), pb = [], Lf = lift(B, pl9, pb), cap = ceY !== undefined ? ceY - B.top : Infinity;
       // 1.31.37 (его 05.12 23:58 «Пч красная плашка на карнизе? Там на магнитах - поднятие по высоте не требуется»): на магнитах (карниз,
       // фальш-планки) - не поднимается, ставится, как есть: ошибки подъёма нет (порядок во вьюере - как был)
-      if (Lf.h > cap + 0.002 && !B.mag && !B.noLift) {
+      if (Lf.h > cap + 0.002 && !B.mag && !B.noLift && !B.dob && !B.fac) {   // 1.31.116: закон 4 - и добор, и фасад
         const by = new Map();
         for (const [A, o9, h9] of pb) if (h9 > cap + 0.002) { const k9 = A.D.pid; const r9 = by.get(k9) || { A, h: 0, parts: new Map() }; r9.h = Math.max(r9.h, h9); r9.parts.set(o9, Math.max(r9.parts.get(o9) || 0, h9)); by.set(k9, r9); }
         errs.push({ pid: D.pid, nm: String(D.nm || ''), cap, by: [...by.values()] });
@@ -16670,7 +16734,8 @@ function ordChainOrder0() {
     for (const D of ord9) {
       const B = its.find(z => z.D === D), Lf = lift(B, placed), cap = ceY !== undefined ? ceY - B.top : Infinity;
       if (Lf.h > cap + 0.002) {
-        const bl = [...Lf.by.entries()].filter(([A, h9]) => h9 > cap + 0.002).map(([A]) => A), kB = its.indexOf(B);
+        const kB = its.indexOf(B), stay9 = B.dob || B.fac || B.noLift || (B.mag && light9[kB]);   // 1.31.116: закон 2 - стоит как есть: двигает только таких же
+        const bl = [...Lf.by.entries()].filter(([A, h9]) => h9 > cap + 0.002).map(([A]) => A).filter(A => !stay9 || (B.dob && A.dob && !B.fac) || (B.fac && A.fac));
         if (bl.length && bl.every(A => !pre[kB].has(its.indexOf(A)))) {
           ord9 = ord9.filter(q => !bl.some(A => A.D === q));
           ord9.splice(ord9.indexOf(D) + 1, 0, ...bl.map(A => A.D));
@@ -16687,6 +16752,7 @@ function ordChainOrder0() {
     const B = its.find(z => z.D === D), cap = ceY !== undefined ? ceY - B.top : Infinity, pb = [];
     if (B.noLift) { put.push(B); continue; }   // 1.31.56: сцепка - своим ходом (что на пути - после него)
     let Lf = lift(B, put, pb);
+    if (Lf.h > 0.0005 && (B.fac || ((B.dob || light9[its.indexOf(B)]) && B.mag) || (Lf.h > cap + 0.002 && B.dob))) { put.push(B); continue; }   // 1.31.116: закон 4 - фасад и то, что на магнитах, не поднимаются; добор - не выше потолка
     if (B.arr === 4 && Lf.h < B.arrL + 0.03) Lf = { h: B.arrL + 0.03, by: Lf.by, pz: null };   // 1.31.56: сцепка сверху - на глубину захода
     if (Lf.h > cap + 0.002) {   // мешает деталь, что просто лежит, - её после этого модуля
       let n9 = 0;
@@ -17203,11 +17269,12 @@ function ppFront() {
   const all = new THREE.Box3();
   for (const D of ordAll()) { const P = (byPid.get(D.pid) || [])[0]; if (P) all.union(new THREE.Box3().setFromObject(P)); }
   if (all.isEmpty()) return null;
+  covWallIn();   // 1.31.116
   const S = all.getSize(new V3());
   let a9 = null, fa = 0;
   for (const c of COV) {
     if (c.k !== 'wall' || !c.N || !c.P || Math.abs(c.N.y) > 0.5) continue;
-    const n = c.N, gap = Math.min(...ORD_CN.map(f => new V3(f[0] ? all.max.x : all.min.x, f[1] ? all.max.y : all.min.y, f[2] ? all.max.z : all.min.z).sub(c.P).dot(n)));
+    const n = c.Ni || c.N, gap = Math.min(...ORD_CN.map(f => new V3(f[0] ? all.max.x : all.min.x, f[1] ? all.max.y : all.min.y, f[2] ? all.max.z : all.min.z).sub(c.P).dot(n)));
     const ar = Math.abs(n.x) * S.z * S.y + Math.abs(n.z) * S.x * S.y;
     if (gap > -0.05 && gap < 0.2 && ar > fa) { fa = ar; a9 = new V3(n.x, 0, n.z).normalize(); }
   }
