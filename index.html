@@ -287,6 +287,25 @@ body.spson #scenes { display: none !important; }
 .pn .pk.on { opacity: 1; }
 /* Отчёт: таблица — как в окне Report (только отмеченное), шапка и изделия — на месте при листании */
 #rp .rw { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: 0 6px; }
+/* 1.31.96: электрика в сборке - кружок-молния над строкой этапов и плашка шага внизу */
+#elz { position: fixed; right: calc(10px + env(safe-area-inset-right)); bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 5; width: 40px; height: 40px;
+  border-radius: 20px; display: none; align-items: center; justify-content: center; padding: 0; border: 0; color: #ffd400; background: var(--lgf); box-shadow: var(--lgs); cursor: pointer; }
+#elz svg { width: 22px; height: 22px; }
+body.elzon #elz { display: flex; }
+#elm { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 8; display: none; padding: 12px 14px 12px; border-radius: 20px;
+  color: var(--nf, #f8f2ec); background: var(--nh, #333333); box-shadow: 0 14px 36px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08); }
+body.elmon #elm { display: block; }
+body.elmon #elz, body.elmon #ordsg { display: none !important; }
+#elm .tt { display: flex; align-items: baseline; gap: 8px; }
+#elm .tt b { flex: 1; min-width: 0; font-weight: 600; font-size: 16px; }
+#elm .tt span { flex: none; font-size: 13px; opacity: .7; font-variant-numeric: tabular-nums; }
+#elm p { margin: 6px 0 10px; font-size: 14px; line-height: 1.4; max-height: 22vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#elm .bb { display: flex; gap: 8px; }
+#elm .bb button { flex: 1; height: 40px; border: 0; border-radius: 20px; font: inherit; font-size: 15px; font-weight: 600; color: var(--nf, #f8f2ec);
+  background: rgba(255,255,255,.1); cursor: pointer; }
+#elm .bb .pv, #elm .bb .xx { flex: none; width: 56px; }
+#elm .bb .nx { color: #fff; background: var(--na, #6c98a3); }
+#elm .bb button:disabled { opacity: .35; }
 /* 1.31.94: шаги электрика - нижняя плашка (модель видна над ней), строка шага; выбранная - с описанием */
 #el { top: auto !important; height: 38vh; min-height: 240px; }
 #el .rw { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: 0 6px 10px; }
@@ -1057,6 +1076,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="pw"></div>
 <div id="fc" class="gl"></div>
 <div id="sh"></div>
+<button id="elz" type="button" aria-label="Electrics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5L5.5 13.5h5.5l-1 8 8.5-11.5h-5.5z"/></svg></button><div id="elm"><div class="tt"><b></b><span></span></div><p></p><div class="bb"><button class="pv" type="button">‹</button><button class="nx" type="button"></button><button class="xx" type="button">✕</button></div></div>
 <div id="el" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
 <div id="bd" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
 <div id="chg" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
@@ -1135,7 +1155,8 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
-// KTNium Viewer 1.31.95 (09.12): плашка «Электрика» листается пальцем (его 13:15 «Плашка не листается»: её не было в списке листаемых - страница гасила прокрутку).
+// KTNium Viewer 1.31.96 (09.12): электрика - этап-молния в сборке модуля (датчики крупно и свайпом на место, провода к узлу, тап по датчику - его ленты); кнопки-молнии в столбике нет.
+// 1.31.95 (09.12): плашка «Электрика» листается пальцем (его 13:15 «Плашка не листается»: её не было в списке листаемых - страница гасила прокрутку).
 // 1.31.94 (09.12): шаги электрика (кнопка-молния): ленты, провода, датчики, блок питания по шагам - для моделей с записью в viewer/el.json.
 // 1.31.93 (09.12): отступ фона плашки логотипа меньше - 30 из 600 (его 00:28 «Много. Чуть меньше»).
 // 1.31.92 (09.12): фон плашки логотипа при загрузке - эквидистантой, на 15% шире (его 00:21).
@@ -3424,7 +3445,7 @@ function begin(e) {
 // сцен, капсулы, карточка — свои (в 1.7.0 эта строка выпала при переделке жестов — вернул)
 // 1.31.65 (его 19:41 «Плашка с раскроем профилей не листается вниз»): и плашка раскроя (#ct) - листается пальцем (страница гасила её
 // прокрутку, как у модели: #ct не было в списке)
-document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #bd, #el, #ns, #ct, #dm, #hp, #ofl, #ofl2, #bgp') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // 1.31.44: состав детали - не листается (свайп вверх-вниз - закрыть);   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
+document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #bd, #el, #elm, #ns, #ct, #dm, #hp, #ofl, #ofl2, #bgp') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // 1.31.44: состав детали - не листается (свайп вверх-вниз - закрыть);   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
 // 1.9.4: касание модели, ленты сцен, капсул, карточки раскроя и ручки куба — себе целиком (preventDefault на touchstart):
 // системной лупе, выделению и увеличению iOS не достаётся (жесты — на pointer-событиях, им это не мешает)
 for (const el9 of [canvas, $('scenes'), $('pw'), $('sh'), $('hdm')]) if (el9) el9.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
@@ -6439,7 +6460,7 @@ async function elLoad() {
     const r = await fetch(VIEWER_EL_URL + '?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' });
     if (r.ok) {
       const j = await r.json(), nm = (String(FILE0 || '') + ' ' + String(NAME0 || '')).toUpperCase();
-      if (Array.isArray(j)) EL = j.find(e => e && Array.isArray(e.k) && Array.isArray(e.steps) && e.k.some(k => nm.includes(String(k).toUpperCase()))) || null;
+      if (Array.isArray(j)) EL = j.find(e => e && Array.isArray(e.k) && Array.isArray(e.mods) && e.k.some(k => nm.includes(String(k).toUpperCase()))) || null;
     }
   } catch (e) { /* нет сети или записи - кнопки нет */ }
   try { fbPlace(); } catch (e) { /* столбик ещё не готов */ }
@@ -6517,6 +6538,231 @@ elEl.querySelector('.rw').addEventListener('click', e => {
   if (on) on.scrollIntoView({ block: 'nearest' });
 });
 pnTouch(elEl, { sc: () => elEl.querySelector('.rw'), close: () => elClose() });
+// ===== 1.31.96 (его 09.12 13:35-13:40): ЭЛЕКТРИКА - ЭТАП СБОРКИ. «Кнопку молния убираем. В кнопке сборка… собираем изделие, и в конце
+// у нас этап не под номером, а молния… Показываем датчик на весь экран. Свайпом он улетает на свое место… вытаскиваем ящики… с обратной
+// стороны, как 3 провода поднимаются наверх и уходят по верху вправо к центральной тумбе, к основному узлу… повисают… с запасом…
+// Центральную тумбу… блеклым фантомом… Про 220 не упоминай… При нажатии на датчик должны подсвечиваться LED-ленты, которые относятся
+// к этому датчику… Лента желтым с градиентом, датчик зеленым… поменьше X-рэев… блок питания - кирпичик… на каждый датчик диммер».
+// Данные - viewer/el.json: запись модели {k, mods: [{k, c, hide, ph, node, volt, grp, steps}]}; точки - мм модели SketchUp.
+// Кружок-молния (#elz) - над строкой этапов сборки у модуля с записью; тап - сборка закрывается, модуль остаётся один (ящики hide
+// спрятаны, модули ph - бледные), внизу плашка шага (#elm). Шаги: 'v' - вид; 's' - датчик крупно у камеры, свайп вверх или «Дальше» -
+// летит на место; 'w' - провода растут по трассе (hl - ленты шага жёлтым); 'n' - узел: блок питания и диммеры кирпичиками.
+// Тап по датчику (с любой стороны) - датчик зелёным, его ленты жёлтым с градиентом, камера - чтобы влезли и датчик, и ленты.
+const ELM = { on: false, P: null, m: null, i: -1, g: null, gs: null, hid: [], phm: [], wait: null, tw: 0, sens: [], sel: -1, selG: null, cam: null, dn: null };
+const elzEl = $('elz'), elmEl = $('elm');
+function elModOf(P) {
+  if (!P || !EL || !Array.isArray(EL.mods)) return null;
+  const n = ordNm(P), b = new THREE.Box3().setFromObject(P), c = b.getCenter(new V3());
+  return EL.mods.find(m => n.indexOf(m.k) === 0 && (!m.c || elP(m.c).distanceTo(c) < 0.45)) || null;
+}
+function elzUpd(on) { let ok = false; try { ok = !!(on && !ELM.on && ELM.pm); } catch (e) { ok = false; } document.body.classList.toggle('elzon', ok); }
+function elmSensor() {   // датчик: корпус, линза, хвост провода; ось - местная Y (линза в +Y)
+  const g = new THREE.Group();
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.014, 20), new THREE.MeshStandardMaterial({ color: 0x2c2c2e, roughness: 0.55, metalness: 0.2 }));
+  const l = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.001, 20), new THREE.MeshStandardMaterial({ color: 0x7a1010, roughness: 0.2, emissive: 0x300000 }));
+  l.position.y = 0.0072;
+  const r = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0075, 0.0015, 20), new THREE.MeshStandardMaterial({ color: 0xb9bcc0, roughness: 0.35, metalness: 0.7 }));
+  r.position.y = 0.0064;
+  const w = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.03, 10), new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.7 }));
+  w.position.y = -0.022;
+  g.add(b, l, r, w);
+  g.userData.body = b;
+  return g;
+}
+function elmWire(pts, col, rad) {
+  const cv = new THREE.CatmullRomCurve3(pts.map(elP), false, 'catmullrom', 0.08);
+  const n = Math.max(24, Math.round(cv.getLength() * 90));
+  const m = new THREE.Mesh(new THREE.TubeGeometry(cv, n, rad || 0.0028, 8, false), new THREE.MeshStandardMaterial({ color: col, roughness: 0.65 }));
+  m.userData.cnt = m.geometry.index.count;
+  return m;
+}
+function elmTape(b, sel) {   // лента: коробка с градиентом жёлтый - оранжевый по длине, видна сквозь детали
+  const a = elP([b[0], b[1], b[2]]), c = elP([b[3], b[4], b[5]]), mn = a.clone().min(c), mx = a.clone().max(c), sz = mx.clone().sub(mn).addScalar(sel ? 0.016 : 0.01);
+  const ge = new THREE.BoxGeometry(sz.x, sz.y, sz.z), p = ge.attributes.position, col = new Float32Array(p.count * 3);
+  const ax = sz.x >= sz.y && sz.x >= sz.z ? 'x' : (sz.y >= sz.z ? 'y' : 'z'), h = sz[ax] / 2, c0 = new THREE.Color(0xfff06a), c1 = new THREE.Color(0xff9a00), t = new THREE.Color();
+  for (let i = 0; i < p.count; i++) { const v = ax === 'x' ? p.getX(i) : (ax === 'y' ? p.getY(i) : p.getZ(i)); t.copy(c0).lerp(c1, (v + h) / (2 * h)); col[i * 3] = t.r; col[i * 3 + 1] = t.g; col[i * 3 + 2] = t.b; }
+  ge.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const m = new THREE.Mesh(ge, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false }));
+  m.position.copy(mn).add(mx).multiplyScalar(0.5);
+  m.renderOrder = 9990;
+  return m;
+}
+function elmCamTo(E, T, ms, done) {
+  const E0 = cam.position.clone(), T0 = pivot.clone(), t0 = performance.now(), id = ++ELM.tw;
+  untouched = false;
+  const tick = now => {
+    if (!ELM.on || id !== ELM.tw) return;
+    let k = Math.min(1, (now - t0) / (ms || 900)); k = k * k * (3 - 2 * k);
+    const T9 = T0.clone().lerp(T, k);
+    place(E0.clone().lerp(E, k), T9, { cx: 0, cy: 0, h: win.h });
+    pivot.copy(T9); pivotOk = true; proj(); dirty = true;
+    if (k < 1) requestAnimationFrame(tick); else if (done) done();
+  };
+  requestAnimationFrame(tick);
+}
+function elmAnim(ms, fn, done) {
+  const t0 = performance.now(), id = ELM.i, P9 = ELM.P;
+  const tick = now => {
+    if (!ELM.on || ELM.i !== id || ELM.P !== P9) return;
+    const k = Math.min(1, (now - t0) / ms);
+    fn(k * k * (3 - 2 * k)); dirty = true;
+    if (k < 1) requestAnimationFrame(tick); else if (done) done();
+  };
+  requestAnimationFrame(tick);
+}
+function elmQ(d) { return new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), new V3(d[0], d[2], -d[1]).normalize()); }
+function elmBuild(i, animate) {   // всё, что стоит после шагов 0..i (шаг i - с анимацией)
+  if (ELM.gs) { ELM.g.remove(ELM.gs); ELM.gs.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  const g = ELM.gs = new THREE.Group();
+  ELM.g.add(g);
+  ELM.sens = [];
+  ELM.wait = null;
+  const S = ELM.m.steps;
+  for (let j = 0; j <= i; j++) {
+    const st = S[j], cur = j === i && animate;
+    if (st.k === 's') {
+      const o = elmSensor();
+      o.position.copy(elP(st.p)); o.quaternion.copy(elmQ(st.dir || [0, 0, -1]));
+      o.userData.si = st.si;
+      const hit = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false }));
+      hit.userData.si = st.si; o.add(hit);
+      g.add(o); ELM.sens.push(o);
+      if (cur) {   // крупно у камеры: ждёт свайпа
+        const f = fwd(), E = cam.position.clone(), up = new V3(0, 1, 0);
+        const P0 = E.clone().addScaledVector(f, 0.62).addScaledVector(up, 0.07), P1 = o.position.clone(), Q1 = o.quaternion.clone();
+        const Q0 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(new V3(), f.clone().multiplyScalar(-1).add(new V3(0.9, 0.55, 0.2)), up)).multiply(new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), Math.PI / 2));
+        o.position.copy(P0); o.quaternion.copy(Q0); o.scale.setScalar(11);
+        ELM.wait = { o, go: () => {
+          ELM.wait = null;
+          elmAnim(950, k => { o.position.copy(P0).lerp(P1, k); o.quaternion.copy(Q0).slerp(Q1, k); o.scale.setScalar(11 + (1 - 11) * k); },
+            () => { const nx = S[i + 1]; if (nx && nx.k === 's') elmGo(i + 1); else elmUi(); });
+        } };
+      }
+    } else if (st.k === 'w') {
+      for (const b of st.hl || []) g.add(elmTape(b, false));
+      const ws = (st.ln || []).map(l => elmWire(l, st.col || 0xf2f2f2, st.r));
+      for (const w of ws) g.add(w);
+      if (cur) { for (const w of ws) w.geometry.setDrawRange(0, 0); elmAnim(2200, k => { for (const w of ws) w.geometry.setDrawRange(0, Math.floor(w.userData.cnt * k / 3) * 3); }); }
+    } else if (st.k === 'n') {
+      const nd = elP(ELM.m.node);
+      const psu = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.045, 0.07), new THREE.MeshStandardMaterial({ color: 0x8d949b, roughness: 0.5, metalness: 0.4 }));
+      psu.position.copy(nd).add(new V3(0, 0.0225, 0));
+      g.add(psu);
+      const nD = st.dim || 0;
+      for (let q = 0; q < nD; q++) {
+        const d = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.05, 14), new THREE.MeshStandardMaterial({ color: 0x2a7fff, roughness: 0.5 }));
+        d.rotation.x = Math.PI / 2;
+        d.position.copy(nd).add(new V3(-0.16 - (q % 7) * 0.034, 0.012, (q < 7 ? 0.0 : 0.07)));
+        g.add(d);
+      }
+      if (cur) { g.children.slice(-nD - 1).forEach(o => o.scale.setScalar(0.01)); const L = g.children.slice(-nD - 1); elmAnim(700, k => L.forEach(o => o.scale.setScalar(Math.max(0.01, k)))); }
+    }
+  }
+  dirty = true;
+}
+function elmUi() {
+  const S = ELM.m.steps, st = S[ELM.i];
+  elmEl.querySelector('.tt b').textContent = st.t || '';
+  elmEl.querySelector('.tt span').textContent = (ELM.i + 1) + ' / ' + S.length;
+  elmEl.querySelector('p').textContent = st.d || '';
+  elmEl.querySelector('.pv').disabled = ELM.i <= 0;
+  const nx = elmEl.querySelector('.nx');
+  nx.textContent = ELM.wait ? (RU ? 'На место ↑' : 'Place ↑') : (ELM.i >= S.length - 1 ? (RU ? 'Готово' : 'Done') : (RU ? 'Дальше' : 'Next'));
+}
+function elmSelClear() { if (ELM.selG) { ELM.g.remove(ELM.selG); ELM.selG.traverse(o => { if (o.geometry) o.geometry.dispose(); }); ELM.selG = null; } ELM.sel = -1; for (const o of ELM.sens) o.userData.body.material.color.setHex(0x2c2c2e), o.userData.body.material.emissive.setHex(0); dirty = true; }
+function elmGo(i) {
+  const S = ELM.m.steps;
+  if (i < 0 || i >= S.length) return;
+  elmSelClear();
+  ELM.i = i;
+  const st = S[i], run = () => { elmBuild(i, true); elmUi(); };
+  if (st.cam) { elmBuild(i - 1, false); elmUi(); elmCamTo(elP(st.cam[0]), elP(st.cam[1]), 950, run); } else run();
+}
+function elmNext() { if (ELM.wait) { const w = ELM.wait; w.go(); elmUi(); return; } if (ELM.i >= ELM.m.steps.length - 1) elmStop(); else elmGo(ELM.i + 1); }
+function elmPick(si) {   // тап по датчику: он зелёный, его ленты жёлтым, камера - на всё вместе
+  elmSelClear();
+  const o = ELM.sens.find(q => q.userData.si === si), L = (ELM.m.grp && ELM.m.grp[si]) || [];
+  if (!o) return;
+  ELM.sel = si;
+  o.userData.body.material.color.setHex(0x19c37d); o.userData.body.material.emissive.setHex(0x0a5a38);
+  const g = ELM.selG = new THREE.Group(), box = new THREE.Box3().expandByPoint(o.position);
+  for (const b of L) { g.add(elmTape(b, true)); box.expandByPoint(elP([b[0], b[1], b[2]])); box.expandByPoint(elP([b[3], b[4], b[5]])); }
+  const ring = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 12), new THREE.MeshBasicMaterial({ color: 0x19c37d, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false }));
+  ring.position.copy(o.position); ring.renderOrder = 9993; g.add(ring);
+  ELM.g.add(g);
+  const c = box.getCenter(new V3()), sz = box.getSize(new V3()), vd = ELM.m.vd || [-0.55, -0.75, 0.45];
+  const dir = new V3(vd[0], vd[2], -vd[1]).normalize(), d = Math.max(sz.x, sz.y, sz.z) * 1.25 + 0.9;
+  elmCamTo(c.clone().addScaledVector(dir, d), c, 800);
+  elmEl.querySelector('p').textContent = (RU ? 'Датчик ' : 'Sensor ') + (si + 1) + (RU ? ' включает ' : ' switches ') + L.length + (RU ? (L.length === 1 ? ' ленту' : ' лент(ы)') + ' — жёлтым. Лента ' + (ELM.m.volt || 24) + ' В. На этот датчик — свой диммер у узла.' : ' tape(s), shown yellow.');
+}
+function elmStart(P, m) {
+  if (ELM.on || !P || !m) return;
+  ELM.on = true; ELM.P = P; ELM.m = m; ELM.i = -1; ELM.hid = []; ELM.phm = [];
+  ELM.cam = { E: cam.position.clone(), T: pivot.clone() };
+  root.updateMatrixWorld(true);
+  const keep = new Set(); P.traverse(o => keep.add(o));
+  const ph = new Set();
+  for (const q of m.ph || []) { const sib = (P.parent ? P.parent.children : []).find(o => o !== P && ordNm(o).indexOf(q.k) === 0 && (!q.c || new THREE.Box3().setFromObject(o).getCenter(new V3()).distanceTo(elP(q.c)) < 0.45)); if (sib) sib.traverse(o => ph.add(o)); }
+  const pale = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });   // фантом - одни контуры: грани не рисуются, линии рёбер остаются
+  root.traverse(o => {
+    if (!o.isMesh && !o.isLine && !o.isLineSegments && !o.isPoints) return;
+    if (ph.has(o)) { if (o.isMesh) { ELM.phm.push([o, o.material]); o.material = pale; } return; }
+    if (!keep.has(o) && o.visible) { o.visible = false; ELM.hid.push(o); }
+  });
+  if (m.hide) { const re = new RegExp(m.hide, 'i'); P.traverse(o => { if (o !== P && o.visible && re.test(ordNm(o))) { o.visible = false; ELM.hid.push(o); } }); }
+  ELM.g = new THREE.Group(); scene.add(ELM.g);
+  for (const q of m.ph || []) if (q.b) {   // фантом модуля с узлом: бледный контур габарита
+    const a9 = elP([q.b[0], q.b[1], q.b[2]]), c9 = elP([q.b[3], q.b[4], q.b[5]]), mn = a9.clone().min(c9), mx = a9.clone().max(c9), sz = mx.clone().sub(mn);
+    const ln = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(sz.x, sz.y, sz.z)), new THREE.LineBasicMaterial({ color: 0x7d8790 }));
+    ln.position.copy(mn).add(mx).multiplyScalar(0.5);
+    ELM.g.add(ln);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(sz.x, 0.004, sz.z), new THREE.MeshStandardMaterial({ color: 0xd9dde0, roughness: 0.9 }));
+    top.position.set((mn.x + mx.x) / 2, mx.y, (mn.z + mx.z) / 2);
+    ELM.g.add(top);
+  }
+  document.body.classList.add('elmon'); document.body.classList.remove('elzon');
+  elmGo(0);
+}
+function elmStop() {
+  if (!ELM.on) return;
+  ELM.on = false; ELM.tw++;
+  for (const o of ELM.hid) o.visible = true;
+  for (const [o, mt] of ELM.phm) o.material = mt;
+  ELM.hid = []; ELM.phm = [];
+  if (ELM.g) { scene.remove(ELM.g); ELM.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); ELM.g = ELM.gs = ELM.selG = null; }
+  ELM.sens = []; ELM.wait = null; ELM.i = -1;
+  document.body.classList.remove('elmon');
+  if (ELM.cam) { place(ELM.cam.E, ELM.cam.T, { cx: 0, cy: 0, h: win.h }); pivot.copy(ELM.cam.T); pivotOk = true; proj(); }
+  dirty = true;
+}
+elzEl.addEventListener('click', () => {
+  const P = ELM.P, m = ELM.pm;
+  if (!m) return;
+  try { ordExit(true); } catch (e) { /* сборка уже закрыта */ }
+  setTimeout(() => elmStart(P, m), 450);
+});
+elmEl.querySelector('.nx').addEventListener('click', () => elmNext());
+elmEl.querySelector('.pv').addEventListener('click', () => { if (ELM.i > 0) { let j = ELM.i - 1; elmGo(j); } });
+elmEl.querySelector('.xx').addEventListener('click', () => elmStop());
+window.addEventListener('pointerdown', e => {
+  ELM.dn = null;
+  if (!ELM.on || (e.target && e.target.closest && e.target.closest('#elm, .fb, button'))) return;
+  ELM.dn = { x: e.clientX, y: e.clientY, t: performance.now(), sw: !!ELM.wait };
+  if (ELM.wait) e.stopPropagation();   // датчик у камеры: палец - свайп, модель не крутится
+}, true);
+window.addEventListener('pointermove', e => { if (ELM.on && ELM.dn && ELM.dn.sw) e.stopPropagation(); }, true);
+window.addEventListener('pointerup', e => {
+  const d = ELM.dn; ELM.dn = null;
+  if (!ELM.on || !d) return;
+  const dx = e.clientX - d.x, dy = e.clientY - d.y, dt = performance.now() - d.t;
+  if (d.sw) { e.stopPropagation(); if (dy < -50 && Math.abs(dx) < Math.abs(dy) && ELM.wait) elmNext(); return; }
+  if (Math.hypot(dx, dy) > 9 || dt > 450) return;
+  const r = canvas.getBoundingClientRect(), rc = new THREE.Raycaster();
+  rc.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1)), cam);
+  const hs = rc.intersectObjects(ELM.sens, true);
+  if (hs.length) { let o = hs[0].object; while (o && o.userData.si === undefined) o = o.parent; if (o) { e.stopPropagation(); elmPick(o.userData.si); } }
+  else if (ELM.sel >= 0) { elmSelClear(); elmUi(); }
+}, true);
 rpEl.querySelectorAll('.rb button[data-w]').forEach(b => b.addEventListener('click', () => rpCopy(b.getAttribute('data-w'))));
 // 1.31.80 (его 08.12 13:03 «чтобы в мини-модели в списке можно было выбирать определенные позиции и копировать именно их»): тап по строке
 // (не по квадратику и кнопкам) - выбрана / снята, подстрока - за свою строку; выбор - через 0,33 с: второй тап рядом за это время -
@@ -7602,7 +7848,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.95', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.96', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -7643,7 +7889,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'Плашка «Электрика» листается пальцем', en: 'Electrics panel scrolls by finger' };
+const VIEWER_NOTE = { ru: 'Электрика — в сборке: у модуля с подсветкой кружок-молния над этапами; датчики, провода к узлу, тап по датчику — его ленты. Пока К ШКАФ СПАЛЬНЯ', en: 'Electrics inside assembly: lightning circle above stages; sensors, wires to the node, tap a sensor to see its tapes' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
@@ -12720,6 +12966,7 @@ function ordWrapSteps(P, D) {
 function ordEnterMod(D, free, ch) {   // 1.19.0: free - свободная сборка (модуль на своём месте); 1.30.0: ch - всё изделие
   const P = (byPid.get(D.pid) || [])[0];
   if (!P || ORD.on || !root) return false;
+  ELM.P = P; try { root.updateMatrixWorld(true); ELM.pm = elModOf(P); } catch (e) { ELM.pm = null; }   // 1.31.96: модуль сборки - для этапа-молнии (запись ищется, пока модуль стоит на месте)
   const stg = !ch && !free ? ordStageOf(D) : null;   // 1.31.19: один модуль - в изделие своего этапа (порядок - как у «Всё изделие»: до снятия крепежа)
   ORD.stg = stg;
   ppDrop();   // 1.31.0
@@ -14771,6 +15018,7 @@ function ordSgFold(fold) {   // 1.31.62: свернуть капсулу в кр
 function ordSgBuild() {
   const on = !!(ORD.on && ORD.mod && !ORD.free), L9 = on ? ordSgList() : null;
   const sg0 = document.body.classList.contains('ordsgon');
+  elzUpd(on);   // 1.31.96: кружок-молния - у модуля с электрикой
   document.body.classList.toggle('ordsgon', on);   // 1.31.62: строка - и у одного этапа (шкала шагов - в его капсуле)
   if (sg0 !== on && ZMP.one && K && root) zmPlace();   // 1.31.57: нет сцен - «+ / −» над кружками этапов
   if (!on) { ordSgSg.innerHTML = ''; SG.n = 0; return; }
@@ -17818,7 +18066,7 @@ async function open(id) {
     FILE0 = String(r.name || '');   // 1.31.66
     titleSet(NAME0);   // 1.9.3: кружок — первая буква, развёрнутое — название
     document.title = nice(r.name);
-    ELI = -1; elClear(); elLoad();   // 1.31.94: шаги электрика этой модели (если есть на сайте)
+    ELI = -1; elClear(); elmStop(); elLoad();   // 1.31.94: шаги электрика этой модели (если есть на сайте)
     const bin = Uint8Array.from(atob(r.data), ch => ch.charCodeAt(0));
     const g = await new Promise((ok, no) => new GLTFLoader().parse(bin.buffer, '', ok, no));
     root = g.scene;
