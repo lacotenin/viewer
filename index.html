@@ -350,6 +350,10 @@ body.elvon #elvx { display: flex; }
 #elv .tr u i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--na, #6c98a3); opacity: .55; }
 #elv .tr s { position: absolute; top: 7px; bottom: 7px; width: 3px; margin-left: -1.500px; border-radius: 1.500px; background: rgba(255,255,255,.95); left: 0; text-decoration: none; }
 #elv .tr em { display: none; }
+/* 1.31.115 (его 21:08): шкала по группам, как шаги сборки - белые риски на границах (до краёв не доходят), имя группы посередине */
+#elv .tr em.k { display: block; position: absolute; top: 9px; bottom: 9px; width: 1px; margin-left: -.5px; border-radius: .5px; background: rgba(255,255,255,.92); pointer-events: none; }
+#elv .tr em.n { display: flex; position: absolute; top: 0; bottom: 0; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap;
+  font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--nf); pointer-events: none; }
 /* 1.31.96: электрика в сборке - кружок-молния над строкой этапов и плашка шага внизу */
 #elz { position: fixed; right: calc(10px + env(safe-area-inset-right)); bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 5; width: 40px; height: 40px;
   border-radius: 20px; display: none; align-items: center; justify-content: center; padding: 0; border: 0; color: #ffd400; background: var(--lgf); box-shadow: var(--lgs); cursor: pointer; }
@@ -1224,6 +1228,8 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.115 (09.12): РОЛИК ЭЛЕКТРИКИ - шкала поделена по группам, как шаги сборки (EL1, EL2…; тап - начало группы,
+// бегунок идёт без остановок); камера подлетает к растущему проводу, когда он прошёл половину своей длины.
 // KTNium Viewer 1.31.114 (09.12): РОЛИК ЭЛЕКТРИКИ - профили по одному (крупно у выхода, потом трасса), камера подлетает к голове провода
 // и едет с ней до базы; сверление: отверстие, пауза, «Просверлить отверстие»; финал группы - изделие спрятано, датчик мигает красным,
 // профили светятся 3 раза; имя датчика - нажал, крупно. Запасной путь с минимумом сверления - Electrics 1.2.0.
@@ -7106,6 +7112,15 @@ function elvDrillMsg(d) {
   if (elvdEl.innerHTML !== h9) elvdEl.innerHTML = h9;
   if (!elvdEl.classList.contains('on')) elvdEl.classList.add('on');
 }
+function elvPt(pl, sT) {   // 1.31.115: время отрезка, когда видная длина провода дошла до sT
+  if (sT <= pl.s0) return pl.t0;
+  let t = pl.t0, s = pl.s0;
+  for (const e of pl.st) {
+    if (sT <= e.s9.s) return t + (sT - s) / pl.v;
+    t += (e.s9.s - s) / pl.v + ELV3.ST; s = e.s9.s;
+  }
+  return t + Math.max(0, sT - s) / pl.v;
+}
 function elvBuild2() {
   const C = EL.clip, g = ELV.g = new THREE.Group();
   ELV.G = []; ELV.segs = []; ELV.occ = new Set(); ELV.pz = [];
@@ -7172,6 +7187,7 @@ function elvBuild2() {
       const s0 = x.L * x.kx;
       x.pr = elvPl(x, 0.3, 0, s0, Math.max(0.08, s0 / 1.3));   // выход провода (крупно): растёт до s0, у сверления - стоп
       x.pt = elvPl(x, ELV3.TG, s0, x.L, ELV3.V);   // трасса: камера едет с головой
+      x.tA = Math.max(ELV3.TG, elvPt(x.pt, Math.max(s0, x.L * 0.5)));   // 1.31.115 (его 21:08 «…начнешь приближение, когда он достигнет 50% своей длины»)
       const end = elvTip(x, x.L);
       x.cEnd = [end.clone().addScaledVector(x.dir, ELV3.D), end];
     };
@@ -7212,7 +7228,18 @@ function elvBuild2() {
   ELV.T = t;
   ELV.pz.sort((p, q) => p - q);
   scene.add(g);
-  elvEl.querySelector('.tr').querySelectorAll('em').forEach(e => e.remove());
+  { // 1.31.115 (его 21:08 «…подели шкалу так же, как в шагах сборки. И назови каждый промежуток своей группой, только без скобок. На
+    // английском пускай будет EL1 и так далее… Но бегунок не останавливается, он идет как видео»): риски на границах групп, имя группы
+    // посередине своего промежутка; тап по шкале - начало группы, ведёшь - как было
+    const tr9 = elvEl.querySelector('.tr');
+    tr9.querySelectorAll('em').forEach(e => e.remove());
+    ELV.gt = C.groups.map((q, gi) => { const ss = ELV.segs.filter(s9 => s9.gi === gi); return [ss[0].t0, ss[ss.length - 1].t1]; });
+    ELV.gt.forEach(([a9, b9], gi) => {
+      if (gi) { const k9 = document.createElement('em'); k9.className = 'k'; k9.style.left = (a9 / t * 100).toFixed(3) + '%'; tr9.appendChild(k9); }
+      const n9 = document.createElement('em'); n9.className = 'n'; n9.style.left = (a9 / t * 100).toFixed(3) + '%'; n9.style.width = ((b9 - a9) / t * 100).toFixed(3) + '%';
+      n9.textContent = 'EL' + (C.groups[gi].no || gi + 1); tr9.appendChild(n9);
+    });
+  }
 }
 function elvRender2(t, setCam) {
   const sm = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
@@ -7285,7 +7312,8 @@ function elvRender2(t, setCam) {
     if (sg.k === 'b' || sg.k === 'q') {   // общий вид углом; провод тронулся - камера подлетает к голове и едет с ней
       const x = sg.x, tip = elvTip(x, elvPs(x.pt, ts)), Ef = tip.clone().addScaledVector(x.dir, ELV3.D);
       if (ts < ELV3.TG) { const e = sm(ts / ELV3.TG); E = prev[0].clone().lerp(x.gv[0], e); T = prev[1].clone().lerp(x.gv[1], e); }
-      else { const e = sm((ts - ELV3.TG) / ELV3.TA); E = x.gv[0].clone().lerp(Ef, e); T = x.gv[1].clone().lerp(tip, e); }
+      else if (ts < x.tA) { E = x.gv[0].clone(); T = x.gv[1].clone(); }   // 1.31.115: общий вид, пока провод не прошёл половину
+      else { const e = sm((ts - x.tA) / ELV3.TA); E = x.gv[0].clone().lerp(Ef, e); T = x.gv[1].clone().lerp(tip, e); }
     } else {
       const e = sm(ts / Math.min(sg.k === 'z' ? ELV2_ZF : (fin ? ELV3.EF : 1.2), (sg.t1 - sg.t0) * 0.6));
       E = prev[0].clone().lerp(sg.cam[0], e); T = prev[1].clone().lerp(sg.cam[1], e);
@@ -7374,9 +7402,18 @@ $('elvx').addEventListener('click', () => elvStop());
 {
   const tr = elvEl.querySelector('.tr');
   const at = e => { const r = tr.getBoundingClientRect(); elvRender(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * ELV.T, true); };
-  tr.addEventListener('pointerdown', e => { if (!ELV.on) return; ELV.drag = true; ELV.was = ELV.play; elvPlay(false); try { tr.setPointerCapture(e.pointerId); } catch (x) { /* нет захвата */ } at(e); e.preventDefault(); });
-  tr.addEventListener('pointermove', e => { if (ELV.drag) at(e); });
-  const up = () => { if (!ELV.drag) return; ELV.drag = false; if (ELV.was) elvPlay(true); };
+  tr.addEventListener('pointerdown', e => { if (!ELV.on) return; ELV.drag = true; ELV.was = ELV.play; ELV.dn = { x: e.clientX, t: performance.now(), mv: false }; elvPlay(false); try { tr.setPointerCapture(e.pointerId); } catch (x) { /* нет захвата */ } at(e); e.preventDefault(); });
+  tr.addEventListener('pointermove', e => { if (!ELV.drag) return; if (ELV.dn && Math.abs(e.clientX - ELV.dn.x) > 8) ELV.dn.mv = true; at(e); });
+  const up = () => {
+    if (!ELV.drag) return;
+    ELV.drag = false;
+    const d9 = ELV.dn; ELV.dn = null;
+    if (d9 && !d9.mv && performance.now() - d9.t < 400 && ELV.gt && EL && EL.clip && EL.clip.v >= 2) {   // 1.31.115: тап - начало группы
+      const g9 = ELV.gt.find(([a9, b9]) => ELV.t >= a9 - 1e-6 && ELV.t < b9);
+      if (g9) elvRender(g9[0] + 1e-3, true);
+    }
+    if (ELV.was) elvPlay(true);
+  };
   tr.addEventListener('pointerup', up); tr.addEventListener('pointercancel', up);
 }
 // ===== 1.31.96 (его 09.12 13:35-13:40): ЭЛЕКТРИКА - ЭТАП СБОРКИ. «Кнопку молния убираем. В кнопке сборка… собираем изделие, и в конце
@@ -8689,7 +8726,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.114', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.115', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -8730,7 +8767,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'Ролик электрики: профили по одному - крупно у выхода, потом камера едет с проводом до базы; где нужно сверлить - пауза и «Просверлить отверстие»; в конце группы изделие прячется, датчик мигает красным, профили светятся', en: 'Electrics clip: profiles one by one - close-up at the exit, then the camera rides with the wire to the base; where a hole is needed - a pause and "Drill a hole"; at the end of a group the product hides, the sensor blinks red, the profiles glow' };
+const VIEWER_NOTE = { ru: 'Ролик электрики: шкала поделена по группам EL1, EL2… (тап - начало группы); камера подлетает к проводу, когда он прошёл половину', en: 'Electrics clip: the bar is split into groups EL1, EL2… (tap - start of the group); the camera flies to the wire when it is halfway' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
