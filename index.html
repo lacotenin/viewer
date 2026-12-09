@@ -287,6 +287,26 @@ body.spson #scenes { display: none !important; }
 .pn .pk.on { opacity: 1; }
 /* Отчёт: таблица — как в окне Report (только отмеченное), шапка и изделия — на месте при листании */
 #rp .rw { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: 0 6px; }
+/* 1.31.97: электрика роликом - жёлтая молния над кнопкой сборки, внизу плей / пауза и шкала с палочкой */
+#ely { position: fixed; z-index: 4; width: 44px; height: 44px; border-radius: 22px; display: none; align-items: center; justify-content: center; padding: 0; border: 0;
+  color: #ffd400; background: var(--lgf); box-shadow: var(--lgs); cursor: pointer; }
+#ely svg { width: 24px; height: 24px; }
+body.elyon #ely { display: flex; }
+body.ordon #ely, body.elvon #ely, body.elmon #ely { display: none !important; }
+#elv { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 8; display: none; padding: 10px 12px 12px; border-radius: 20px;
+  color: var(--nf, #f8f2ec); background: var(--nh, #333333); box-shadow: 0 14px 36px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08); touch-action: none; }
+body.elvon #elv { display: block; }
+#elv .cp { min-height: 38px; margin: 0 2px 8px; font-size: 14px; line-height: 1.35; }
+#elv .cp b { display: block; font-weight: 600; font-size: 15px; }
+#elv .rw { display: flex; align-items: center; gap: 10px; }
+#elv button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; padding: 0; color: #fff; background: var(--na, #6c98a3); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#elv button.xx { background: rgba(255,255,255,.1); font-size: 17px; }
+#elv button svg { width: 20px; height: 20px; }
+#elv .tr { position: relative; flex: 1; height: 44px; cursor: pointer; }
+#elv .tr u { position: absolute; left: 0; right: 0; top: 17px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.14); overflow: hidden; }
+#elv .tr u i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--na, #6c98a3); }
+#elv .tr s { position: absolute; top: 9px; width: 4px; height: 26px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); left: 0; }
+#elv .tr em { position: absolute; top: 17px; width: 1px; height: 10px; background: rgba(255,255,255,.55); }
 /* 1.31.96: электрика в сборке - кружок-молния над строкой этапов и плашка шага внизу */
 #elz { position: fixed; right: calc(10px + env(safe-area-inset-right)); bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 5; width: 40px; height: 40px;
   border-radius: 20px; display: none; align-items: center; justify-content: center; padding: 0; border: 0; color: #ffd400; background: var(--lgf); box-shadow: var(--lgs); cursor: pointer; }
@@ -1076,7 +1096,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="pw"></div>
 <div id="fc" class="gl"></div>
 <div id="sh"></div>
-<button id="elz" type="button" aria-label="Electrics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5L5.5 13.5h5.5l-1 8 8.5-11.5h-5.5z"/></svg></button><div id="elm"><div class="tt"><b></b><span></span></div><p></p><div class="bb"><button class="pv" type="button">‹</button><button class="nx" type="button"></button><button class="xx" type="button">✕</button></div></div>
+<button id="ely" type="button" aria-label="Electrics"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M13.5 2.5L5.5 13.5h5.5l-1 8 8.5-11.5h-5.5z"/></svg></button><div id="elv"><div class="cp"><b></b><span></span></div><div class="rw"><button class="pp" type="button" aria-label="Play"></button><div class="tr"><u><i></i></u><s></s></div><button class="xx" type="button" aria-label="Close">✕</button></div></div><button id="elz" type="button" aria-label="Electrics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5L5.5 13.5h5.5l-1 8 8.5-11.5h-5.5z"/></svg></button><div id="elm"><div class="tt"><b></b><span></span></div><p></p><div class="bb"><button class="pv" type="button">‹</button><button class="nx" type="button"></button><button class="xx" type="button">✕</button></div></div>
 <div id="el" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
 <div id="bd" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
 <div id="chg" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
@@ -1155,7 +1175,8 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
-// KTNium Viewer 1.31.96 (09.12): электрика - этап-молния в сборке модуля (датчики крупно и свайпом на место, провода к узлу, тап по датчику - его ленты); кнопки-молнии в столбике нет.
+// KTNium Viewer 1.31.97 (09.12): электрика роликом (жёлтая молния над кнопкой сборки): плей / пауза, шкала с палочкой; датчик - провод к развязке - ленты - что включает.
+// 1.31.96 (09.12): электрика - этап-молния в сборке модуля (датчики крупно и свайпом на место, провода к узлу, тап по датчику - его ленты); кнопки-молнии в столбике нет.
 // 1.31.95 (09.12): плашка «Электрика» листается пальцем (его 13:15 «Плашка не листается»: её не было в списке листаемых - страница гасила прокрутку).
 // 1.31.94 (09.12): шаги электрика (кнопка-молния): ленты, провода, датчики, блок питания по шагам - для моделей с записью в viewer/el.json.
 // 1.31.93 (09.12): отступ фона плашки логотипа меньше - 30 из 600 (его 00:28 «Много. Чуть меньше»).
@@ -3445,7 +3466,7 @@ function begin(e) {
 // сцен, капсулы, карточка — свои (в 1.7.0 эта строка выпала при переделке жестов — вернул)
 // 1.31.65 (его 19:41 «Плашка с раскроем профилей не листается вниз»): и плашка раскроя (#ct) - листается пальцем (страница гасила её
 // прокрутку, как у модели: #ct не было в списке)
-document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #bd, #el, #elm, #ns, #ct, #dm, #hp, #ofl, #ofl2, #bgp') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // 1.31.44: состав детали - не листается (свайп вверх-вниз - закрыть);   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
+document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('#cmt, #rp, #bd, #el, #elm, #elv, #ns, #ct, #dm, #hp, #ofl, #ofl2, #bgp') && e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); }, { passive: false });   // 1.31.44: состав детали - не листается (свайп вверх-вниз - закрыть);   // текст комментария листается; 1.19.2: и лифт номеров свободной сборки
 // 1.9.4: касание модели, ленты сцен, капсул, карточки раскроя и ручки куба — себе целиком (preventDefault на touchstart):
 // системной лупе, выделению и увеличению iOS не достаётся (жесты — на pointer-событиях, им это не мешает)
 for (const el9 of [canvas, $('scenes'), $('pw'), $('sh'), $('hdm')]) if (el9) el9.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
@@ -3685,6 +3706,7 @@ function ordBtnPlace(zb, sz9, size9, noGap) {   // над X-Ray: «−», «+»,
   ordBtn.style.right = 'calc(10px + env(safe-area-inset-right))';
   ordBtn.style.bottom = 'calc(' + (zb + (noGap ? 3 : 4) * sz9 + (noGap ? 24 : 32)) + 'px + env(safe-area-inset-bottom))';
   size9(ordBtn, sz9);
+  try { elyPlace(); } catch (e) { /* 1.31.97: молния - над кнопкой сборки */ }
 }
 // 1.31.32 (его 22:15 «…лифт с [сценами] из горизонтального замени на вертикальный. И поставь его в нижний правый угол. 3 капсулы
 // пускай будут одна над другой столбиком. И вот это все пространство между минусом и нижним краем с правой стороны в углу, это все
@@ -6460,10 +6482,11 @@ async function elLoad() {
     const r = await fetch(VIEWER_EL_URL + '?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' });
     if (r.ok) {
       const j = await r.json(), nm = (String(FILE0 || '') + ' ' + String(NAME0 || '')).toUpperCase();
-      if (Array.isArray(j)) EL = j.find(e => e && Array.isArray(e.k) && Array.isArray(e.mods) && e.k.some(k => nm.includes(String(k).toUpperCase()))) || null;
+      if (Array.isArray(j)) EL = j.find(e => e && Array.isArray(e.k) && (Array.isArray(e.mods) || e.clip) && e.k.some(k => nm.includes(String(k).toUpperCase()))) || null;
     }
   } catch (e) { /* нет сети или записи - кнопки нет */ }
   try { fbPlace(); } catch (e) { /* столбик ещё не готов */ }
+  try { elyPlace(); } catch (e) { /* кнопка сборки ещё не стоит */ }
 }
 function elClear() {
   if (ELG) { scene.remove(ELG); ELG.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); ELG = null; }
@@ -6538,6 +6561,153 @@ elEl.querySelector('.rw').addEventListener('click', e => {
   if (on) on.scrollIntoView({ block: 'nearest' });
 });
 pnTouch(elEl, { sc: () => elEl.querySelector('.rw'), close: () => elClose() });
+// ===== 1.31.97 (его 09.12 15:09): ЭЛЕКТРИКА РОЛИКОМ. «…давай лучше начнем с прихожей… объект… развязка. Это будет точка, в которую
+// должны прийти все провода… показать изделие без фасадов и без ящиков. Целое… начиная с датчика, с самого низу идем вверх. Пускай
+// это будет просто как видео с паузой, плеем и перемоткой… желтый молния будет над кнопкой с шуруповертом… внизу идет бегунок…
+// Такая же шкала, как и в сборке… с такой же палочкой… слева направо, снизу вверх. Показываем датчик, как он вставляется… с обратной
+// стороны… как выходит провод… по боковине… Путь к развязке… не самый короткий, он должен быть красивый… под 90 градусов… сквозь
+// заднюю стенку к этой развязке… следующим показываем подсветку, которая включается от этого датчика… на 5 секунд выделяешь датчик и
+// свет, которые завязаны друг на друге». Данные - запись модели в el.json: clip {hide, node, groups: [{t, sen: {p, dir, sw}, sw,
+// tapes, tw, cam: [a, b, c, d]}]}; точки - мм модели. Время ролика - функция состояния (elvRender(t)): мотать можно куда угодно.
+// Отрезки группы: a - датчик вставляется, b - его провод растёт к развязке, c - ленты датчика и их провода, d - 5 с датчик зелёным
+// и ленты жёлтым вместе.
+const ELV = { on: false, play: false, t: 0, T: 0, g: null, G: [], segs: [], hid: [], raf: 0, last: 0, cam0: null, drag: false, node: null };
+const elyEl = $('ely'), elvEl = $('elv');
+const ELV_D = { a: 2.6, b: 4.2, c: 4.6, d: 5.0 };
+function elyPlace() {
+  const ok = !!(EL && EL.clip && EL.clip.groups && EL.clip.groups.length);
+  document.body.classList.toggle('elyon', ok);
+  if (!ok) return;
+  const r = ordBtn.getBoundingClientRect();
+  if (!r.width) { elyEl.style.right = 'calc(10px + env(safe-area-inset-right))'; elyEl.style.bottom = '50%'; return; }
+  elyEl.style.left = (r.left + r.width / 2 - 22) + 'px';
+  elyEl.style.top = (r.top - 52) + 'px';
+}
+function elvWire(pts, col, rad) {   // провод: прямые отрезки, повороты под 90 градусов
+  const cp = new THREE.CurvePath(), P9 = pts.map(elP);
+  for (let i = 0; i + 1 < P9.length; i++) if (P9[i].distanceTo(P9[i + 1]) > 1e-5) cp.add(new THREE.LineCurve3(P9[i], P9[i + 1]));
+  const n = Math.max(16, Math.round(cp.getLength() * 70));
+  const m = new THREE.Mesh(new THREE.TubeGeometry(cp, n, rad || 0.004, 8, false), new THREE.MeshStandardMaterial({ color: col, roughness: 0.6 }));
+  m.userData.cnt = m.geometry.index.count;
+  return m;
+}
+function elvSwitch() {   // включатель: клавиша в рамке
+  const g = new THREE.Group();
+  const b = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.006, 0.03), new THREE.MeshStandardMaterial({ color: 0xe9e9ea, roughness: 0.5 }));
+  const k = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.004, 0.02), new THREE.MeshStandardMaterial({ color: 0x2c2c2e, roughness: 0.5 }));
+  k.position.y = 0.004;
+  g.add(b, k);
+  g.userData.body = k;
+  return g;
+}
+function elvBuild() {
+  const C = EL.clip, g = ELV.g = new THREE.Group();
+  ELV.G = []; ELV.segs = [];
+  const nd = ELV.node = elP(C.node);
+  const brick = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.07, 0.07), new THREE.MeshStandardMaterial({ color: 0xff8a00, roughness: 0.5 }));
+  brick.position.copy(nd); g.add(brick);
+  let t = 0;
+  C.groups.forEach((q, gi) => {
+    const o = { q, S: q.sen.sw ? elvSwitch() : elmSensor(), SW: elvWire(q.sw, 0x1f6fff, 0.005), TB: (q.tapes || []).map(b => elmTape(b, true)), TW: (q.tw || []).map(l => elvWire(l, 0xe0281e, 0.005)), mk: null };
+    o.P1 = elP(q.sen.p); o.Q1 = elmQ(q.sen.dir); o.P0 = o.P1.clone().add(new V3(q.sen.dir[0], q.sen.dir[2], -q.sen.dir[1]).normalize().multiplyScalar(0.32));
+    o.mk = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), new THREE.MeshBasicMaterial({ color: 0x19c37d, transparent: true, opacity: 0.6, depthTest: false, depthWrite: false }));
+    o.mk.position.copy(o.P1); o.mk.renderOrder = 9993;
+    g.add(o.S, o.SW, o.mk); o.TB.forEach(m => g.add(m)); o.TW.forEach(m => g.add(m));
+    ELV.G.push(o);
+    for (const k of ['a', 'b', 'c', 'd']) { const d = ELV_D[k]; ELV.segs.push({ gi, k, t0: t, t1: t + d, cam: q.cam[k].map(elP) }); t += d; }
+  });
+  ELV.T = t;
+  scene.add(g);
+  const tr = elvEl.querySelector('.tr');
+  tr.querySelectorAll('em').forEach(e => e.remove());
+  C.groups.forEach((q, gi) => { if (!gi) return; const e = document.createElement('em'); e.style.left = (ELV.segs[gi * 4].t0 / ELV.T * 100).toFixed(2) + '%'; tr.appendChild(e); });
+}
+function elvRender(t, setCam) {
+  const sm = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+  t = Math.max(0, Math.min(ELV.T, t));
+  let si = ELV.segs.findIndex(s9 => t < s9.t1); if (si < 0) si = ELV.segs.length - 1;
+  const sg = ELV.segs[si], k = (t - sg.t0) / (sg.t1 - sg.t0);
+  ELV.G.forEach((o, gi) => {
+    const done = gi < sg.gi, cur = gi === sg.gi, st = done ? 'z' : (cur ? sg.k : '');
+    const body = o.S.userData.body.material;
+    o.S.visible = !!st;
+    if (st === 'a') { const e = sm((k - 0.25) / 0.7); o.S.position.copy(o.P0).lerp(o.P1, e); o.S.scale.setScalar(6 - 5 * e); } else { o.S.position.copy(o.P1); o.S.scale.setScalar(1); }
+    o.S.quaternion.copy(o.Q1);
+    const sw = st === 'b' ? sm(k / 0.92) : (st === 'c' || st === 'd' || st === 'z' ? 1 : 0);
+    o.SW.visible = sw > 0; o.SW.geometry.setDrawRange(0, Math.floor(o.SW.userData.cnt * sw / 3) * 3);
+    const tw = st === 'c' ? sm((k - 0.12) / 0.8) : (st === 'd' || st === 'z' ? 1 : 0);
+    o.TW.forEach(m => { m.visible = tw > 0; m.geometry.setDrawRange(0, Math.floor(m.userData.cnt * tw / 3) * 3); });
+    const tb = st === 'c' || st === 'd';
+    o.TB.forEach(m => { m.visible = tb; m.material.opacity = st === 'd' ? 0.75 + 0.2 * Math.sin(t * 6) : 0.95; });
+    const hot = st === 'd';
+    o.mk.visible = hot; if (hot) o.mk.scale.setScalar(1 + 0.25 * Math.sin(t * 6));
+    body.color.setHex(hot ? 0x19c37d : 0x2c2c2e); if (body.emissive) body.emissive.setHex(hot ? 0x0a5a38 : 0);
+  });
+  if (setCam) {
+    const prev = si > 0 ? ELV.segs[si - 1].cam : (ELV.cam0 ? [ELV.cam0.E, ELV.cam0.T] : sg.cam), e = sm((t - sg.t0) / 1.1);
+    const E = prev[0].clone().lerp(sg.cam[0], e), T = prev[1].clone().lerp(sg.cam[1], e);
+    place(E, T, { cx: 0, cy: 0, h: win.h }); pivot.copy(T); pivotOk = true; proj(); untouched = false;
+  }
+  const q = sg && EL.clip.groups[sg.gi], cp = elvEl.querySelector('.cp');
+  const txt = { a: [RU ? 'встаёт на место' : 'goes in', q.ta || ''], b: [RU ? 'провод к развязке' : 'wire to the node', q.tb || ''], c: [RU ? 'ленты и их провода' : 'tapes and their wires', q.tc || ''], d: [RU ? 'что включает' : 'what it switches', q.td || ''] }[sg.k];
+  cp.querySelector('b').textContent = (sg.gi + 1) + ' / ' + ELV.G.length + ' · ' + q.t + ' — ' + txt[0];
+  cp.querySelector('span').textContent = txt[1];
+  const f = ELV.T ? t / ELV.T * 100 : 0;
+  elvEl.querySelector('.tr u i').style.width = f.toFixed(2) + '%';
+  elvEl.querySelector('.tr s').style.left = f.toFixed(2) + '%';
+  ELV.t = t;
+  dirty = true;
+}
+function elvPlay(on) {
+  ELV.play = !!on;
+  elvEl.querySelector('.pp').innerHTML = ELV.play ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.500 5H17v14h-3.500z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg>';
+  if (!ELV.play) return;
+  if (ELV.t >= ELV.T - 0.01) ELV.t = 0;
+  ELV.last = performance.now();
+  const id = ++ELV.raf;
+  const tick = now => {
+    if (!ELV.on || !ELV.play || id !== ELV.raf) return;
+    const dt = Math.min(0.1, (now - ELV.last) / 1000); ELV.last = now;
+    elvRender(ELV.t + dt, true);
+    if (ELV.t >= ELV.T) { elvPlay(false); return; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function elvStart() {
+  if (ELV.on || !EL || !EL.clip || !root) return;
+  if (ORD.on) return;
+  ELV.on = true; ELV.hid = []; ELV.t = 0;
+  ELV.cam0 = { E: cam.position.clone(), T: pivot.clone() };
+  const re = EL.clip.hide ? new RegExp(EL.clip.hide, 'i') : null;
+  if (re) { const walk = o => { if (o !== root && o.visible && re.test(ordNm(o))) { o.visible = false; ELV.hid.push(o); return; } for (const c9 of o.children) walk(c9); }; walk(root); }
+  elvBuild();
+  document.body.classList.add('elvon');
+  elvRender(0, true);
+  elvPlay(true);
+}
+function elvStop() {
+  if (!ELV.on) return;
+  ELV.on = false; ELV.play = false; ELV.raf++;
+  for (const o of ELV.hid) o.visible = true;
+  ELV.hid = [];
+  if (ELV.g) { scene.remove(ELV.g); ELV.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); ELV.g = null; }
+  ELV.G = []; ELV.segs = [];
+  document.body.classList.remove('elvon');
+  if (ELV.cam0) { place(ELV.cam0.E, ELV.cam0.T, { cx: 0, cy: 0, h: win.h }); pivot.copy(ELV.cam0.T); pivotOk = true; proj(); }
+  dirty = true;
+}
+elyEl.addEventListener('click', () => elvStart());
+elvEl.querySelector('.pp').addEventListener('click', () => elvPlay(!ELV.play));
+elvEl.querySelector('.xx').addEventListener('click', () => elvStop());
+{
+  const tr = elvEl.querySelector('.tr');
+  const at = e => { const r = tr.getBoundingClientRect(); elvRender(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * ELV.T, true); };
+  tr.addEventListener('pointerdown', e => { if (!ELV.on) return; ELV.drag = true; ELV.was = ELV.play; elvPlay(false); try { tr.setPointerCapture(e.pointerId); } catch (x) { /* нет захвата */ } at(e); e.preventDefault(); });
+  tr.addEventListener('pointermove', e => { if (ELV.drag) at(e); });
+  const up = () => { if (!ELV.drag) return; ELV.drag = false; if (ELV.was) elvPlay(true); };
+  tr.addEventListener('pointerup', up); tr.addEventListener('pointercancel', up);
+}
 // ===== 1.31.96 (его 09.12 13:35-13:40): ЭЛЕКТРИКА - ЭТАП СБОРКИ. «Кнопку молния убираем. В кнопке сборка… собираем изделие, и в конце
 // у нас этап не под номером, а молния… Показываем датчик на весь экран. Свайпом он улетает на свое место… вытаскиваем ящики… с обратной
 // стороны, как 3 провода поднимаются наверх и уходят по верху вправо к центральной тумбе, к основному узлу… повисают… с запасом…
@@ -7848,7 +8018,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.96', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.97', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -7889,7 +8059,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'Электрика — в сборке: у модуля с подсветкой кружок-молния над этапами; датчики, провода к узлу, тап по датчику — его ленты. Пока К ШКАФ СПАЛЬНЯ', en: 'Electrics inside assembly: lightning circle above stages; sensors, wires to the node, tap a sensor to see its tapes' };
+const VIEWER_NOTE = { ru: 'Электрика роликом: жёлтая молния над кнопкой сборки — плей, пауза, перемотка; датчик, провод к развязке, его ленты. Пока К ШКАФ ПРИХ', en: 'Electrics as a clip: yellow lightning above the assembly button — play, pause, scrub' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
@@ -18066,7 +18236,7 @@ async function open(id) {
     FILE0 = String(r.name || '');   // 1.31.66
     titleSet(NAME0);   // 1.9.3: кружок — первая буква, развёрнутое — название
     document.title = nice(r.name);
-    ELI = -1; elClear(); elmStop(); elLoad();   // 1.31.94: шаги электрика этой модели (если есть на сайте)
+    ELI = -1; elClear(); elmStop(); elvStop(); elLoad();   // 1.31.94: шаги электрика этой модели (если есть на сайте)
     const bin = Uint8Array.from(atob(r.data), ch => ch.charCodeAt(0));
     const g = await new Promise((ok, no) => new GLTFLoader().parse(bin.buffer, '', ok, no));
     root = g.scene;
