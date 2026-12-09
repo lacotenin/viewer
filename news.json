@@ -1,5 +1,12 @@
 [
  {
+  "v": "1.31.111",
+  "d": "09.12.26",
+  "h": "20:35",
+  "ru": "«Нашли ошибку?»: пока замечание уходит, в поле текста крутится значок KTNium",
+  "en": "\"Found an error?\": the KTNium badge spins in the text field while the note is being sent"
+ },
+ {
   "v": "1.31.110",
   "d": "09.12.26",
   "h": "20:25",
