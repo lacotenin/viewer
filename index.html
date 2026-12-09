@@ -1180,7 +1180,8 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
-// KTNium Viewer 1.31.99 (09.12): ролик электрики - ряд как шкала сборки: кружок плей / пауза и капсула-шкала с палочкой, шар на месте (его 15:25).
+// KTNium Viewer 1.31.100 (09.12): молния ролика электрики - между X-Ray и кнопкой сборки, кнопка сборки - на место выше (его 15:29-15:30).
+// 1.31.99 (09.12): ролик электрики - ряд как шкала сборки: кружок плей / пауза и капсула-шкала с палочкой, шар на месте (его 15:25).
 // 1.31.98 (09.12): ролик электрики - без подсказок, внизу только плей, шкала и крестик (его 15:24).
 // 1.31.97 (09.12): электрика роликом (жёлтая молния над кнопкой сборки): плей / пауза, шкала с палочкой; датчик - провод к развязке - ленты - что включает.
 // 1.31.96 (09.12): электрика - этап-молния в сборке модуля (датчики крупно и свайпом на место, провода к узлу, тап по датчику - его ленты); кнопки-молнии в столбике нет.
@@ -3711,7 +3712,12 @@ function ordBtnPlace(zb, sz9, size9, noGap) {   // над X-Ray: «−», «+»,
   ordBtn.style.left = 'auto';
   ordBtn.style.top = 'auto';
   ordBtn.style.right = 'calc(10px + env(safe-area-inset-right))';
-  ordBtn.style.bottom = 'calc(' + (zb + (noGap ? 3 : 4) * sz9 + (noGap ? 24 : 32)) + 'px + env(safe-area-inset-bottom))';
+  // 1.31.100 (его 15:30 «поставить шуруповерт выше чуть-чуть, а эту кнопку между X-Ray и шуруповертом»): у модели с роликом электрики
+  // молния встаёт на место кнопки сборки, кнопка сборки - на место выше
+  let ely9 = false; try { ely9 = !!(EL && EL.clip && EL.clip.groups && EL.clip.groups.length); } catch (e) { ely9 = false; }
+  const b9 = zb + (noGap ? 3 : 4) * sz9 + (noGap ? 24 : 32);
+  ordBtn.style.bottom = 'calc(' + (b9 + (ely9 ? sz9 + 8 : 0)) + 'px + env(safe-area-inset-bottom))';
+  try { ELY_B = ely9 ? b9 : -1; ELY_S = sz9; } catch (e) { /* до объявления */ }
   size9(ordBtn, sz9);
   try { elyPlace(); } catch (e) { /* 1.31.97: молния - над кнопкой сборки */ }
 }
@@ -6494,6 +6500,7 @@ async function elLoad() {
   } catch (e) { /* нет сети или записи - кнопки нет */ }
   try { fbPlace(); } catch (e) { /* столбик ещё не готов */ }
   try { elyPlace(); } catch (e) { /* кнопка сборки ещё не стоит */ }
+  for (const d of [400, 1500]) setTimeout(() => { try { fbPlace(); elyPlace(); } catch (e) { /* столбик ещё не готов */ } }, d);
 }
 function elClear() {
   if (ELG) { scene.remove(ELG); ELG.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); ELG = null; }
@@ -6578,18 +6585,21 @@ pnTouch(elEl, { sc: () => elEl.querySelector('.rw'), close: () => elClose() });
 // tapes, tw, cam: [a, b, c, d]}]}; точки - мм модели. Время ролика - функция состояния (elvRender(t)): мотать можно куда угодно.
 // Отрезки группы: a - датчик вставляется, b - его провод растёт к развязке, c - ленты датчика и их провода, d - 5 с датчик зелёным
 // и ленты жёлтым вместе.
+let ELY_B = -1, ELY_S = 44;
 const ELV = { on: false, play: false, t: 0, T: 0, g: null, G: [], segs: [], hid: [], raf: 0, last: 0, cam0: null, drag: false, node: null };
 const elyEl = $('ely'), elvEl = $('elv');
 const ELV_D = { a: 2.6, b: 4.2, c: 4.6, d: 5.0 };
-function elyPlace() {
+function elyPlace() {   // 1.31.100 (его 15:29-15:30): молния - между X-Ray и кнопкой сборки (место считает ordBtnPlace)
   const ok = !!(EL && EL.clip && EL.clip.groups && EL.clip.groups.length);
   document.body.classList.toggle('elyon', ok);
   if (!ok) return;
-  const r = ordBtn.getBoundingClientRect();
-  if (!r.width) { elyEl.style.right = 'calc(10px + env(safe-area-inset-right))'; elyEl.style.bottom = '50%'; return; }
-  elyEl.style.left = (r.left + r.width / 2 - 22) + 'px';
-  elyEl.style.top = (r.top - 52) + 'px';
+  const sz = ELY_S || 44;
+  elyEl.style.width = sz + 'px'; elyEl.style.height = sz + 'px'; elyEl.style.borderRadius = (sz / 2) + 'px';
+  elyEl.style.left = 'auto'; elyEl.style.top = 'auto';
+  elyEl.style.right = 'calc(10px + env(safe-area-inset-right))';
+  elyEl.style.bottom = ELY_B >= 0 ? 'calc(' + ELY_B + 'px + env(safe-area-inset-bottom))' : '58%';
 }
+window.addEventListener('resize', () => { try { elyPlace(); } catch (e) { /* нет записи */ } });
 function elvWire(pts, col, rad) {   // провод: прямые отрезки, повороты под 90 градусов
   const cp = new THREE.CurvePath(), P9 = pts.map(elP);
   for (let i = 0; i + 1 < P9.length; i++) if (P9[i].distanceTo(P9[i + 1]) > 1e-5) cp.add(new THREE.LineCurve3(P9[i], P9[i + 1]));
@@ -8025,7 +8035,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.99', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.100', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -8066,7 +8076,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'Ролик электрики: шкала как в сборке — кружок плей / пауза и капсула с палочкой', en: 'Electrics clip: scale like in assembly — play / pause circle and a capsule with a stick' };
+const VIEWER_NOTE = { ru: 'Жёлтая молния электрики — между X-Ray и кнопкой сборки', en: 'Yellow electrics button sits between X-Ray and the assembly button' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
