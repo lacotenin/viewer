@@ -300,6 +300,7 @@ body.ordon #ely, body.elvon #ely, body.elmon #ely { display: none !important; }
   height: 40px; z-index: 5; display: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 body.elvon #elv { display: block; }
 body.elvon .fb, body.elvon #scenes, body.elvon #pw, body.elvon #asm, body.elvon #asmc, body.elvon #vl { display: none !important; }   /* как в сборке: столбики кнопок и сцены не мешают */
+body.elvon #rfb { display: flex !important; }   /* 1.31.102 (его 15:48): Refresh виден и в ролике, красный - как всегда */
 body.elvon #orb { bottom: calc(62px + env(safe-area-inset-bottom)) !important; }   /* шар - над шкалой, как в сборке модуля */
 #elv .cp { display: none; }
 #elv .rw { position: absolute; left: 0; right: 0; top: 0; height: 40px; }
@@ -1187,7 +1188,8 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
-// KTNium Viewer 1.31.101 (09.12): ролик электрики - пауза / плей на шаре, шкала во всю ширину, включатель круглый, имя датчика сверху (его 15:43).
+// KTNium Viewer 1.31.102 (09.12): в ролике электрики кнопка Refresh на месте (его 15:48).
+// 1.31.101 (09.12): ролик электрики - пауза / плей на шаре, шкала во всю ширину, включатель круглый, имя датчика сверху (его 15:43).
 // 1.31.100 (09.12): молния ролика электрики - между X-Ray и кнопкой сборки, кнопка сборки - на место выше (его 15:29-15:30).
 // 1.31.99 (09.12): ролик электрики - ряд как шкала сборки: кружок плей / пауза и капсула-шкала с палочкой, шар на месте (его 15:25).
 // 1.31.98 (09.12): ролик электрики - без подсказок, внизу только плей, шкала и крестик (его 15:24).
@@ -8052,7 +8054,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.101', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.102', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -8093,7 +8095,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'Ролик электрики: пауза / плей на шаре, шкала шире, имя датчика сверху', en: 'Electrics clip: play / pause on the ball, wider scale, sensor name on top' };
+const VIEWER_NOTE = { ru: 'В ролике электрики кнопка Refresh на месте', en: 'Refresh button stays visible in the electrics clip' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
