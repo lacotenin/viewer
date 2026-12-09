@@ -1195,7 +1195,8 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
-// KTNium Viewer 1.31.103 (09.12): в ролике электрики «Закрыть» - справа сверху, как в сборке; шкала во всю ширину (его 15:57).
+// KTNium Viewer 1.31.104 (09.12): в ролике электрики пол, потолок и стены спрятаны всегда (его 16:09: потолок висел).
+// 1.31.103 (09.12): в ролике электрики «Закрыть» - справа сверху, как в сборке; шкала во всю ширину (его 15:57).
 // 1.31.102 (09.12): в ролике электрики кнопка Refresh на месте (его 15:48).
 // 1.31.101 (09.12): ролик электрики - пауза / плей на шаре, шкала во всю ширину, включатель круглый, имя датчика сверху (его 15:43).
 // 1.31.100 (09.12): молния ролика электрики - между X-Ray и кнопкой сборки, кнопка сборки - на место выше (его 15:29-15:30).
@@ -6720,6 +6721,16 @@ function elvStart() {
   ELV.cam0 = { E: cam.position.clone(), T: pivot.clone() };
   const re = EL.clip.hide ? new RegExp(EL.clip.hide, 'i') : null;
   if (re) { const walk = o => { if (o !== root && o.visible && re.test(ordNm(o))) { o.visible = false; ELV.hid.push(o); return; } for (const c9 of o.children) walk(c9); }; walk(root); }
+  {   // плоскость без толщины верхнего уровня шире 1,5 м (потолок, пол, стена-лист без имени и метки) - не изделие
+    const flat = (o, d) => {
+      if (o !== root && o.visible) { const b = new THREE.Box3().setFromObject(o); if (!b.isEmpty()) { const z = b.getSize(new V3()), mn = Math.min(z.x, z.y, z.z), mx = Math.max(z.x, z.y, z.z); if (mn < 0.006 && mx > 1.5) { o.visible = false; ELV.hid.push(o); return; } } }
+      if (d < 2) for (const c9 of o.children) flat(c9, d + 1);
+    };
+    flat(root, 0);
+  }
+  // 1.31.104 (его 16:09 «Почему в прихожей потолок остался висеть?»): пол, потолок и стены, которые мини-модель сама прячет по камере (COV), -
+  // в ролике спрятаны всегда. В К ШКАФ ПРИХ потолок - группа без имени и без метки: список hide (по именам) его не находил
+  try { for (const c9 of COV) if (c9.o && c9.o.visible) { c9.o.visible = false; ELV.hid.push(c9.o); } } catch (e) { /* списка нет */ }
   elvBuild();
   document.body.classList.add('elvon');
   elvRender(0, true);
@@ -8063,7 +8074,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.103', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.104', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -8104,7 +8115,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'В ролике электрики «Закрыть» — справа сверху, как в сборке', en: 'Electrics clip: Close is top right, as in assembly' };
+const VIEWER_NOTE = { ru: 'В ролике электрики пол, потолок и стены спрятаны всегда', en: 'Electrics clip: floor, ceiling and walls are always hidden' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
