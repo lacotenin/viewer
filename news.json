@@ -1,5 +1,12 @@
 [
  {
+  "v": "1.31.106",
+  "d": "09.12.26",
+  "h": "18:25",
+  "ru": "Электрика из плагина: группы по меткам (el), у каждой группы свой цвет, датчик вставляется в отверстие, провод выходит с другой стороны и идёт к базе",
+  "en": "Electrics from the plugin: groups by (el) labels, one colour per group, the sensor goes into its hole, the wire comes out on the other side and runs to the base"
+ },
+ {
   "v": "1.31.105",
   "d": "09.12.26",
   "h": "18:10",

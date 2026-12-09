@@ -6515,7 +6515,8 @@ async function elLoad() {
     const r = await fetch(VIEWER_EL_URL + '?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' });
     if (r.ok) {
       const j = await r.json(), nm = (String(FILE0 || '') + ' ' + String(NAME0 || '')).toUpperCase();
-      if (Array.isArray(j)) EL = j.find(e => e && Array.isArray(e.k) && (Array.isArray(e.mods) || e.clip) && e.k.some(k => nm.includes(String(k).toUpperCase()))) || null;
+      if (K && K.el && K.el.v >= 2) EL = { k: [], clip: K.el };   // 1.31.106: электрика из плагина (Поделиться) - сильнее записи на сайте
+      else if (Array.isArray(j)) EL = j.find(e => e && Array.isArray(e.k) && (Array.isArray(e.mods) || e.clip) && e.k.some(k => nm.includes(String(k).toUpperCase()))) || null;
     }
   } catch (e) { /* нет сети или записи - кнопки нет */ }
   try { fbPlace(); } catch (e) { /* столбик ещё не готов */ }
@@ -6639,6 +6640,7 @@ function elvSwitch() {   // 1.31.101 (его 15:43 «Выключатель ма
   return g;
 }
 function elvBuild() {
+  if (EL.clip && EL.clip.v >= 2) return elvBuild2();   // 1.31.106
   const C = EL.clip, g = ELV.g = new THREE.Group();
   ELV.G = []; ELV.segs = [];
   const nd = ELV.node = elP(C.node);
@@ -6661,6 +6663,7 @@ function elvBuild() {
   C.groups.forEach((q, gi) => { if (!gi) return; const e = document.createElement('em'); e.style.left = (ELV.segs[gi * 4].t0 / ELV.T * 100).toFixed(2) + '%'; tr.appendChild(e); });
 }
 function elvRender(t, setCam) {
+  if (EL.clip && EL.clip.v >= 2) return elvRender2(t, setCam);   // 1.31.106
   const sm = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
   t = Math.max(0, Math.min(ELV.T, t));
   let si = ELV.segs.findIndex(s9 => t < s9.t1); if (si < 0) si = ELV.segs.length - 1;
@@ -6705,6 +6708,163 @@ function elvRender(t, setCam) {
   ELV.t = t;
   dirty = true;
 }
+// ===== 1.31.106 (его 09.12 17:23-17:26): ЭЛЕКТРИКА ИЗ ПЛАГИНА. «…переименуй… датчики и все профиля с лентой в свои группы… научить
+// плагин, чтобы он давал каждой группе свой цвет провода… Мы оставляем видео, все как есть. Оформление, интерфейс… первым делом мы
+// показываем первую группу. Мы должны датчик вставлять ровно так, как он вставляется в отверстие… Все датчики, которые мы вставляем,
+// мы должны их видеть визуально на камере… Если это невозможно, значит деталь надо спрятать на время показа. Потом мы показываем с
+// другой стороны, как выходит провод соответствующего цвета… как у нас проходят провода из подсветки соответствующего цвета группы. И
+// уходит в базу». Запись - extras.ktn.el (Phone + KTNium Electrics): {v: 2, base, node, hide, groups: [{no, col, n, sw, dev: {b, ax,
+// lens}, t: [ленты], w: [{k: 's'|'t', ok, p: [точки], e, why}]}]}, точки - мм модели. Отрезки группы: a - датчик в настоящем размере
+// входит в отверстие (камера крупно со стороны линзы; детали между камерой и датчиком спрятаны на время), b1 - с другой стороны из
+// отверстия выходит провод цвета группы (крупно, мешающее спрятано), b - провод идёт к базе, c - ленты группы и их провода, d - 5 с
+// датчик зелёным и ленты жёлтым. Провод без свободного пути - до тупика, там красная точка. Провод - трубка, за деталью - бледной тенью.
+const ELV2_D = { a: 3.2, b1: 2.6, b: 3.6, c: 4.8, d: 5.0 };
+const ELV2_ORD = { a: 0, b1: 1, b: 2, c: 3, d: 4 };
+const elvSAx = (ax, s) => { const v = [0, 0, 0]; v[ax] = s; return new V3(v[0], v[2], -v[1]); };   // ось SketchUp -> сцена (Y вверх)
+function elvGhost(pts, col) {
+  const m = elvWire(pts, col, 0.003);
+  m.material.dispose();
+  m.material = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.4, depthTest: false, depthWrite: false });
+  m.renderOrder = 9989;
+  return m;
+}
+function elvDead(p) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.011, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff2a2a, depthTest: false, depthWrite: false, transparent: true, opacity: 0.95 }));
+  m.position.copy(elP(p)); m.renderOrder = 9994;
+  return m;
+}
+function elvLen(pts) { let L = 0; for (let i = 1; i < pts.length; i++) L += elP(pts[i]).distanceTo(elP(pts[i - 1])); return L; }
+function elvFit(box, dir) {   // камера: рамка box целиком, взгляд с направления dir
+  const c = box.getCenter(new V3()), r = Math.max(0.12, box.getSize(new V3()).length() / 2);
+  const h = Math.max(0.05, (win.h || 0.36) / (zoomZ || 1)), a = Math.max(0.35, cam.aspect || 0.6);
+  const tn = Math.min(h, h * a);
+  return [c.clone().add(dir.clone().normalize().multiplyScalar(r / Math.sin(Math.atan(tn)) * 1.06)), c];
+}
+function elvPartOf(o) { for (let z = o; z && z !== root; z = z.parent) if (z.userData && z.userData.num !== undefined && z.userData.num !== null && String(z.userData.num) !== '') return z; return partOf(o); }
+function elvShown(o) { for (let z = o; z; z = z.parent) if (!z.visible) return false; return true; }
+function elvOcc(E, T) {   // детали между камерой и точкой
+  const d = T.clone().sub(E), L = d.length();
+  if (L < 1e-4) return [];
+  const rc = new THREE.Raycaster(E, d.normalize(), 0.0005, Math.max(0.001, L - 0.004));
+  const out = new Set();
+  for (const h of rc.intersectObject(root, true)) {
+    if (!h.object.isMesh || !elvShown(h.object)) continue;
+    const p = elvPartOf(h.object);
+    if (p && p !== root) out.add(p);
+  }
+  return [...out];
+}
+function elvBuild2() {
+  const C = EL.clip, g = ELV.g = new THREE.Group();
+  ELV.G = []; ELV.segs = []; ELV.occ = new Set();
+  const B = C.base, b0 = elP([B[0], B[1], B[2]]), b1 = elP([B[3], B[4], B[5]]);
+  const bmn = b0.clone().min(b1), bmx = b0.clone().max(b1), bz = bmx.clone().sub(bmn);
+  const brick = new THREE.Mesh(new THREE.BoxGeometry(bz.x, bz.y, bz.z), new THREE.MeshBasicMaterial({ color: 0xff8a00, transparent: true, opacity: 0.88, depthTest: false, depthWrite: false }));
+  brick.position.copy(bmn).add(bmx).multiplyScalar(0.5); brick.renderOrder = 9992; g.add(brick);
+  ELV.node = brick.position.clone();
+  const bbB = new THREE.Box3(bmn, bmx);
+  const pc = new THREE.Box3().setFromObject(root).getCenter(new V3());
+  const UPV = new V3(0, 1, 0), FRONT = new V3(0, 0, 1), BACK = new V3(0, 0, -1);
+  const hz = v => new V3(v.x, 0, v.z);
+  const box = pts => { const bx = new THREE.Box3(); for (const p of pts) bx.expandByPoint(elP(p)); return bx; };
+  let t = 0;
+  C.groups.forEach((q, gi) => {
+    const dv = q.dev, db = dv.b, ax = dv.ax, L = elvSAx(ax, dv.lens >= 0 ? 1 : -1);
+    const P1 = elP([(db[0] + db[3]) / 2, (db[1] + db[4]) / 2, (db[2] + db[5]) / 2]);
+    const half = Math.abs(db[ax + 3] - db[ax]) / 2000;
+    const S = q.sw ? elvSwitch() : elmSensor();
+    if (!q.sw && S.children[3]) S.children[3].visible = false;   // хвост датчика - это провод группы (трубка), свой белый не нужен
+    S.quaternion.setFromUnitVectors(UPV, L);
+    const o = { q, S, P0: P1.clone().addScaledVector(L, 0.05), P1, L, W: [], T: (q.t || []).map(b => elmTape(b, true)) };
+    for (const w of q.w || []) {
+      const pts = (w.p || []).filter(p => Array.isArray(p) && p.length === 3);
+      const x = { w, len: pts.length >= 2 ? elvLen(pts) : 0 };
+      if (pts.length >= 2) {
+        x.m = elvWire(pts, q.col, 0.0035);
+        if (x.m.material.emissive) x.m.material.emissive.setHex(q.col).multiplyScalar(0.35);
+        x.g = elvGhost(pts, q.col); g.add(x.m, x.g);
+      }
+      if (!w.ok && w.e) { x.red = elvDead(w.e); g.add(x.red); }
+      o.W.push(x);
+    }
+    const ws = o.W.find(x => x.w.k === 's'), sp = ws && ws.w.p && ws.w.p.length ? ws.w.p : null;
+    const X = sp ? elP(sp[Math.min(1, sp.length - 1)]) : P1.clone().addScaledVector(L, -0.03);   // выход провода из отверстия - первый поворот
+    o.kx = ws && ws.len > 0 && sp && sp.length > 1 ? Math.min(1, (elP(sp[1]).distanceTo(elP(sp[0])) + 0.15) / ws.len) : 1;   // b1: провод выходит и идёт ещё 15 см
+    o.mk = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 12), new THREE.MeshBasicMaterial({ color: 0x19c37d, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false }));
+    o.mk.position.copy(P1); o.mk.renderOrder = 9993;
+    g.add(S, o.mk); o.T.forEach(m => g.add(m));
+    // ракурсы: a - со стороны линзы крупно, b1 - с другой стороны у выхода, b - весь провод и база, c - ленты и их провода, d - датчик и ленты
+    let side = Math.abs(L.y) > 0.7 ? new V3(1, 0, 0) : new V3(-L.z, 0, L.x);
+    if (side.lengthSq() < 1e-6) side = new V3(1, 0, 0);
+    side.normalize();
+    if (side.dot(FRONT) < -0.2 || (Math.abs(side.dot(FRONT)) <= 0.2 && side.dot(pc.clone().sub(P1)) < 0)) side.negate();
+    const upo = Math.abs(L.y) > 0.7 ? FRONT.clone() : UPV.clone();
+    const lens = P1.clone().addScaledVector(L, half);
+    const Ea = lens.clone().addScaledVector(L, 0.12).addScaledVector(upo, 0.045).addScaledVector(side, 0.07);
+    const Ex = L.clone().negate(), Exh = hz(Ex);
+    const Eb1 = X.clone().addScaledVector(Exh.lengthSq() > 0.25 ? Exh.normalize() : Ex, 0.22).addScaledVector(UPV, 0.05).addScaledVector(Math.abs(Ex.y) > 0.7 ? FRONT : side, 0.12);
+    const dead = ws && !ws.w.ok;   // провод датчика без пути - крупно тупик, а не путь к базе
+    const bxS = dead ? box((sp || []).concat(ws.w.e ? [ws.w.e] : [])).expandByPoint(P1).expandByScalar(0.18) : (sp ? box(sp) : new THREE.Box3().expandByPoint(P1)).union(bbB);
+    const dirB = hz(Ex).multiplyScalar(0.9).add(BACK.clone().multiplyScalar(0.8)).add(UPV.clone().multiplyScalar(0.6));
+    const tp = [];
+    for (const x of o.W) if (x.w.k === 't' && x.w.p) tp.push(...x.w.p);
+    for (const b of q.t || []) tp.push([b[0], b[1], b[2]], [b[3], b[4], b[5]]);
+    const bxT = (tp.length ? box(tp) : new THREE.Box3().expandByPoint(P1)).union(bbB);
+    const sx = Math.sign(bxT.getCenter(new V3()).x - pc.x) || 1;
+    const dirC = FRONT.clone().add(new V3(sx * 0.45, 0, 0)).add(UPV.clone().multiplyScalar(0.55));
+    const bxD = new THREE.Box3().expandByPoint(P1);
+    for (const b of q.t || []) { bxD.expandByPoint(elP([b[0], b[1], b[2]])); bxD.expandByPoint(elP([b[3], b[4], b[5]])); }
+    o.cam = { a: [Ea, lens], b1: [Eb1, X], b: elvFit(bxS, dirB), c: elvFit(bxT, dirC), d: elvFit(bxD, dirC) };
+    o.occ = { a: elvOcc(Ea, lens), b1: elvOcc(Eb1, X) };
+    ELV.G.push(o);
+    for (const k of ['a', 'b1', 'b', 'c', 'd']) { const d = ELV2_D[k]; ELV.segs.push({ gi, k, t0: t, t1: t + d, cam: o.cam[k] }); t += d; }
+  });
+  ELV.T = t;
+  scene.add(g);
+  elvEl.querySelector('.tr').querySelectorAll('em').forEach(e => e.remove());
+}
+function elvRender2(t, setCam) {
+  const sm = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+  t = Math.max(0, Math.min(ELV.T, t));
+  let si = ELV.segs.findIndex(s9 => t < s9.t1); if (si < 0) si = ELV.segs.length - 1;
+  const sg = ELV.segs[si], k = (t - sg.t0) / (sg.t1 - sg.t0);
+  ELV.G.forEach((o, gi) => {
+    const n = gi < sg.gi ? 9 : (gi === sg.gi ? ELV2_ORD[sg.k] : -1);
+    const body = o.S.userData.body.material;
+    o.S.visible = n >= 0;
+    if (n === 0) o.S.position.copy(o.P0).lerp(o.P1, sm((k - 0.2) / 0.65)); else o.S.position.copy(o.P1);
+    for (const x of o.W) {
+      let f;
+      if (x.w.k === 's') f = n > 2 ? 1 : (n === 2 ? o.kx + (1 - o.kx) * sm(k / 0.9) : (n === 1 ? o.kx * sm((k - 0.1) / 0.6) : 0));
+      else f = n > 3 ? 1 : (n === 3 ? sm((k - 0.15) / 0.75) : 0);
+      for (const m of [x.m, x.g]) if (m) { m.visible = f > 0.001 && (m === x.m || n !== 9); m.geometry.setDrawRange(0, Math.floor(m.userData.cnt * f / 3) * 3); }   // тень сквозь детали - только у группы, которую показываем
+      if (x.red) x.red.visible = f >= 0.999 || n > (x.w.k === 's' ? 2 : 3) || (!x.m && n >= (x.w.k === 's' ? 1 : 3));
+    }
+    const tb = n === 3 || n === 4;
+    o.T.forEach(m => { m.visible = tb; m.material.opacity = n === 4 ? 0.75 + 0.2 * Math.sin(t * 6) : 0.95; });
+    const hot = n === 4;
+    o.mk.visible = hot; if (hot) o.mk.scale.setScalar(1 + 0.25 * Math.sin(t * 6));
+    body.color.setHex(hot ? 0x19c37d : 0x2c2c2e); if (body.emissive) body.emissive.setHex(hot ? 0x0a5a38 : 0);
+  });
+  // детали, которые закрывают датчик или выход провода, - спрятаны на время отрезка
+  const want = new Set((sg.k === 'a' || sg.k === 'b1') ? (ELV.G[sg.gi].occ[sg.k] || []) : []);
+  for (const p of [...ELV.occ]) if (!want.has(p)) { p.visible = true; ELV.occ.delete(p); }
+  for (const p of want) if (p.visible && !ELV.occ.has(p)) { p.visible = false; ELV.occ.add(p); }
+  if (setCam) {
+    const prev = si > 0 ? ELV.segs[si - 1].cam : (ELV.cam0 ? [ELV.cam0.E, ELV.cam0.T] : sg.cam);
+    const e = sm((t - sg.t0) / Math.min(1.2, (sg.t1 - sg.t0) * 0.6));
+    const E = prev[0].clone().lerp(sg.cam[0], e), T = prev[1].clone().lerp(sg.cam[1], e);
+    place(E, T, { cx: 0, cy: 0, h: win.h }); pivot.copy(T); pivotOk = true; nearFor(E.distanceTo(T)); untouched = false;
+  }
+  const q = EL.clip.groups[sg.gi], tp = $('elvt'), nm9 = sg.k === 'a' ? String(q.n || '') : '';   // имя датчика сверху, пока он встаёт
+  if (tp.textContent !== nm9) tp.textContent = nm9;
+  tp.classList.toggle('on', !!nm9);
+  const f = ELV.T ? t / ELV.T * 100 : 0;
+  elvEl.querySelector('.tr u i').style.width = f.toFixed(2) + '%';
+  elvEl.querySelector('.tr s').style.left = f.toFixed(2) + '%';
+  ELV.t = t;
+  dirty = true;
+}
 function elvPlay(on) {
   ELV.play = !!on;
   const ic9 = $('elvo') || (() => { const e = document.createElement('b'); e.id = 'elvo'; $('orb').appendChild(e); return e; })();
@@ -6739,6 +6899,11 @@ function elvStart() {
   // 1.31.104 (его 16:09 «Почему в прихожей потолок остался висеть?»): пол, потолок и стены, которые мини-модель сама прячет по камере (COV), -
   // в ролике спрятаны всегда. В К ШКАФ ПРИХ потолок - группа без имени и без метки: список hide (по именам) его не находил
   try { for (const c9 of COV) if (c9.o && c9.o.visible) { c9.o.visible = false; ELV.hid.push(c9.o); } } catch (e) { /* списка нет */ }
+  if (EL.clip.v >= 2) {   // 1.31.106: датчики и включатели модели (метка «(el…)» / «(эл…)», мельче 6 см) - прячутся: в ролике их вставляет свой датчик
+    const ELRE = /\(\s*(?:EL|ЭЛ)\s*\d*\s*\)/i, sm9 = [];
+    root.traverse(o => { if (o !== root && o.visible && ELRE.test(ordNm(o))) { const z = new THREE.Box3().setFromObject(o).getSize(new V3()); if (Math.max(z.x, z.y, z.z) < 0.06) sm9.push(o); } });
+    for (const o of sm9) { o.visible = false; ELV.hid.push(o); }
+  }
   elvBuild();
   document.body.classList.add('elvon');
   elvRender(0, true);
@@ -6747,6 +6912,7 @@ function elvStart() {
 function elvStop() {
   if (!ELV.on) return;
   ELV.on = false; ELV.play = false; ELV.raf++;
+  if (ELV.occ) { for (const o of ELV.occ) o.visible = true; ELV.occ = null; }   // 1.31.106: спрятанные на время отрезка
   for (const o of ELV.hid) o.visible = true;
   ELV.hid = [];
   if (ELV.g) { scene.remove(ELV.g); ELV.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); ELV.g = null; }
@@ -8082,7 +8248,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.105', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.106', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -10154,7 +10320,7 @@ function hwPlanSync(e, ld) {
 // длина куска. Плашка - как сноска, с линией к точке; 5 с или до следующего тапа
 const HW_MK = /\((с|c|см|cm|с\/2|c\/2)\)/i, HW_LIN = /\((см|cm)\)/i;
 function hwTipClean(s) {
-  return String(s || '').replace(/https?:\/\/\S+/gi, ' ').replace(/\((с|c|см|cm|с\/2|c\/2|-)\)/gi, ' ')
+  return String(s || '').replace(/https?:\/\/\S+/gi, ' ').replace(/\((с|c|см|cm|с\/2|c\/2|-)\)/gi, ' ').replace(/\(\s*(?:EL|ЭЛ)\s*\d*\s*\)/gi, ' ')
     .replace(/\(\d+(?:[.,]\d+)?\(\d+\)\)/g, ' ').replace(/(^|\s)\d+(?:[.,]\d+)?\(\d+\)(?=\s|$)/g, ' ')
     .replace(/\s+/g, ' ').trim();
 }
@@ -18312,6 +18478,7 @@ async function open(id) {
         if (a && a.nodes !== undefined && J.nodes[a.nodes]) o.userData.nm = String(J.nodes[a.nodes].name || '');
       }); }
     K = (g.parser.json.extras && g.parser.json.extras.ktn) || {};
+    if (K.el && K.el.v >= 2) { EL = { k: [], clip: K.el }; try { fbPlace(); elyPlace(); } catch (e) { /* столбик ещё не готов */ } }   // 1.31.106
     K.scenes = K.scenes || [];
     K.hidden_tags = K.hidden_tags || [];
     if (Array.isArray(K.bg) && K.bg.length >= 3) {   // 1.7.0: фон — как в модели SketchUp
