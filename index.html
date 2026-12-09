@@ -7062,7 +7062,7 @@ function elvLight(box, LP, SP) {   // ракурс света углом (как
 // изделие спрятано, датчик мигает красным, профили светятся 3 раза, кадр углом сверху. Сверление (у провода запись 'd', Electrics 1.2.0):
 // голова дошла - в детали сверлится отверстие Ø5, ролик встаёт на паузу, внизу плашка «Просверлить отверстие Ø5 / деталь N»; плей -
 // дальше. Плашка с именем датчика: нажал - крупно (как фото), ещё раз - обратно.
-const ELV3 = { a: 3.2, z: 3.6, b1: 2.6, p: 2.4, e: 4.4, EF: 1.3, TG: 0.9, TA: 1.2, V: 0.42, ST: 3.0, DT: 0.7, D: 0.7 };
+const ELV3 = { a: 3.2, z: 3.6, b1: 2.6, p: 2.4, e: 4.4, EF: 1.3, TG: 0.45, TA: 0.6, V: 0.84, ST: 3.0, DT: 0.7, D: 0.7 };   // 1.31.119 (его 23:28 «…отдаление, приближение сделай так, чтобы это было в 2 раза быстрее, чтобы кабель рос в 2 раза быстрее»): TG 0,9 -> 0,45, TA 1,2 -> 0,6, V 0,42 -> 0,84
 function elvAxo(sx, sy, sf) { return new V3(sx * 0.55, sy * 0.42, sf * 0.75).normalize(); }   // как сборка (hwPartView): спереди / сзади, сбоку, сверху / снизу
 function elvPick(box, pts, fr) {   // общий вид углом: из 8 ракурсов - где видно больше точек; спереди и сверху - при равенстве
   let best = null;
@@ -7284,18 +7284,31 @@ function elvBuild2() {
       // как у датчика (b1): камера за выходом провода, по его ходу, чуть сверху и спереди (сбоку), смотрит на место выхода
       const u0 = d0.clone().normalize(), Xp = l0 <= 0.15 ? p1.clone() : p0.clone().addScaledVector(u0, 0.1);
       const u0h = hz(u0), sd = Math.abs(u0.dot(FRONT)) > 0.7 ? new V3(sxg, 0, 0) : FRONT.clone();
-      let bst = null;   // 1.31.118: сначала ракурс, где ничего не мешает; прятать - только если чистого нет; деталь сверления - не прячется
+      // 1.31.119 (его 23:28 «Когда ты показываешь в пазе, как проходит кабель, показывай, пожалуйста, его ближе и правдоподобно»): провод
+      // в начале идёт пазом - крупно на паз: камера с открытой стороны паза, чуть сверху и сбоку по пазу, ~0,17 м
+      let Tp = Xp;
       const cand9 = [];
+      { const g9 = (x.w.gr || []).find(g => Array.isArray(g.a) && Array.isArray(g.b) && Array.isArray(g.n) && elvProj(x.P9, x.A9, elP(g.a)) <= x.L * x.kx + 0.02);
+        if (g9) {
+          const ga = elP(g9.a), gb = elP(g9.b), nn = new V3(g9.n[0], g9.n[2], -g9.n[1]);
+          if (nn.lengthSq() > 1e-6) {
+            nn.normalize(); Tp = ga.clone().add(gb).multiplyScalar(0.5);
+            const gu = gb.clone().sub(ga); if (gu.lengthSq() > 1e-9) gu.normalize();
+            const up9 = Math.abs(nn.y) > 0.7 ? FRONT.clone() : UPV.clone();
+            for (const [kn, ku, kg] of [[0.15, 0.06, -0.06], [0.15, 0.06, 0.06], [0.16, -0.05, -0.06], [0.16, -0.05, 0.06], [0.19, 0.1, 0]]) cand9.push(Tp.clone().addScaledVector(nn, kn).addScaledVector(up9, ku).addScaledVector(gu, kg));
+          }
+        } }
+      let bst = null;   // 1.31.118: сначала ракурс, где ничего не мешает; прятать - только если чистого нет; деталь сверления - не прячется
       for (const sd9 of [sd, sd.clone().negate()]) for (const [ku, ky, ks, dd] of [[1, 0.45, 0.55, 0.32], [1, -0.45, 0.55, 0.32], [0.6, 0.6, 0.8, 0.38], [0.6, -0.6, 0.8, 0.38]]) {
         cand9.push(Xp.clone().addScaledVector((u0h.lengthSq() > 0.25 ? u0h.clone().normalize() : u0.clone()).multiplyScalar(ku).addScaledVector(UPV, ky).addScaledVector(sd9, ks).normalize(), dd));
       }
       for (const sf of [1, -1]) for (const sy of [-1, 1]) for (const sx of [sxg, -sxg]) cand9.push(Xp.clone().addScaledVector(elvAxo(sx, sy, sf), 0.4));
       for (const E9 of cand9) {
-        const oc9 = elvOcc(E9, Xp), sc9 = oc9.reduce((a9, p9) => a9 + (ELV.keep.has(p9) ? 100 : 1), 0);
+        const oc9 = elvOcc(E9, Tp), sc9 = oc9.reduce((a9, p9) => a9 + (ELV.keep.has(p9) ? 100 : 1), 0);
         if (!bst || sc9 < bst.s) bst = { s: sc9, E: E9, oc: oc9 };
         if (sc9 === 0) break;
       }
-      x.camP = [bst.E, Xp]; x.occP = bst.oc.filter(p9 => !ELV.keep.has(p9));
+      x.camP = [bst.E, Tp]; x.occP = bst.oc.filter(p9 => !ELV.keep.has(p9));
       track(x);
     }
     // e: всё группы - и база; кадр углом сверху, со стороны группы
@@ -8849,7 +8862,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.118', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.119', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
