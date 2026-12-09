@@ -1228,6 +1228,9 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.118 (09.12): РОЛИК ЭЛЕКТРИКИ - вторая (одинаковая) половина изделия спрятана целиком; деталь, где сверлить, не
+// прячется никогда; в движении детали не прячутся - камера вдоль трассы сама берёт угол, где провод виден; прятать - только где
+// другого ракурса нет (мигание света - если видно меньше 40 %, выход провода из профиля - если ни один из 16 ракурсов не чист).
 // KTNium Viewer 1.31.117 (09.12): РОЛИК ЭЛЕКТРИКИ - только одна секция (группы-копии зеркальной половины не показываются);
 // что закрывает мигание света, провод в общем виде и голову провода - на время прячется.
 // KTNium Viewer 1.31.116 (09.12): СБОРКА ВСЕГО ИЗДЕЛИЯ - ЗАКОНЫ ПОРЯДКА (его 20:51, К ШКАФ ПРИХ: цоколь первым, фальш-планки вторыми).
@@ -7042,6 +7045,7 @@ function elvLight(box, LP, SP) {   // ракурс света углом (как
     }
   }
   ELV.lt = ELV.lt || []; ELV.lt.push(best ? [best.az, best.el, best.n, LP.length, best.sv, +best.s.toFixed(3)] : null);
+  if (best) best.c.vis = LP.length ? best.n / LP.length : 1;   // 1.31.118: доля видного света - прятать, только если мало
   return best.c;
 }
 // ===== 1.31.114 (его 09.12 20:46-20:47): ПРОФИЛИ ПО ОДНОМУ, КАМЕРА ЕДЕТ С ПРОВОДОМ, СВЕРЛЕНИЕ, ФИНАЛ ГРУППЫ. «…мне не нравится, как
@@ -7157,6 +7161,40 @@ function elvPt(pl, sT) {   // 1.31.115: время отрезка, когда в
   }
   return t + Math.max(0, sT - s) / pl.v;
 }
+// 1.31.118 (его 22:29 «…когда у тебя камера туда-сюда едет, у тебя почему-то детали прячутся, мелькают… Давай прятать детали по минимуму…
+// Работай больше камерой»): угол камеры, что едет с головой провода, - по трассе: через каждые 0,25 м из 8 углов (как в сборке) тот, откуда
+// это место видно, ближний к прежнему; между точками - плавно (окно ±0,3 м); детали в движении не прячутся
+function elvTrackDirs(x) {
+  const C9 = [];
+  for (const sf of [1, -1]) for (const sy of [1, -1]) for (const sx of [1, -1]) C9.push(elvAxo(sx, sy, sf));
+  const n = Math.max(2, Math.ceil(x.L / 0.25)), out = [];
+  let prev = x.dir;
+  for (let i = 0; i <= n; i++) {
+    const s = x.L * i / n, p = elvAt(x, s);
+    let best = null;
+    for (const d of C9) {
+      if (!elvSeen(p.clone().addScaledVector(d, ELV3.D), p, 0.01)) continue;
+      const a = d.dot(prev);
+      if (!best || a > best.a) best = { a, d };
+    }
+    const d = best ? best.d : prev;
+    out.push({ s, d }); prev = d;
+  }
+  x.kd = out;
+}
+function elvDirAt(x, s) {
+  const K = x.kd;
+  if (!K || !K.length) return x.dir;
+  const v = new V3();
+  for (const o9 of [-0.3, -0.15, 0, 0.15, 0.3]) {
+    const s9 = Math.max(0, Math.min(x.L, s + o9));
+    let i = 0;
+    while (i + 1 < K.length && K[i + 1].s < s9) i++;
+    const A = K[i], B = K[Math.min(K.length - 1, i + 1)], k9 = B.s > A.s ? (s9 - A.s) / (B.s - A.s) : 0;
+    v.add(A.d.clone().lerp(B.d, Math.max(0, Math.min(1, k9))));
+  }
+  return v.lengthSq() > 1e-8 ? v.normalize() : x.dir;
+}
 function elvBuild2() {
   const C = EL.clip, g = ELV.g = new THREE.Group();
   ELV.G = []; ELV.segs = []; ELV.occ = new Set(); ELV.pz = [];
@@ -7174,6 +7212,12 @@ function elvBuild2() {
   // 1.3.0: 'dup' - датчик в копии того же компонента) не показывается
   const GS = ELV.GS = C.groups.some(q => !q.dup) ? C.groups.filter(q => !q.dup) : C.groups;
   ELV.otk = null;
+  { // 1.31.118 (его 22:29 «Как человек поймет, где просверлить, если ты спрятал эту деталь, на которой надо просверлить? Оставь ее»)
+    const kp9 = new Set();
+    for (const q9 of C.groups) for (const w9 of q9.w || []) for (const d9 of w9.d || []) if (d9.pid != null) kp9.add(Number(d9.pid));
+    ELV.keep = new Set();
+    if (kp9.size) root.traverse(o => { if (o.userData && kp9.has(Number(o.userData.pid))) { ELV.keep.add(o); const p9 = elvPartOf(o); if (p9) ELV.keep.add(p9); } });
+  }
   GS.forEach((q, gi) => {
     const dv = q.dev, db = dv.b, ax = dv.ax, L = elvSAx(ax, dv.lens >= 0 ? 1 : -1);
     const P1 = elP([(db[0] + db[3]) / 2, (db[1] + db[4]) / 2, (db[2] + db[5]) / 2]);
@@ -7224,6 +7268,7 @@ function elvBuild2() {
       bx.union(bbB).expandByScalar(0.05);
       const pk = elvPick(bx, sm9, sxg);
       x.gv = pk.c; x.dir = pk.d;
+      elvTrackDirs(x);   // 1.31.118: угол камеры вдоль трассы - где провод виден
       const s0 = x.L * x.kx;
       x.pr = elvPl(x, 0.3, 0, s0, Math.max(0.08, s0 / 1.3));   // выход провода (крупно): растёт до s0, у сверления - стоп
       x.pt = elvPl(x, ELV3.TG, s0, x.L, ELV3.V);   // трасса: камера едет с головой
@@ -7239,13 +7284,18 @@ function elvBuild2() {
       // как у датчика (b1): камера за выходом провода, по его ходу, чуть сверху и спереди (сбоку), смотрит на место выхода
       const u0 = d0.clone().normalize(), Xp = l0 <= 0.15 ? p1.clone() : p0.clone().addScaledVector(u0, 0.1);
       const u0h = hz(u0), sd = Math.abs(u0.dot(FRONT)) > 0.7 ? new V3(sxg, 0, 0) : FRONT.clone();
-      let bst = null;
-      for (const [ku, ky, ks, dd] of [[1, 0.45, 0.55, 0.32], [1, -0.45, 0.55, 0.32], [0.6, 0.6, 0.8, 0.38], [0.6, -0.6, 0.8, 0.38]]) {
-        const dir9 = (u0h.lengthSq() > 0.25 ? u0h.clone().normalize() : u0.clone()).multiplyScalar(ku).addScaledVector(UPV, ky).addScaledVector(sd, ks).normalize();
-        const E9 = Xp.clone().addScaledVector(dir9, dd), oc = elvOcc(E9, Xp).length;
-        if (!bst || oc < bst.s) bst = { s: oc, E: E9 };
+      let bst = null;   // 1.31.118: сначала ракурс, где ничего не мешает; прятать - только если чистого нет; деталь сверления - не прячется
+      const cand9 = [];
+      for (const sd9 of [sd, sd.clone().negate()]) for (const [ku, ky, ks, dd] of [[1, 0.45, 0.55, 0.32], [1, -0.45, 0.55, 0.32], [0.6, 0.6, 0.8, 0.38], [0.6, -0.6, 0.8, 0.38]]) {
+        cand9.push(Xp.clone().addScaledVector((u0h.lengthSq() > 0.25 ? u0h.clone().normalize() : u0.clone()).multiplyScalar(ku).addScaledVector(UPV, ky).addScaledVector(sd9, ks).normalize(), dd));
       }
-      x.camP = [bst.E, Xp]; x.occP = elvOcc(bst.E, Xp);
+      for (const sf of [1, -1]) for (const sy of [-1, 1]) for (const sx of [sxg, -sxg]) cand9.push(Xp.clone().addScaledVector(elvAxo(sx, sy, sf), 0.4));
+      for (const E9 of cand9) {
+        const oc9 = elvOcc(E9, Xp), sc9 = oc9.reduce((a9, p9) => a9 + (ELV.keep.has(p9) ? 100 : 1), 0);
+        if (!bst || sc9 < bst.s) bst = { s: sc9, E: E9, oc: oc9 };
+        if (sc9 === 0) break;
+      }
+      x.camP = [bst.E, Xp]; x.occP = bst.oc.filter(p9 => !ELV.keep.has(p9));
       track(x);
     }
     // e: всё группы - и база; кадр углом сверху, со стороны группы
@@ -7253,12 +7303,31 @@ function elvBuild2() {
     for (const b of q.t || []) { bxE.expandByPoint(elP([b[0], b[1], b[2]])); bxE.expandByPoint(elP([b[3], b[4], b[5]])); }
     for (const x of o.W) if (x.P9) for (const p of x.P9) bxE.expandByPoint(p);
     bxE.expandByScalar(0.05);
-    o.cam = { a: [Ea, lens], z: o.T.length ? elvLight(bxZ, elvLP(o.T), lens.clone().addScaledVector(L, 0.003)) : elvBest(bxZ.clone().expandByPoint(P1), [P1], [elvAxo(sxg, -1, 1), elvAxo(-sxg, -1, 1)]), b1: [Eb1, X], e: elvFit(bxE, elvAxo(sxg, 1, 1)) };
-    o.occ = { a: elvOcc(Ea, lens), b1: elvOcc(Eb1, X) };
+    // 1.31.118 (его 22:29 «Ты прячешь детали и при этом показываешь просверлить… Как человек поймет, где просверлить, если ты спрятал
+    // эту деталь… Оставь ее… Работай больше камерой»): b1 - сначала прежний ракурс, потом 8 углов (как сборка); у сверления в b1 - на
+    // отверстие, с того его конца, что виден; берётся ракурс, где мешает меньше всего (деталь сверления не прячется никогда)
+    const b1c = (() => {
+      const st9 = ws && ws.pr ? (ws.stops || []).find(s9 => s9.s <= ws.L * o.kx + 1e-3) : null;
+      const tg = st9 ? [elP(st9.d.b), elP(st9.d.a)] : [X];
+      const cand = [];
+      for (const T9 of tg) {
+        cand.push([T9.clone().add(Eb1.clone().sub(X)), T9]);
+        for (const sf of [1, -1]) for (const sy of [1, -1]) for (const sx of [sxg, -sxg]) cand.push([T9.clone().addScaledVector(elvAxo(sx, sy, sf), 0.36), T9]);
+      }
+      let b = null;
+      for (const [E9, T9] of cand) {
+        const oc = elvOcc(E9, T9), sc = oc.reduce((a9, p9) => a9 + (ELV.keep.has(p9) ? 100 : 1), 0);
+        if (!b || sc < b.s) b = { s: sc, E: E9, T: T9, oc };
+        if (sc === 0) break;
+      }
+      return b;
+    })();
+    o.cam = { a: [Ea, lens], z: o.T.length ? elvLight(bxZ, elvLP(o.T), lens.clone().addScaledVector(L, 0.003)) : elvBest(bxZ.clone().expandByPoint(P1), [P1], [elvAxo(sxg, -1, 1), elvAxo(-sxg, -1, 1)]), b1: [b1c.E, b1c.T], e: elvFit(bxE, elvAxo(sxg, 1, 1)) };
+    o.occ = { a: elvOcc(Ea, lens), b1: b1c.oc.filter(p9 => !ELV.keep.has(p9)) };
     { // 1.31.117 (его 21:52 «Если полка или что-то закрывает LED-профиль… видно хотя бы, как мигает желтый… если мешает даже вот эти
       // вертикальные рейки на 30 мм… они должны на время исчезнуть»): детали между камерой мигания и светом лент - спрятаны на отрезок z
       const oz = new Set();
-      for (const q9 of (o.T.length ? elvLP(o.T) : [])) for (const p9 of elvOcc(o.cam.z[0], q9.p)) oz.add(p9);
+      if (o.cam.z.vis != null && o.cam.z.vis < 0.4) for (const q9 of (o.T.length ? elvLP(o.T) : [])) for (const p9 of elvOcc(o.cam.z[0], q9.p)) if (!ELV.keep.has(p9)) oz.add(p9);   // 1.31.118: только если света видно меньше 40 %
       o.occ.z = [...oz];
     }
     ELV.G.push(o);
@@ -7352,7 +7421,7 @@ function elvRender2(t, setCam) {
     const prev = pv ? (pv.camEnd || pv.cam) : (ELV.cam0 ? [ELV.cam0.E, ELV.cam0.T] : (sg.cam || sg.x.gv));
     let E, T;
     if (sg.k === 'b' || sg.k === 'q') {   // общий вид углом; провод тронулся - камера подлетает к голове и едет с ней
-      const x = sg.x, tip = elvTip(x, elvPs(x.pt, ts)), Ef = tip.clone().addScaledVector(x.dir, ELV3.D);
+      const x = sg.x, s9 = elvPs(x.pt, ts), tip = elvTip(x, s9), Ef = tip.clone().addScaledVector(elvDirAt(x, s9), ELV3.D);   // 1.31.118: угол - по трассе
       if (ts < ELV3.TG) { const e = sm(ts / ELV3.TG); E = prev[0].clone().lerp(x.gv[0], e); T = prev[1].clone().lerp(x.gv[1], e); }
       else if (ts < x.tA) { E = x.gv[0].clone(); T = x.gv[1].clone(); }   // 1.31.115: общий вид, пока провод не прошёл половину
       else { const e = sm((ts - x.tA) / ELV3.TA); E = x.gv[0].clone().lerp(Ef, e); T = x.gv[1].clone().lerp(tip, e); }
@@ -7362,22 +7431,10 @@ function elvRender2(t, setCam) {
     }
     place(E, T, { cx: 0, cy: 0, h: win.h }); pivot.copy(T); pivotOk = true; nearFor(E.distanceTo(T)); untouched = false;
   }
-  // 1.31.117 (его 21:52 «…как вверху в антресоле проходит между антресолями провода в пазе. Но ты это показал, не скрыв те модули,
-  // которые мешают видеть это. Это очень плохо»): провод - в общем виде видная его часть, когда камера едет с головой - голова и 10 см за
-  // ней; детали между камерой и ними - спрятаны (пересчёт раз в 0,12 с)
-  if ((sg.k === 'b' || sg.k === 'q') && sg.x && sg.x.m) {
-    if (!ELV.otk || ELV.otk.si !== si || Math.abs(ELV.otk.t - t) > 0.12) {
-      const x = sg.x, s = elvPs(x.pt, ts), P = [], E9 = cam.position.clone();
-      if (ts < x.tA) { for (let k9 = 1; k9 <= 10; k9++) P.push(elvAt(x, s * k9 / 10)); }
-      else for (const d9 of [0, 0.05, 0.1]) P.push(elvAt(x, Math.max(0, s - d9)));
-      const st9 = new Set();
-      for (const p9 of P) for (const q9 of elvOcc2(E9, p9)) st9.add(q9);
-      ELV.otk = { si, t, set: st9 };
-    }
-  } else ELV.otk = null;
+  ELV.otk = null;   // 1.31.118: в движении камеры детали не прячутся (его 22:29 «…мелькают… прятать детали по минимуму»)
   // детали, которые закрывают датчик, выход провода из датчика или из профиля, свет (z), провод - спрятаны на время отрезка
   const want = new Set(sg.k === 'a' || sg.k === 'b1' || sg.k === 'z' ? (ELV.G[sg.gi].occ[sg.k] || []) : (sg.k === 'p' && sg.x ? sg.x.occP || [] : []));
-  if (ELV.otk) for (const p9 of ELV.otk.set) want.add(p9);
+  if (ELV.keep) for (const p9 of ELV.keep) want.delete(p9);   // 1.31.118: деталь, где сверлить, - всегда на виду
   for (const p of [...ELV.occ]) if (!want.has(p)) { p.visible = true; ELV.occ.delete(p); }
   for (const p of want) if (p.visible && !ELV.occ.has(p)) { p.visible = false; ELV.occ.add(p); }
   for (const o of ELV.G) for (const m of o.R) if (m.visible) m.quaternion.copy(cam.quaternion);   // волны - лицом к камере, уже на месте
@@ -7429,6 +7486,12 @@ function elvStart() {
     const ELRE = /\(\s*(?:EL|ЭЛ)\s*\d*\s*\)/i, sm9 = [];
     root.traverse(o => { if (o !== root && o.visible && ELRE.test(ordNm(o))) { const z = new THREE.Box3().setFromObject(o).getSize(new V3()); if (Math.max(z.x, z.y, z.z) < 0.06) sm9.push(o); } });
     for (const o of sm9) { o.visible = false; ELV.hid.push(o); }
+  }
+  if (EL.clip.v >= 2 && Array.isArray(EL.clip.hp) && EL.clip.hp.length) {   // 1.31.118 (его 22:29 «Если ты показываешь только одну секцию,
+    // зачем ты показываешь мне и вторую? Не надо вторую показывать»): копии (секция, тумба, антресоль с датчиками-копиями) - спрятаны целиком
+    const hp9 = new Set(EL.clip.hp.map(Number));
+    const walk9 = o => { if (o !== root && o.visible && o.userData && hp9.has(Number(o.userData.pid))) { o.visible = false; ELV.hid.push(o); return; } for (const c9 of o.children) walk9(c9); };
+    walk9(root);
   }
   elvBuild();
   document.body.classList.add('elvon');
@@ -8786,7 +8849,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.117', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.118', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -8827,7 +8890,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'Ролик электрики: только одна секция (зеркальная не показывается); что закрывает мигание света и провод - на время прячется', en: 'Electrics clip: only one section (the mirrored one is not shown); whatever hides the blinking light or the wire is hidden for a while' };
+const VIEWER_NOTE = { ru: 'Ролик электрики: вторая (такая же) половина изделия спрятана; деталь, где сверлить, на виду; детали прячутся по минимуму - камера сама берёт угол, где провод виден', en: 'Electrics clip: the second (identical) half is hidden; the part to drill stays visible; parts are hidden as little as possible - the camera picks the angle where the wire is seen' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
