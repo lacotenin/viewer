@@ -1195,7 +1195,8 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
-// KTNium Viewer 1.31.104 (09.12): в ролике электрики пол, потолок и стены спрятаны всегда (его 16:09: потолок висел).
+// KTNium Viewer 1.31.105 (09.12): ролик электрики - трассы найдены по телам (только свободное место, отверстия, пазы), у каждого датчика свой цвет, крупный план выхода в отверстие.
+// 1.31.104 (09.12): в ролике электрики пол, потолок и стены спрятаны всегда (его 16:09: потолок висел).
 // 1.31.103 (09.12): в ролике электрики «Закрыть» - справа сверху, как в сборке; шкала во всю ширину (его 15:57).
 // 1.31.102 (09.12): в ролике электрики кнопка Refresh на месте (его 15:48).
 // 1.31.101 (09.12): ролик электрики - пауза / плей на шаре, шкала во всю ширину, включатель круглый, имя датчика сверху (его 15:43).
@@ -6622,6 +6623,7 @@ window.addEventListener('resize', () => { try { elyPlace(); } catch (e) { /* н�
 function elvWire(pts, col, rad) {   // провод: прямые отрезки, повороты под 90 градусов
   const cp = new THREE.CurvePath(), P9 = pts.map(elP);
   for (let i = 0; i + 1 < P9.length; i++) if (P9[i].distanceTo(P9[i + 1]) > 1e-5) cp.add(new THREE.LineCurve3(P9[i], P9[i + 1]));
+  if (!cp.curves.length) cp.add(new THREE.LineCurve3(P9[0], P9[0].clone().add(new V3(0, 0.002, 0))));   // провода нет (нет свободного пути) - точка
   const n = Math.max(16, Math.round(cp.getLength() * 70));
   const m = new THREE.Mesh(new THREE.TubeGeometry(cp, n, rad || 0.004, 8, false), new THREE.MeshStandardMaterial({ color: col, roughness: 0.6 }));
   m.userData.cnt = m.geometry.index.count;
@@ -6644,11 +6646,11 @@ function elvBuild() {
   brick.position.copy(nd); g.add(brick);
   let t = 0;
   C.groups.forEach((q, gi) => {
-    const o = { q, S: q.sen.sw ? elvSwitch() : elmSensor(), SW: elvWire(q.sw, 0x1f6fff, 0.005), TB: (q.tapes || []).map(b => elmTape(b, true)), TW: (q.tw || []).map(l => elvWire(l, 0xe0281e, 0.005)), mk: null };
+    const o = { q, S: q.sen.sw ? elvSwitch() : elmSensor(), SW: elvWire(q.sw, q.col || 0x1f6fff, 0.0035), TB: (q.tapes || []).map(b => elmTape(b, true)), TW: (q.tw || []).map(l => elvWire(l, q.col || 0xe0281e, 0.0035)), BK: (q.blk || []).map(p9 => { const m9 = new THREE.Mesh(new THREE.SphereGeometry(0.018, 14, 10), new THREE.MeshBasicMaterial({ color: 0xff2a2a, depthTest: false, transparent: true, opacity: 0.9 })); m9.position.copy(elP(p9)); m9.renderOrder = 9994; return m9; }), mk: null };
     o.P1 = elP(q.sen.p); o.Q1 = elmQ(q.sen.dir); o.P0 = o.P1.clone().add(new V3(q.sen.dir[0], q.sen.dir[2], -q.sen.dir[1]).normalize().multiplyScalar(0.32));
     o.mk = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), new THREE.MeshBasicMaterial({ color: 0x19c37d, transparent: true, opacity: 0.6, depthTest: false, depthWrite: false }));
     o.mk.position.copy(o.P1); o.mk.renderOrder = 9993;
-    g.add(o.S, o.SW, o.mk); o.TB.forEach(m => g.add(m)); o.TW.forEach(m => g.add(m));
+    g.add(o.S, o.SW, o.mk); o.TB.forEach(m => g.add(m)); o.TW.forEach(m => g.add(m)); o.BK.forEach(m => g.add(m));
     ELV.G.push(o);
     for (const k of ['a', 'b', 'c', 'd']) { const d = ELV_D[k]; ELV.segs.push({ gi, k, t0: t, t1: t + d, cam: q.cam[k].map(elP) }); t += d; }
   });
@@ -6673,15 +6675,21 @@ function elvRender(t, setCam) {
     o.SW.visible = sw > 0; o.SW.geometry.setDrawRange(0, Math.floor(o.SW.userData.cnt * sw / 3) * 3);
     const tw = st === 'c' ? sm((k - 0.12) / 0.8) : (st === 'd' || st === 'z' ? 1 : 0);
     o.TW.forEach(m => { m.visible = tw > 0; m.geometry.setDrawRange(0, Math.floor(m.userData.cnt * tw / 3) * 3); });
+    o.BK.forEach(m => { m.visible = st === 'c' || st === 'd' || st === 'z'; });   // 1.31.105: красная точка - проводу отсюда нет свободного пути
     const tb = st === 'c' || st === 'd';
     o.TB.forEach(m => { m.visible = tb; m.material.opacity = st === 'd' ? 0.75 + 0.2 * Math.sin(t * 6) : 0.95; });
     const hot = st === 'd';
     o.mk.visible = hot; if (hot) o.mk.scale.setScalar(1 + 0.25 * Math.sin(t * 6));
     body.color.setHex(hot ? 0x19c37d : 0x2c2c2e); if (body.emissive) body.emissive.setHex(hot ? 0x0a5a38 : 0);
   });
+  const q0 = EL.clip.groups[sg.gi];
   if (setCam) {
-    const prev = si > 0 ? ELV.segs[si - 1].cam : (ELV.cam0 ? [ELV.cam0.E, ELV.cam0.T] : sg.cam), e = sm((t - sg.t0) / 1.1);
-    const E = prev[0].clone().lerp(sg.cam[0], e), T = prev[1].clone().lerp(sg.cam[1], e);
+    const prev = si > 0 ? ELV.segs[si - 1].cam : (ELV.cam0 ? [ELV.cam0.E, ELV.cam0.T] : sg.cam);
+    // 1.31.105 (его 15:43, 16:16): выход провода через отверстие - сначала крупно (ракурс k1), потом общий вид
+    const c1 = q0.cam[sg.k + '1'] ? q0.cam[sg.k + '1'].map(elP) : null, tm = sg.t0 + (sg.t1 - sg.t0) * 0.42;
+    let E, T;
+    if (c1 && t < tm) { const e = sm((t - sg.t0) / 1.1); E = prev[0].clone().lerp(c1[0], e); T = prev[1].clone().lerp(c1[1], e); }
+    else { const fr = c1 || prev, e = sm((t - (c1 ? tm : sg.t0)) / 1.1); E = fr[0].clone().lerp(sg.cam[0], e); T = fr[1].clone().lerp(sg.cam[1], e); }
     place(E, T, { cx: 0, cy: 0, h: win.h }); pivot.copy(T); pivotOk = true; proj(); untouched = false;
   }
   const q = sg && EL.clip.groups[sg.gi], cp = elvEl.querySelector('.cp');
@@ -8074,7 +8082,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.104', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.105', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -8115,7 +8123,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'В ролике электрики пол, потолок и стены спрятаны всегда', en: 'Electrics clip: floor, ceiling and walls are always hidden' };
+const VIEWER_NOTE = { ru: 'Ролик электрики: провода идут только по свободному месту, у каждого датчика свой цвет', en: 'Electrics clip: wires run through free space only, one colour per sensor' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
