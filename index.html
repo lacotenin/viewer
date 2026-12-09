@@ -310,12 +310,19 @@ body.elvon #orb { bottom: calc(62px + env(safe-area-inset-bottom)) !important; }
 body.elvon #elvo { display: block; }
 body.elvon #orb > svg { display: none; }
 #orb #elvo svg { position: static; width: 28px; height: 28px; margin: 0; }
-#elvt { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 6; max-width: calc(100vw - 130px); display: none; padding: 9px 16px;
+#elvt { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 6; max-width: calc(100vw - 240px); display: none; padding: 9px 16px;
   border-radius: 20px; font-size: 15px; font-weight: 600; line-height: 1.25; text-align: center; color: var(--nf, #f8f2ec); background: var(--nh, #333333); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
 body.elvon #elvt.on { display: block; }
-#elv button.xx { right: 0; color: var(--nf); background: var(--lgf); box-shadow: var(--lgs); font-size: 16px; }
+#elv button.xx { display: none; }
+/* 1.31.103 (его 15:57 «Закрыть ты поставил внизу. Зачем? У нас же сверху есть закрыть… навигация должна быть точно такая же»): крестик -
+   там же и такой же, как в сборке (справа сверху); шкала - во всю ширину */
+#elvx { position: fixed; right: calc(10px + env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); z-index: 6; width: 44px; height: 44px; padding: 0; border: 0;
+  border-radius: 22px; display: none; align-items: center; justify-content: center; color: var(--nf); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; background: var(--lgf); box-shadow: var(--lgs); }
+#elvx svg { width: 20px; height: 20px; }
+body.elvon #elvx { display: flex; }
 #elv button svg { width: 18px; height: 18px; }
-#elv .tr { position: absolute; left: 0; right: 44px; top: 0; height: 40px; border-radius: 20px; background: var(--lgf); overflow: hidden; cursor: pointer; }
+#elv .tr { position: absolute; left: 0; right: 0; top: 0; height: 40px; border-radius: 20px; background: var(--lgf); overflow: hidden; cursor: pointer; }
 #elv .tr u { position: absolute; left: 0; top: 0; bottom: 0; right: 0; text-decoration: none; }
 #elv .tr u i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--na, #6c98a3); opacity: .55; }
 #elv .tr s { position: absolute; top: 7px; bottom: 7px; width: 3px; margin-left: -1.500px; border-radius: 1.500px; background: rgba(255,255,255,.95); left: 0; text-decoration: none; }
@@ -1109,7 +1116,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="pw"></div>
 <div id="fc" class="gl"></div>
 <div id="sh"></div>
-<button id="ely" type="button" aria-label="Electrics"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M13.5 2.5L5.5 13.5h5.5l-1 8 8.5-11.5h-5.5z"/></svg></button><div id="elvt"></div><div id="elv"><div class="cp"><b></b><span></span></div><div class="rw"><button class="pp" type="button" aria-label="Play"></button><div class="tr"><u><i></i></u><s></s></div><button class="xx" type="button" aria-label="Close">✕</button></div></div><button id="elz" type="button" aria-label="Electrics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5L5.5 13.5h5.5l-1 8 8.5-11.5h-5.5z"/></svg></button><div id="elm"><div class="tt"><b></b><span></span></div><p></p><div class="bb"><button class="pv" type="button">‹</button><button class="nx" type="button"></button><button class="xx" type="button">✕</button></div></div>
+<button id="ely" type="button" aria-label="Electrics"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M13.5 2.5L5.5 13.5h5.5l-1 8 8.5-11.5h-5.5z"/></svg></button><div id="elvt"></div><button id="elvx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button><div id="elv"><div class="cp"><b></b><span></span></div><div class="rw"><button class="pp" type="button" aria-label="Play"></button><div class="tr"><u><i></i></u><s></s></div><button class="xx" type="button" aria-label="Close">✕</button></div></div><button id="elz" type="button" aria-label="Electrics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5L5.5 13.5h5.5l-1 8 8.5-11.5h-5.5z"/></svg></button><div id="elm"><div class="tt"><b></b><span></span></div><p></p><div class="bb"><button class="pv" type="button">‹</button><button class="nx" type="button"></button><button class="xx" type="button">✕</button></div></div>
 <div id="el" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
 <div id="bd" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
 <div id="chg" class="pn"><div class="ph"><i class="gr"></i><b></b><button class="px" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div><div class="rw"></div></div>
@@ -1188,7 +1195,8 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
-// KTNium Viewer 1.31.102 (09.12): в ролике электрики кнопка Refresh на месте (его 15:48).
+// KTNium Viewer 1.31.103 (09.12): в ролике электрики «Закрыть» - справа сверху, как в сборке; шкала во всю ширину (его 15:57).
+// 1.31.102 (09.12): в ролике электрики кнопка Refresh на месте (его 15:48).
 // 1.31.101 (09.12): ролик электрики - пауза / плей на шаре, шкала во всю ширину, включатель круглый, имя датчика сверху (его 15:43).
 // 1.31.100 (09.12): молния ролика электрики - между X-Ray и кнопкой сборки, кнопка сборки - на место выше (его 15:29-15:30).
 // 1.31.99 (09.12): ролик электрики - ряд как шкала сборки: кружок плей / пауза и капсула-шкала с палочкой, шар на месте (его 15:25).
@@ -6736,6 +6744,7 @@ elyEl.addEventListener('click', () => elvStart());
 }
 elvEl.querySelector('.pp').addEventListener('click', () => elvPlay(!ELV.play));
 elvEl.querySelector('.xx').addEventListener('click', () => elvStop());
+$('elvx').addEventListener('click', () => elvStop());
 {
   const tr = elvEl.querySelector('.tr');
   const at = e => { const r = tr.getBoundingClientRect(); elvRender(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * ELV.T, true); };
@@ -8054,7 +8063,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.102', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.103', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -8095,7 +8104,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'В ролике электрики кнопка Refresh на месте', en: 'Refresh button stays visible in the electrics clip' };
+const VIEWER_NOTE = { ru: 'В ролике электрики «Закрыть» — справа сверху, как в сборке', en: 'Electrics clip: Close is top right, as in assembly' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
