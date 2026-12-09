@@ -206,6 +206,15 @@ body.spson #scenes { display: none !important; }
 #vn .r { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 #vn .r button { height: 38px; padding: 0 16px; border: 0; border-radius: 19px; font: inherit; font-size: 15px; color: var(--nf); background: var(--lgf); box-shadow: var(--lgs); cursor: pointer; }
 #vn .r button.rec { color: #fff; background: #b94a48; }
+#vn .r { flex-wrap: nowrap; }
+#vn .r button { padding: 0 12px; white-space: nowrap; }
+#vn .r #vnp { flex: none; width: 38px; padding: 0; margin-right: auto; display: flex; align-items: center; justify-content: center; }
+#vn .r #vnp svg { width: 22px; height: 22px; }
+#vnph { display: flex; gap: 8px; flex-wrap: wrap; }
+#vnph:empty { display: none; }
+#vnph .p { position: relative; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; box-shadow: var(--lgs); }
+#vnph .p img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#vnph .p b { position: absolute; right: 2px; top: 2px; width: 20px; height: 20px; border-radius: 10px; background: rgba(0,0,0,.62); color: #fff; font: 600 14px/20px system-ui, sans-serif; text-align: center; }
 /* 1.31.30: плашка фона и цветов (как стиль SketchUp: фон, небо, земля) и акцент; бегунки H, L, S - как в палитре KTNium */
 #bgp { position: fixed; left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom));
   z-index: 12; display: none; flex-direction: column; gap: 7px; padding: 12px 12px 10px; border-radius: 20px; background: var(--np, rgba(40,40,42,.96)); color: var(--nf, #fff);
@@ -1110,7 +1119,7 @@ body.ordmod #ord button { pointer-events: auto; }
 <div id="ofl"></div>
 <div id="ord"><button id="ordp" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5.6M11.2 6.2L5.4 12l5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordm" type="button" aria-label="Minimize"><svg viewBox="0 0 24 24"><path d="M12 5v13.4M6.2 12.8l5.8 5.8 5.8-5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><svg class="pz" viewBox="0 0 24 24"><path d="M8.6 6.2v11.6M15.4 6.2v11.6" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" fill="none"/></svg><svg class="py" viewBox="0 0 24 24"><path d="M8.6 6.4v11.2L17.8 12z" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><b></b></button><button id="ordn" type="button" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M5 12h13.4M12.8 6.2l5.8 5.8-5.8 5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><button id="ordx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button><button id="ordv" type="button" aria-label="Voice note"><svg style="fill:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div>
 <div id="bgp"></div>
-<div id="vn"><div class="h"></div><textarea id="vnt" rows="4"></textarea><div class="s" id="vns"></div><div class="r"><button id="vnr" type="button"></button><button id="vnc" type="button"></button><button id="vno" type="button"></button></div></div>
+<div id="vn"><div class="h"></div><textarea id="vnt" rows="4"></textarea><div id="vnph"></div><div class="s" id="vns"></div><input id="vnf" type="file" accept="image/*" capture="environment" style="display:none"><div class="r"><button id="vnp" type="button" aria-label="Photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.5-2.5h7L17 8.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button><button id="vnr" type="button"></button><button id="vnc" type="button"></button><button id="vno" type="button"></button></div></div>
 <div id="orde"></div>
 <div id="ofl2"></div><div id="zm"><button class="zb" id="zxr" type="button" aria-label="X-Ray"><svg viewBox="0 0 24 24" style="stroke-width:1.8"><path d="M9 4H20V15H15M9 4V9"/><path d="M9 9V15H15" stroke-opacity=".38"/><rect x="4" y="9" width="11" height="11" rx="0.6"/></svg></button><button class="zb" id="zpl" type="button" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></svg></button><button class="zb" id="zmn" type="button" aria-label="−"><svg viewBox="0 0 24 24"><path d="M4.5 12h15"/></svg></button></div>
 <div id="pw"></div>
@@ -1195,6 +1204,9 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.108 (09.12): «НАШЛИ ОШИБКУ?» - КНОПКА КАМЕРЫ: фото (до 6, до 1600 px) уходит вместе с замечанием (поле photos);
+// скрипт «KTNium Inbox» кладёт их в «KTNium Inbox/photos», KTNium Notify 1.4.0 показывает под текстом в плашке SketchUp.
+// СПИСОК: у добавленной из другого проекта подстроки - «Перенести в родной проект» (ordMvBack, скрипт a=ordback).
 // KTNium Viewer 1.31.105 (09.12): ролик электрики - трассы найдены по телам (только свободное место, отверстия, пазы), у каждого датчика свой цвет, крупный план выхода в отверстие.
 // 1.31.104 (09.12): в ролике электрики пол, потолок и стены спрятаны всегда (его 16:09: потолок висел).
 // 1.31.103 (09.12): в ролике электрики «Закрыть» - справа сверху, как в сборке; шкала во всю ширину (его 15:57).
@@ -3784,9 +3796,9 @@ window.addEventListener('resize', () => { if (ORD.free) setTimeout(ordFreeTop, 6
 window.addEventListener('orientationchange', () => { for (const t of [300, 800]) setTimeout(() => { if (K && root) fbPlace(); }, t); });
 // ===== 1.31.27: ГОЛОСОВОЕ ЗАМЕЧАНИЕ (его 05.12 19:26) - текст и где он был -> скрипт Google «KTNium Inbox» -> Диск -> плашка в SketchUp =====
 const VN_URL = 'https://script.google.com/macros/s/AKfycbwEwwgBzzOirBnH1Rw8aJyyd0MxaAfgQPIqa-7YbfGHf_Kt0ePooaVpzcffdRFQEYPs5Q/exec', VN_K = 'ktn-in-5c81e7';
-const VN_L = RU ? { h: 'Нашли ошибку?', ph: 'Скажите или напишите, что не так', rec: '● Запись', stop: '■ Стоп', cancel: 'Отмена', send: 'Отправить', talk: 'Говорите…', noSR: 'Распознавание речи здесь недоступно - нажмите микрофон на клавиатуре', sent: 'Отправлено', fail: 'Не отправлено: нет связи. Текст на месте - отправьте ещё раз', mic: 'Микрофон: ' }
-  : { h: 'Found an error?', ph: 'Say or type what is wrong', rec: '● Record', stop: '■ Stop', cancel: 'Cancel', send: 'Send', talk: 'Speak…', noSR: 'Speech recognition is not available here - use the keyboard microphone', sent: 'Sent', fail: 'Not sent: no connection. The text is kept - send again', mic: 'Microphone: ' };
-const VN = { rec: null, on: false, base: '' }, vnEl = $('vn'), vnT = $('vnt'), vnS = $('vns'), vnR = $('vnr');
+const VN_L = RU ? { h: 'Нашли ошибку?', ph: 'Скажите или напишите, что не так', rec: '● Запись', stop: '■ Стоп', cancel: 'Отмена', send: 'Отправить', talk: 'Говорите…', noSR: 'Распознавание речи здесь недоступно - нажмите микрофон на клавиатуре', sent: 'Отправлено', fail: 'Не отправлено: нет связи. Текст на месте - отправьте ещё раз', mic: 'Микрофон: ', pht: 'Фото', phmax: 'Не больше 6 фото', phbad: 'Фото не прочиталось' }
+  : { h: 'Found an error?', ph: 'Say or type what is wrong', rec: '● Record', stop: '■ Stop', cancel: 'Cancel', send: 'Send', talk: 'Speak…', noSR: 'Speech recognition is not available here - use the keyboard microphone', sent: 'Sent', fail: 'Not sent: no connection. The text is kept - send again', mic: 'Microphone: ', pht: 'Photo', phmax: 'No more than 6 photos', phbad: 'The photo could not be read' };
+const VN = { rec: null, on: false, base: '', ph: [] }, vnEl = $('vn'), vnT = $('vnt'), vnS = $('vns'), vnR = $('vnr');
 vnEl.querySelector('.h').textContent = VN_L.h; vnT.placeholder = VN_L.ph; vnR.textContent = VN_L.rec; $('vnc').textContent = VN_L.cancel; $('vno').textContent = VN_L.send;
 function vnCtx() {   // где он: модель, модуль, деталь у камеры, шаг
   const c = { model: titleEl.querySelector('.tt').textContent || '', module: '', part: '', step: '' };
@@ -3832,17 +3844,51 @@ function vnRec(on) {
 }
 async function vnSend() {
   vnRec(false);
-  const text = vnT.value.trim();
+  const text = vnT.value.trim() || (VN.ph.length ? VN_L.pht : '');   // 1.31.108: одно фото без слов - тоже замечание
   if (!text) return;
   const c = vnCtx();
   try {
     await fetch(VN_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ k: VN_K, text, model: c.model, module: c.module, part: c.part, step: c.step, url: location.href, dev: navigator.userAgent.slice(0, 200) }) });
+      body: JSON.stringify({ k: VN_K, text, model: c.model, module: c.module, part: c.part, step: c.step, url: location.href, dev: navigator.userAgent.slice(0, 200), photos: VN.ph.slice() }) });
     vnS.textContent = VN_L.sent;
     vnT.value = '';
+    VN.ph = []; vnPhDraw();
     setTimeout(vnClose, 900);
   } catch (e) { vnS.textContent = VN_L.fail; }
 }
+// 1.31.108 (его 09.12 17:5x «…добавить кнопку камеры, чтобы можно было сфотографировать и вместе с этим комментарием уже отправить»,
+// 19:23 «Да. Делай»): кнопка камеры в плашке «Нашли ошибку?» - камера телефона, снимок (до 6) уменьшается до 1600 px (JPEG) и
+// уходит вместе с текстом; миниатюры над кнопками, нажал миниатюру - снимок убран
+function vnPhDraw() {
+  const box = $('vnph');
+  box.textContent = '';
+  VN.ph.forEach((u, i) => {
+    const d = document.createElement('div'), im = document.createElement('img'), x = document.createElement('b');
+    d.className = 'p'; im.src = u; x.textContent = '×';
+    d.appendChild(im); d.appendChild(x);
+    d.addEventListener('click', e => { e.stopPropagation(); VN.ph.splice(i, 1); vnPhDraw(); });
+    box.appendChild(d);
+  });
+}
+function vnPhAdd(file) {
+  if (!file) return;
+  if (VN.ph.length >= 6) { vnS.textContent = VN_L.phmax; return; }
+  const url = URL.createObjectURL(file), im = new Image();
+  im.onload = () => {
+    try {
+      const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight, 1)), cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      const u = cv.toDataURL('image/jpeg', 0.8);
+      if (u.indexOf('data:image/jpeg;base64,') === 0) { VN.ph.push(u); vnPhDraw(); if (vnS.textContent === VN_L.phbad || vnS.textContent === VN_L.phmax) vnS.textContent = ''; } else vnS.textContent = VN_L.phbad;
+    } catch (e) { vnS.textContent = VN_L.phbad; }
+    URL.revokeObjectURL(url);
+  };
+  im.onerror = () => { vnS.textContent = VN_L.phbad; URL.revokeObjectURL(url); };
+  im.src = url;
+}
+$('vnp').addEventListener('click', e => { e.stopPropagation(); if (VN.ph.length >= 6) { vnS.textContent = VN_L.phmax; return; } $('vnf').value = ''; $('vnf').click(); });
+$('vnf').addEventListener('change', e => { for (const f of (e.target.files || [])) vnPhAdd(f); });
 $('vnb').addEventListener('click', e => { e.stopPropagation(); vnOpen(); });
 $('ordv').addEventListener('click', e => { e.stopPropagation(); vnOpen(); });
 vnR.addEventListener('click', e => { e.stopPropagation(); vnRec(!VN.on); });
@@ -6253,9 +6299,9 @@ function rpLines(sel) {   // 1.31.80: sel - ключи выбранных стр
 }
 // ===== 1.31.66: ЗАКАЗАНО (его 07.12 20:59, 21:17) - галочки у строк списка, общие (скрипт Google), и «Найти в текущих проектах» =====
 const ORDU = RU ? { fx: 'Найти в текущих проектах', no: 'Отмена', add: 'Добавить', mv: 'перенесена в', fail: 'Не сохранилось - нет связи',
-  taken: 'Там уже заказано', added: 'Добавлено', local: 'Галочки пока только на этом телефоне' }
+  taken: 'Там уже заказано', added: 'Добавлено', local: 'Галочки пока только на этом телефоне', back: 'Перенести в родной проект', backed: 'Перенесено обратно' }
   : { fx: 'Find in current projects', no: 'Cancel', add: 'Add', mv: 'moved to', fail: 'Not saved - no connection', taken: 'Already ordered there',
-  added: 'Added', local: 'Ticks are on this phone only for now' };
+  added: 'Added', local: 'Ticks are on this phone only for now', back: 'Move back to its project', backed: 'Moved back' };
 const ORDS = { on: false, ask: 0, me: '', st: { it: {}, add: {} }, cur: [], rows: {}, busy: 0, M: null };
 const ordTok = () => { const m = / phone ([0-9a-f]{12})\.glb$/i.exec(FILE0); return m ? m[1] : ''; };
 const ordNorm = t => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -6394,6 +6440,17 @@ function ordAsk(k) {   // плашка: проект, строка, количе
     pnToast(rpEl, bad ? ORDU.fail : (taken ? ORDU.taken : ORDU.added));
   });
 }
+// 1.31.108 (его 09.12 19:26 «…снабженец случайно нажал… добавить… У нас нету обратного действия, чтобы убрать добавленное. Нужно добавить
+// кнопку после добавления, то, что идет плюсом… Пускай будет перенести. В родной проект»): у подстроки «+ проект» - кнопка «Перенести
+// в родной проект»: подстрока здесь убирается, в том проекте галочка «перенесена в …» снимается (скрипт: a=ordback)
+async function ordMvBack(k, o) {
+  let j = null;
+  try { j = await ordReq({ a: 'ordback', m: ordTok(), o, k }); } catch (e) { j = null; }
+  const ok = ordTake(j) && !ordAdds(k).some(a => a.o === o);
+  rpRender();
+  pnToast(rpEl, ok ? ORDU.backed : ORDU.fail);
+  if (ok) { try { if (ordTake(await ordReq({ a: 'ord', m: ordTok() }))) rpRender(); } catch (e) { /* как есть */ } }
+}
 // 1.31.80 (его 08.12 13:03): ключи строк, выбранных тапом для «Копировать»; таймер тапа (двойной тап - увеличение, не выбор)
 const RPSEL = new Set();
 let rpSelT = 0, rpSelLast = null;
@@ -6412,7 +6469,7 @@ function rpRender() {   // строки списка: квадратик, имя
       const it = ordIt(r.k), ok = !!(it && it.ok), sl = RPSEL.has(r.k) ? ' sel' : '', dp = '" data-p="' + htm(r.k) + '"';   // 1.31.80: выбрана
       const mv = ok && it.to ? '<em class="mv">' + htm(ORDU.mv + ' ' + it.to) + '</em>' : '';
       const fx = !ok && ordFinds(r.k).length ? '<button class="fx" type="button">' + htm(ORDU.fx) + '</button>' : '';
-      const sub = ordAdds(r.k).map(a => '<div class="r sub' + (ok ? ' ok' : '') + sl + dp + '><i class="ck"></i><div class="rr"><span>+ ' + htm(a.o) + '</span><b>' + htm(a.d) + '</b></div></div>').join('');
+      const sub = ordAdds(r.k).map(a => '<div class="r sub' + (ok ? ' ok' : '') + sl + dp + '><i class="ck"></i><div class="rr"><span>+ ' + htm(a.o) + '</span><b>' + htm(a.d) + '</b>' + (ORDS.on ? '<button class="fx bk" type="button" data-o="' + htm(a.o) + '">' + htm(ORDU.back) + '</button>' : '') + '</div></div>').join('');
       const shL = b === 'f' ? ordSharedL(r) : null;   // 1.31.79: общая фурнитура - строки по проектам и сумма
       const sh = shL ? shL.map(x => '<div class="r sub sh' + (x.sum ? ' sm' : '') + (ok || x.ok ? ' ok' : '') + sl + dp + '><i class="ck"></i><div class="rr"><span>' + htm(x.o) + '</span><b>' + htm(x.d) + '</b></div></div>').join('') : '';
       return '<div class="r' + (ok ? ' ok' : '') + sl + '" data-k="' + htm(r.k) + '"><i class="ck"></i><div class="rr"><span>' + htm(r.n) + '</span><b>' + htm(r.d) + '</b>' + cb + fx + mv + '</div></div>' + sub + sh;
@@ -6421,6 +6478,7 @@ function rpRender() {   // строки списка: квадратик, имя
   w.innerHTML = h ? '<div class="rl">' + h + '</div>' : '<div class="re">' + htm(RPU.empty) + '</div>';
   w.querySelectorAll('.rl .ctb').forEach(b9 => b9.addEventListener('click', e9 => { e9.stopPropagation(); ctOpen(+b9.getAttribute('data-c')); }));
   w.querySelectorAll('.rl .r[data-k] > .ck').forEach(c9 => c9.addEventListener('click', e9 => { e9.stopPropagation(); ordToggle(c9.parentNode.getAttribute('data-k')); }));
+  w.querySelectorAll('.rl .r.sub .bk').forEach(b9 => b9.addEventListener('click', e9 => { e9.stopPropagation(); ordMvBack(b9.closest('.r').getAttribute('data-p'), b9.getAttribute('data-o')); }));
   w.querySelectorAll('.rl .r[data-k] .fx').forEach(b9 => b9.addEventListener('click', e9 => { e9.stopPropagation(); ordAsk(b9.closest('.r').getAttribute('data-k')); }));
   w.scrollTop = st0;
 }
@@ -8312,7 +8370,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.107', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.108', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -8353,7 +8411,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'Ролик электрики: провода идут только по свободному месту, у каждого датчика свой цвет', en: 'Electrics clip: wires run through free space only, one colour per sensor' };
+const VIEWER_NOTE = { ru: '«Нашли ошибку?»: кнопка камеры - фото уходит с замечанием. Список: «Перенести в родной проект» у добавленной строки', en: '"Found an error?": a camera button - the photo is sent with the note. List: "Move back to its project" on an added row' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
