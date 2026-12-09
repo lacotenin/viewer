@@ -1211,6 +1211,8 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.112 (09.12): РОЛИК ЭЛЕКТРИКИ - СВЕТИТСЯ САМ ПРОФИЛЬ (полоска и ореол с градиентом), свет на деталях и веер убраны;
+// ракурс мигания - как в сборке: углом, в перспективе (сбоку 30-40°, снизу - и ниже пола, или сверху), на светящееся лицо профилей.
 // KTNium Viewer 1.31.111 (09.12): «Нашли ошибку?» - пока замечание уходит, в поле текста крутится маленькая плашка KTNium (как при загрузке).
 // KTNium Viewer 1.31.110 (09.12): «Нашли ошибку?» - кнопка «Отправить» погашена, пока замечание уходит (дважды не отправится).
 // KTNium Viewer 1.31.109 (09.12): РОЛИК ЭЛЕКТРИКИ - СВЕТ ЛЕНТЫ: полоска и свет с градиентом (веер и свет на деталях), сквозь детали не виден;
@@ -6884,32 +6886,16 @@ function elvSample(L, n) {   // точки вдоль ломаных (сцена
   }
   return out;
 }
-// ===== 1.31.109 (его 09.12 19:40 «Нет, не показывай мне мигание света сквозь детали. Поставь камеру так, чтобы был виден свет
-// максимально. А датчик пускай... Датчик же тоже может влезть в этот кадр. Если ты поставишь камеру спереди и чуть-чуть повернешь ее
-// влево, ты же сможешь показать вот этот левый датчик нижних ящиков. У тебя же нету пола, ты можешь ниже пола опуститься и показать»,
-// 19:42 «И сделай свет более реалистичным, чтобы у него был градиент»): лента в ролике - яркая полоска, от неё веер света в свободную
-// сторону (у ленты ярко, к краю гаснет до нуля) и свет на деталях (RectAreaLight - гаснет с расстоянием); всё закрывается деталями -
-// сквозь детали свет не виден. Ракурс отрезка z - спереди, по сторонам, сверху и снизу (и ниже пола): где видно больше всего света;
-// датчик - в кадре, если виден - лучше.
-const ELV_LT = { I: 30, pool: null, ok: false, req: false, n: 3 };
-function elvRalInit() {
-  if (ELV_LT.req) return;
-  ELV_LT.req = true;
-  import('three/addons/lights/RectAreaLightUniformsLib.js').then(m => { m.RectAreaLightUniformsLib.init(); ELV_LT.ok = true; dirty = true; }).catch(() => { /* без модуля - полоска и веер */ });
-}
-function elvRalSync(o, k) {   // свет на деталях: лампы - на ленты группы o, k - яркость 0..1
-  if (!ELV_LT.ok || !ELV.on) return;
-  if (!ELV_LT.pool) ELV_LT.pool = Array.from({ length: ELV_LT.n }, () => { const l = new THREE.RectAreaLight(0xffcf7a, 0, 1, 0.02); scene.add(l); return l; });
-  ELV_LT.pool.forEach((l, i) => {
-    const u = o && k > 0.002 && o.T[i] ? o.T[i].userData : null;
-    if (!u || !u.c) { l.intensity = 0; return; }
-    l.up.copy(u.w); l.position.copy(u.c).addScaledVector(u.n, 0.002); l.lookAt(u.c.clone().add(u.n));
-    l.width = u.len; l.height = u.wid;
-    l.intensity = ELV_LT.I * k;
-  });
-}
-function elvRalOff() { if (ELV_LT.pool) { for (const l of ELV_LT.pool) scene.remove(l); ELV_LT.pool = null; } }
-function elvTape(b) {   // лента ролика: полоска и веер света (сквозь детали не видны); userData - для ламп и ракурса
+// ===== 1.31.109 (его 09.12 19:40 «Нет, не показывай мне мигание света сквозь детали…», 19:42 «И сделай свет более реалистичным,
+// чтобы у него был градиент»): свет ленты закрывается деталями. 1.31.112 (его 20:24 «Ты опять показываешь свет, его еле видно, эти
+// профиля… Уйди ниже пола, покажи нормально эти два профиля, чтобы их было видно хорошо. Что это именно они светятся. А тут ты в
+// подсветку включил, и непонятно, что там светится», 20:24 «Посмотри, как это реализовано в сборке. Эти ракурсы камеры. Не должно быть
+// плоского изделия, должно быть под углом в аксонометрии, в перспективе аксонометрической»): свет на деталях (RectAreaLight) и веер
+// убраны - светится сам профиль: яркая полоска и ореол вокруг неё на её лице (у полоски ярко, за 6 см - ноль). Ракурс отрезка z - как
+// в сборке (hwPartView): углом - сбоку 30-40°, снизу 24-34° (45° - если иначе не видно; и ниже пола) или сверху 24-34°; выбор - где
+// светящееся лицо профилей видно больше и прямее (каждая точка лица - с весом, насколько лицо смотрит на камеру), снизу - чуть лучше;
+// датчик виден - плюс. В кадре - профили крупно; датчик - если кадр от него вырастает не больше чем в 1,4 раза.
+function elvTape(b) {   // лента ролика: яркая полоска и ореол на её лице (сквозь детали не видны); userData - для ракурса
   const a9 = elP([b[0], b[1], b[2]]), c9 = elP([b[3], b[4], b[5]]), mn = a9.clone().min(c9), mx = a9.clone().max(c9), sz = mx.clone().sub(mn), cc = mn.clone().add(mx).multiplyScalar(0.5);
   const ax = ['x', 'y', 'z'].sort((p, q) => sz[p] - sz[q]);   // ax[0] - самая тонкая, ax[2] - вдоль ленты
   const AX = { x: new V3(1, 0, 0), y: new V3(0, 1, 0), z: new V3(0, 0, 1) };
@@ -6923,41 +6909,32 @@ function elvTape(b) {   // лента ролика: полоска и веер �
   if (Math.max(f0p, f0m) < 0.03) { const f1p = free(ax[1], 1), f1m = free(ax[1], -1); if (Math.max(f1p, f1m) >= 0.03) { nk = ax[1]; ns = f1p >= f1m ? 1 : -1; } }
   const n = AX[nk].clone().multiplyScalar(ns), u = AX[ax[2]].clone(), wk = ['x', 'y', 'z'].find(k => k !== nk && k !== ax[2]);
   const w = new V3().crossVectors(u, n).normalize(), len = sz[ax[2]], wid = sz[wk], c = cc.clone().addScaledVector(n, sz[nk] / 2);
-  const D = Math.max(0.04, Math.min(0.22, free(nk, ns) * 0.85));
-  // веер: 4 стороны усечённой пирамиды от лица ленты на D, по длине - как лента (за торцы не выходит), поперёк расходится на 50°; прозрачность - (1 - t)^2
-  const S = 8, A0 = 0.5, tu = 0, tw = Math.tan(0.87), pos = [], col = [], idx = [];
-  const cn = new THREE.Color(0xfff3c8), cf = new THREE.Color(0xffc24d), t9 = new THREE.Color();
-  const P = (i, su, sw) => { const d = D * i / S; return c.clone().addScaledVector(n, d).addScaledVector(u, su * (len / 2 + d * tu)).addScaledVector(w, sw * (Math.max(0.004, wid / 2) + d * tw)); };
-  const side = (a, b2) => {
-    const base = pos.length / 3;
-    for (let i = 0; i <= S; i++) {
-      const tt = i / S, al = A0 * (1 - tt) * (1 - tt);
-      t9.copy(cn).lerp(cf, tt);
-      for (const q of [a, b2]) { const p = P(i, q[0], q[1]); pos.push(p.x, p.y, p.z); col.push(t9.r, t9.g, t9.b, al); }
-    }
-    for (let i = 0; i < S; i++) { const k = base + i * 2; idx.push(k, k + 1, k + 3, k, k + 3, k + 2); }
-  };
-  side([-1, -1], [1, -1]); side([1, -1], [1, 1]); side([1, 1], [-1, 1]); side([-1, 1], [-1, -1]);
+  // ореол: прямоугольник лица и 3 кольца наружу (0, 2, 4, 6 см), яркость 0,95 - 0,5 - 0,18 - 0; складывается со светом под ним
+  const H = 0.06, R = [[0, 0.95], [H / 3, 0.5], [H * 2 / 3, 0.18], [H, 0]], hu = len / 2, hw = Math.max(0.004, wid / 2), o0 = c.clone().addScaledVector(n, 0.002);
+  const ch = new THREE.Color(0xffd36a), pos = [], col = [], idx = [], CN = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  for (const [r, al] of R) for (const [su, sw] of CN) { const p = o0.clone().addScaledVector(u, su * (hu + r)).addScaledVector(w, sw * (hw + r)); pos.push(p.x, p.y, p.z); col.push(ch.r, ch.g, ch.b, al); }
+  idx.push(0, 1, 2, 0, 2, 3);
+  for (let i = 0; i < R.length - 1; i++) for (let k = 0; k < 4; k++) { const a1 = i * 4 + k, b1 = i * 4 + (k + 1) % 4, c1 = (i + 1) * 4 + (k + 1) % 4, d1 = (i + 1) * 4 + k; idx.push(a1, b1, c1, a1, c1, d1); }
   const ge = new THREE.BufferGeometry();
   ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   ge.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
   ge.setIndex(idx);
-  const beam = new THREE.Mesh(ge, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide }));
-  beam.renderOrder = 9988;
-  const core = new THREE.Mesh(new THREE.BoxGeometry(sz.x + 0.003, sz.y + 0.003, sz.z + 0.003), new THREE.MeshBasicMaterial({ color: 0xfff6dc, transparent: true, opacity: 1, depthWrite: false }));
+  const halo = new THREE.Mesh(ge, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+  halo.renderOrder = 9988;
+  const core = new THREE.Mesh(new THREE.BoxGeometry(sz.x + 0.003, sz.y + 0.003, sz.z + 0.003), new THREE.MeshBasicMaterial({ color: 0xfff3c0, transparent: true, opacity: 1, depthWrite: false }));
   core.position.copy(cc); core.renderOrder = 9989;
   const g9 = new THREE.Group();
-  g9.add(beam, core);
-  g9.userData = { c, n, u, w, len, D, wid: Math.max(0.012, wid), mats: [{ m: beam.material, a: 1 }, { m: core.material, a: 1 }] };
+  g9.add(halo, core);
+  g9.userData = { c, n, u, w, len, wid: Math.max(0.012, wid), mats: [{ m: halo.material, a: 1 }, { m: core.material, a: 1 }] };
   return g9;
 }
 function elvTapeSet(g9, k) { g9.visible = k > 0.002; for (const x of g9.userData.mats) x.m.opacity = x.a * k; }
-function elvLP(T) {   // точки света для ракурса: лицо ленты и сам свет (веер) - 3 глубины, 6 мест вдоль ленты (лента бывает за царгой - виден её свет)
+function elvLP(T) {   // точки лица лент для ракурса: 8 вдоль каждой, у каждой - куда смотрит лицо
   const out = [];
   for (const g9 of T) {
     const u = g9.userData;
     if (!u || !u.c) continue;
-    for (const f of [0.004, Math.min(0.06, u.D * 0.4), Math.min(0.13, u.D * 0.8)]) for (let k = 0; k < 6; k++) out.push(u.c.clone().addScaledVector(u.u, u.len * (k / 5 - 0.5) * 0.9).addScaledVector(u.n, f));
+    for (let k = 0; k < 8; k++) out.push({ p: u.c.clone().addScaledVector(u.u, u.len * (k / 7 - 0.5) * 0.9).addScaledVector(u.n, 0.004), n: u.n });
   }
   return out;
 }
@@ -6971,15 +6948,19 @@ function elvSeen(E, P, m) {   // точку P видно из E (видимые 
   for (const o of ELV.ml) { o.raycast(rc, hs); if (hs.length) return false; }
   return true;
 }
-function elvLight(box, LP, SP, LD) {   // ракурс света: спереди, по сторонам, сверху и снизу (и ниже пола) - где видно больше света; датчик виден - плюс, линзой к камере - ещё плюс
+function elvLight(box, LP, SP) {   // ракурс света углом (как сборка): где светящееся лицо профилей видно больше и прямее
   let best = null;
-  for (const el of [0, -0.25, 0.25, -0.5, 0.5, -0.8]) {   // сбоку не больше 35° - камера спереди, чуть повёрнута
-    for (const az of [0, -0.2, 0.2, -0.4, 0.4, -0.6, 0.6]) {
+  const D9 = [[-0.6, 0], [-0.42, 0], [-0.79, 0.12], [0.42, 0], [0.6, 0]];   // снизу 34°, 24°, 45° (штраф); сверху 24°, 34°
+  for (const [el, pe] of D9) {
+    for (const az of [0.63, -0.63, 0.52, -0.52, 0.7, -0.7]) {   // сбоку 36°, 30°, 40°
       const c = elvFit(box, new V3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)));
-      let n = 0;
-      for (const p of LP) if (elvSeen(c[0], p, 0.006)) n++;
-      const sv = !!SP && elvSeen(c[0], SP, 0.004), lf = sv && LD ? Math.max(0, Math.min(1, LD.dot(c[0].clone().sub(SP).normalize()) / 0.2)) : 0;
-      const s = (LP.length ? n / LP.length : 0) + (sv ? 0.3 + 0.06 * lf : 0) - 0.05 * Math.abs(az) - 0.03 * Math.abs(el);
+      let n = 0, sc = 0;
+      for (const q of LP) {
+        const cs = q.n.dot(c[0].clone().sub(q.p).normalize());
+        if (cs > 0.05 && elvSeen(c[0], q.p, 0.006)) { n++; sc += cs; }
+      }
+      const sv = !!SP && elvSeen(c[0], SP, 0.004);
+      const s = (LP.length ? sc / LP.length : 0) + (sv ? 0.12 : 0) + (el < 0 ? 0.06 : 0) - pe;
       if (!best || s > best.s + 1e-9) best = { s, c, az, el, n, sv };
     }
   }
@@ -7043,17 +7024,16 @@ function elvBuild2() {
     const DIRS = [FRONT.clone().add(new V3(sx * 0.45, 0, 0)).add(UPV.clone().multiplyScalar(0.55)), FRONT.clone().add(new V3(-sx * 0.45, 0, 0)).add(UPV.clone().multiplyScalar(0.55)),
       FRONT.clone().multiplyScalar(0.35).add(UPV), new V3(sx, 0.55, 0.3), new V3(-sx, 0.55, 0.3), BACK.clone().add(new V3(sx * 0.5, 0, 0)).add(UPV.clone().multiplyScalar(0.6)),
       BACK.clone().add(new V3(-sx * 0.5, 0, 0)).add(UPV.clone().multiplyScalar(0.6))];
-    const bxZ = new THREE.Box3().expandByPoint(P1);
+    const bxZ = new THREE.Box3();   // 1.31.112: профили крупно; датчик - если кадр вырастает не больше чем в 1,4 раза
     for (const b of q.t || []) { bxZ.expandByPoint(elP([b[0], b[1], b[2]])); bxZ.expandByPoint(elP([b[3], b[4], b[5]])); }
-    for (const g9 of o.T) { const u9 = g9.userData; for (const s9 of [-0.5, 0.5]) bxZ.expandByPoint(u9.c.clone().addScaledVector(u9.u, u9.len * s9).addScaledVector(u9.n, u9.D * 0.5)); }   // 1.31.109: и свет у лент
-    bxZ.expandByScalar(0.09);   // датчик не у края кадра (кнопки по краям)
-    o.cam = { a: [Ea, lens], z: o.T.length ? elvLight(bxZ, elvLP(o.T), lens.clone().addScaledVector(L, 0.003), L) : elvBest(bxZ, [P1], DIRS), b1: [Eb1, X], b: elvFit(bxS, dirB), c: tw.length ? elvBest(bxT, elvSample(tw, 24), DIRS) : elvFit(bxT, DIRS[0]) };
+    { const z0 = bxZ.isEmpty() ? 0 : bxZ.getSize(new V3()).length(), bS = bxZ.clone().expandByPoint(P1); if (bxZ.isEmpty() || bS.getSize(new V3()).length() <= z0 * 1.4 + 0.05) bxZ.copy(bS); }
+    bxZ.expandByScalar(0.06);   // 1.31.112: было 0,09 и свет у лент
+    o.cam = { a: [Ea, lens], z: o.T.length ? elvLight(bxZ, elvLP(o.T), lens.clone().addScaledVector(L, 0.003)) : elvBest(bxZ.clone().expandByPoint(P1), [P1], DIRS), b1: [Eb1, X], b: elvFit(bxS, dirB), c: tw.length ? elvBest(bxT, elvSample(tw, 24), DIRS) : elvFit(bxT, DIRS[0]) };
     o.occ = { a: elvOcc(Ea, lens), b1: elvOcc(Eb1, X) };
     ELV.G.push(o);
     for (const k of ['a', 'z', 'b1', 'b', 'c']) { const d = ELV2_D[k]; ELV.segs.push({ gi, k, t0: t, t1: t + d, cam: o.cam[k] }); t += d; }
   });
   ELV.T = t;
-  ELV_LT.n = Math.max(1, Math.min(4, ...ELV.G.map(o => o.T.length)));
   scene.add(g);
   elvEl.querySelector('.tr').querySelectorAll('em').forEach(e => e.remove());
 }
@@ -7091,7 +7071,6 @@ function elvRender2(t, setCam) {
     });
     body.color.setHex(0x2c2c2e); if (body.emissive) body.emissive.setHex(0);
   });
-  elvRalSync(sg.k === 'z' ? ELV.G[sg.gi] : null, sg.k === 'z' ? ELV.lk : 0);   // 1.31.109: свет ленты на деталях
   // детали, которые закрывают датчик или выход провода, - спрятаны на время отрезка
   const want = new Set((sg.k === 'a' || sg.k === 'b1') ? (ELV.G[sg.gi].occ[sg.k] || []) : []);
   for (const p of [...ELV.occ]) if (!want.has(p)) { p.visible = true; ELV.occ.delete(p); }
@@ -7133,7 +7112,6 @@ function elvStart() {
   if (ELV.on || !EL || !EL.clip || !root) return;
   if (ORD.on) return;
   ELV.on = true; ELV.hid = []; ELV.t = 0; ELV.lt = []; ELV.ml = null;
-  elvRalInit();   // 1.31.109: свет лент на деталях
   ELV.cam0 = { E: cam.position.clone(), T: pivot.clone() };
   const re = EL.clip.hide ? new RegExp(EL.clip.hide, 'i') : null;
   if (re) { const walk = o => { if (o !== root && o.visible && re.test(ordNm(o))) { o.visible = false; ELV.hid.push(o); return; } for (const c9 of o.children) walk(c9); }; walk(root); }
@@ -7160,7 +7138,6 @@ function elvStart() {
 function elvStop() {
   if (!ELV.on) return;
   ELV.on = false; ELV.play = false; ELV.raf++;
-  elvRalOff();
   if (ELV.occ) { for (const o of ELV.occ) o.visible = true; ELV.occ = null; }   // 1.31.106: спрятанные на время отрезка
   for (const o of ELV.hid) o.visible = true;
   ELV.hid = [];
@@ -8497,7 +8474,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.111', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.112', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -8538,7 +8515,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: '«Нашли ошибку?»: пока замечание уходит, в поле текста крутится значок KTNium', en: '"Found an error?": the KTNium badge spins in the text field while the note is being sent' };
+const VIEWER_NOTE = { ru: 'Ролик электрики: светится сам профиль - яркая полоска с ореолом; камера при мигании - углом, снизу (и ниже пола), на светящиеся профили', en: 'Electrics clip: the profile itself glows - a bright strip with a halo; while it blinks, the camera looks at the glowing profiles at an angle, from below (also below the floor)' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
