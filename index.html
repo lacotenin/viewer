@@ -1228,6 +1228,8 @@ body.ordmod #ord button { pointer-events: auto; }
 </script>
 <div id="cfg" data-id="<?= id ?>" data-exec="https://script.google.com/macros/s/AKfycbz9UohieJlJQ12OSGxoyKqMKh-mDbj_xfe61qhMswZxS03hhymff6rGQ9fkCgIdTmw/exec"></div>
 <script type="module">
+// KTNium Viewer 1.31.117 (09.12): РОЛИК ЭЛЕКТРИКИ - только одна секция (группы-копии зеркальной половины не показываются);
+// что закрывает мигание света, провод в общем виде и голову провода - на время прячется.
 // KTNium Viewer 1.31.116 (09.12): СБОРКА ВСЕГО ИЗДЕЛИЯ - ЗАКОНЫ ПОРЯДКА (его 20:51, К ШКАФ ПРИХ: цоколь первым, фальш-планки вторыми).
 // Причина - у задней стены ПРИХ крашеная сторона смотрит наружу: перёд изделия брался от боковой стены, модули шли боком; и добор,
 // который «не поднять под потолок», переставлял перед собой все модули. Законы (ordChainOrder0, covWallIn): 1) сторона комнаты у стены -
@@ -6903,6 +6905,21 @@ function elvFit(box, dir) {   // камера: рамка box целиком, в
 }
 function elvPartOf(o) { for (let z = o; z && z !== root; z = z.parent) if (z.userData && z.userData.num !== undefined && z.userData.num !== null && String(z.userData.num) !== '') return z; return partOf(o); }
 function elvShown(o) { for (let z = o; z; z = z.parent) if (!z.visible) return false; return true; }
+function elvOcc2(E, T) {   // 1.31.117: как elvOcc, но спрятанные роликом (ELV.occ) - тоже в счёт (иначе прятал бы и тут же показывал)
+  const d = T.clone().sub(E), L = d.length();
+  if (L < 1e-4) return [];
+  const rc = new THREE.Raycaster(E, d.normalize(), 0.0005, Math.max(0.001, L - 0.004));
+  const out = new Set();
+  for (const h of rc.intersectObject(root, true)) {
+    if (!h.object.isMesh) continue;
+    const p = elvPartOf(h.object);
+    if (!p || p === root) continue;
+    let ok = true;
+    for (let z = h.object; z; z = z.parent) if (!z.visible && !(ELV.occ && ELV.occ.has(z))) { ok = false; break; }
+    if (ok) out.add(p);
+  }
+  return [...out];
+}
 function elvOcc(E, T) {   // детали между камерой и точкой
   const d = T.clone().sub(E), L = d.length();
   if (L < 1e-4) return [];
@@ -7153,7 +7170,11 @@ function elvBuild2() {
   const UPV = new V3(0, 1, 0), FRONT = new V3(0, 0, 1);
   const hz = v => new V3(v.x, 0, v.z);
   let t = 0;
-  C.groups.forEach((q, gi) => {
+  // 1.31.117 (его 21:52 «Покажи мне только одну секцию, одну половину шкафа. Зеркальную показывать не надо»): группа-копия (Electrics
+  // 1.3.0: 'dup' - датчик в копии того же компонента) не показывается
+  const GS = ELV.GS = C.groups.some(q => !q.dup) ? C.groups.filter(q => !q.dup) : C.groups;
+  ELV.otk = null;
+  GS.forEach((q, gi) => {
     const dv = q.dev, db = dv.b, ax = dv.ax, L = elvSAx(ax, dv.lens >= 0 ? 1 : -1);
     const P1 = elP([(db[0] + db[3]) / 2, (db[1] + db[4]) / 2, (db[2] + db[5]) / 2]);
     const half = Math.abs(db[ax + 3] - db[ax]) / 2000;
@@ -7234,6 +7255,12 @@ function elvBuild2() {
     bxE.expandByScalar(0.05);
     o.cam = { a: [Ea, lens], z: o.T.length ? elvLight(bxZ, elvLP(o.T), lens.clone().addScaledVector(L, 0.003)) : elvBest(bxZ.clone().expandByPoint(P1), [P1], [elvAxo(sxg, -1, 1), elvAxo(-sxg, -1, 1)]), b1: [Eb1, X], e: elvFit(bxE, elvAxo(sxg, 1, 1)) };
     o.occ = { a: elvOcc(Ea, lens), b1: elvOcc(Eb1, X) };
+    { // 1.31.117 (его 21:52 «Если полка или что-то закрывает LED-профиль… видно хотя бы, как мигает желтый… если мешает даже вот эти
+      // вертикальные рейки на 30 мм… они должны на время исчезнуть»): детали между камерой мигания и светом лент - спрятаны на отрезок z
+      const oz = new Set();
+      for (const q9 of (o.T.length ? elvLP(o.T) : [])) for (const p9 of elvOcc(o.cam.z[0], q9.p)) oz.add(p9);
+      o.occ.z = [...oz];
+    }
     ELV.G.push(o);
     const add = (k, d, ex) => { ELV.segs.push(Object.assign({ gi, k, t0: t, t1: t + d }, ex || {})); t += d; };
     add('a', ELV3.a, { cam: o.cam.a });
@@ -7252,11 +7279,11 @@ function elvBuild2() {
     // посередине своего промежутка; тап по шкале - начало группы, ведёшь - как было
     const tr9 = elvEl.querySelector('.tr');
     tr9.querySelectorAll('em').forEach(e => e.remove());
-    ELV.gt = C.groups.map((q, gi) => { const ss = ELV.segs.filter(s9 => s9.gi === gi); return [ss[0].t0, ss[ss.length - 1].t1]; });
+    ELV.gt = GS.map((q, gi) => { const ss = ELV.segs.filter(s9 => s9.gi === gi); return [ss[0].t0, ss[ss.length - 1].t1]; });
     ELV.gt.forEach(([a9, b9], gi) => {
       if (gi) { const k9 = document.createElement('em'); k9.className = 'k'; k9.style.left = (a9 / t * 100).toFixed(3) + '%'; tr9.appendChild(k9); }
       const n9 = document.createElement('em'); n9.className = 'n'; n9.style.left = (a9 / t * 100).toFixed(3) + '%'; n9.style.width = ((b9 - a9) / t * 100).toFixed(3) + '%';
-      n9.textContent = 'EL' + (C.groups[gi].no || gi + 1); tr9.appendChild(n9);
+      n9.textContent = 'EL' + (GS[gi].no || gi + 1); tr9.appendChild(n9);
     });
   }
 }
@@ -7320,10 +7347,6 @@ function elvRender2(t, setCam) {
     body.color.setHex(red ? 0xff2a1e : 0x2c2c2e); if (body.emissive) body.emissive.setHex(red ? 0x991a12 : 0);
   });
   elvDrillMsg(msg);
-  // детали, которые закрывают датчик, выход провода из датчика или из профиля, - спрятаны на время отрезка
-  const want = new Set(sg.k === 'a' || sg.k === 'b1' ? (ELV.G[sg.gi].occ[sg.k] || []) : (sg.k === 'p' && sg.x ? sg.x.occP || [] : []));
-  for (const p of [...ELV.occ]) if (!want.has(p)) { p.visible = true; ELV.occ.delete(p); }
-  for (const p of want) if (p.visible && !ELV.occ.has(p)) { p.visible = false; ELV.occ.add(p); }
   if (setCam) {
     const pv = si > 0 ? ELV.segs[si - 1] : null;
     const prev = pv ? (pv.camEnd || pv.cam) : (ELV.cam0 ? [ELV.cam0.E, ELV.cam0.T] : (sg.cam || sg.x.gv));
@@ -7339,8 +7362,26 @@ function elvRender2(t, setCam) {
     }
     place(E, T, { cx: 0, cy: 0, h: win.h }); pivot.copy(T); pivotOk = true; nearFor(E.distanceTo(T)); untouched = false;
   }
+  // 1.31.117 (его 21:52 «…как вверху в антресоле проходит между антресолями провода в пазе. Но ты это показал, не скрыв те модули,
+  // которые мешают видеть это. Это очень плохо»): провод - в общем виде видная его часть, когда камера едет с головой - голова и 10 см за
+  // ней; детали между камерой и ними - спрятаны (пересчёт раз в 0,12 с)
+  if ((sg.k === 'b' || sg.k === 'q') && sg.x && sg.x.m) {
+    if (!ELV.otk || ELV.otk.si !== si || Math.abs(ELV.otk.t - t) > 0.12) {
+      const x = sg.x, s = elvPs(x.pt, ts), P = [], E9 = cam.position.clone();
+      if (ts < x.tA) { for (let k9 = 1; k9 <= 10; k9++) P.push(elvAt(x, s * k9 / 10)); }
+      else for (const d9 of [0, 0.05, 0.1]) P.push(elvAt(x, Math.max(0, s - d9)));
+      const st9 = new Set();
+      for (const p9 of P) for (const q9 of elvOcc2(E9, p9)) st9.add(q9);
+      ELV.otk = { si, t, set: st9 };
+    }
+  } else ELV.otk = null;
+  // детали, которые закрывают датчик, выход провода из датчика или из профиля, свет (z), провод - спрятаны на время отрезка
+  const want = new Set(sg.k === 'a' || sg.k === 'b1' || sg.k === 'z' ? (ELV.G[sg.gi].occ[sg.k] || []) : (sg.k === 'p' && sg.x ? sg.x.occP || [] : []));
+  if (ELV.otk) for (const p9 of ELV.otk.set) want.add(p9);
+  for (const p of [...ELV.occ]) if (!want.has(p)) { p.visible = true; ELV.occ.delete(p); }
+  for (const p of want) if (p.visible && !ELV.occ.has(p)) { p.visible = false; ELV.occ.add(p); }
   for (const o of ELV.G) for (const m of o.R) if (m.visible) m.quaternion.copy(cam.quaternion);   // волны - лицом к камере, уже на месте
-  const q = EL.clip.groups[sg.gi], tp = $('elvt'), nm9 = sg.k === 'a' || sg.k === 'z' || fin ? String(q.n || '') : '';   // имя датчика сверху: встаёт, мигает свет, финал
+  const q = (ELV.GS || EL.clip.groups)[sg.gi], tp = $('elvt'), nm9 = sg.k === 'a' || sg.k === 'z' || fin ? String(q.n || '') : '';   // имя датчика сверху: встаёт, мигает свет, финал
   if (tp.textContent !== nm9) { tp.textContent = nm9; tp.classList.remove('big'); }
   tp.classList.toggle('on', !!nm9);
   const f = ELV.T ? t / ELV.T * 100 : 0;
@@ -8745,7 +8786,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.116', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.117', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
@@ -8786,7 +8827,7 @@ function rfAnimOff(ok) {
 // Refresh 0,5 с - плашка «Что изменилось». Интерфейс - запись программы: этой (VIEWER_NOTE) и новых с сайта (viewer/news.json:
 // [{ v, d, ru, en }], свежие первыми; выкладывается вместе с index.html и ver.txt). Проект - подпись версии из окна «Поделиться»
 // (свежий список версий RF.vl): новее этой (время позже) и эта; без подписи - имя модели; номер - по порядку выгрузки, как в списке
-const VIEWER_NOTE = { ru: 'Сборка всего изделия: законы порядка - перёд от стены со стороны изделия, деталь в воздухе не висит, доборы и цоколь на них - в конце, фасады - последними', en: 'Whole-product assembly: order laws - the front is taken from the wall on the product side, no part hangs in the air, filler strips and the plinth on them go last, fronts go at the very end' };
+const VIEWER_NOTE = { ru: 'Ролик электрики: только одна секция (зеркальная не показывается); что закрывает мигание света и провод - на время прячется', en: 'Electrics clip: only one section (the mirrored one is not shown); whatever hides the blinking light or the wire is hidden for a while' };
 const VIEWER_NEWS_URL = 'https://lacotenin.github.io/viewer/news.json';
 const RFL = { t: 0, long: false, x: 0, y: 0, news: null, nt: 0 };
 const chgEl = $('chg');
