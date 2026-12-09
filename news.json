@@ -1,5 +1,12 @@
 [
  {
+  "v": "1.31.107",
+  "d": "09.12.26",
+  "h": "19:30",
+  "ru": "Ролик электрики: датчик встаёт в своё отверстие (отверстие видно), потом камера отлетает - свет мигает жёлтым 3 раза, от датчика красные волны; провода лент - с ракурса, где видны обе трассы; повторного показа света в конце нет; провод без пути по правилам идёт запасным путём, без красной точки",
+  "en": "Electrics clip: the sensor goes into its hole (the hole is shown), then the camera flies back - the light blinks yellow 3 times with red waves from the sensor; tape wires from a view that shows both routes; no repeated light at the end; a wire with no way by the rules takes the fallback route, no red dot"
+ },
+ {
   "v": "1.31.106",
   "d": "09.12.26",
   "h": "18:25",

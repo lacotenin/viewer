@@ -6718,8 +6718,19 @@ function elvRender(t, setCam) {
 // входит в отверстие (камера крупно со стороны линзы; детали между камерой и датчиком спрятаны на время), b1 - с другой стороны из
 // отверстия выходит провод цвета группы (крупно, мешающее спрятано), b - провод идёт к базе, c - ленты группы и их провода, d - 5 с
 // датчик зелёным и ленты жёлтым. Провод без свободного пути - до тупика, там красная точка. Провод - трубка, за деталью - бледной тенью.
-const ELV2_D = { a: 3.2, b1: 2.6, b: 3.6, c: 4.8, d: 5.0 };
-const ELV2_ORD = { a: 0, b1: 1, b: 2, c: 3, d: 4 };
+// ===== 1.31.107 (его 09.12 18:51-18:54): «…когда показываешь датчик, отлетаешь сначала. Так, чтобы был виден датчик и чтобы была видна
+// подсветка, которую он включает. И моргаешь 3 раза желтым, но так, чтобы желтый погасал полностью. И опять загорался… И потом уже
+// показываешь, как датчик идет в базу. Потом, когда показываешь трассу от профилей, надо сделать так, чтобы был такой ракурс, чтобы были
+// видны обе трассы в кадре. Обязательно… После того, как покажешь, как профиль идет в базу, не надо останавливаться и показывать еще раз
+// свет… И когда будет мигать свет, пускай от датчика исходят такие круговые волны красного цвета, угасающие в градиент», 18:52 «Не надо
+// показывать красный этот вот… Пускай просто проходит и все», 18:54 «…чтобы было видно, что там есть отверстие, когда прилетает датчик».
+// Отрезки группы: a - датчик входит в отверстие (отверстия у датчика - тёмные, видны и сквозь деталь), z - отлёт: датчик и его свет в кадре,
+// свет мигает жёлтым 3 раза (гаснет полностью), от датчика - красные кольца-волны, b1 - провод выходит с другой стороны, b - провод
+// датчика к базе, c - провода лент к базе, ракурс - где видно больше обеих трасс (ракурсы по кругу, сквозь детали считаются лучом).
+// Отрезка d (5 с свет ещё раз) нет; красной точки тупика нет - провод без пути по законам идёт запасным путём плагина.
+const ELV2_D = { a: 3.2, z: 3.6, b1: 2.6, b: 3.6, c: 4.8 };
+const ELV2_ORD = { a: 0, z: 1, b1: 2, b: 3, c: 4 };
+const ELV2_ZF = 1.25, ELV2_ZB = 2.0;   // z: отлёт, потом 3 мигания за 2 с
 const elvSAx = (ax, s) => { const v = [0, 0, 0]; v[ax] = s; return new V3(v[0], v[2], -v[1]); };   // ось SketchUp -> сцена (Y вверх)
 function elvGhost(pts, col) {
   const m = elvWire(pts, col, 0.003);
@@ -6728,9 +6739,21 @@ function elvGhost(pts, col) {
   m.renderOrder = 9989;
   return m;
 }
-function elvDead(p) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(0.011, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff2a2a, depthTest: false, depthWrite: false, transparent: true, opacity: 0.95 }));
-  m.position.copy(elP(p)); m.renderOrder = 9994;
+function elvHole(h) {   // отверстие у датчика: тёмный цилиндр (виден и сквозь деталь) и тёмный круг входа
+  const ax = h[7] != null ? h[7] : [0, 1, 2].reduce((q, i) => (h[i + 3] - h[i] > h[q + 3] - h[q] ? i : q), 0);
+  const r = Math.max(0.0015, (h[6] || 5) / 2000), L = Math.max(0.001, (h[ax + 3] - h[ax]) / 1000);
+  const g = new THREE.Group();
+  const cy = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0x141414, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+  cy.renderOrder = 9991;
+  const cp = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L + 0.0006, 20), new THREE.MeshBasicMaterial({ color: 0x0b0b0b }));
+  g.add(cp, cy);
+  g.position.copy(elP([(h[0] + h[3]) / 2, (h[1] + h[4]) / 2, (h[2] + h[5]) / 2]));
+  g.quaternion.setFromUnitVectors(new V3(0, 1, 0), elvSAx(ax, 1));
+  return g;
+}
+function elvRing() {
+  const m = new THREE.Mesh(new THREE.RingGeometry(0.62, 1, 64), new THREE.MeshBasicMaterial({ color: 0xff1a1a, transparent: true, opacity: 0, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+  m.renderOrder = 9995; m.visible = false;
   return m;
 }
 function elvLen(pts) { let L = 0; for (let i = 1; i < pts.length; i++) L += elP(pts[i]).distanceTo(elP(pts[i - 1])); return L; }
@@ -6754,6 +6777,37 @@ function elvOcc(E, T) {   // детали между камерой и точк�
   }
   return [...out];
 }
+function elvHidden(E, P) {   // точка P закрыта видимой деталью от камеры E
+  const d = P.clone().sub(E), L = d.length();
+  if (L < 1e-4) return false;
+  const rc = new THREE.Raycaster(E, d.normalize(), 0.0005, Math.max(0.001, L - 0.012));
+  for (const h of rc.intersectObject(root, true)) if (h.object.isMesh && elvShown(h.object)) return true;
+  return false;
+}
+function elvBest(box, pts, dirs) {   // ракурс, из которого видно больше всего точек (трассы) - box целиком в кадре
+  let best = null;
+  dirs.forEach((dr, i) => {
+    const c = elvFit(box, dr);
+    let n = 0;
+    for (const p of pts) if (!elvHidden(c[0], p)) n++;
+    const sc = n - i * 0.01 * pts.length;   // при равенстве - раньше в списке (спереди)
+    if (!best || sc > best.sc) best = { sc, c };
+  });
+  return best ? best.c : elvFit(box, dirs[0]);
+}
+function elvSample(L, n) {   // точки вдоль ломаных (сцена)
+  const out = [];
+  for (const pts of L) {
+    const P9 = pts.map(elP);
+    let tot = 0; for (let i = 1; i < P9.length; i++) tot += P9[i].distanceTo(P9[i - 1]);
+    if (tot < 1e-6) { if (P9[0]) out.push(P9[0]); continue; }
+    for (let k = 0; k <= n; k++) {
+      let s = tot * k / n;
+      for (let i = 1; i < P9.length; i++) { const d = P9[i].distanceTo(P9[i - 1]); if (s <= d || i === P9.length - 1) { out.push(P9[i - 1].clone().lerp(P9[i], d > 0 ? Math.min(1, s / d) : 0)); break; } s -= d; }
+    }
+  }
+  return out;
+}
 function elvBuild2() {
   const C = EL.clip, g = ELV.g = new THREE.Group();
   ELV.G = []; ELV.segs = []; ELV.occ = new Set();
@@ -6775,25 +6829,22 @@ function elvBuild2() {
     const S = q.sw ? elvSwitch() : elmSensor();
     if (!q.sw && S.children[3]) S.children[3].visible = false;   // хвост датчика - это провод группы (трубка), свой белый не нужен
     S.quaternion.setFromUnitVectors(UPV, L);
-    const o = { q, S, P0: P1.clone().addScaledVector(L, 0.05), P1, L, W: [], T: (q.t || []).map(b => elmTape(b, true)) };
+    const o = { q, S, P0: P1.clone().addScaledVector(L, 0.05), P1, L, W: [], T: (q.t || []).map(b => elmTape(b, true)), H: (q.h || []).map(elvHole), R: [elvRing(), elvRing(), elvRing(), elvRing(), elvRing()] };
     for (const w of q.w || []) {
       const pts = (w.p || []).filter(p => Array.isArray(p) && p.length === 3);
-      const x = { w, len: pts.length >= 2 ? elvLen(pts) : 0 };
+      const x = { w, len: pts.length >= 2 ? elvLen(pts) : 0, pts };
       if (pts.length >= 2) {
         x.m = elvWire(pts, q.col, 0.0035);
         if (x.m.material.emissive) x.m.material.emissive.setHex(q.col).multiplyScalar(0.35);
         x.g = elvGhost(pts, q.col); g.add(x.m, x.g);
       }
-      if (!w.ok && w.e) { x.red = elvDead(w.e); g.add(x.red); }
       o.W.push(x);
     }
-    const ws = o.W.find(x => x.w.k === 's'), sp = ws && ws.w.p && ws.w.p.length ? ws.w.p : null;
+    const ws = o.W.find(x => x.w.k === 's'), sp = ws && ws.pts.length ? ws.pts : null;
     const X = sp ? elP(sp[Math.min(1, sp.length - 1)]) : P1.clone().addScaledVector(L, -0.03);   // выход провода из отверстия - первый поворот
     o.kx = ws && ws.len > 0 && sp && sp.length > 1 ? Math.min(1, (elP(sp[1]).distanceTo(elP(sp[0])) + 0.15) / ws.len) : 1;   // b1: провод выходит и идёт ещё 15 см
-    o.mk = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 12), new THREE.MeshBasicMaterial({ color: 0x19c37d, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false }));
-    o.mk.position.copy(P1); o.mk.renderOrder = 9993;
-    g.add(S, o.mk); o.T.forEach(m => g.add(m));
-    // ракурсы: a - со стороны линзы крупно, b1 - с другой стороны у выхода, b - весь провод и база, c - ленты и их провода, d - датчик и ленты
+    g.add(S); o.T.forEach(m => { m.visible = false; g.add(m); }); o.H.forEach(m => { m.visible = false; g.add(m); }); o.R.forEach(m => g.add(m));
+    // ракурсы: a - со стороны линзы крупно, z - датчик и его свет, b1 - с другой стороны у выхода, b - провод и база, c - обе трассы лент
     let side = Math.abs(L.y) > 0.7 ? new V3(1, 0, 0) : new V3(-L.z, 0, L.x);
     if (side.lengthSq() < 1e-6) side = new V3(1, 0, 0);
     side.normalize();
@@ -6803,21 +6854,24 @@ function elvBuild2() {
     const Ea = lens.clone().addScaledVector(L, 0.12).addScaledVector(upo, 0.045).addScaledVector(side, 0.07);
     const Ex = L.clone().negate(), Exh = hz(Ex);
     const Eb1 = X.clone().addScaledVector(Exh.lengthSq() > 0.25 ? Exh.normalize() : Ex, 0.22).addScaledVector(UPV, 0.05).addScaledVector(Math.abs(Ex.y) > 0.7 ? FRONT : side, 0.12);
-    const dead = ws && !ws.w.ok;   // провод датчика без пути - крупно тупик, а не путь к базе
-    const bxS = dead ? box((sp || []).concat(ws.w.e ? [ws.w.e] : [])).expandByPoint(P1).expandByScalar(0.18) : (sp ? box(sp) : new THREE.Box3().expandByPoint(P1)).union(bbB);
+    const bxS = (sp ? box(sp) : new THREE.Box3().expandByPoint(P1)).union(bbB);
     const dirB = hz(Ex).multiplyScalar(0.9).add(BACK.clone().multiplyScalar(0.8)).add(UPV.clone().multiplyScalar(0.6));
+    const tw = o.W.filter(x => x.w.k === 't' && x.pts.length >= 2).map(x => x.pts);
     const tp = [];
-    for (const x of o.W) if (x.w.k === 't' && x.w.p) tp.push(...x.w.p);
+    for (const pts of tw) tp.push(...pts);
     for (const b of q.t || []) tp.push([b[0], b[1], b[2]], [b[3], b[4], b[5]]);
     const bxT = (tp.length ? box(tp) : new THREE.Box3().expandByPoint(P1)).union(bbB);
     const sx = Math.sign(bxT.getCenter(new V3()).x - pc.x) || 1;
-    const dirC = FRONT.clone().add(new V3(sx * 0.45, 0, 0)).add(UPV.clone().multiplyScalar(0.55));
-    const bxD = new THREE.Box3().expandByPoint(P1);
-    for (const b of q.t || []) { bxD.expandByPoint(elP([b[0], b[1], b[2]])); bxD.expandByPoint(elP([b[3], b[4], b[5]])); }
-    o.cam = { a: [Ea, lens], b1: [Eb1, X], b: elvFit(bxS, dirB), c: elvFit(bxT, dirC), d: elvFit(bxD, dirC) };
+    const DIRS = [FRONT.clone().add(new V3(sx * 0.45, 0, 0)).add(UPV.clone().multiplyScalar(0.55)), FRONT.clone().add(new V3(-sx * 0.45, 0, 0)).add(UPV.clone().multiplyScalar(0.55)),
+      FRONT.clone().multiplyScalar(0.35).add(UPV), new V3(sx, 0.55, 0.3), new V3(-sx, 0.55, 0.3), BACK.clone().add(new V3(sx * 0.5, 0, 0)).add(UPV.clone().multiplyScalar(0.6)),
+      BACK.clone().add(new V3(-sx * 0.5, 0, 0)).add(UPV.clone().multiplyScalar(0.6))];
+    const bxZ = new THREE.Box3().expandByPoint(P1);
+    for (const b of q.t || []) { bxZ.expandByPoint(elP([b[0], b[1], b[2]])); bxZ.expandByPoint(elP([b[3], b[4], b[5]])); }
+    bxZ.expandByScalar(0.09);   // датчик не у края кадра (кнопки по краям)
+    o.cam = { a: [Ea, lens], z: elvBest(bxZ, [P1], DIRS), b1: [Eb1, X], b: elvFit(bxS, dirB), c: tw.length ? elvBest(bxT, elvSample(tw, 24), DIRS) : elvFit(bxT, DIRS[0]) };
     o.occ = { a: elvOcc(Ea, lens), b1: elvOcc(Eb1, X) };
     ELV.G.push(o);
-    for (const k of ['a', 'b1', 'b', 'c', 'd']) { const d = ELV2_D[k]; ELV.segs.push({ gi, k, t0: t, t1: t + d, cam: o.cam[k] }); t += d; }
+    for (const k of ['a', 'z', 'b1', 'b', 'c']) { const d = ELV2_D[k]; ELV.segs.push({ gi, k, t0: t, t1: t + d, cam: o.cam[k] }); t += d; }
   });
   ELV.T = t;
   scene.add(g);
@@ -6827,24 +6881,33 @@ function elvRender2(t, setCam) {
   const sm = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
   t = Math.max(0, Math.min(ELV.T, t));
   let si = ELV.segs.findIndex(s9 => t < s9.t1); if (si < 0) si = ELV.segs.length - 1;
-  const sg = ELV.segs[si], k = (t - sg.t0) / (sg.t1 - sg.t0);
+  const sg = ELV.segs[si], k = (t - sg.t0) / (sg.t1 - sg.t0), ts = t - sg.t0;
   ELV.G.forEach((o, gi) => {
     const n = gi < sg.gi ? 9 : (gi === sg.gi ? ELV2_ORD[sg.k] : -1);
     const body = o.S.userData.body.material;
     o.S.visible = n >= 0;
     if (n === 0) o.S.position.copy(o.P0).lerp(o.P1, sm((k - 0.2) / 0.65)); else o.S.position.copy(o.P1);
+    o.H.forEach(m => { m.visible = n >= 0 && n <= 2; });   // отверстия у датчика - пока он встаёт, мигает свет и выходит провод
     for (const x of o.W) {
       let f;
-      if (x.w.k === 's') f = n > 2 ? 1 : (n === 2 ? o.kx + (1 - o.kx) * sm(k / 0.9) : (n === 1 ? o.kx * sm((k - 0.1) / 0.6) : 0));
-      else f = n > 3 ? 1 : (n === 3 ? sm((k - 0.15) / 0.75) : 0);
+      if (x.w.k === 's') f = n > 3 ? 1 : (n === 3 ? o.kx + (1 - o.kx) * sm(k / 0.9) : (n === 2 ? o.kx * sm((k - 0.1) / 0.6) : 0));
+      else f = n > 4 ? 1 : (n === 4 ? sm((k - 0.15) / 0.75) : 0);
       for (const m of [x.m, x.g]) if (m) { m.visible = f > 0.001 && (m === x.m || n !== 9); m.geometry.setDrawRange(0, Math.floor(m.userData.cnt * f / 3) * 3); }   // тень сквозь детали - только у группы, которую показываем
-      if (x.red) x.red.visible = f >= 0.999 || n > (x.w.k === 's' ? 2 : 3) || (!x.m && n >= (x.w.k === 's' ? 1 : 3));
     }
-    const tb = n === 3 || n === 4;
-    o.T.forEach(m => { m.visible = tb; m.material.opacity = n === 4 ? 0.75 + 0.2 * Math.sin(t * 6) : 0.95; });
-    const hot = n === 4;
-    o.mk.visible = hot; if (hot) o.mk.scale.setScalar(1 + 0.25 * Math.sin(t * 6));
-    body.color.setHex(hot ? 0x19c37d : 0x2c2c2e); if (body.emissive) body.emissive.setHex(hot ? 0x0a5a38 : 0);
+    // z: свет мигает 3 раза (гаснет полностью), от датчика - красные волны
+    const zb = n === 1 ? (ts - ELV2_ZF) / ELV2_ZB : -1;
+    const on = zb >= 0 && zb < 1 && ((zb * 3) % 1) < 0.55;
+    o.T.forEach(m => { m.visible = on; m.material.opacity = 0.95; });
+    const rr = Math.max(0.06, Math.min(0.3, cam.position.distanceTo(o.P1) * 0.09));   // волна - заметная на экране при любом отлёте
+    o.R.forEach((m, i) => {
+      const st = ELV2_ZF + i * 0.4, u = n === 1 ? (ts - st) / 1.1 : -1;
+      if (u < 0 || u > 1 || st > ELV2_ZF + ELV2_ZB) { m.visible = false; return; }
+      m.visible = true;
+      m.position.copy(o.P1);
+      m.scale.setScalar(rr * (0.08 + 0.92 * u));
+      m.material.opacity = 0.95 * (1 - u) * (1 - u * 0.5);
+    });
+    body.color.setHex(0x2c2c2e); if (body.emissive) body.emissive.setHex(0);
   });
   // детали, которые закрывают датчик или выход провода, - спрятаны на время отрезка
   const want = new Set((sg.k === 'a' || sg.k === 'b1') ? (ELV.G[sg.gi].occ[sg.k] || []) : []);
@@ -6852,11 +6915,12 @@ function elvRender2(t, setCam) {
   for (const p of want) if (p.visible && !ELV.occ.has(p)) { p.visible = false; ELV.occ.add(p); }
   if (setCam) {
     const prev = si > 0 ? ELV.segs[si - 1].cam : (ELV.cam0 ? [ELV.cam0.E, ELV.cam0.T] : sg.cam);
-    const e = sm((t - sg.t0) / Math.min(1.2, (sg.t1 - sg.t0) * 0.6));
+    const e = sm(ts / Math.min(sg.k === 'z' ? ELV2_ZF : 1.2, (sg.t1 - sg.t0) * 0.6));
     const E = prev[0].clone().lerp(sg.cam[0], e), T = prev[1].clone().lerp(sg.cam[1], e);
     place(E, T, { cx: 0, cy: 0, h: win.h }); pivot.copy(T); pivotOk = true; nearFor(E.distanceTo(T)); untouched = false;
   }
-  const q = EL.clip.groups[sg.gi], tp = $('elvt'), nm9 = sg.k === 'a' ? String(q.n || '') : '';   // имя датчика сверху, пока он встаёт
+  for (const o of ELV.G) for (const m of o.R) if (m.visible) m.quaternion.copy(cam.quaternion);   // волны - лицом к камере, уже на месте
+  const q = EL.clip.groups[sg.gi], tp = $('elvt'), nm9 = sg.k === 'a' || sg.k === 'z' ? String(q.n || '') : '';   // имя датчика сверху, пока он встаёт и мигает его свет
   if (tp.textContent !== nm9) tp.textContent = nm9;
   tp.classList.toggle('on', !!nm9);
   const f = ELV.T ? t / ELV.T * 100 : 0;
@@ -8248,7 +8312,7 @@ async function verGet(tag) {   // список версий - из файла с
 const RF = { t: 0, busy: false, mod: false, app: false };   // 1.31.60: mod - модель выложена заново, app - новая программа мини-модели
 // 1.31.60 (его 17:56 «…почему у меня рефреш не красным горит? Не горит красным в мини-модели горение»): номер программы - здесь и на
 // сайте (viewer/ver.txt, выкладывается вместе с index.html); на сайте новее - Refresh красный (раньше его знал только список версий модели)
-const VIEWER_V = '1.31.106', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
+const VIEWER_V = '1.31.107', VIEWER_VER_URL = 'https://lacotenin.github.io/viewer/ver.txt';
 const rfVer = v => String(v || '').trim().split('.').map(x => parseInt(x, 10) || 0);
 function rfVerGt(a, b) { const x = rfVer(a), y = rfVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 async function rfApp() {   // 1.31.85: true - номер программы на сайте прочитан
